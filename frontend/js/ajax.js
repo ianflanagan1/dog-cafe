@@ -1,9 +1,9 @@
-function get(url, callback)
+export function get(url, callback)
 {
     xhr(url, callback, 'GET');
 }
 
-function post(url, parameters, callback)
+export function post(url, parameters, callback)
 {
     let formData = new FormData();
 
@@ -14,14 +14,14 @@ function post(url, parameters, callback)
     xhr(url, callback, 'POST', formData);
 }
 
-function del(url, callback, body = null)
+export function del(url, callback, body = null)
 {
     xhr(url, callback, 'DELETE', body);
 }
 
 function xhr(url, callback, method = 'GET', body = null)
 {
-    options = {
+    const options = {
         method: method,
         headers: {
             'Accept': 'application/json',

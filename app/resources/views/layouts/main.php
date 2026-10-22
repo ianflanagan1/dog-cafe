@@ -8,6 +8,7 @@ use App\Framework\View\HtmlEscaper;
  *      appUserPicture: ?non-empty-string,
  *      search: bool,
  *      canonical: non-empty-string,
+ *      assetTags: string,
  * } $p
  */
 
@@ -35,6 +36,7 @@ if ($p['loggedIn']) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 {{head}}
+<?= $p['assetTags'] ?>
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <!--<meta name="google-site-verification" content="OIKZIPdivZvzsmxLwlVDzTZ3OMxhnav0OjRxksHD12M" />-->
   </head>

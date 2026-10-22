@@ -1,6 +1,7 @@
 let dropdownMenuButton, dropdown, dropdownClose;
 
-document.addEventListener('DOMContentLoaded', function() {
+export function initDropdown()
+{
     dropdownMenuButton = document.getElementById('dropdownMenuButton');
     dropdown = document.getElementById('dropdown');
     dropdownClose = document.getElementById('dropdownClose');
@@ -12,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdownClose.addEventListener('click', (event) => {
         closeDropdown();
     });
-}, false);
+}
 
 function openDropdown()
 {

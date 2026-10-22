@@ -1,4 +1,7 @@
-document.addEventListener('DOMContentLoaded', () => {
+import { del } from './ajax.js';
+
+export function initSettings()
+{
     const form = document.getElementById('delete-account-form');
 
     form.addEventListener('submit', function (event) {
@@ -17,4 +20,4 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = '/';
         }, body);
     });
-});
+}

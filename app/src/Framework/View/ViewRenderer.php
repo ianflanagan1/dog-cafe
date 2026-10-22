@@ -7,17 +7,22 @@ namespace App\Framework\View;
 use App\Framework\Http\Response;
 use App\Framework\Session\Auth;
 use App\Framework\Support\StandardTypes;
+use RuntimeException;
 
 /**
  * Renders a page's head and body templates inside the layout, into an HTML Response.
  *
- * Adds the layout parameters every page needs (`loggedIn`, `appUserPicture`) from the current request's auth state.
+ * Adds the layout parameters every page needs: `loggedIn` and `appUserPicture` from the current request's auth state, and
+ * `assetTags`, which load the page's stylesheet and script from the frontend build.
  *
  * @phpstan-import-type PosInt from StandardTypes
  */
 final readonly class ViewRenderer
 {
     private const string LAYOUT = 'main';
+
+    // COUPLED:vite-build. = frontend:vite.config.js base, nginx:location /build/
+    private const string ASSET_BASE = '/build/';
 
     public function __construct(private Auth $auth)
     {
@@ -84,6 +89,7 @@ final readonly class ViewRenderer
             'appUserPicture' => $appUserId !== null
                 ? $this->auth->picture()
                 : null,
+            'assetTags'      => self::assetTags($page),
         ];
 
         $output = self::renderComponent(
@@ -144,6 +150,25 @@ final readonly class ViewRenderer
         include $filePath;
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * @param non-empty-string $page
+     */
+    private static function assetTags(string $page): string
+    {
+        $json = is_file(ASSET_MANIFEST_PATH)
+            ? file_get_contents(ASSET_MANIFEST_PATH)
+            : false;
+
+        if ($json === false) {
+            throw new RuntimeException('No Vite manifest at ' . ASSET_MANIFEST_PATH . ': build the frontend');
+        }
+
+        $manifest = ViteManifest::fromJson($json, self::ASSET_BASE);
+
+        // COUPLED:vite-entries. = frontend:css/pages/, frontend:js/pages/
+        return $manifest->tags('css/pages/' . $page . '.css') . $manifest->tags('js/pages/' . $page . '.js');
     }
 
     private static function getAndCheckFilePath(string $type, string $name): string

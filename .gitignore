@@ -3,3 +3,7 @@
 *.log
 
 production/
+
+# Frontend build (frontend/), and its dependencies
+frontend/node_modules/
+static/build/

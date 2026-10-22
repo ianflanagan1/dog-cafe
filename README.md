@@ -102,14 +102,30 @@ app/            PHP application (Docker build context for the PHP image)
     pages/      One folder per page: head.php, body.php
   public/       PHP entry point
   storage/      Logs and user uploads
-static/         CSS, JS and images, served directly by nginx
+frontend/       CSS and JS sources, built by Vite into static/build/
+  css/pages/    One stylesheet entry per page: @imports in cascade order
+  js/pages/     One script entry per page
+static/         Images and fixed-URL files, served directly by nginx; build/ is generated
 deploy/         Dockerfiles and runtime config, one folder per tool
                 (base config plus *.dev.* overrides for local development)
 ```
 
+## Frontend
+
+Each page in `app/resources/views/pages/<page>/` has a stylesheet entry, `frontend/css/pages/<page>.css`, and a script entry, `frontend/js/pages/<page>.js`. Vite builds them into `static/build/` with a content hash in each file name, and writes a manifest that maps each entry to its files. `ViewRenderer` reads the manifest to link the page's files, so nginx can serve `/build/` with a one-year `immutable` cache: a changed file gets a new URL.
+
+In the dev stack, the `assets` service runs `npm install` and then `vite build --watch`, so a saved change is rebuilt for the next page load. There's no hot reload. Node runs only in containers:
+
+| | |
+|---|---|
+| `task assets:logs` | Follows the build's output, including errors |
+| `task npm -- <args>` | Runs npm in the `assets` container, e.g. `task npm -- install --save-dev typescript` |
+
+The prod images each build the frontend in an `assets` stage: nginx serves the built files, and php reads the manifest.
+
 ## Production
 
-Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`). The images hold the code. What production has to provide around them:
+Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`). The images hold the code and the built frontend. What production has to provide around them:
 
 | | |
 |---|---|

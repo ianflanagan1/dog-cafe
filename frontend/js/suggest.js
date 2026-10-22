@@ -1,7 +1,8 @@
 const MAX = 1000;
 let suggest, remaining, submit;
 
-document.addEventListener('DOMContentLoaded', function(event) {
+export function initSuggest()
+{
     suggest = document.getElementById('suggest');
     remaining = document.getElementById('remaining');
     submit = document.getElementById('submit');
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function(event) {
             setRemaining();
         });
     }
-});
+}
 
 function setRemaining() {
     let result = MAX - suggest.value.length;

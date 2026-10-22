@@ -1,6 +1,11 @@
-let filterButton, closePanelButton, typesCafes, typesRestaurants, typesBars, openNow;
+import { parameters, setQuery } from './filters.js';
 
-document.addEventListener('DOMContentLoaded', function() {
+let panel, filterButton, closePanelButton, typesCafes, typesRestaurants, typesBars, openNow;
+
+// onFilterChange(name, checked) is the page's response to a filter being ticked or unticked
+export function initPanel(onFilterChange)
+{
+    panel = document.getElementById('panel');
     filterButton = document.getElementById('filterButton');
     closePanelButton = document.getElementById('closePanelButton');
     typesCafes = document.getElementById('typesCafes');
@@ -12,19 +17,19 @@ document.addEventListener('DOMContentLoaded', function() {
     closePanelButton.addEventListener("click", closePanel);
 
     typesCafes.addEventListener('change', (event) => {
-        panelCheckbox('typesCafes', event.currentTarget.checked);
+        onFilterChange('typesCafes', event.currentTarget.checked);
     });
 
     typesRestaurants.addEventListener('change', (event) => {
-        panelCheckbox('typesRestaurants', event.currentTarget.checked);
+        onFilterChange('typesRestaurants', event.currentTarget.checked);
     });
 
     typesBars.addEventListener('change', (event) => {
-        panelCheckbox('typesBars', event.currentTarget.checked);
+        onFilterChange('typesBars', event.currentTarget.checked);
     });
 
     openNow.addEventListener('change', (event) => {
-        panelCheckbox('openNow', event.currentTarget.checked);
+        onFilterChange('openNow', event.currentTarget.checked);
     });
 
     // TODO: check if this might be too early sometimes
@@ -34,14 +39,14 @@ document.addEventListener('DOMContentLoaded', function() {
     parameters.openNow = openNow.checked;
 
     setQuery();
-}, false);
+}
 
 function openPanel()
 {
     panel.classList.remove('mobile-hide');
 }
 
-function closePanel()
+export function closePanel()
 {
     panel.classList.add('mobile-hide');
 }

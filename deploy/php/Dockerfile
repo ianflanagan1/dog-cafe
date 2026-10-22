@@ -173,9 +173,27 @@ ENTRYPOINT ["/usr/local/sbin/php-fpm"]
 CMD []
 
 
+# Frontend build, for the manifest that ViewRenderer reads to link each page's CSS and JS.
+# frontend/ comes from the `frontend` named context, because this build's context is ./app (Taskfile.yaml build:php-prod --build-context).
+# Placed just before prod, so building an earlier target never needs that context
+# COUPLED:frontend-build. same steps as docker:nginx assets stage (both must produce the same manifest)
+# COUPLED:node-version. = compose:assets image, docker:nginx assets FROM tag
+FROM docker.io/library/node:24.22.1-alpine AS assets
+
+WORKDIR /frontend
+COPY --from=frontend package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --from=frontend vite.config.js ./
+COPY --from=frontend css/ ./css/
+COPY --from=frontend js/ ./js/
+RUN npm run build
+
+
 FROM minimal-base AS prod
 
 COPY --from=builder-prod /app /app
+# COUPLED:vite-build. = app:pathConstants.php ASSET_MANIFEST_PATH
+COPY --from=assets /static/build/.vite/manifest.json /static/build/.vite/manifest.json
 
 RUN chown -R www-data:www-data /app \
     && chmod -R 0400 /app \

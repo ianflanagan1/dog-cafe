@@ -191,6 +191,24 @@ tasks:
         vars: { CLI_ARGS: update }
 
 
+  ##### ASSETS CONTAINER #####
+  # Runs vite build --watch in the dev stack, writing static/build/
+
+  npm:
+    desc: 'Run npm in the assets container, e.g. task npm -- install --save-dev typescript'
+    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    preconditions:
+      - sh: test -n '{{.CLI_ARGS}}'
+        msg: 'Needs an npm command after --'
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} assets sh -c "umask 0002 && npm {{.CLI_ARGS}}"'
+
+  assets:logs:
+    desc: Follow the frontend build's output
+    cmds:
+      - '{{.COMPOSE}} logs --follow assets'
+
+
   ##### NGINX CONTAINER #####
 
   nginx:exec:
@@ -257,7 +275,7 @@ tasks:
     desc: Build the php prod image
     vars: { NO_CACHE_STRING: *no_cache }
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} -t {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend -t {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:nginx-dev:
     desc: Build the nginx dev image

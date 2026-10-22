@@ -43,6 +43,19 @@ services:
       - ${HTTP_PORT:-8080}:80  # COUPLED:dev-origin. default = app/.env.example HTTP_PORT
       # - 433:433
 
+  # Rebuilds static/build/ (CSS, JS and the manifest PHP reads) whenever frontend/ changes
+  assets:
+    # COUPLED:node-version. = docker:nginx assets FROM tag, docker:php assets FROM tag
+    image: docker.io/library/node:24.22.1-alpine
+    user: 65532:65532
+    working_dir: /frontend/
+    environment:
+      npm_config_cache: /tmp/npm-cache
+    volumes:
+      - ./frontend/:/frontend/:rw
+      - ./static/:/static/:rw
+    command: ["sh", "-c", "npm install --no-audit --no-fund && exec npm run watch"]
+
   php:
     # image: ianflanagan1/dog-cafe-php-prod
     build:
@@ -62,6 +75,7 @@ services:
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro
       - ./deploy/php/php-fpm.conf:/usr/local/etc/php-fpm.conf:ro
       - shared-frontend:/app/storage/uploads/:rw
+      - ./static/:/static/:ro  # static/build/.vite/manifest.json (ASSET_MANIFEST_PATH)
     networks:
       public:
         aliases:

@@ -1,15 +1,21 @@
+import { get } from './ajax.js';
+import { parameters, query, setQuery } from './filters.js';
+
 const triggerPercentage = 0.25;
 
+let pageUrlBase, dataUrlBase;
 let nextPage, prevPage, nextCache, prevCache;
 let doc, body, pageContent, pageHolder, header;
 let currPage, totalPages;
 let lastScroll = 0;
 let timestamp;
 let isLoading = false;
-let parameters = {};
-let query = '';
 
-document.addEventListener("DOMContentLoaded", function(event) {
+// urlBases.page: the address bar's URL for the list, urlBases.data: the API URL its pages load from
+export function initPaginate(urlBases)
+{
+    pageUrlBase = urlBases.page;
+    dataUrlBase = urlBases.data;
     doc = document.documentElement;
 
     totalPages = parseInt(document.getElementById('totalPagesSetter').value);
@@ -73,7 +79,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
     }
 
     primeCache();
-});
+}
 
 function loadNext()
 {
@@ -123,7 +129,7 @@ function loadPrev()
         {
             pageHolder.innerHTML = data.items + pageHolder.innerHTML;
 
-            item_height = document.getElementsByClassName('page')[0].offsetHeight;
+            let item_height = document.getElementsByClassName('page')[0].offsetHeight;
             doc.scrollTo(0, doc.scrollTop + item_height); // Adjust scroll
             prevCache = false;
 
@@ -236,7 +242,7 @@ function createItemHtml(item)
     `;
 }
 
-function panelCheckbox(name, value) {
+export function panelCheckbox(name, value) {
     parameters[name] = value;
     currPage = 1;
     prevPage = 0;
@@ -258,44 +264,37 @@ function panelCheckbox(name, value) {
     });
 }
 
-function processUserLocation(lat, lng) {
-    addMarker([3, lat, lng]);
-    map.setCenter({
-        lat: lat,
-        lng: lng,
-    });
-    map.setZoom(12);
-    loadPoints();
+function getUrl(page)
+{
+    let str = query;
+
+    if (page > 1) {
+        str += query == '' ? '?' : '&';
+        str += 'page=' + page;
+    }
+
+    return pageUrlBase + str;
 }
 
-function setQuery()
+function getDataUrl(page)
 {
-    let segments = [];
-    let types = [];
-    
-    if (parameters.typesCafes) {
-        types.push('cafe');
-    }
-    
-    if (parameters.typesRestaurants) {
-        types.push('restaurant');
-    }
-    
-    if (parameters.typesBars) {
-        types.push('bar');
+    if (
+        page < 1
+        || (totalPages !== null && page > totalPages)
+    ) {
+        return false;
     }
 
-    if (types.length > 0 && types.length < 3) {
-        segments.push('types=' + types.join());
-    }
+    let str = query;
 
-    if (parameters.openNow) {
-        segments.push('open_now');
-    }
+    if (page > 1) {
+        str += str == '' ? '?' : '&';
+        str += 'page=' + page + '&timestamp=' + timestamp;
 
-    if (segments.length) {
-        query = '?' + segments.join('&');
     } else {
-        query = '';
+        str += str == '' ? '?' : '&';
+        str += 'timestamp=' + timestamp;
     }
+
+    return dataUrlBase + str;
 }

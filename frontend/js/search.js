@@ -1,8 +1,15 @@
+import { get } from './ajax.js';
+import { query } from './filters.js';
+
+let searchBaseUrl;
 let searchButtonMobile, searchButtonDesktop, closeSearchButton, search, searchCover, searchInput, searchResults;
 let searchCache = {};
 let searchText;
 
-document.addEventListener('DOMContentLoaded', function() {
+// searchBaseUrl: where a result links to, followed by the town's URL and the filters
+export function initSearch(baseUrl)
+{
+    searchBaseUrl = baseUrl;
     searchButtonMobile = document.getElementById('searchButtonMobile');
     searchButtonDesktop = document.getElementById('searchButtonDesktop');
     closeSearchButton = document.getElementById('closeSearchButton');
@@ -19,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
     searchInput.addEventListener('keyup', function (event) {
         searchTown(searchInput.value);
     });
-}, false);
+}
 
 function openSearch()
 {
@@ -81,7 +88,7 @@ function displaySearch(results) {
     let html = '';
 
     for (let i = 0; i < results.length; i++) {
-        html += `<a href="${SEARCH_BASE_URL}/${results[i][0]}${query}">
+        html += `<a href="${searchBaseUrl}/${results[i][0]}${query}">
             <div>
                 <div>${results[i][1]}</div>
                 <div>${results[i][2]}</div>
