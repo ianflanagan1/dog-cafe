@@ -109,17 +109,14 @@ deploy/         Dockerfiles and runtime config, one folder per tool
 
 ## Production
 
-`compose.production.yaml` expects these git-ignored files:
+Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`). The images hold the code. What production has to provide around them:
 
-```
-app/.env.production         Set APP_URL=https://dogcafeuk.com
-production/
-  postgres/initial.sql      Production schema and data
-  cache/                    Pre-built map cache, mounted at app/shared-backend/cache
-  venue-images/small/       Venue images served by nginx
-  venue-images/mid/
-```
-
-```
-task prod:up
-```
+| | |
+|---|---|
+| Environment | The variables in `app/.env.example`, with `APP_URL=https://dogcafeuk.com` |
+| Database | Postgres with the production schema and data |
+| Map cache | The pre-built map cache, read-only at `/app/shared-backend/cache` in php |
+| Venue images | `small/` and `mid/` at `/static/images/small` and `/static/images/mid` in nginx |
+| User uploads | One store that php writes at `/app/storage/uploads` and nginx serves at `/static/sh` |
+| Redis | For sessions and the cache |
+| TLS | HTTPS for `dogcafeuk.com`, redirecting `www.`, in front of nginx on port 80 |

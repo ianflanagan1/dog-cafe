@@ -7,7 +7,7 @@
 ## Couplings
 
 - COUPLED:oauth-redirect-paths. redirect path = app:LoginController::REDIRECT_ROUTE_DISCORD
-- COUPLED:public-domain. production redirect origin = caddy:site address
+- COUPLED:public-domain. production redirect origin = dns:records (dns.md)
 - COUPLED:dev-origin. dev redirect origins = each checkout's `APP_URL` in app/.env (app/.env.example, .workspace.toml [worktree-env])
 
 ## Set up

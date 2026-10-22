@@ -1,10 +1,12 @@
 # Domain and DNS
 
-How to point the production domain at the server. Caddy then obtains its TLS certificates automatically.
+How to point the production domain at the server.
+
+TODO: steps 2 to 5 describe the old Docker Compose deploy, where Caddy served TLS and redirected `www`. Replace them once the AWS setup (load balancer, certificates, `www` redirect) is decided.
 
 ## Couplings
 
-- COUPLED:public-domain. DNS records = caddy:site addresses, app:config/session.php cookie_domain
+- COUPLED:public-domain. DNS records = app:config/app.php url default, app:config/session.php cookie_domain, aws:TLS certificate and `www` redirect (TODO)
 
 ## Set up
 

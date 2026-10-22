@@ -96,16 +96,6 @@ tasks:
     cmds:
       - '{{.COMPOSE}} down --volumes --remove-orphans'
 
-  prod:up:
-    desc: Build and start the production stack
-    cmds:
-      - docker compose -f ./compose.production.yaml --env-file ./{{.PHP_DIRECTORY}}/.env.production up --build
-
-  prod:down:
-    desc: Stop the production stack
-    cmds:
-      - docker compose -f ./compose.production.yaml down
-
 
   ##### WORKTREES #####
   # Each git worktree in its own slot, with its own HTTPS hostname and stack. Needs worktree-env

@@ -16,7 +16,7 @@ return [
     'use_cookies'       => true,
     'use_only_cookies'  => true,
     'use_trans_sid'     => false,       // Appending session IDs to URLs can cause session fixation, leaking session IDs via referrer headers, logs etc.
-    // COUPLED:public-domain. default = caddy:site address; != .env.example SESSION_DOMAIN (dev serves localhost; deliberate)
+    // COUPLED:public-domain. default = dns:records (docs/external/dns.md); != .env.example SESSION_DOMAIN (dev serves localhost; deliberate)
     'cookie_domain'     => $domain !== false
         ? trim($domain)
         : 'dogcafeuk.com',

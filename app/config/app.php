@@ -14,7 +14,7 @@ $env = static function (string $name, string $default): string {
 return [
     'app' => [
         'app_env'   => trim($env('APP_ENV', 'production')),
-        // COUPLED:public-domain. default = caddy:site address
+        // COUPLED:public-domain. default = dns:records (docs/external/dns.md)
         'url'       => rtrim(trim($env('APP_URL', 'https://dogcafeuk.com')), '/'),
     ],
     'dbCore' => [

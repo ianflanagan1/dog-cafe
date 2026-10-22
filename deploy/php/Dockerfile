@@ -74,7 +74,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 
 # Fail the build if a production package calls a function production disables, beyond the reviewed calls.
 # php.ini comes from the `deploy` named context, because this build's context is ./app
-# (compose.production.yaml additional_contexts, Taskfile.yaml build:php-prod --build-context)
+# (Taskfile.yaml build:php-prod --build-context)
 COPY --from=deploy php/php.ini /tmp/php.production.ini
 RUN php scripts/check-vendor-disabled-functions.php /tmp/php.production.ini \
     && rm -r scripts /tmp/php.production.ini
