@@ -6,7 +6,7 @@ TODO: steps 2 to 5 describe the old Docker Compose deploy, where Caddy served TL
 
 ## Couplings
 
-- COUPLED:public-domain. DNS records = app:config/app.php url default, app:config/session.php cookie_domain, aws:TLS certificate and `www` redirect (TODO)
+- COUPLED:public-domain. DNS records = prod-env:APP_URL, aws:TLS certificate and `www` redirect (TODO)
 
 ## Set up
 

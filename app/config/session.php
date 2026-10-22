@@ -7,7 +7,7 @@ declare(strict_types=1);
  * php.ini sets none of them, so a key left out here gets PHP's built-in default
  */
 
-$domain = getenv('SESSION_DOMAIN');    // Unset -> production default; set but empty -> host-only cookie
+$domain = getenv('SESSION_DOMAIN');    // Unset or empty -> host-only cookie
 $secureCookie = getenv('SESSION_SECURE_COOKIE');  // Unset or empty -> secure
 
 return [
@@ -16,10 +16,9 @@ return [
     'use_cookies'       => true,
     'use_only_cookies'  => true,
     'use_trans_sid'     => false,       // Appending session IDs to URLs can cause session fixation, leaking session IDs via referrer headers, logs etc.
-    // COUPLED:public-domain. default = dns:records (docs/external/dns.md); != .env.example SESSION_DOMAIN (dev serves localhost; deliberate)
-    'cookie_domain'     => $domain !== false
-        ? trim($domain)
-        : 'dogcafeuk.com',
+    'cookie_domain'     => $domain === false
+        ? ''
+        : trim($domain),
     'cookie_secure'     => $secureCookie === false || $secureCookie === ''
         ? true
         : filter_var($secureCookie, FILTER_VALIDATE_BOOL),

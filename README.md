@@ -129,10 +129,10 @@ Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`)
 
 | | |
 |---|---|
-| Environment | The variables in `app/.env.example`, with `APP_URL=https://dogcafeuk.com` |
+| Environment | The variables in `app/.env.example`, with `APP_URL` set to the public URL |
 | Database | Postgres with the production schema and data |
 | Map cache | The pre-built map cache, read-only at `/app/shared-backend/cache` in php |
 | Venue images | `small/` and `mid/` at `/static/images/small` and `/static/images/mid` in nginx |
 | User uploads | One store that php writes at `/app/storage/uploads` and nginx serves at `/static/sh` |
 | Redis | For sessions and the cache |
-| TLS | HTTPS for `dogcafeuk.com`, redirecting `www.`, in front of nginx on port 80 |
+| TLS | HTTPS for the public domain, redirecting `www.`, in front of nginx on port 80 |

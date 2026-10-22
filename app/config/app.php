@@ -11,11 +11,19 @@ $env = static function (string $name, string $default): string {
         : $value;
 };
 
+/** Unset, empty and whitespace-only all fail */
+$requiredEnv = static function (string $name): string {
+    $value = trim((string) getenv($name));
+
+    return $value === ''
+        ? throw new RuntimeException("Environment variable $name is required")
+        : $value;
+};
+
 return [
     'app' => [
         'app_env'   => trim($env('APP_ENV', 'production')),
-        // COUPLED:public-domain. default = dns:records (docs/external/dns.md)
-        'url'       => rtrim(trim($env('APP_URL', 'https://dogcafeuk.com')), '/'),
+        'url'       => rtrim($requiredEnv('APP_URL'), '/'),
     ],
     'dbCore' => [
         'driver'    => trim($env('DB_CORE_DRIVER', 'pgsql')),

@@ -50,9 +50,14 @@ final class SessionConfigTest extends TestCase
         $this->assertSame('Lax', $config['cookie_samesite'] ?? null);
     }
 
-    public function test_the_cookie_is_shared_across_the_public_domain_by_default(): void
+    public function test_the_cookie_is_restricted_to_the_requested_host_by_default(): void
     {
-        $this->assertSame('dogcafeuk.com', self::configWithEnv('SESSION_DOMAIN')['cookie_domain']);
+        $this->assertSame('', self::configWithEnv('SESSION_DOMAIN')['cookie_domain']);
+    }
+
+    public function test_a_domain_shares_the_cookie_across_its_subdomains(): void
+    {
+        $this->assertSame('example.test', self::configWithEnv('SESSION_DOMAIN=example.test')['cookie_domain']);
     }
 
     public function test_an_empty_domain_restricts_the_cookie_to_the_requested_host(): void
