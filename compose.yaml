@@ -108,7 +108,7 @@ services:
     image: docker.io/library/postgres:17.5-alpine
     env_file: ./app/.env
     healthcheck:
-      test: ["CMD-SHELL", "sh", "-c", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "sh", "-c", "pg_isready --username ${POSTGRES_USER} --dbname ${POSTGRES_DB}"]
       start_period: 1s
       interval: 1s
       timeout: 1s

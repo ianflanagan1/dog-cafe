@@ -1,19 +1,19 @@
 # COUPLED:php-version. = docker:minimal-base FROM tag; must satisfy composer.json:require.php (^8.5)
 FROM php:8.5-fpm-bookworm AS builder
 
-RUN mkdir -p \
+RUN mkdir --parents \
         /app \
         /var/run/php \
-    && rm -rf /var/www \
-    && groupmod -g 65532 www-data \
-    && usermod -u 65532 -g 65532 www-data \
+    && rm --recursive --force /var/www \
+    && groupmod --gid 65532 www-data \
+    && usermod --uid 65532 --gid 65532 www-data \
     && chown www-data:www-data /var/run/php \
     && chmod 0700 /var/run/php
 
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+    && apt-get install --yes --no-install-recommends \
         libonig-dev \
         libpq-dev \
         libssl-dev \
@@ -29,14 +29,14 @@ RUN apt-get update \
     && docker-php-ext-enable redis
 
 # Analysis tools
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get install --yes --no-install-recommends \
         procps \
         smem \
         time
 
-RUN apt-get autoremove -y \
+RUN apt-get autoremove --yes \
     && apt-get clean \
-    && rm -rf \
+    && rm --recursive --force \
         /var/lib/apt/lists/* \
         /var/tmp/* \
         /tmp/*
@@ -51,7 +51,7 @@ RUN pecl install xdebug \
 
 # Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir. = xdebug.ini xdebug.output_dir
 RUN mkdir /tmp/profiles \
-    && chown -R www-data:www-data /tmp/profiles
+    && chown --recursive www-data:www-data /tmp/profiles
 
 # COPY ./deploy/php/xdebug.ini ${PHP_INI_DIR}/conf.d/xdebug.ini   // alternative to bind mount
 
@@ -77,7 +77,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 # (Taskfile.yaml build:php-prod --build-context)
 COPY --from=deploy php/php.ini /tmp/php.production.ini
 RUN php scripts/check-vendor-disabled-functions.php /tmp/php.production.ini \
-    && rm -r scripts /tmp/php.production.ini
+    && rm --recursive scripts /tmp/php.production.ini
 
 # Delete useless directories/files from vendor/ directory
 RUN find vendor/ \
@@ -112,19 +112,19 @@ ENV HOME=/app \
     LC_ALL=C.UTF-8 \
     LANG=C.UTF-8
 
-RUN mkdir -p \
+RUN mkdir --parents \
         /app \
         /var/run/php \
-    && rm -rf /var/www \
-    && groupmod -g 65532 www-data \
-    && usermod -u 65532 -g 65532 www-data \
+    && rm --recursive --force /var/www \
+    && groupmod --gid 65532 www-data \
+    && usermod --uid 65532 --gid 65532 www-data \
     && chown www-data:www-data /var/run/php \
     && chmod 0700 /var/run/php
 
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+    && apt-get install --yes --no-install-recommends \
         libfcgi-bin \
         libpq5 \
         libzip4
@@ -134,21 +134,21 @@ RUN apt-get update \
 # libzip4       for zip extension
 
 # TODO: remove later. ps, top, free, smem, time
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get install --yes --no-install-recommends \
         procps \
         smem \
         time
 
-RUN apt-get autoremove -y \
+RUN apt-get autoremove --yes \
     && apt-get clean \
-    && rm -rf \
+    && rm --recursive --force \
         /var/lib/apt/lists/* \
         /var/tmp/* \
         /tmp/*
 
 # PHP-FPM healthcheck, e.g. for Liveness check
-RUN curl -sSL https://raw.githubusercontent.com/renatomefi/php-fpm-healthcheck/master/php-fpm-healthcheck \
-        -o /usr/local/bin/php-fpm-healthcheck \
+RUN curl --silent --show-error --location https://raw.githubusercontent.com/renatomefi/php-fpm-healthcheck/master/php-fpm-healthcheck \
+        --output /usr/local/bin/php-fpm-healthcheck \
     && chmod +x /usr/local/bin/php-fpm-healthcheck
 
 # Copy extensions from `Builder` target
@@ -164,7 +164,7 @@ RUN pecl install xdebug \
 
 # Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir. = xdebug.ini xdebug.output_dir
 RUN mkdir /tmp/profiles \
-    && chown -R www-data:www-data /tmp/profiles
+    && chown --recursive www-data:www-data /tmp/profiles
 
 # COPY ./deploy/php/xdebug.ini ${PHP_INI_DIR}/conf.d/xdebug.ini   // alternative to bind mount
 
@@ -195,8 +195,8 @@ COPY --from=builder-prod /app /app
 # COUPLED:vite-build. = app:pathConstants.php ASSET_MANIFEST_PATH
 COPY --from=assets /static/build/.vite/manifest.json /static/build/.vite/manifest.json
 
-RUN chown -R www-data:www-data /app \
-    && chmod -R 0400 /app \
+RUN chown --recursive www-data:www-data /app \
+    && chmod --recursive 0400 /app \
     && find /app -type d -exec chmod 0500 {} +
 
 USER www-data

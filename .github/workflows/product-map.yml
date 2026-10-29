@@ -43,7 +43,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if ! product-map build .; then
-            claude -p "/product-map:product-map" --plugin-dir "$RUNNER_TEMP/product-map" \
+            claude --print "/product-map:product-map" --plugin-dir "$RUNNER_TEMP/product-map" \
               --permission-mode default < /dev/null
             product-map build --check .
           fi

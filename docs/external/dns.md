@@ -21,7 +21,7 @@ At the DNS provider for the domain, the one the registrar's nameservers point to
 
 ## When changing the domain
 
-`grep -rn 'COUPLED:public-domain\.'` finds every site in the repo. Outside it, also update:
+`grep --recursive --line-number 'COUPLED:public-domain\.'` finds every site in the repo. Outside it, also update:
 - the Google OAuth redirect URIs ([google-oauth.md](google-oauth.md))
 - the Discord redirects ([discord-oauth.md](discord-oauth.md))
 - the Maps key referrers ([google-maps.md](google-maps.md))

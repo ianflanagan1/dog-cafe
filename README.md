@@ -23,7 +23,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 Ensure your user is added to the `docker` group:
 
 ```
-sudo usermod -aG docker $USER
+sudo usermod --append --groups docker $USER
 ```
 
 Install:

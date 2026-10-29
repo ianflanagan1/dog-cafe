@@ -26,8 +26,8 @@ vars:
 
   # Extra php.ini layers (deploy/php/), mounted outside conf.d so only these commands load them.
   # The leading colon keeps the default conf.d (php.dev.ini) and adds the named directory after it.
-  PHPUNIT_INI: -e PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-phpunit
-  TOOLING_INI: -e PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-tooling
+  PHPUNIT_INI: --env PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-phpunit
+  TOOLING_INI: --env PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-tooling
 
   PHP_FPM_NGINX_USER: '65532'
   GID:
@@ -135,14 +135,14 @@ tasks:
     desc: Run PHPStan
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} -e XDEBUG_MODE=off php php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}'
 
   pint:
     desc: Run Pint on src and tests
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} -e XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint.json'
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} -e XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint-test.json tests/'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint.json'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint-test.json tests/'
 
 
   ##### PHP CONTAINER #####
@@ -176,7 +176,7 @@ tasks:
       - sh: test -n '{{.CLI_ARGS}}'
         msg: 'Needs a Composer command after --'
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} -e XDEBUG_MODE=off -e COMPOSER_CACHE_DIR=/tmp/composer-cache php sh -c "umask 0002 && /usr/bin/composer {{.CLI_ARGS}} --no-interaction --no-progress"'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off --env COMPOSER_CACHE_DIR=/tmp/composer-cache php sh -c "umask 0002 && /usr/bin/composer {{.CLI_ARGS}} --no-interaction --no-progress"'
 
   composer:install:
     desc: composer install
@@ -269,22 +269,22 @@ tasks:
     desc: Build the php dev image
     vars: { NO_CACHE_STRING: *no_cache }
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.PHP_DOCKERFILE}} --target dev -t {{.PHP_DEV_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target dev --tag {{.PHP_DEV_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:php-prod:
     desc: Build the php prod image
     vars: { NO_CACHE_STRING: *no_cache }
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend -t {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:nginx-dev:
     desc: Build the nginx dev image
     vars: { NO_CACHE_STRING: *no_cache }
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.NGINX_DOCKERFILE}} --target dev -t {{.NGINX_DEV_IMAGE}} .
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.NGINX_DOCKERFILE}} --target dev --tag {{.NGINX_DEV_IMAGE}} .
 
   build:nginx-prod:
     desc: Build the nginx prod image
     vars: { NO_CACHE_STRING: *no_cache }
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} -f {{.NGINX_DOCKERFILE}} --target prod -t {{.NGINX_PROD_IMAGE}} .
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.NGINX_DOCKERFILE}} --target prod --tag {{.NGINX_PROD_IMAGE}} .
