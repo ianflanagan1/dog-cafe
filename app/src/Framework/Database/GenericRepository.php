@@ -220,12 +220,13 @@ final readonly class GenericRepository
 
     /**
      * @param SqlWhere $sqlWhere
+     * @param string $table
      * @param PosInt $pageSize
      * @return NonNegInt
      */
-    public function getTotalPages(SqlWhere $sqlWhere, int $pageSize): int
+    public function getTotalPages(SqlWhere $sqlWhere, string $table, int $pageSize): int
     {
-        $total = $this->getTotal($sqlWhere, 'venue');
+        $total = $this->getTotal($sqlWhere, $table);
 
         /** @phpstan-var NonNegInt */
         $totalPages = (int) ceil($total / $pageSize);

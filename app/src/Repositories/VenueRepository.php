@@ -229,7 +229,7 @@ final readonly class VenueRepository
      */
     public function getTotalPages(int $pageSize, SqlWhere $where): int
     {
-        return $this->genericRepository->getTotalPages($where, $pageSize);
+        return $this->genericRepository->getTotalPages($where, Venue::TABLE, $pageSize);
     }
 
     /**
@@ -248,7 +248,7 @@ final readonly class VenueRepository
         }
 
         $where = self::getWhereForFavs($favourites, null, $types, $openNow, false);
-        $totalPages = $this->genericRepository->getTotalPages($where, $pageSize);
+        $totalPages = $this->genericRepository->getTotalPages($where, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
             $page,
