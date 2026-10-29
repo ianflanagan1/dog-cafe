@@ -144,6 +144,33 @@ tasks:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint.json'
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint-test.json tests/'
 
+  pint:staged:
+    desc: Check the staged PHP files with Pint, as the pre-commit hook does
+    vars:
+      USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
+      STAGED:
+        sh: git diff --cached --name-only --diff-filter=ACMR -- '{{.PHP_DIRECTORY}}/*.php'
+      # Paths inside the php container, whose working directory is app/
+      SRC_FILES: '{{range splitLines .STAGED}}{{if and . (not (hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .))}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
+      TEST_FILES: '{{range splitLines .STAGED}}{{if hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
+      PINT: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test'
+    status:
+      - '{{if or .SRC_FILES .TEST_FILES}}false{{else}}true{{end}}'
+    cmds:
+      - |
+        if ! {{.COMPOSE}} ps --status running --services | grep --quiet --line-regexp php; then
+          echo "pre-commit: the php container isn't running, so Pint can't check staged files." >&2
+          echo "Start it with 'task up:detach', or skip the check with 'git commit --no-verify'." >&2
+          exit 1
+        fi
+        status=0
+        {{if .SRC_FILES}}{{.PINT}} --config=pint.json {{.SRC_FILES}} || status=1{{end}}
+        {{if .TEST_FILES}}{{.PINT}} --config=pint-test.json {{.TEST_FILES}} || status=1{{end}}
+        if [ $status -ne 0 ]; then
+          echo "pre-commit: Pint found style issues. Run 'task pint', review, stage the fixes and commit again." >&2
+        fi
+        exit $status
+
 
   ##### PHP CONTAINER #####
 
