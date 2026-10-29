@@ -15,6 +15,7 @@ final readonly class TownResolver
         private TownGeoService $townGeoService,
         private TownRepository $townRepository,
         private TownSessionStore $townSessionStore,
+        private IpLocatorService $ipLocatorService,
     ) {
     }
 
@@ -63,7 +64,7 @@ final readonly class TownResolver
 
         // Otherwise, for UK users, try to get IP address and return closest town
         $location = $ip !== null
-            ? IpLocatorService::find($ip)
+            ? $this->ipLocatorService->find($ip)
             : null;
 
         if ($location !== null && IpLocatorService::isInServedArea($location['countryCode'])) {

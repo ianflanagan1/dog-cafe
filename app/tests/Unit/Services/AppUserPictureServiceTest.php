@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Framework\HttpClient\HttpClientInterface;
+use App\Framework\Support\File;
+use App\Framework\Support\Image;
 use App\Framework\Support\StringGenerator;
 use App\Repositories\AppUserRepository;
 use App\Services\AppUserPictureChange;
@@ -27,7 +30,13 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
         $this->media = new Filesystem(new LocalFilesystemAdapter($this->mediaRoot));
-        $this->service = new AppUserPictureService(self::createStub(AppUserRepository::class), $this->media);
+        $file = new File(self::createStub(HttpClientInterface::class));
+        $this->service = new AppUserPictureService(
+            self::createStub(AppUserRepository::class),
+            $this->media,
+            new Image($file),
+            $file,
+        );
     }
 
     #[Override]

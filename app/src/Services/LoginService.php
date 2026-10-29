@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\Session;
-use App\Framework\Support\Curl;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Repositories\AppUserRepository;
@@ -41,6 +41,7 @@ final readonly class LoginService
      * @param FavouriteSessionStore $favouriteSessionStore
      * @param AppUserPictureService $appUserPictureService
      * @param Auth $auth
+     * @param HttpClientInterface $httpClient
      * @param non-empty-string $appUrl Base URL without trailing slash, e.g. `https://example.com`
      */
     public function __construct(
@@ -50,6 +51,7 @@ final readonly class LoginService
         private FavouriteSessionStore $favouriteSessionStore,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,
+        private HttpClientInterface $httpClient,
         private string $appUrl,
     ) {
     }
@@ -184,7 +186,7 @@ final readonly class LoginService
 
         $redirectUrl = $this->appUrl . $route;
 
-        $result = Curl::arrayResponse(
+        $result = $this->httpClient->postFormForJson(
             self::DISCORD_TOKEN_URL,
             [
                 'Content-Type: application/x-www-form-urlencoded',
@@ -224,7 +226,7 @@ final readonly class LoginService
             return false;
         }
 
-        $user = Curl::arrayResponse(
+        $user = $this->httpClient->getJson(
             self::DISCORD_USERS_URL,
             [
                 'Authorization: Bearer ' . $result['access_token'],

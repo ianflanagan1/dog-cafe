@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Framework\Support;
 
+use App\Framework\HttpClient\HttpClientInterface;
 use NoDiscard;
 use Uri\Rfc3986\Uri;
 
@@ -11,8 +12,12 @@ use Uri\Rfc3986\Uri;
  * @phpstan-import-type NonNegInt from StandardTypes
  * @phpstan-import-type Permissions from StandardTypes
  */
-final class File
+final readonly class File
 {
+    public function __construct(private HttpClientInterface $httpClient)
+    {
+    }
+
     /**
      * @param non-empty-string $url
      * @param non-empty-string $file
@@ -22,7 +27,7 @@ final class File
      * @return bool
      */
     #[NoDiscard]
-    public static function download(string $url, string $file, bool $overwrite, int $filePermissions = 0600, int $mkdirPermissions = 0700): bool
+    public function download(string $url, string $file, bool $overwrite, int $filePermissions, int $mkdirPermissions): bool
     {
         $uri = Uri::parse($url);
 
@@ -34,11 +39,11 @@ final class File
 
         $tempFile = $file . '.part';
 
-        if (!self::ensureTargetWritable($file, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($file, $overwrite, $mkdirPermissions)) {
             return false;
         }
 
-        if (!self::ensureTargetWritable($tempFile, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($tempFile, $overwrite, $mkdirPermissions)) {
             return false;
         }
 
@@ -52,27 +57,27 @@ final class File
             return false;
         }
 
-        $res = Curl::fileResponse($url, [], [], $fileHandle);
+        $res = $this->httpClient->download($url, $fileHandle);
         fclose($fileHandle);
 
         if ($res === false) {
-            self::delete($tempFile);
+            $this->delete($tempFile);
             return false;
         }
 
         if (filesize($tempFile) === 0) {
             Log::error("Downloaded file was empty at {$tempFile}");
-            self::delete($tempFile);
+            $this->delete($tempFile);
             return false;
         }
 
-        if (!self::rename($tempFile, $file)) {
+        if (!$this->rename($tempFile, $file, false, $mkdirPermissions)) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
-            self::delete($tempFile);
+            $this->delete($tempFile);
             return false;
         }
 
-        if (!self::setPermissions($file, $filePermissions)) {
+        if (!$this->setPermissions($file, $filePermissions)) {
             return false;
         }
 
@@ -83,9 +88,9 @@ final class File
      * @param non-empty-string $file
      * @return bool
      */
-    public static function delete(string $file): bool
+    public function delete(string $file): bool
     {
-        if (!self::ensureWritable($file)) {
+        if (!$this->ensureWritable($file)) {
             return false;
         }
 
@@ -119,13 +124,13 @@ final class File
      * @return bool
      */
     #[NoDiscard]
-    public static function rename(string $source, string $target, bool $overwrite = false, int $mkdirPermissions = 0700): bool
+    public function rename(string $source, string $target, bool $overwrite, int $mkdirPermissions): bool
     {
-        if (!self::ensureReadable($source)) {
+        if (!$this->ensureReadable($source)) {
             return false;
         }
 
-        if (!self::ensureTargetWritable($target, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($target, $overwrite, $mkdirPermissions)) {
             return false;
         }
 
@@ -160,7 +165,7 @@ final class File
             $newOctal = FilePermissions::toOctal($newPermissions);
 
             Log::warning("Permissions were not preserved. From {$oldOctal} to {$newOctal}");
-            self::setPermissions($target, $oldPermissions);
+            $this->setPermissions($target, $oldPermissions);
         }
 
         return true;
@@ -171,7 +176,7 @@ final class File
      * @param NonNegInt $permissions
      * @return bool
      */
-    public static function setPermissions(string $location, int $permissions): bool
+    public function setPermissions(string $location, int $permissions): bool
     {
         error_clear_last();
 
@@ -201,7 +206,7 @@ final class File
      * @param non-empty-string $file
      * @return bool
      */
-    private static function ensureReadable(string $file): bool
+    private function ensureReadable(string $file): bool
     {
         if (!file_exists($file)) {
             Log::error("File doesn't exist: {$file}");
@@ -220,7 +225,7 @@ final class File
      * @param non-empty-string $file
      * @return bool
      */
-    private static function ensureWritable(string $file): bool
+    private function ensureWritable(string $file): bool
     {
         if (!file_exists($file)) {
             Log::error("File doesn't exist: {$file}");
@@ -241,7 +246,7 @@ final class File
      * @param Permissions $mkdirPermissions
      * @return bool
      */
-    private static function ensureTargetWritable(string $file, bool $overwrite, int $mkdirPermissions): bool
+    private function ensureTargetWritable(string $file, bool $overwrite, int $mkdirPermissions): bool
     {
         $path = dirname($file);
 
@@ -269,7 +274,7 @@ final class File
 
             Log::warning("Overwriting file: {$file}");
 
-            if (!self::delete($file)) {
+            if (!$this->delete($file)) {
                 return false;
             }
         }

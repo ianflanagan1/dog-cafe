@@ -2,92 +2,73 @@
 
 declare(strict_types=1);
 
-namespace App\Framework\Support;
+namespace App\Framework\HttpClient;
 
+use App\Framework\Support\Log;
 use CurlSharePersistentHandle;
 use NoDiscard;
+use Override;
 use SensitiveParameter;
 
 /**
- * @phpstan-type Headers list<non-empty-string>
- * @phpstan-type Post array<string, ?scalar>
+ * @phpstan-import-type Headers from HttpClientInterface
+ * @phpstan-import-type Form from HttpClientInterface
  */
-final class Curl
+final class CurlHttpClient implements HttpClientInterface
 {
+    #[Override]
+    #[NoDiscard]
+    public function getJson(string $url, #[SensitiveParameter] array $headers): array|false
+    {
+        return self::decodeJson($this->send($url, $headers, [], null));
+    }
+
+    #[Override]
+    #[NoDiscard]
+    public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false
+    {
+        return self::decodeJson($this->send($url, $headers, $form, null));
+    }
+
+    #[Override]
+    #[NoDiscard]
+    public function download(string $url, mixed $fileHandle): bool
+    {
+        return $this->send($url, [], [], $fileHandle) !== false;
+    }
+
     /**
-     * @param non-empty-string $url
-     * @param Headers $headers
-     * @param Post $payload
      * @return array<mixed>|false
      */
-    #[NoDiscard]
-    public static function arrayResponse(string $url, #[SensitiveParameter] array $headers = [], #[SensitiveParameter] array $payload = []): array|false
+    private static function decodeJson(string|bool $body): array|false
     {
-        $res = self::stringResponse($url, $headers, $payload);
-
-        if ($res === false) {
+        if ($body === false) {
             return false;
         }
 
-        $res = json_decode($res, true);
-
-        if (!is_array($res)) {
-            Log::error('Response is not array', $res);
+        if (!is_string($body) || $body === '') {
+            Log::error('Response invalid', $body);
             return false;
         }
 
-        return $res;
+        $decoded = json_decode($body, true);
+
+        if (!is_array($decoded)) {
+            Log::error('Response is not array', $decoded);
+            return false;
+        }
+
+        return $decoded;
     }
 
     /**
      * @param non-empty-string $url
      * @param Headers $headers
-     * @param Post $payload
-     * @return non-empty-string|false
-     */
-    #[NoDiscard]
-    public static function stringResponse(string $url, #[SensitiveParameter] array $headers = [], #[SensitiveParameter] array $payload = []): string|false
-    {
-        /** @var string|false */
-        $res = self::curl($url, $headers, $payload);
-
-        if ($res === false) {
-            return false;
-        }
-
-        if ($res === '') {
-            Log::error('Response invalid', $res);
-            return false;
-        }
-
-        return $res;
-    }
-
-    /**
-     * @param non-empty-string $url
-     * @param Headers $headers
-     * @param Post $post
+     * @param Form $form POSTed when not empty, otherwise the request is a GET
      * @param ?resource $fileHandle
-     * @return bool
+     * @return string|bool The response body, true if it was written to `$fileHandle`, or false on error
      */
-    #[NoDiscard]
-    public static function fileResponse(string $url, #[SensitiveParameter] array $headers = [], #[SensitiveParameter] array $post = [], mixed $fileHandle = null): bool
-    {
-        /** @var bool */
-        $res = Curl::curl($url, $headers, $post, $fileHandle);
-
-        return $res;
-    }
-
-    /**
-     * @param non-empty-string $url
-     * @param Headers $headers
-     * @param Post $post
-     * @param ?resource $fileHandle
-     * @return string|bool Returns string if content is returned, true if written to file (when $fileHandle is provided), or false on error.
-     */
-    #[NoDiscard]
-    public static function curl(string $url, #[SensitiveParameter] array $headers = [], #[SensitiveParameter] array $post = [], mixed $fileHandle = null): string|bool
+    private function send(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form, mixed $fileHandle): string|bool
     {
         $handle = curl_init();
 
@@ -116,9 +97,9 @@ final class Curl
             $options[CURLOPT_HTTPHEADER] = $headers;
         }
 
-        if ($post !== []) {
+        if ($form !== []) {
             $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = http_build_query($post);
+            $options[CURLOPT_POSTFIELDS] = http_build_query($form);
         }
 
         // Response is written to disk (return value is true (success) or false (failure))

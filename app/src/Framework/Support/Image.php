@@ -7,8 +7,12 @@ namespace App\Framework\Support;
 /**
  * @phpstan-import-type Permissions from StandardTypes
  */
-final class Image
+final readonly class Image
 {
+    public function __construct(private File $file)
+    {
+    }
+
     /**
      * Download an image from a URL to the temp directory to determine it's mime type, then move it to the passed
      * path/filename with the correct extension added.
@@ -21,11 +25,11 @@ final class Image
      * @param Permissions $mkdirPermissions
      * @return non-empty-string|false The filename with extension, or false on failure
      */
-    public static function download(string $url, string $path, string $filename, bool $overwrite, int $filePermissions = 0600, int $mkdirPermissions = 0700): string|false
+    public function download(string $url, string $path, string $filename, bool $overwrite, int $filePermissions, int $mkdirPermissions): string|false
     {
         $tempFile = sys_get_temp_dir() . '/' . $filename;
 
-        if (!File::download($url, $tempFile, true, $filePermissions, $mkdirPermissions)) {
+        if (!$this->file->download($url, $tempFile, true, $filePermissions, $mkdirPermissions)) {
             return false;
         }
 
@@ -33,7 +37,7 @@ final class Image
 
         if ($mime === false || $mime === '') {
             Log::error("`mime_content_type()` failed for: {$url}", $mime);
-            File::delete($tempFile);
+            $this->file->delete($tempFile);
             return false;
         }
 
@@ -41,13 +45,13 @@ final class Image
 
         if ($ext === null) {
             Log::error("Unknown MIME type: {$mime} for: {$url}");
-            File::delete($tempFile);
+            $this->file->delete($tempFile);
             return false;
         }
 
         $filename .= ".{$ext}";
 
-        if (!File::rename($tempFile, $path . '/' . $filename, $overwrite, $mkdirPermissions)) {
+        if (!$this->file->rename($tempFile, $path . '/' . $filename, $overwrite, $mkdirPermissions)) {
             return false;
         }
 

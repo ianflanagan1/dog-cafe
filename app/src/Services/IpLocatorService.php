@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Framework\Support\Curl;
+use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Support\Log;
 
 /**
@@ -14,17 +14,21 @@ use App\Framework\Support\Log;
  *      lng: float,
  * }
  */
-final class IpLocatorService
+final readonly class IpLocatorService
 {
     private const string FIELDS = 'countryCode,lat,lon'; // Note: lon, not lng
+
+    public function __construct(private HttpClientInterface $httpClient)
+    {
+    }
 
     /**
      * @param non-empty-string $ip
      * @return ?IpLocation
      */
-    public static function find(string $ip): ?array
+    public function find(string $ip): ?array
     {
-        $result = Curl::arrayResponse('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS);
+        $result = $this->httpClient->getJson('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS, []);
 
         if ($result === false) {
             return null;

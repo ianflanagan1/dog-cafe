@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\Session;
 use App\Repositories\AppUserRepository;
@@ -35,6 +36,7 @@ final class LoginServiceTest extends TestCase
             self::createStub(FavouriteSessionStore::class),
             self::createStub(AppUserPictureService::class),
             self::createStub(Auth::class),
+            self::createStub(HttpClientInterface::class),
             'https://example.com',
         );
     }

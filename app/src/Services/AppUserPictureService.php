@@ -25,6 +25,8 @@ readonly class AppUserPictureService
     public function __construct(
         protected AppUserRepository $appUserRepository,
         protected FilesystemOperator $media,
+        protected Image $image,
+        protected File $file,
     ) {
     }
 
@@ -62,11 +64,13 @@ readonly class AppUserPictureService
         $tempDir = sys_get_temp_dir();
         assert($tempDir !== '', 'The temp directory is always set');
 
-        $filename = Image::download(
+        $filename = $this->image->download(
             $url,
             $tempDir,
             self::createFilename($url, $uniqueSuffix),
-            true
+            true,
+            0600,
+            0700,
         );
 
         if ($filename === false) {
@@ -90,7 +94,7 @@ readonly class AppUserPictureService
 
         if ($stream === false) {
             Log::error("fopen failed: {$file}");
-            File::delete($file);
+            $this->file->delete($file);
             return false;
         }
 
@@ -101,7 +105,7 @@ readonly class AppUserPictureService
             return false;
         } finally {
             fclose($stream);
-            File::delete($file);
+            $this->file->delete($file);
         }
 
         return true;

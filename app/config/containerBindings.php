@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
 use App\Framework\Database\Database;
+use App\Framework\HttpClient\CurlHttpClient;
+use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
@@ -27,6 +29,7 @@ return [
     // assign concrete class to calls for interfaces
     CacheInterface::class => RedisCache::class,
     SessionInterface::class => Session::class,
+    HttpClientInterface::class => CurlHttpClient::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -162,6 +165,7 @@ return [
         FavouriteSessionStore $favouriteSessionStore,
         AppUserPictureService $appUserPictureService,
         Auth $auth,
+        HttpClientInterface $httpClient,
     ): LoginService {
         /**
          * @var array{
@@ -187,6 +191,7 @@ return [
             $favouriteSessionStore,
             $appUserPictureService,
             $auth,
+            $httpClient,
             $appConfig['url'],
         );
     },
