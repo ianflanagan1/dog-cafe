@@ -1,0 +1,13 @@
+#:schema https://raw.githubusercontent.com/ianflanagan1/jira-tools/main/schema/ianf-tracker.v1.json
+
+# Where Dog Cafe's issues go, for jira-tools, and in its product map, for report-problem. See
+# ianf-tracker.example.toml in ~/projects/cli/jira-tools.
+version = 1
+kind = "jira"
+site = "ianflanagan1.atlassian.net"
+space = "KAN"
+issue_type = "Task"
+labels = []
+
+[stages]
+being-worked-on = "In Progress"

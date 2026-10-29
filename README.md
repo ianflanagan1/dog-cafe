@@ -51,7 +51,7 @@ Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostnam
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
-- [worktree-env](https://github.com/ianflanagan1/worktree-env): sets each checkout's `app/.env` for its slot, and creates and removes worktrees. `.workspace.toml` holds this project's settings for it.
+- [worktree-env](https://github.com/ianflanagan1/worktree-env): sets each checkout's `app/.env` for its slot, and creates and removes worktrees. `.config/ianf-worktree-env.toml` holds this project's settings for it.
 
 Then, in the main checkout:
 

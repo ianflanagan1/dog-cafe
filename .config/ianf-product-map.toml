@@ -1,0 +1,9 @@
+#:schema https://raw.githubusercontent.com/ianflanagan1/product-map/main/schema/ianf-product-map.v1.json
+
+# What product-map reads to build Dog Cafe's product map. See ~/projects/cli/product-map.
+version = 1
+name = "Dog Cafe"
+adapter = "dog-cafe"
+source = "app"
+static = "static"
+out = "docs/product-map"

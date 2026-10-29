@@ -6,7 +6,7 @@
 
 - COUPLED:oauth-redirect-paths. redirect URI path = app:LoginController::REDIRECT_ROUTE_GOOGLE
 - COUPLED:public-domain. production redirect URI origin = dns:records (dns.md)
-- COUPLED:dev-origin. dev redirect URI origins = each checkout's `APP_URL` in app/.env (app/.env.example, .workspace.toml [worktree-env])
+- COUPLED:dev-origin. dev redirect URI origins = each checkout's `APP_URL` in app/.env (app/.env.example, .config/ianf-worktree-env.toml)
 
 ## Set up
 
@@ -17,7 +17,7 @@
    - Application type: **Web application**
    - Name: any, such as `Dog Cafe (production)` or `Dog Cafe (dev)`
    - Authorised JavaScript origins: leave empty
-   - Authorised redirect URIs → Add URI, once for each origin that serves the app: `<APP_URL>/redirect-google-login`, where `<APP_URL>` is that checkout's value in `app/.env`, with no trailing slash. Google accepts only `https` origins on a public domain, or `http://localhost`. Wildcards aren't accepted, so for worktree slots add one URI for each of `main` and `wt1` to `wt<slots>`, `slots` being in `.workspace.toml` [worktree-env].
+   - Authorised redirect URIs → Add URI, once for each origin that serves the app: `<APP_URL>/redirect-google-login`, where `<APP_URL>` is that checkout's value in `app/.env`, with no trailing slash. Google accepts only `https` origins on a public domain, or `http://localhost`. Wildcards aren't accepted, so for worktree slots add one URI for each of `main` and `wt1` to `wt<slots>`, `slots` being in `.config/ianf-worktree-env.toml`.
    - Create
 5. **Credentials.** The dialog that follows shows the client ID and secret. Copy the secret now, as the console won't show it again. Put them in that environment's `app/.env` as `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
 6. **Audience.** [Audience](https://console.cloud.google.com/auth/audience): while the publishing status is **Testing**, only the test users listed there can log in, so add yours. For production, Publish app.
