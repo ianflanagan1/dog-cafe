@@ -39,6 +39,15 @@ return [
         'password'  => trim($env('REDIS_PASSWORD', '')),
     ],
     'session' => require __DIR__ . '/session.php',
+    // Runtime files, such as profile pictures: on local disk (MEDIA_PATH) in dev, in an S3 bucket in production
+    'media' => [
+        'driver'     => $requiredEnv('MEDIA_DRIVER'),
+        'url'        => rtrim($requiredEnv('MEDIA_URL'), '/'),
+        's3Bucket'   => trim($env('MEDIA_S3_BUCKET', '')),
+        's3Region'   => trim($env('MEDIA_S3_REGION', '')),
+        // For an S3-compatible service other than AWS, e.g. Cloudflare R2. Empty means AWS
+        's3Endpoint' => trim($env('MEDIA_S3_ENDPOINT', '')),
+    ],
     'loginProviders' => [
         'googleClientId'        => trim($env('GOOGLE_OAUTH_CLIENT_ID', '')),
         'googleClientSecret'    => trim($env('GOOGLE_OAUTH_CLIENT_SECRET', '')),

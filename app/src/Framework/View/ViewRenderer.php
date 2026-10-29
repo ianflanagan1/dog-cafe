@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Framework\View;
 
 use App\Framework\Http\Response;
+use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
 use App\Framework\Support\StandardTypes;
 use RuntimeException;
@@ -12,7 +13,7 @@ use RuntimeException;
 /**
  * Renders a page's head and body templates inside the layout, into an HTML Response.
  *
- * Adds the layout parameters every page needs: `loggedIn` and `appUserPicture` from the current request's auth state, and
+ * Adds the layout parameters every page needs: `loggedIn` and `appUserPictureUrl` from the current request's auth state, and
  * `assetTags`, which load the page's stylesheet and script from the frontend build.
  *
  * @phpstan-import-type PosInt from StandardTypes
@@ -24,8 +25,13 @@ final readonly class ViewRenderer
     // COUPLED:vite-build. = frontend:vite.config.js base, nginx:location /build/
     private const string ASSET_BASE = '/build/';
 
-    public function __construct(private Auth $auth)
-    {
+    // COUPLED:user-picture-folder. = app:AppUserPictureService::FOLDER
+    private const string USER_PICTURE_FOLDER = 'user';
+
+    public function __construct(
+        private Auth $auth,
+        private MediaUrl $mediaUrl,
+    ) {
     }
 
     /**
@@ -83,13 +89,17 @@ final readonly class ViewRenderer
     {
         $appUserId = $this->auth->id();
 
+        $appUserPicture = $appUserId !== null
+            ? $this->auth->picture()
+            : null;
+
         $layoutParameters = [
             ...$layoutParameters,
-            'loggedIn'       => $appUserId !== null,
-            'appUserPicture' => $appUserId !== null
-                ? $this->auth->picture()
+            'loggedIn'          => $appUserId !== null,
+            'appUserPictureUrl' => $appUserPicture !== null
+                ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $appUserPicture)
                 : null,
-            'assetTags'      => self::assetTags($page),
+            'assetTags'         => self::assetTags($page),
         ];
 
         $output = self::renderComponent(

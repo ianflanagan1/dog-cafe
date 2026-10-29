@@ -5,7 +5,7 @@ use App\Framework\View\HtmlEscaper;
 /**
  * @var array{
  *      loggedIn: bool,
- *      appUserPicture: ?non-empty-string,
+ *      appUserPictureUrl: ?non-empty-string,
  *      search: bool,
  *      canonical: non-empty-string,
  *      assetTags: string,
@@ -15,8 +15,8 @@ use App\Framework\View\HtmlEscaper;
 $e = fn (mixed $value): string => HtmlEscaper::html($value);
 
 if ($p['loggedIn']) {
-    if ($p['appUserPicture'] !== null) {
-        $loginBarHtml = '<a href="/settings"><img id="profile" src="/sh/user/' . $e($p['appUserPicture']) . '" />Account</a>';
+    if ($p['appUserPictureUrl'] !== null) {
+        $loginBarHtml = '<a href="/settings"><img id="profile" src="' . $e($p['appUserPictureUrl']) . '" />Account</a>';
 
     } else {
         $loginBarHtml = '<a href="/settings"><img id="profile" src="/images/core/user.svg" />Account</a>';

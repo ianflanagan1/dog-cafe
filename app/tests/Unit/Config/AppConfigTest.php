@@ -44,4 +44,25 @@ final class AppConfigTest extends TestCase
     {
         $this->assertSame('https://example.test', self::configWithEnv('APP_URL= https://example.test/ ')['app']['url']);
     }
+
+    public function test_the_media_driver_is_required(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('MEDIA_DRIVER');
+
+        self::configWithEnv('MEDIA_DRIVER');
+    }
+
+    public function test_the_media_url_is_required(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('MEDIA_URL');
+
+        self::configWithEnv('MEDIA_URL');
+    }
+
+    public function test_the_media_url_is_stored_without_surrounding_whitespace_or_a_trailing_slash(): void
+    {
+        $this->assertSame('/media', self::configWithEnv('MEDIA_URL= /media/ ')['media']['url']);
+    }
 }

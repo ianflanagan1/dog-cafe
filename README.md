@@ -101,7 +101,7 @@ app/            PHP application (Docker build context for the PHP image)
     layouts/    Page layouts
     pages/      One folder per page: head.php, body.php
   public/       PHP entry point
-  storage/      Logs and user uploads
+  storage/      Logs, and media in dev (profile pictures)
 frontend/       CSS and JS sources, built by Vite into static/build/
   css/pages/    One stylesheet entry per page: @imports in cascade order
   js/pages/     One script entry per page
@@ -133,6 +133,6 @@ Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`)
 | Database | Postgres with the production schema and data |
 | Map cache | The pre-built map cache, read-only at `/app/shared-backend/cache` in php |
 | Venue images | `small/` and `mid/` at `/static/images/small` and `/static/images/mid` in nginx |
-| User uploads | One store that php writes at `/app/storage/uploads` and nginx serves at `/static/sh` |
+| Media | An S3 bucket (or S3-compatible store) that php can write and browsers can read, set by the `MEDIA_*` variables. Add the bucket's host to `img-src` in nginx.conf's Content-Security-Policy |
 | Redis | For sessions and the cache |
 | TLS | HTTPS for the public domain, redirecting `www.`, in front of nginx on port 80 |

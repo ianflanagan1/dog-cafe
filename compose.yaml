@@ -9,7 +9,7 @@ networks:
 volumes:
   postgres:
   redis-data:
-  shared-frontend:
+  media:  # MEDIA_DRIVER=local: php writes it, nginx serves it at /media/
 
 services:
 
@@ -17,9 +17,9 @@ services:
       image: busybox
       user: 0:0
       volumes:
-        - shared-frontend:/app/shared-frontend
+        - media:/volumes/media  # Not /media: Docker would copy busybox's /media folders into a new volume
       restart: no
-      command: ["sh", "-c", "chown -R 65532:65532 /app/shared-frontend && chmod -R 0700 /app/shared-frontend"]
+      command: ["sh", "-c", "chown -R 65532:65532 /volumes/media && chmod -R 0700 /volumes/media"]
 
   nginx:
     build:
@@ -36,7 +36,13 @@ services:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./deploy/nginx/nginx.dev.conf:/etc/nginx/conf.d/nginx.dev.conf:ro
       - ./static/:/static/:rw
-      - shared-frontend:/static/sh/:rw
+      # COUPLED:media-url. = app/.env.example MEDIA_URL, nginx:location /media/
+      - type: volume
+        source: media
+        target: /media/
+        read_only: true
+        volume:
+          nocopy: true  # Alpine has folders at /media, which Docker would otherwise copy into a new volume
     networks:
       - public
     ports:
@@ -74,7 +80,7 @@ services:
       - ./deploy/php/php.tooling.ini:/usr/local/etc/php/conf.d-tooling/php.tooling.ini:ro
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro
       - ./deploy/php/php-fpm.conf:/usr/local/etc/php-fpm.conf:ro
-      - shared-frontend:/app/storage/uploads/:rw
+      - media:/app/storage/media/:rw  # COUPLED:media-mount. = app:MEDIA_PATH
       - ./static/:/static/:ro  # static/build/.vite/manifest.json (ASSET_MANIFEST_PATH)
     networks:
       public:

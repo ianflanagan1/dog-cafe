@@ -6,53 +6,120 @@ namespace App\Services;
 
 use App\Framework\Support\File;
 use App\Framework\Support\Image;
+use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Repositories\AppUserRepository;
+use League\Flysystem\FilesystemException;
+use League\Flysystem\FilesystemOperator;
 
 /**
+ * Keeps each user's copy of their login provider's picture in media storage, under `user/`.
+ *
  * @phpstan-import-type PosInt from StandardTypes
  */
 readonly class AppUserPictureService
 {
-    protected const string PATH = UPLOADS_PATH . '/user';
+    // COUPLED:user-picture-folder. = app:ViewRenderer::USER_PICTURE_FOLDER
+    protected const string FOLDER = 'user';
 
     public function __construct(
         protected AppUserRepository $appUserRepository,
+        protected FilesystemOperator $media,
     ) {
     }
 
     /**
-     * Download an image from the given URL and saves to disk.
+     * Decide what a login does to the user's saved picture.
+     *
+     * @param ?non-empty-string $existingFilename
+     * @param ?non-empty-string $newUrl
+     * @param non-empty-string $uniqueSuffix
+     */
+    public static function change(?string $existingFilename, ?string $newUrl, string $uniqueSuffix): AppUserPictureChange
+    {
+        if ($newUrl === null) {
+            return $existingFilename === null
+                ? AppUserPictureChange::Unchanged
+                : AppUserPictureChange::Remove;
+        }
+
+        return $existingFilename !== null && self::compare($existingFilename, $newUrl, $uniqueSuffix)
+            ? AppUserPictureChange::Unchanged
+            : AppUserPictureChange::Replace;
+    }
+
+    /**
+     * Download an image from the given URL and save it to media storage.
      *
      * Returning null indicates failure to download or save, which should be treated the same as if no image URL was given.
      *
      * @param non-empty-string $url
      * @param non-empty-string $uniqueSuffix
-     * @return ?non-empty-string
+     * @return ?non-empty-string The saved filename
      */
-    public static function saveFile(string $url, string $uniqueSuffix): ?string
+    public function save(string $url, string $uniqueSuffix): ?string
     {
+        $tempDir = sys_get_temp_dir();
+        assert($tempDir !== '', 'The temp directory is always set');
+
         $filename = Image::download(
             $url,
-            self::PATH,
+            $tempDir,
             self::createFilename($url, $uniqueSuffix),
-            false
+            true
         );
 
         if ($filename === false) {
             return null;
         }
 
-        return $filename;
+        return $this->store($tempDir . '/' . $filename, $filename)
+            ? $filename
+            : null;
     }
 
     /**
-     * @param non-empty-string $picture
-     * @return bool
+     * Move a local file into media storage as the picture `$filename`.
+     *
+     * @param non-empty-string $file
+     * @param non-empty-string $filename
      */
-    public static function deleteFile(string $picture): bool
+    public function store(string $file, string $filename): bool
     {
-        return File::delete(self::PATH . '/' . $picture);
+        $stream = fopen($file, 'rb');
+
+        if ($stream === false) {
+            Log::error("fopen failed: {$file}");
+            File::delete($file);
+            return false;
+        }
+
+        try {
+            $this->media->writeStream(self::path($filename), $stream);
+        } catch (FilesystemException $e) {
+            Log::error("Failed to store picture {$filename}: {$e->getMessage()}");
+            return false;
+        } finally {
+            fclose($stream);
+            File::delete($file);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param non-empty-string $filename
+     */
+    public function delete(string $filename): bool
+    {
+        try {
+            $this->media->delete(self::path($filename));
+        } catch (FilesystemException $e) {
+            Log::error("Failed to delete picture {$filename}: {$e->getMessage()}");
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -64,30 +131,11 @@ readonly class AppUserPictureService
      */
     public function updateIfChanged(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
     {
-        if ($existingFilename === null) {
-
-            // No change, and no picture, so return null
-            if ($newUrl === null) {
-                return null;
-            }
-
-            // New picture, so save it
-            return $this->update($appUserId, $existingFilename, $newUrl, $uniqueSuffix);
-        }
-
-        // User has removed the 3rd-party picture, so delete the file (from disk) and the reference (from the database)
-        if ($newUrl === null) {
-            $this->remove($appUserId, $existingFilename);
-            return null;
-        }
-
-        // No change
-        if (self::compare($existingFilename, $newUrl, $uniqueSuffix)) {
-            return $existingFilename;
-        }
-
-        // New picture, so save it
-        return $this->update($appUserId, $existingFilename, $newUrl, $uniqueSuffix);
+        return match (self::change($existingFilename, $newUrl, $uniqueSuffix)) {
+            AppUserPictureChange::Unchanged => $existingFilename,
+            AppUserPictureChange::Remove    => $this->remove($appUserId, $existingFilename),
+            AppUserPictureChange::Replace   => $this->replace($appUserId, $existingFilename, $newUrl, $uniqueSuffix),
+        };
     }
 
     /**
@@ -109,35 +157,52 @@ readonly class AppUserPictureService
     }
 
     /**
+     * Delete the file (from media) and the reference (from the database).
+     *
      * @param PosInt $appUserId
-     * @param non-empty-string $filename
-     * @return void
+     * @param ?non-empty-string $filename
+     * @return null
      */
-    protected function remove(int $appUserId, string $filename): void
+    protected function remove(int $appUserId, ?string $filename): null
     {
+        assert($filename !== null, 'Only a saved picture can be removed');
+
         $this->appUserRepository->updatePicture($appUserId, null);
-        self::deleteFile($filename);
+        $this->delete($filename);
+
+        return null;
     }
 
     /**
-     * Save a new picture file to disk, update the user's record, and delete the old picture file if there is one.
+     * Save a new picture to media, update the user's record, and delete the old picture if there is one.
      *
      * @param PosInt $appUserId
      * @param ?non-empty-string $existingFilename
-     * @param non-empty-string $newUrl
+     * @param ?non-empty-string $newUrl
      * @param non-empty-string $uniqueSuffix
      * @return ?non-empty-string
      */
-    protected function update(int $appUserId, ?string $existingFilename, string $newUrl, string $uniqueSuffix): ?string
+    protected function replace(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
     {
-        $filename = self::saveFile($newUrl, $uniqueSuffix);
+        assert($newUrl !== null, 'A picture is only replaced by a new one');
+
+        $filename = $this->save($newUrl, $uniqueSuffix);
         $this->appUserRepository->updatePicture($appUserId, $filename);
 
         if ($existingFilename !== null) {
-            self::deleteFile($existingFilename);
+            $this->delete($existingFilename);
         }
 
         return $filename;
+    }
+
+    /**
+     * @param non-empty-string $filename
+     * @return non-empty-string
+     */
+    protected static function path(string $filename): string
+    {
+        return self::FOLDER . '/' . $filename;
     }
 
     /**

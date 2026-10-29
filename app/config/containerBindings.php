@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
 use App\Framework\Database\Database;
+use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
 use App\Framework\Session\Session;
@@ -15,6 +16,11 @@ use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
+use AsyncAws\S3\S3Client;
+use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
+use League\Flysystem\Filesystem;
+use League\Flysystem\FilesystemOperator;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use Psr\SimpleCache\CacheInterface;
 
 return [
@@ -109,6 +115,37 @@ return [
         };
 
         return new RedisCache($redisFactory);
+    },
+    // Media storage: local disk in dev, an S3 bucket in production (config/app.php `media`)
+    FilesystemOperator::class => function (Config $config): FilesystemOperator {
+        $mediaConfig = $config->get('media');
+
+        $adapter = match ($mediaConfig['driver']) {
+            'local' => new LocalFilesystemAdapter(MEDIA_PATH),
+            's3'    => new AsyncAwsS3Adapter(
+                // Credentials come from the environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the instance's role
+                new S3Client(array_filter([
+                    'region'    => $mediaConfig['s3Region'],
+                    'endpoint'  => $mediaConfig['s3Endpoint'],
+                ], static fn (mixed $value): bool => is_string($value) && $value !== '')),
+                is_string($mediaConfig['s3Bucket']) && $mediaConfig['s3Bucket'] !== ''
+                    ? $mediaConfig['s3Bucket']
+                    : throw new RuntimeException('MEDIA_S3_BUCKET is required when MEDIA_DRIVER is s3'),
+            ),
+            default => throw new RuntimeException('MEDIA_DRIVER must be local or s3'),
+        };
+
+        return new Filesystem($adapter);
+    },
+    MediaUrl::class => function (Config $config): MediaUrl {
+        /**
+         * @var array{
+         *      url: non-empty-string,
+         * }
+         */
+        $mediaConfig = $config->get('media');
+
+        return new MediaUrl($mediaConfig['url']);
     },
     RouteRegistry::class => function (RedisCache $cache): RouteRegistry {
         /** @var list<class-string> */

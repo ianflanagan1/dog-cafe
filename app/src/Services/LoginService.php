@@ -354,7 +354,7 @@ final readonly class LoginService
             // New user
         } else {
             $pictureFilename = $pictureUrl !== null
-                ? AppUserPictureService::saveFile($pictureUrl, $email)
+                ? $this->appUserPictureService->save($pictureUrl, $email)
                 : null;
 
             $id = $this->appUserRepository->save($email, $name, $pictureFilename);

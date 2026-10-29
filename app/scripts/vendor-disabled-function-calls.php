@@ -35,4 +35,10 @@ return [
         'ini_set'               => 'Crypt\Random: fallback for when random_bytes() is unavailable, which never happens on PHP 8',
         'php_uname'             => 'Crypt\Common\SymmetricKey: guarded by function_exists(\'php_uname\'), which is false when disabled',
     ],
+    'symfony/http-client' => [
+        'array_rand'            => 'RetryableHttpClient: picks one of several base_uri hosts; async-aws requests full endpoint URLs and sets no base_uri',
+    ],
+    'symfony/http-client-contracts' => [
+        'putenv'                => 'Test\HttpClientTestCase: a base class for testing HTTP clients, never loaded by the app',
+    ],
 ];

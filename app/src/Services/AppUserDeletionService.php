@@ -16,6 +16,7 @@ final readonly class AppUserDeletionService
     public function __construct(
         private Auth $auth,
         private AppUserRepository $appUserRepository,
+        private AppUserPictureService $appUserPictureService,
     ) {
     }
 
@@ -36,7 +37,7 @@ final readonly class AppUserDeletionService
         }
 
         if ($appUser->picture !== null) {
-            AppUserPictureService::deleteFile($appUser->picture);
+            $this->appUserPictureService->delete($appUser->picture);
         }
 
         $this->appUserRepository->anonymise($appUserId);
