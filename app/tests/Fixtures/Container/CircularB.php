@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Container;
 
-final class CircularB
+final readonly class CircularB
 {
-    public function __construct(public readonly CircularC $c)
+    public function __construct(public CircularC $c)
     {
     }
 }

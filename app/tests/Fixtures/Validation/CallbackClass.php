@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Validation;
 
-final class CallbackClass
+final readonly class CallbackClass
 {
-    public function __construct(public readonly int $property)
+    public function __construct(public int $property)
     {
     }
 

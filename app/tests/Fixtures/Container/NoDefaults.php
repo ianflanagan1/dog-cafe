@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Container;
 
-final class NoDefaults
+final readonly class NoDefaults
 {
-    public function __construct(public readonly int $a)
+    public function __construct(public int $a)
     {
     }
 }

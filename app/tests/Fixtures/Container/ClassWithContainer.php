@@ -6,11 +6,11 @@ namespace Tests\Fixtures\Container;
 
 use App\Framework\Container\Container;
 
-final class ClassWithContainer
+final readonly class ClassWithContainer
 {
     public function __construct(
-        public readonly Container $containerFromInterface,
-        public readonly Container $containerFromClass,
+        public Container $containerFromInterface,
+        public Container $containerFromClass,
     ) {
     }
 }

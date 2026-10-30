@@ -117,7 +117,7 @@ final class RouteRegistry
     private array $actions = [];
 
     public function __construct(
-        private CacheInterface $cache,
+        private readonly CacheInterface $cache,
     ) {
     }
 
@@ -356,9 +356,7 @@ final class RouteRegistry
 
         // If there are more segments, continue processing recursively
         if (count($segments) > 1) {
-            if (!isset($routes['seg'][$segment])) {
-                $routes['seg'][$segment] = [];
-            }
+            $routes['seg'][$segment] ??= [];
 
             array_shift($segments);
 
@@ -495,13 +493,8 @@ final class RouteRegistry
             );
         }
 
-        // Otherwise, if the method maps to an action, return it
-        if (isset($par[$httpMethod->value])) {
-            return $par[$httpMethod->value];
-        }
-
         // Failed to find a matching action, so respond 404
-        return null;
+        return $par[$httpMethod->value] ?? null;
     }
 
     private static function isSegmentParameter(string $segment): bool

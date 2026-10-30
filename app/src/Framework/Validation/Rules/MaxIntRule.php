@@ -9,7 +9,7 @@ use App\Framework\Errors\ErrorCode;
 use InvalidArgumentException;
 use Override;
 
-final class MaxIntRule implements RuleInterface
+final readonly class MaxIntRule implements RuleInterface
 {
     public function __construct(private int $max)
     {

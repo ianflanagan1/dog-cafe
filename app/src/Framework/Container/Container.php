@@ -46,7 +46,6 @@ final class Container implements ContainerInterface
      * @param class-string $class
      * @param string $method
      * @param array<string, mixed> $provided
-     * @return mixed
      */
     public function call(string $class, string $method, array $provided): mixed
     {

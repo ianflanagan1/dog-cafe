@@ -10,7 +10,7 @@ use App\Framework\Support\FloatComparator;
 use InvalidArgumentException;
 use Override;
 
-final class MaxFloatRule implements RuleInterface
+final readonly class MaxFloatRule implements RuleInterface
 {
     public function __construct(private float $max)
     {

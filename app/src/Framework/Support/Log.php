@@ -73,7 +73,6 @@ final class Log
     /**
      * Prepares any type of variable in a readable format and truncates the output string if the length exceeds the limit.
      *
-     * @param mixed $dump
      * @return non-empty-string
      */
     private static function prettify(mixed $dump): string
@@ -88,7 +87,6 @@ final class Log
     /**
      * Returns a human-readable recursive representation of any value, including nested arrays and exceptions.
      *
-     * @param mixed $value
      * @param NonNegInt $depth
      * @return non-empty-string
      */

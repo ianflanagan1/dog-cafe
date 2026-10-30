@@ -24,7 +24,7 @@ final class Auth
     private ?array $user = null;
 
     public function __construct(
-        private SessionInterface $session,
+        private readonly SessionInterface $session,
     ) {
     }
 
@@ -108,7 +108,6 @@ final class Auth
 
     /**
      * @param non-empty-string $key
-     * @return mixed
      */
     private function findValue(string $key): mixed
     {

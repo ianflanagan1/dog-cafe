@@ -67,7 +67,6 @@ final readonly class AppUserRepository
 
     /**
      * @param non-empty-string $email
-     * @return AppUser|null
      */
     public function findByEmail(string $email): ?AppUser
     {

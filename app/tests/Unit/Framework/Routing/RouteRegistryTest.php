@@ -7,9 +7,6 @@ namespace Tests\Unit\Framework\Routing;
 use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Framework\Routing\ActionExecutor;
-use App\Framework\Routing\Attributes\Delete;
-use App\Framework\Routing\Attributes\Get;
-use App\Framework\Routing\Attributes\Post;
 use App\Framework\Routing\RouteConflictException;
 use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Routing\RouteNotValidException;
@@ -653,7 +650,7 @@ final class RouteRegistryTest extends TestCase
         foreach ($routesToResolve as $route) {
 
             if ($route['expected'] instanceof Exception) { // todo: remove?
-                $this->expectException(get_class($route['expected']));
+                $this->expectException($route['expected']::class);
             }
 
             $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
@@ -693,7 +690,7 @@ final class RouteRegistryTest extends TestCase
         foreach ($routesToResolve as $route) {
 
             if ($route['expected'] instanceof Exception) { // todo: remove?
-                $this->expectException(get_class($route['expected']));
+                $this->expectException($route['expected']::class);
             }
 
             $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));

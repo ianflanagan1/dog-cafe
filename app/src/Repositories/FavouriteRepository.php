@@ -57,9 +57,7 @@ final readonly class FavouriteRepository
             ]
         );
 
-        return $rows > 0
-            ? true
-            : false;
+        return $rows > 0;
     }
 
     /**

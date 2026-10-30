@@ -15,7 +15,7 @@ use App\Framework\Http\Response;
  *      2: array<non-empty-string, string>
  * }
  */
-final class ActionExecutor
+final readonly class ActionExecutor
 {
     public function __construct(private Container $container)
     {

@@ -13,7 +13,7 @@ use App\Repositories\FavouriteRepository;
  * @phpstan-import-type PosInt from StandardTypes
  * @phpstan-import-type FavouritesArray from FavouriteRepository
  */
-final class FavouriteSessionStore
+final readonly class FavouriteSessionStore
 {
     private const string SESSION_KEY = 'appUserFavourites';
 

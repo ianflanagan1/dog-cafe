@@ -9,7 +9,7 @@ use App\Framework\Errors\ErrorCode;
 use InvalidArgumentException;
 use Override;
 
-final class MinStringRule implements RuleInterface
+final readonly class MinStringRule implements RuleInterface
 {
     public function __construct(private int $min)
     {

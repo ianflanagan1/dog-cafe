@@ -166,13 +166,13 @@ final class ValidatorTest extends TestCase
     {
         return [
             'Enum tryFrom: match' => [
-                'options' => [CallbackEnum::class, 'tryFrom'],
+                'options' => CallbackEnum::tryFrom(...),
                 'default' => CallbackEnum::CASE_CC,
                 'input' => 'bb',
                 'output' => CallbackEnum::CASE_BB,
             ],
             'Enum tryFrom: default' => [
-                'options' => [CallbackEnum::class, 'tryFrom'],
+                'options' => CallbackEnum::tryFrom(...),
                 'default' => CallbackEnum::CASE_CC,
                 'input' => 'dd',
                 'output' => CallbackEnum::CASE_CC,

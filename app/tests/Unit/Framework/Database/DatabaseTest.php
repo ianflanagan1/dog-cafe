@@ -41,9 +41,7 @@ final class DatabaseTest extends TestCase
             'user' => 'user',
             'password' => 'pass',
         ],
-            function (): MockObject&PDO {
-                return $this->pdoMock;
-            },
+            fn (): MockObject&PDO => $this->pdoMock,
         );
     }
 

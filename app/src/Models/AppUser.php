@@ -37,7 +37,6 @@ final class AppUser extends Model
 
     /**
      * @param AppUserArray $array
-     * @return self
      */
     public static function fromArray(array $array): self
     {

@@ -63,7 +63,7 @@ final class MapPointsBuilder
      */
     public static function generateSinglePoints($venues): array
     {
-        return array_map([MapPointsBuilder::class, 'createSinglePoint'], $venues);
+        return array_map(MapPointsBuilder::createSinglePoint(...), $venues);
     }
 
     /**

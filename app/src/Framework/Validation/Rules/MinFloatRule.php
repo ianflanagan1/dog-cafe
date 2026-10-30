@@ -10,7 +10,7 @@ use App\Framework\Support\FloatComparator;
 use InvalidArgumentException;
 use Override;
 
-final class MinFloatRule implements RuleInterface
+final readonly class MinFloatRule implements RuleInterface
 {
     public function __construct(private float $min)
     {

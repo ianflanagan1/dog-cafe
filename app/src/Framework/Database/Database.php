@@ -43,8 +43,8 @@ final class Database
      * @param Closure(DatabaseConfig): PDO $pdoFactory
      */
     public function __construct(
-        #[SensitiveParameter] private array $config,
-        private Closure $pdoFactory,
+        #[SensitiveParameter] private readonly array $config,
+        private readonly Closure $pdoFactory,
     ) {
     }
 
@@ -118,7 +118,6 @@ final class Database
      *
      * @param non-empty-string $sql
      * @param array<string|int, mixed> $values
-     * @return mixed
      */
     public function fetchColumn(string $sql, array $values): mixed
     {

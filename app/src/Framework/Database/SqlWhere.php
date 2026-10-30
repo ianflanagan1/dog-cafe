@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Framework\Database;
 
 use Override;
+use Stringable;
 
-final class SqlWhere
+final class SqlWhere implements Stringable
 {
     /**
      * @param list<non-empty-string> $statements

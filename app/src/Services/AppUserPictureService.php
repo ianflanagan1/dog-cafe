@@ -165,7 +165,6 @@ final readonly class AppUserPictureService
      *
      * @param PosInt $appUserId
      * @param ?non-empty-string $filename
-     * @return null
      */
     private function remove(int $appUserId, ?string $filename): null
     {

@@ -76,9 +76,7 @@ final class ContainerTest extends TestCase
     public function test_get_throws_exception_for_closure_parameter_without_type_hint(): void
     {
         $container = new Container([
-            'id' => function ($noType): stdClass { // @phpstan-ignore shipmonk.unknownClosureParamType, shipmonk.unusedParameter (the missing type is what's under test)
-                return new stdClass();
-            },
+            'id' => fn ($noType): stdClass => new stdClass(), // @phpstan-ignore shipmonk.unknownClosureParamType, shipmonk.unusedParameter (the missing type is what's under test)
         ]);
 
         $this->expectException(ContainerException::class);
@@ -120,9 +118,7 @@ final class ContainerTest extends TestCase
     {
         $nonDefault = -1;
         $container = new Container([
-            AutowiringD::class => function () use ($nonDefault): AutowiringD {
-                return new AutowiringD($nonDefault);
-            },
+            AutowiringD::class => fn (): AutowiringD => new AutowiringD($nonDefault),
         ]);
         $a = $container->get(AutowiringD::class);
 
@@ -186,11 +182,9 @@ final class ContainerTest extends TestCase
                     new AutowiringD(12, 'd-2'),
                 );
             },
-            AutowiringC1::class => function (): AutowiringC1 {
-                return new AutowiringC1(
-                    new AutowiringD(13, 'd-3'),
-                );
-            },
+            AutowiringC1::class => fn (): AutowiringC1 => new AutowiringC1(
+                new AutowiringD(13, 'd-3'),
+            ),
         ]);
 
         $a = $container->get(AutowiringA::class);
@@ -311,9 +305,7 @@ final class ContainerTest extends TestCase
             ],
             'closure' => [
                 'instructions' => [
-                    'id' => function (): stdClass {
-                        return new stdClass();
-                    },
+                    'id' => fn (): stdClass => new stdClass(),
                 ],
                 'idToTest' => 'id',
                 'expectedClass' => stdClass::class,
@@ -327,7 +319,7 @@ final class ContainerTest extends TestCase
             ],
             'callable_array_static' => [
                 'instructions' => [
-                    'id' => [TestClass::class, 'createInstance'],
+                    'id' => TestClass::createInstance(...),
                 ],
                 'idToTest' => 'id',
                 'expectedClass' => stdClass::class,

@@ -327,9 +327,7 @@ final readonly class LoginService
             'Pre-Login Location must be null or non-empty-string',
         );
 
-        return $res !== null
-            ? $res
-            : '/';
+        return $res ?? '/';
     }
 
     /**

@@ -62,7 +62,6 @@ final class Town extends Model
 
     /**
      * @param TownFromDatabase $array
-     * @return self
      */
     public static function fromArray(array $array): self
     {

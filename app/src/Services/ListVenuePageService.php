@@ -190,9 +190,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, get from database and save to cache
-        if ($where === null) {
-            $where = VenueRepository::getWhereForList($townId, $types, $openNow);
-        }
+        $where ??= VenueRepository::getWhereForList($townId, $types, $openNow);
 
         return $this->totalPagesRefreshCache(
             $cacheKey,
@@ -236,9 +234,7 @@ final readonly class ListVenuePageService
 
             // Otherwise, get from database and save to cache
         } else {
-            if ($where === null) {
-                $where = VenueRepository::getWhereForList($townId, $types, $openNow);
-            }
+            $where ??= VenueRepository::getWhereForList($townId, $types, $openNow);
 
             $items = $this->itemsRefreshCache(
                 $cacheKey,
