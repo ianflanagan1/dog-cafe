@@ -60,7 +60,7 @@ final class DatabaseTest extends TestCase
         $this->pdoMock->method('prepare')->willReturn($this->statementMock);
         $this->statementMock->method('execute')->willReturn(true);
 
-        $this->database->action('DELETE FROM test');
+        $this->database->action('DELETE FROM test', []);
 
         $this->assertSame(PDO::ERRMODE_EXCEPTION, $attributes[PDO::ATTR_ERRMODE] ?? null);
         $this->assertSame(PDO::FETCH_ASSOC, $attributes[PDO::ATTR_DEFAULT_FETCH_MODE] ?? null);
@@ -94,7 +94,7 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetch')->willReturn(['id' => 1, 'name' => 'test']);
 
-        $result = $this->database->fetch('SELECT * FROM test');
+        $result = $this->database->fetch('SELECT * FROM test', []);
 
         $this->assertIsArray($result);
         $this->assertSame(['id' => 1, 'name' => 'test'], $result);
@@ -106,7 +106,7 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetch')->willReturn(false);
 
-        $result = $this->database->fetch('SELECT * FROM test');
+        $result = $this->database->fetch('SELECT * FROM test', []);
 
         $this->assertNull($result);
     }
@@ -120,7 +120,7 @@ final class DatabaseTest extends TestCase
             ['id' => 2],
         ]);
 
-        $result = $this->database->fetchAll('SELECT * FROM test');
+        $result = $this->database->fetchAll('SELECT * FROM test', []);
 
         $this->assertCount(2, $result);
     }
@@ -131,7 +131,7 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetchColumn')->willReturn('value');
 
-        $result = $this->database->fetchColumn('SELECT col FROM test');
+        $result = $this->database->fetchColumn('SELECT col FROM test', []);
 
         $this->assertSame('value', $result);
     }
@@ -142,7 +142,7 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetchAll')->willReturn(['a', 'b']);
 
-        $result = $this->database->fetchAllColumn('SELECT col FROM test');
+        $result = $this->database->fetchAllColumn('SELECT col FROM test', []);
 
         $this->assertSame(['a', 'b'], $result);
     }
@@ -164,7 +164,7 @@ final class DatabaseTest extends TestCase
 
         $this->expectException(SystemException::class);
 
-        $this->database->action('DELETE FROM test');
+        $this->database->action('DELETE FROM test', []);
     }
 
     public function test_insert_throws_runtime_exception_on_empty_id(): void

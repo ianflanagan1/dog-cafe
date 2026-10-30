@@ -13,7 +13,6 @@ use PDOException;
 use PDOStatement;
 use RuntimeException;
 use SensitiveParameter;
-use stdClass;
 
 /**
  * @mixin PDO
@@ -56,7 +55,7 @@ final class Database
      * @param array<string|int, mixed> $values
      * @return NonNegInt
      */
-    public function action(string $sql, array $values = []): int
+    public function action(string $sql, array $values): int
     {
         try {
             $statement = $this->execute($sql, $values);
@@ -74,14 +73,13 @@ final class Database
      *
      * @param non-empty-string $sql
      * @param array<string|int, mixed> $values
-     * @param NonNegInt $mode
-     * @return array<string|int, mixed>|stdClass|null
+     * @return ?array<string, mixed>
      */
-    public function fetch(string $sql, array $values = [], int $mode = PDO::FETCH_ASSOC): array|stdClass|null
+    public function fetch(string $sql, array $values): ?array
     {
         try {
             $statement = $this->execute($sql, $values);
-            $res = $statement->fetch($mode);
+            $res = $statement->fetch(PDO::FETCH_ASSOC);
 
         } catch (PDOException $e) {
             self::error($e, $sql);
@@ -91,13 +89,6 @@ final class Database
             return null;
         }
 
-        assert(
-            is_array($res) || $res instanceof stdClass,
-            '$res must be an array or an instance of stdClass'
-        );
-
-        /** @var array<string|int, mixed>|stdClass */
-
         return $res;
     }
 
@@ -106,15 +97,14 @@ final class Database
      *
      * @param non-empty-string $sql
      * @param array<string|int, mixed> $values
-     * @param NonNegInt $mode
-     * @return list<array<string|int, mixed>>|list<stdClass>|array<mixed, list<mixed>>
+     * @return list<array<string|int, mixed>>
      */
-    public function fetchAll(string $sql, array $values = [], int $mode = PDO::FETCH_ASSOC): array
+    public function fetchAll(string $sql, array $values): array
     {
         try {
             $statement = $this->execute($sql, $values);
-            /** @var list<array<string|int, mixed>>|list<stdClass>|array<mixed, list<mixed>> */
-            $res = $statement->fetchAll($mode);
+            /** @var list<array<string|int, mixed>> */
+            $res = $statement->fetchAll(PDO::FETCH_ASSOC);
 
         } catch (PDOException $e) {
             self::error($e, $sql);
@@ -124,18 +114,17 @@ final class Database
     }
 
     /**
-     * Fetch a single column from the next row of the result set (or false if none)
+     * Fetch the first column from the next row of the result set (or false if none)
      *
      * @param non-empty-string $sql
      * @param array<string|int, mixed> $values
-     * @param NonNegInt $column
      * @return mixed
      */
-    public function fetchColumn(string $sql, array $values = [], int $column = 0): mixed
+    public function fetchColumn(string $sql, array $values): mixed
     {
         try {
             $statement = $this->execute($sql, $values);
-            $res = $statement->fetchColumn($column);
+            $res = $statement->fetchColumn(0);
 
         } catch (PDOException $e) {
             self::error($e, $sql);
@@ -145,18 +134,17 @@ final class Database
     }
 
     /**
-     * Fetch a single column from all rows as a flat array.
+     * Fetch the first column from all rows as a flat array.
      *
      * @param non-empty-string $sql
      * @param array<string|int, mixed> $values
-     * @param NonNegInt $column
      * @return list<mixed>
      */
-    public function fetchAllColumn(string $sql, array $values = [], int $column = 0): array
+    public function fetchAllColumn(string $sql, array $values): array
     {
         try {
             $statement = $this->execute($sql, $values);
-            $res = $statement->fetchAll(PDO::FETCH_COLUMN, $column);
+            $res = $statement->fetchAll(PDO::FETCH_COLUMN, 0);
 
         } catch (PDOException $e) {
             self::error($e, $sql);
@@ -174,7 +162,7 @@ final class Database
      * @param array<string|int, mixed> $values
      * @return PosInt
      */
-    public function insert(string $sql, array $values = []): int
+    public function insert(string $sql, array $values): int
     {
         try {
             $this->execute($sql, $values);
