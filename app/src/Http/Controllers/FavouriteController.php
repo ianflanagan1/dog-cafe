@@ -29,8 +29,8 @@ use App\Session\FavouriteSessionStore;
 final readonly class FavouriteController extends Controller
 {
     public const int PAGE_SIZE = 20;
-    protected const string HTML_ROUTE = '/favs';
-    protected const string API_ROUTE = '/api/v1/search-favs';
+    private const string HTML_ROUTE = '/favs';
+    private const string API_ROUTE = '/api/v1/search-favs';
 
     #[Get(self::HTML_ROUTE)]
     /**

@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\MaxFloatRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MaxFloatRuleTest extends TestCase
+final class MaxFloatRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

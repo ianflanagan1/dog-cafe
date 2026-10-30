@@ -14,17 +14,17 @@ use App\Framework\Support\StandardTypes;
  *      picture: ?non-empty-string,
  * }
  */
-class Auth
+final class Auth
 {
-    protected const string SESSION_KEY = 'appUserId';
+    private const string SESSION_KEY = 'appUserId';
 
-    protected bool $resolved = false;
+    private bool $resolved = false;
 
     /** @var ?UserArray The current user profile. Null means not logged in */
-    protected ?array $user = null;
+    private ?array $user = null;
 
     public function __construct(
-        protected SessionInterface $session,
+        private SessionInterface $session,
     ) {
     }
 
@@ -110,7 +110,7 @@ class Auth
      * @param non-empty-string $key
      * @return mixed
      */
-    protected function findValue(string $key): mixed
+    private function findValue(string $key): mixed
     {
         if (!$this->resolved) {
             $this->resolveFromSession();
@@ -122,7 +122,7 @@ class Auth
     /**
      * @return ?UserArray
      */
-    protected function resolveFromSession(): ?array
+    private function resolveFromSession(): ?array
     {
         $res = $this->session->get(self::SESSION_KEY);
         $this->resolved = true;

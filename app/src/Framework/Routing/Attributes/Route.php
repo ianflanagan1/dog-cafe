@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Framework\Routing\Attributes;
 
 use App\Framework\Http\HttpMethod;
-use Attribute;
 
-#[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
-readonly class Route
+/**
+ * The base of the route attributes (Get, Post, Put, Delete), which the route registry finds by this class
+ */
+abstract readonly class Route
 {
     /**
      * @param non-empty-string $path
@@ -16,7 +17,7 @@ readonly class Route
      */
     public function __construct(
         public string $path,
-        public HttpMethod $method = HttpMethod::GET
+        public HttpMethod $method,
     ) {
     }
 }

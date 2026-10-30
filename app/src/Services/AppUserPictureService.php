@@ -17,16 +17,16 @@ use League\Flysystem\FilesystemOperator;
  *
  * @phpstan-import-type PosInt from StandardTypes
  */
-readonly class AppUserPictureService
+final readonly class AppUserPictureService
 {
     // COUPLED:user-picture-folder. = app:ViewRenderer::USER_PICTURE_FOLDER
-    protected const string FOLDER = 'user';
+    private const string FOLDER = 'user';
 
     public function __construct(
-        protected AppUserRepository $appUserRepository,
-        protected FilesystemOperator $media,
-        protected Image $image,
-        protected File $file,
+        private AppUserRepository $appUserRepository,
+        private FilesystemOperator $media,
+        private Image $image,
+        private File $file,
     ) {
     }
 
@@ -152,7 +152,7 @@ readonly class AppUserPictureService
      * @param non-empty-string $uniqueSuffix
      * @return bool
      */
-    protected static function compare(string $filename, string $newUrl, string $uniqueSuffix): bool
+    private static function compare(string $filename, string $newUrl, string $uniqueSuffix): bool
     {
         return str_starts_with(
             $filename,
@@ -167,7 +167,7 @@ readonly class AppUserPictureService
      * @param ?non-empty-string $filename
      * @return null
      */
-    protected function remove(int $appUserId, ?string $filename): null
+    private function remove(int $appUserId, ?string $filename): null
     {
         assert($filename !== null, 'Only a saved picture can be removed');
 
@@ -186,7 +186,7 @@ readonly class AppUserPictureService
      * @param non-empty-string $uniqueSuffix
      * @return ?non-empty-string
      */
-    protected function replace(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
+    private function replace(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
     {
         assert($newUrl !== null, 'A picture is only replaced by a new one');
 
@@ -204,7 +204,7 @@ readonly class AppUserPictureService
      * @param non-empty-string $filename
      * @return non-empty-string
      */
-    protected static function path(string $filename): string
+    private static function path(string $filename): string
     {
         return self::FOLDER . '/' . $filename;
     }
@@ -214,7 +214,7 @@ readonly class AppUserPictureService
      * @param non-empty-string $uniqueSuffix
      * @return non-empty-string
      */
-    protected static function createFilename(string $url, string $uniqueSuffix): string
+    private static function createFilename(string $url, string $uniqueSuffix): string
     {
         return sha1($url . $uniqueSuffix); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
     }

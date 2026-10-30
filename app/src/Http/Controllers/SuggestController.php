@@ -23,7 +23,7 @@ use App\Repositories\SuggestRepository;
  */
 final readonly class SuggestController extends Controller
 {
-    protected const string SUGGEST_ROUTE = '/suggest';
+    private const string SUGGEST_ROUTE = '/suggest';
 
     #[Get(self::SUGGEST_ROUTE)]
     /**

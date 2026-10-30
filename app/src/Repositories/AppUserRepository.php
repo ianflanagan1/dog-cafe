@@ -16,11 +16,11 @@ use App\Models\AppUser;
  * @phpstan-import-type AppUserArray from AppUser
  */
 
-readonly class AppUserRepository
+final readonly class AppUserRepository
 {
     public function __construct(
-        protected Database $database,
-        protected GenericRepository $genericRepository,
+        private Database $database,
+        private GenericRepository $genericRepository,
     ) {
     }
 

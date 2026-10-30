@@ -15,7 +15,7 @@ use RuntimeException;
 /**
  * A PSR-16 cache in Redis. Values of any serializable type come back as they were stored.
  */
-class RedisCache implements CacheInterface
+final class RedisCache implements CacheInterface
 {
     /**
      * Prepended to every key in Redis, so clear() can remove the cache's items alone: sessions share the database,
@@ -179,7 +179,7 @@ class RedisCache implements CacheInterface
      * @throws InvalidKeyException PSR-16 requires keys to be strings of at least one character. This accepts the
      *                             characters every PSR-16 implementation must, and rejects the ones it reserves
      */
-    protected function assertValidKey(mixed $key): void
+    private function assertValidKey(mixed $key): void
     {
         if (!is_string($key) || preg_match(self::KEY_PATTERN, $key) !== 1) {
             throw new InvalidKeyException('Cache keys must match ' . self::KEY_PATTERN . '. Got: ' . var_export($key, true));

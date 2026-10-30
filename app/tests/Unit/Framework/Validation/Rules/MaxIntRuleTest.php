@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\MaxIntRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MaxIntRuleTest extends TestCase
+final class MaxIntRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

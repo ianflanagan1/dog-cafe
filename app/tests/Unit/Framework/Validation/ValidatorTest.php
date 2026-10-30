@@ -9,7 +9,7 @@ use App\Framework\Validation\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ValidatorTest extends TestCase
+final class ValidatorTest extends TestCase
 {
     /**
      * @return array<
@@ -254,7 +254,7 @@ enum CallbackEnum: string
     case CASE_CC = 'cc';
 }
 
-class CallbackClass
+final class CallbackClass
 {
     public function __construct(public readonly int $property)
     {

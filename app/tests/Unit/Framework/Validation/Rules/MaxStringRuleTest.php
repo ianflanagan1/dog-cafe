@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\MaxStringRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MaxStringRuleTest extends TestCase
+final class MaxStringRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

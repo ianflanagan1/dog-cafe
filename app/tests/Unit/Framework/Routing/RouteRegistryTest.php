@@ -29,17 +29,17 @@ use Tests\Traits\ConstantAccessTrait;
  * @phpstan-import-type ControllerAction from RouteRegistry
  */
 #[AllowMockObjectsWithoutExpectations]
-class RouteRegistryTest extends TestCase
+final class RouteRegistryTest extends TestCase
 {
     use ConstantAccessTrait;
 
-    protected RouteRegistry $routeRegistry;
+    private RouteRegistry $routeRegistry;
 
-    protected MockObject&CacheInterface $cacheMock;
+    private MockObject&CacheInterface $cacheMock;
 
-    protected string $CACHE_KEY_ROUTES;
+    private string $CACHE_KEY_ROUTES;
 
-    protected string $CACHE_KEY_ACTIONS;
+    private string $CACHE_KEY_ACTIONS;
 
     #[Override]
     protected function setUp(): void
@@ -47,7 +47,7 @@ class RouteRegistryTest extends TestCase
         $this->cacheMock = $this->createMock(CacheInterface::class);
         $this->routeRegistry = new RouteRegistry($this->cacheMock);
 
-        // Get protected class constants
+        // Get private class constants
         /** @var array{0: non-empty-string, 1: non-empty-string} */
         $result = self::getConstantValue(RouteRegistry::class, ['CACHE_KEY_ROUTES', 'CACHE_KEY_ACTIONS']);
 
@@ -704,7 +704,7 @@ class RouteRegistryTest extends TestCase
      * @param  non-empty-string  $route
      * @return class-string
      */
-    protected function makeDynamicController(string $route): string
+    private function makeDynamicController(string $route): string
     {
         $className = 'TestController_'.StringGenerator::hex(8);
 
@@ -726,7 +726,7 @@ class RouteRegistryTest extends TestCase
     }
 }
 
-class SingleMethodWithMultipleMethodsController
+final class SingleMethodWithMultipleMethodsController
 {
     #[Get('/abc')]
     public function get(): void
@@ -744,7 +744,7 @@ class SingleMethodWithMultipleMethodsController
     }
 }
 
-class SegmentRouteMethodWithMultipleRoutesController
+final class SegmentRouteMethodWithMultipleRoutesController
 {
     #[Get('/')]
     #[Get('/abc')]
@@ -755,7 +755,7 @@ class SegmentRouteMethodWithMultipleRoutesController
     }
 }
 
-class ParameterRouteMethodWithMultipleRoutesController
+final class ParameterRouteMethodWithMultipleRoutesController
 {
     #[Get('/:para1')]
     #[Get('/abc/:para1')]
@@ -766,7 +766,7 @@ class ParameterRouteMethodWithMultipleRoutesController
     }
 }
 
-class LongRouteController
+final class LongRouteController
 {
     #[Get('/abc/def/ghi/jkl/mno/pqr/stu/vwx/:para1')]
     public function get(string $para1): void

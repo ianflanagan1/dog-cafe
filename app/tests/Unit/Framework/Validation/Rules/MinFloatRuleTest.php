@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\MinFloatRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MinFloatRuleTest extends TestCase
+final class MinFloatRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

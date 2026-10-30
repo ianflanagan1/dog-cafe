@@ -15,10 +15,10 @@ use App\Framework\Support\StandardTypes;
  *
  * @phpstan-import-type PosInt from StandardTypes
  */
-readonly class SessionListManager
+final readonly class SessionListManager
 {
     public function __construct(
-        protected SessionInterface $session,
+        private SessionInterface $session,
     ) {
     }
 

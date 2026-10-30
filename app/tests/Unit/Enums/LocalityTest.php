@@ -10,7 +10,7 @@ use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class LocalityTest extends TestCase
+final class LocalityTest extends TestCase
 {
     /**
      * @return array<string, array{non-empty-string, non-empty-string}>

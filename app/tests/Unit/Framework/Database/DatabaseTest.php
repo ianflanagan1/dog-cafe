@@ -18,13 +18,13 @@ use RuntimeException;
 #[AllowMockObjectsWithoutExpectations]
 final class DatabaseTest extends TestCase
 {
-    protected Database $database;
+    private Database $database;
 
     /** @var MockObject&PDO */
-    protected PDO $pdoMock;
+    private PDO $pdoMock;
 
     /** @var MockObject&PDOStatement */
-    protected PDOStatement $statementMock;
+    private PDOStatement $statementMock;
 
     #[Override]
     protected function setUp(): void

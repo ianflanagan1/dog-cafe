@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\MinIntRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MinIntRuleTest extends TestCase
+final class MinIntRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

@@ -10,9 +10,9 @@ use App\Framework\Validation\Rules\RequiredRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class RequiredRuleTest extends TestCase
+final class RequiredRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<

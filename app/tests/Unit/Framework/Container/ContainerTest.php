@@ -12,7 +12,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use stdClass;
 
-class ContainerTest extends TestCase
+final class ContainerTest extends TestCase
 {
     public function test_container_injects_itself(): void
     {
@@ -390,7 +390,7 @@ class ContainerTest extends TestCase
     }
 }
 
-class ClassWithContainer
+final class ClassWithContainer
 {
     public function __construct(
         public readonly Container $containerFromInterface,
@@ -399,7 +399,7 @@ class ClassWithContainer
     }
 }
 
-class TestClass
+final class TestClass
 {
     public static function createInstance(): stdClass
     {
@@ -407,18 +407,18 @@ class TestClass
     }
 }
 
-class NoConstructor
+final class NoConstructor
 {
 }
 
-class NoParameters
+final class NoParameters
 {
     public function __construct()
     {
     }
 }
 
-class AutowiringA
+final class AutowiringA
 {
     public function __construct(
         public readonly AutowiringB $b,
@@ -429,7 +429,7 @@ class AutowiringA
     }
 }
 
-class AutowiringB
+final class AutowiringB
 {
     public function __construct(
         public readonly AutowiringC1 $c1,
@@ -441,7 +441,7 @@ class AutowiringB
     }
 }
 
-class AutowiringC1
+final class AutowiringC1
 {
     public function __construct(
         public readonly AutowiringD $d,
@@ -451,7 +451,7 @@ class AutowiringC1
     }
 }
 
-class AutowiringC2
+final class AutowiringC2
 {
     public function __construct(
         public readonly int $int = 3,
@@ -460,7 +460,7 @@ class AutowiringC2
     }
 }
 
-class AutowiringD
+final class AutowiringD
 {
     public function __construct(
         public readonly int $int = 4,
@@ -469,30 +469,30 @@ class AutowiringD
     }
 }
 
-class NoDefaults
+final class NoDefaults
 {
     public function __construct(public readonly int $a)
     {
     }
 }
 
-class CircularA
+final class CircularA
 {
-    public function __construct(protected CircularB $b)
+    public function __construct(public readonly CircularB $b)
     {
     }
 }
 
-class CircularB
+final class CircularB
 {
-    public function __construct(protected CircularC $c)
+    public function __construct(public readonly CircularC $c)
     {
     }
 }
 
-class CircularC
+final class CircularC
 {
-    public function __construct(protected CircularA $a)
+    public function __construct(public readonly CircularA $a)
     {
     }
 }

@@ -8,7 +8,7 @@ use App\Framework\Validation\Filters\IsPresent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class IsPresentTest extends TestCase
+final class IsPresentTest extends TestCase
 {
     /**
      * @return array<

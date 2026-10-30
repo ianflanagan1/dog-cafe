@@ -17,8 +17,8 @@ use App\Services\AppUserDeletionService;
 
 final readonly class AccountManagementController extends Controller
 {
-    protected const string LOGOUT_KEY = 'accountLogout';
-    protected const string DELETE_KEY = 'accountDelete';
+    private const string LOGOUT_KEY = 'accountLogout';
+    private const string DELETE_KEY = 'accountDelete';
 
     #[Get('/settings')]
     /**

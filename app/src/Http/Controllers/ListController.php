@@ -24,8 +24,8 @@ use App\Services\TownResolver;
 final readonly class ListController extends Controller
 {
     public const int PAGE_SIZE = 20;
-    protected const string HTML_ROUTE = '/list';
-    protected const string API_ROUTE = '/api/v1/search-list';
+    private const string HTML_ROUTE = '/list';
+    private const string API_ROUTE = '/api/v1/search-list';
 
     #[Get('/:townStr')]
     #[Get(self::HTML_ROUTE . '/:townStr')]

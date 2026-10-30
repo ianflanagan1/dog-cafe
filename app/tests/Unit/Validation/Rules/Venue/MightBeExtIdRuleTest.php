@@ -10,9 +10,9 @@ use App\Validation\Rules\Venue\MightBeExtIdRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MightBeExtIdRuleTest extends TestCase
+final class MightBeExtIdRuleTest extends TestCase
 {
-    protected const string FIELD = 'field';
+    private const string FIELD = 'field';
 
     /**
      * @return array<
