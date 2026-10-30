@@ -7,7 +7,7 @@ namespace App\Framework\Session;
 use Override;
 use SensitiveParameter;
 
-class Session implements SessionInterface
+final class Session implements SessionInterface
 {
     private bool $started = false;
     private bool $closed = false;
@@ -18,17 +18,32 @@ class Session implements SessionInterface
      * The session starts on first use and is locked from then until close(), so concurrent requests from the same
      * user queue behind it. Close as soon as no more writes are needed; close() can be called any number of times.
      *
+     * @param array<string, mixed> $startOptions session.* directives without the prefix, passed to session_start(). Any left out fall back to php.ini
+     */
+    public function __construct(
+        #[SensitiveParameter] private readonly array $startOptions,
+        private readonly CookieSenderInterface $cookieSender,
+    ) {
+    }
+
+    /**
+     * The app's session directives, with sessions stored in Redis whatever they say
+     *
      * @param array{
      *      host: string,
      *      port: int,
      *      password: string
      * } $redisConfig
-     * @param array<string, scalar> $options session.* directives without the prefix (config/session.php). Any left out fall back to php.ini
+     * @param array<string, scalar> $options session.* directives without the prefix (config/session.php)
+     * @return array<string, mixed>
      */
-    public function __construct(
-        #[SensitiveParameter] protected readonly array $redisConfig,
-        protected readonly array $options,
-    ) {
+    public static function redisStartOptions(#[SensitiveParameter] array $redisConfig, array $options): array
+    {
+        return [
+            ...$options,
+            'save_handler'  => 'redis',
+            'save_path'     => 'tcp://' . $redisConfig['host'] . ':' . $redisConfig['port'] . '?auth=' . $redisConfig['password'] . '&timeout=2.5',
+        ];
     }
 
     #[Override]
@@ -93,7 +108,7 @@ class Session implements SessionInterface
         $this->closed = true;
 
         if ($name !== false) {
-            $this->sendCookie($name, '', [
+            $this->cookieSender->send($name, '', [
                 'expires'   => 1,
                 'path'      => $parameters['path'],
                 'domain'    => $parameters['domain'],
@@ -102,26 +117,6 @@ class Session implements SessionInterface
                 'samesite'  => $parameters['samesite'],
             ]);
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function startOptions(): array
-    {
-        return [
-            ...$this->options,
-            'save_handler'  => 'redis',
-            'save_path'     => 'tcp://' . $this->redisConfig['host'] . ':' . $this->redisConfig['port'] . '?auth=' . $this->redisConfig['password'] . '&timeout=2.5',
-        ];
-    }
-
-    /**
-     * @param array{expires: int, path: string, domain: string, secure: bool, httponly: bool, samesite: 'Lax'|'lax'|'Strict'|'strict'|'None'|'none'} $options
-     */
-    protected function sendCookie(string $name, string $value, array $options): void
-    {
-        setcookie($name, $value, $options);
     }
 
     private function start(bool $readAndClose): void
@@ -135,8 +130,8 @@ class Session implements SessionInterface
         }
 
         $options = $readAndClose
-            ? [...$this->startOptions(), 'read_and_close' => true]
-            : $this->startOptions();
+            ? [...$this->startOptions, 'read_and_close' => true]
+            : $this->startOptions;
 
         // The lock is what stops concurrent requests overwriting each other's changes. session_start() can't enable it, so php.ini must
         if (($options['save_handler'] ?? null) === 'redis' && filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL) !== true) {

@@ -10,6 +10,8 @@ use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
+use App\Framework\Session\CookieSenderInterface;
+use App\Framework\Session\PhpCookieSender;
 use App\Framework\Session\Session;
 use App\Framework\Session\SessionInterface;
 use App\MapPoints\MapPointsService;
@@ -30,6 +32,7 @@ return [
     CacheInterface::class => RedisCache::class,
     SessionInterface::class => Session::class,
     HttpClientInterface::class => CurlHttpClient::class,
+    CookieSenderInterface::class => PhpCookieSender::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -85,7 +88,7 @@ return [
         $database = new Database($dbConfig, $pdoFactory);
         return $database;
     },
-    Session::class => function (Config $config): Session {
+    Session::class => function (Config $config, CookieSenderInterface $cookieSender): Session {
         /**
          * @var array{
          *      host: non-empty-string,
@@ -98,7 +101,7 @@ return [
         /** @var array<string, scalar> */
         $sessionConfig = $config->get('session');
 
-        return new Session($redisConfig, $sessionConfig);
+        return new Session(Session::redisStartOptions($redisConfig, $sessionConfig), $cookieSender);
     },
     RedisCache::class => function (Config $config): RedisCache {
         /**
