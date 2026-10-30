@@ -19,7 +19,7 @@ final class SessionTest extends TestCase
     /**
      * A session stored in files, so the start/close behaviour can be exercised without Redis
      */
-    private static function fileSession(CookieSenderInterface $cookieSender): Session
+    private function fileSession(CookieSenderInterface $cookieSender): Session
     {
         return new Session([
             'cookie_httponly'   => true,
@@ -61,14 +61,14 @@ final class SessionTest extends TestCase
 
     public function test_constructing_the_session_does_not_start_it(): void
     {
-        self::fileSession(new RecordingCookieSender());
+        $this->fileSession(new RecordingCookieSender());
 
         $this->assertSame(PHP_SESSION_NONE, session_status());
     }
 
     public function test_the_session_starts_on_first_use(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
 
         $session->get('key');
 
@@ -77,7 +77,7 @@ final class SessionTest extends TestCase
 
     public function test_closing_ends_the_session_and_can_be_repeated(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->put('key', 'value');
 
         $session->close();
@@ -88,7 +88,7 @@ final class SessionTest extends TestCase
 
     public function test_closing_an_unused_session_does_not_start_it(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
 
         $session->close();
 
@@ -97,7 +97,7 @@ final class SessionTest extends TestCase
 
     public function test_values_can_still_be_read_after_closing(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->put('key', 'value');
 
         $session->close();
@@ -107,7 +107,7 @@ final class SessionTest extends TestCase
 
     public function test_reading_a_session_closed_before_use_does_not_hold_it_open(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->close();
 
         $session->get('key');
@@ -117,7 +117,7 @@ final class SessionTest extends TestCase
 
     public function test_writing_after_closing_is_refused_because_it_would_not_be_saved(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->close();
 
         $this->expectException(SessionException::class);
@@ -127,7 +127,7 @@ final class SessionTest extends TestCase
 
     public function test_destroying_the_session_discards_its_data(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->put('key', 'value');
 
         $session->destroy();
@@ -139,7 +139,7 @@ final class SessionTest extends TestCase
     public function test_destroying_the_session_expires_its_cookie_in_the_browser(): void
     {
         $cookieSender = new RecordingCookieSender();
-        $session = self::fileSession($cookieSender);
+        $session = $this->fileSession($cookieSender);
         $session->put('key', 'value');
 
         $session->destroy();
@@ -158,7 +158,7 @@ final class SessionTest extends TestCase
 
     public function test_writing_after_destroying_is_refused_because_it_would_not_be_saved(): void
     {
-        $session = self::fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
         $session->put('key', 'value');
         $session->destroy();
 

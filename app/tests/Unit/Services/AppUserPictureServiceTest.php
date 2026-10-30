@@ -21,10 +21,13 @@ use Tests\Fakes\UnconnectedDatabase;
 final class AppUserPictureServiceTest extends TestCase
 {
     private const string URL = 'https://example.test/a.jpg';
+
     private const string SUFFIX = 'someone@example.test';
 
     private string $mediaRoot;
+
     private Filesystem $media;
+
     private AppUserPictureService $service;
 
     #[Override]

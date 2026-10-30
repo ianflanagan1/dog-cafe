@@ -40,7 +40,7 @@ final readonly class Image
             return false;
         }
 
-        $ext = self::extensionFromMime($mime);
+        $ext = $this->extensionFromMime($mime);
 
         if ($ext === null) {
             Log::error("Unknown MIME type: {$mime} for: {$url}");
@@ -63,7 +63,7 @@ final readonly class Image
      * @param non-empty-string $mime
      * @return ?non-empty-string
      */
-    private static function extensionFromMime(string $mime): ?string
+    private function extensionFromMime(string $mime): ?string
     {
         return match ($mime) {
             'image/jpeg' => 'jpg',

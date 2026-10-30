@@ -88,8 +88,8 @@ final readonly class Response
     {
         try {
             $body = json_encode($content, JSON_THROW_ON_ERROR);
-        } catch (JsonException $e) {
-            throw new RuntimeException('Failed to encode JSON: ' . $e->getMessage(), 0, $e);
+        } catch (JsonException $jsonException) {
+            throw new RuntimeException('Failed to encode JSON: ' . $jsonException->getMessage(), 0, $jsonException);
         }
 
         return new self($status, ['content-type' => 'application/json; charset=utf-8'], $body);

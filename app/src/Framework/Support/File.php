@@ -30,7 +30,7 @@ final readonly class File
         $uri = Uri::parse($url);
 
         // Anything else (e.g. file://) would let curl read local files or reach non-HTTP services
-        if ($uri === null || !in_array($uri->getScheme(), ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
+        if (!$uri instanceof Uri || !in_array($uri->getScheme(), ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
             Log::error("Invalid URL for download: {$url}");
             return false;
         }
@@ -74,12 +74,7 @@ final readonly class File
             $this->delete($tempFile);
             return false;
         }
-
-        if (!$this->setPermissions($file, $filePermissions)) {
-            return false;
-        }
-
-        return true;
+        return $this->setPermissions($file, $filePermissions);
     }
 
     /**

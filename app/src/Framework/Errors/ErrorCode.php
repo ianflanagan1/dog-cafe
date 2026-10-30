@@ -18,6 +18,7 @@ enum ErrorCode: int
     case ItemNotFound = 5;
     case NotLoggedIn = 8;
     case SystemError = 9;
+
     /**
      * @param  array<string, scalar|Stringable>  $placeholders  Array of placeholders with text to inject into the message.
      */
@@ -26,10 +27,10 @@ enum ErrorCode: int
         $message = match ($this) {
             self::RequiredParameterMissing => '`:field` is required',
             self::ParameterInvalidValue => 'Value given for `:field` is not valid',
-            self::ParameterTooShort => '`:field` can\'t be shorter than :parameter',
-            self::ParameterTooLong => '`:field` can\'t be longer than :parameter',
-            self::ParameterTooSmall => '`:field` can\'t be smaller than :parameter',
-            self::ParameterTooLarge => '`:field` can\'t be larger than :parameter',
+            self::ParameterTooShort => "`:field` can't be shorter than :parameter",
+            self::ParameterTooLong => "`:field` can't be longer than :parameter",
+            self::ParameterTooSmall => "`:field` can't be smaller than :parameter",
+            self::ParameterTooLarge => "`:field` can't be larger than :parameter",
             self::ItemNotFound => 'Item not found',
             self::NotLoggedIn => 'Not logged in',
             self::SystemError => 'System error',

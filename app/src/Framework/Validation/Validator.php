@@ -132,7 +132,7 @@ final class Validator
             $object = RuleFactory::fromString($rule, $type);
             $error = $object->validate($field, $value);
 
-            if ($error !== null) {
+            if ($error instanceof Error) {
                 $errors[] = $error;
                 break; // stop on first failure per field
             }

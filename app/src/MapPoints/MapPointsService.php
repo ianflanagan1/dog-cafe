@@ -32,7 +32,9 @@ use App\Repositories\VenueRepository;
 final readonly class MapPointsService
 {
     private const int ZOOM_MIN = 2;
+
     private const int CACHED_ZOOM_MAX = 12;
+
     private const int CLUSTERING_ZOOM_MAX = 15;
 
     /**

@@ -99,35 +99,20 @@ final readonly class ViewRenderer
             'appUserPictureUrl' => $appUserPicture !== null
                 ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $appUserPicture)
                 : null,
-            'assetTags'         => self::assetTags($page),
+            'assetTags'         => $this->assetTags($page),
         ];
 
-        $output = self::renderComponent(
-            self::getAndCheckFilePath('layout', self::LAYOUT),
-            $layoutParameters,
-        );
+        $output = $this->renderComponent($this->getAndCheckFilePath('layout', self::LAYOUT), $layoutParameters);
 
-        $output = self::insertComponent(
-            $output,
-            'head',
-            self::getAndCheckFilePath('head', $page),
-            $headParameters,
-        );
+        $output = $this->insertComponent($output, 'head', $this->getAndCheckFilePath('head', $page), $headParameters);
 
-        $output = self::insertComponent(
-            $output,
-            'body',
-            self::getAndCheckFilePath('body', $page),
-            $bodyParameters,
-        );
-
-        return $output;
+        return $this->insertComponent($output, 'body', $this->getAndCheckFilePath('body', $page), $bodyParameters);
     }
 
     /**
      * @param array<string, mixed> $parameters
      */
-    private static function insertComponent(string $output, string $type, string $filePath, array $parameters): string
+    private function insertComponent(string $output, string $type, string $filePath, array $parameters): string
     {
         $tag = '{{' . $type . '}}';
         $pos = strpos($output, $tag);
@@ -138,7 +123,7 @@ final readonly class ViewRenderer
 
         return substr_replace(
             $output,
-            self::renderComponent($filePath, $parameters),
+            $this->renderComponent($filePath, $parameters),
             $pos,
             strlen($tag),
         );
@@ -147,7 +132,7 @@ final readonly class ViewRenderer
     /**
      * @param array<string, mixed> $p Parameters to manage inserts into the HTML template
      */
-    private static function renderComponent(string $filePath, array $p): string
+    private function renderComponent(string $filePath, array $p): string
     {
         ob_start();
 
@@ -159,7 +144,7 @@ final readonly class ViewRenderer
     /**
      * @param non-empty-string $page
      */
-    private static function assetTags(string $page): string
+    private function assetTags(string $page): string
     {
         $json = is_file(ASSET_MANIFEST_PATH)
             ? file_get_contents(ASSET_MANIFEST_PATH)
@@ -175,7 +160,7 @@ final readonly class ViewRenderer
         return $manifest->tags('css/pages/' . $page . '.css') . $manifest->tags('js/pages/' . $page . '.js');
     }
 
-    private static function getAndCheckFilePath(string $type, string $name): string
+    private function getAndCheckFilePath(string $type, string $name): string
     {
         // layouts/{name}.php, pages/{name}/{head|body}.php
         $filePath = $type === 'layout'

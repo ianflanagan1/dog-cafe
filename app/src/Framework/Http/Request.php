@@ -142,7 +142,7 @@ final readonly class Request
             return $_POST;
         }
 
-        if ($method !== HttpMethod::PUT && $method !== HttpMethod::PATCH && $method !== HttpMethod::DELETE) {
+        if (!in_array($method, [HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true)) {
             return [];
         }
 
@@ -159,9 +159,6 @@ final readonly class Request
 
     private function hasBody(): bool
     {
-        return $this->method === HttpMethod::POST
-            || $this->method === HttpMethod::PUT
-            || $this->method === HttpMethod::PATCH
-            || $this->method === HttpMethod::DELETE;
+        return in_array($this->method, [HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true);
     }
 }

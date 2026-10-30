@@ -90,6 +90,7 @@ use ReflectionClass;
 final class RouteRegistry
 {
     private const string CACHE_KEY_ROUTES  = 'routerRoutes';
+
     private const string CACHE_KEY_ACTIONS = 'routerActions';
 
     /**

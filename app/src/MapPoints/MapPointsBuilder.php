@@ -48,11 +48,14 @@ use App\Models\Venue;
 final class MapPointsBuilder
 {
     private const int LAT_DECIMALS = 6;
+
     private const int LNG_DECIMALS = 6;
+
     private const float CLUSTER_BORDER_FACTOR = 0.02;
 
     // Point types
     private const int POINT_TYPE_SINGLE = 1;
+
     private const int POINT_TYPE_CLUSTER = 2;
 
     /**
@@ -126,9 +129,10 @@ final class MapPointsBuilder
     private static function createClusteringMetadata(array $venues, float $latClusterLimit, float $lngClusterLimit): array
     {
         $links = array_fill(0, count($venues), []);
+        $counter = count($venues);
 
-        for ($i = 0; $i < count($venues); $i++) {
-            for ($j = $i + 1; $j < count($venues); $j++) {
+        for ($i = 0; $i < $counter; ++$i) {
+            for ($j = $i + 1; $j < count($venues); ++$j) {
                 if (Geo::isWithinRectangle(
                     $venues[$i]['lat'],
                     $venues[$i]['lng'],
@@ -174,8 +178,9 @@ final class MapPointsBuilder
         $latMax = $venues[$index]['lat'];
         $lngMin = $venues[$index]['lng'];
         $lngMax = $venues[$index]['lng'];
+        $counter = count($metadata[$index]['links']);
 
-        for ($i = 0; $i < count($metadata[$index]['links']); $i++) {
+        for ($i = 0; $i < $counter; ++$i) {
             $pointIndex = $metadata[$index]['links'][$i];
 
             assert(isset($metadata[$pointIndex]));
@@ -210,8 +215,9 @@ final class MapPointsBuilder
     {
         $max = 0;
         $index = null;
+        $counter = count($metadata);
 
-        for ($i = 0; $i < count($metadata); $i++) {
+        for ($i = 0; $i < $counter; ++$i) {
             if ($max < count($metadata[$i]['links'])) {
                 $max = count($metadata[$i]['links']);
                 $index = $i;
@@ -232,18 +238,19 @@ final class MapPointsBuilder
     {
         $max = 0;
         $index = null;
+        $counter = count($metadata);
 
-        for ($i = 0; $i < count($metadata); $i++) {
+        for ($i = 0; $i < $counter; ++$i) {
             if ($metadata[$i]['clustered']) {
                 continue;
             }
 
-            for ($j = 0; $j < count($metadata[$i]['links']); $j++) {
+            for ($j = 0; $j < count($metadata[$i]['links']); ++$j) {
                 $pointIndex = $metadata[$i]['links'][$j];
 
                 if ($metadata[$pointIndex]['clustered']) {
                     array_splice($metadata[$i]['links'], $j, 1);
-                    $j--;
+                    --$j;
                 }
             }
 

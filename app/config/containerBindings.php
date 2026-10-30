@@ -78,15 +78,13 @@ return [
                     $config['user'],
                     $config['password'],
                 );
-            } catch (PDOException $e) {
-                throw new RuntimeException('Failed to connect to database: ' . $e->getMessage(), (int) $e->getCode(), $e);
+            } catch (PDOException $pdoException) {
+                throw new RuntimeException('Failed to connect to database: ' . $pdoException->getMessage(), (int) $pdoException->getCode(), $pdoException);
             }
 
             return $pdo;
         };
-
-        $database = new Database($dbConfig, $pdoFactory);
-        return $database;
+        return new Database($dbConfig, $pdoFactory);
     },
     Session::class => function (Config $config, CookieSenderInterface $cookieSender): Session {
         /**

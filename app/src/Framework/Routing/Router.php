@@ -23,8 +23,8 @@ final readonly class Router
             $actionable = $this->routeRegistry->resolve($request);
             return $this->actionExecutor->handle($actionable);
 
-        } catch (Throwable $e) {
-            return $this->routeExceptionHandler->handle($e, $request);
+        } catch (Throwable $throwable) {
+            return $this->routeExceptionHandler->handle($throwable, $request);
         }
     }
 }

@@ -38,9 +38,13 @@ final class MapCacheFileManager
         'lng_min' => -9,
         'lng_max' => 2,
     ];
+
     private const string CACHE_FILE_NAMESPACE = 'map';
+
     private const int POINT_INDEX_TYPE = 0; // @phpstan-ignore classConstant.unused, shipmonk.deadConstant (documents the point tuple layout alongside LAT and LNG)
+
     private const int POINT_INDEX_LAT = 1;
+
     private const int POINT_INDEX_LNG = 2;
 
     /**
@@ -104,7 +108,7 @@ final class MapCacheFileManager
                 $index < count($chunk)
                 && $chunk[$index][self::POINT_INDEX_LAT] > $lat2
             ) {
-                $index++;
+                ++$index;
             }
 
             // Iterate through points with lat in correct range
@@ -119,7 +123,7 @@ final class MapCacheFileManager
                     $points[] = $chunk[$index];
                 }
 
-                $index++;
+                ++$index;
             }
         }
 
@@ -280,11 +284,11 @@ final class MapCacheFileManager
         $index = 0;
 
         while ($currentTime > $openTimes[$index]) {
-            $index++;
+            ++$index;
         }
 
         if ($index > 0) {
-            $index--;
+            --$index;
         }
 
         return $openTimes[$index];

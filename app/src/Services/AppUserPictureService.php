@@ -99,9 +99,9 @@ final readonly class AppUserPictureService
         }
 
         try {
-            $this->media->writeStream(self::path($filename), $stream);
-        } catch (FilesystemException $e) {
-            Log::error("Failed to store picture {$filename}: {$e->getMessage()}");
+            $this->media->writeStream($this->path($filename), $stream);
+        } catch (FilesystemException $filesystemException) {
+            Log::error("Failed to store picture {$filename}: {$filesystemException->getMessage()}");
             return false;
         } finally {
             fclose($stream);
@@ -117,9 +117,9 @@ final readonly class AppUserPictureService
     public function delete(string $filename): bool
     {
         try {
-            $this->media->delete(self::path($filename));
-        } catch (FilesystemException $e) {
-            Log::error("Failed to delete picture {$filename}: {$e->getMessage()}");
+            $this->media->delete($this->path($filename));
+        } catch (FilesystemException $filesystemException) {
+            Log::error("Failed to delete picture {$filename}: {$filesystemException->getMessage()}");
             return false;
         }
 
@@ -202,7 +202,7 @@ final readonly class AppUserPictureService
      * @param non-empty-string $filename
      * @return non-empty-string
      */
-    private static function path(string $filename): string
+    private function path(string $filename): string
     {
         return self::FOLDER . '/' . $filename;
     }

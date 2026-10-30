@@ -171,8 +171,11 @@ use App\Framework\Support\StandardTypes;
 final class Venue extends Model
 {
     public const string TABLE = 'venue';
+
     public const int EXT_ID_LENGTH = 22;
+
     public const string COLUMN_PREFIX_OPEN_TIME = 'open_';
+
     public const string COLUMN_PREFIX_CLOSE_TIME = 'close_';
 
     public static function stringMightBeExtId(string $value): bool

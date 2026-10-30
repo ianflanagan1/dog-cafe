@@ -166,7 +166,7 @@ function isGlobalFunctionCall(array $tokens, int $index): bool
 {
     $next = $index + 1;
     while (is_array($tokens[$next] ?? null) && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
-        $next++;
+        ++$next;
     }
 
     if (($tokens[$next] ?? null) !== '(') {
@@ -175,7 +175,7 @@ function isGlobalFunctionCall(array $tokens, int $index): bool
 
     $previous = $index - 1;
     while (is_array($tokens[$previous] ?? null) && in_array($tokens[$previous][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
-        $previous--;
+        --$previous;
     }
 
     $before = $tokens[$previous] ?? null;

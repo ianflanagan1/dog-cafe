@@ -38,7 +38,7 @@ final readonly class TownResolver
         if ($townStr !== '') {
             $town = $this->townRepository->findByNameUrlLower($townStr);
 
-            if ($town !== null) {
+            if ($town instanceof Town) {
                 $this->townSessionStore->saveLastSpecifiedTown($town);
                 return $town;
             }
@@ -50,14 +50,14 @@ final readonly class TownResolver
         // Otherwise, from cache, try to return the town last specified by the user
         $town = $this->townSessionStore->findLastSpecifiedTown();
 
-        if ($town !== null) {
+        if ($town instanceof Town) {
             return $town;
         }
 
         // Otherwise, from cache, try to return the closest town to the user's IP address
         $town = $this->townSessionStore->findIpTown();
 
-        if ($town !== null) {
+        if ($town instanceof Town) {
             return $town;
         }
 

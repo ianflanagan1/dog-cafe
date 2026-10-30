@@ -35,8 +35,10 @@ final readonly class VenueRepository
     private const string COLUMNS_FULL = 'id, ext_id, name, human_url, town, lat, lng, images, is_cafe, is_restaurant, is_bar,
         open_0, close_0, open_1, close_1, open_2, close_2, open_3, close_3, open_4, close_4, open_5, close_5, open_6, close_6,
         street, area, locality, region, postcode, public_phone, website';
+
     private const string COLUMNS_MINIMAL = 'ext_id, name, image, is_cafe, is_restaurant, is_bar,
         open_0, close_0, open_1, close_1, open_2, close_2, open_3, close_3, open_4, close_4, open_5, close_5, open_6, close_6';
+
     private const string COLUMNS_MAP = 'ext_id, lat, lng';
 
     public function __construct(

@@ -51,14 +51,14 @@ final readonly class TownSearchService
             }
         }
 
-        return self::formatSearchResults($results);
+        return $this->formatSearchResults($results);
     }
 
     /**
      * @param list<Town> $towns
      * @return list<TownForJson>
      */
-    private static function formatSearchResults(array $towns): array
+    private function formatSearchResults(array $towns): array
     {
         return array_map(fn (Town $town): array => [
             $town->nameUrl,

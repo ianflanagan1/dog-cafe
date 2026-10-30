@@ -10,7 +10,9 @@ namespace App\Framework\Console;
 interface CommandInterface
 {
     public const int SUCCESS = 0;
+
     public const int FAILURE = 1;
+
     /** The command line was wrong: an unknown command, or arguments the command doesn't take */
     public const int INVALID = 2;
 

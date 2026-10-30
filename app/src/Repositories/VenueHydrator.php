@@ -66,7 +66,7 @@ final class VenueHydrator
 
             $day = $today + 1;
 
-            for ($i = 0; $i < 7; $i++) {
+            for ($i = 0; $i < 7; ++$i) {
                 if ($day === 7) {
                     $day = 0;
                 }
@@ -82,7 +82,8 @@ final class VenueHydrator
                     $changeTime = Time::dayIntToString($day) . ' ' . Time::militaryToCivilianTime($nextOpen);
                     break;
                 }
-                $day++;
+
+                ++$day;
             }
         }
 
@@ -146,7 +147,7 @@ final class VenueHydrator
     {
         $output = [];
 
-        for ($day = 0; $day < 7; $day++) {
+        for ($day = 0; $day < 7; ++$day) {
             $output[] = self::getOpenCloseByDay($venue, $day);
         }
 

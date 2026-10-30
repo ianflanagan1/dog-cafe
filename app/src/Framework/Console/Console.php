@@ -47,8 +47,8 @@ final readonly class Console
             $command = $this->container->get($this->commands[$name]);
 
             return $command->run(array_slice($args, 1), $this->output);
-        } catch (Throwable $e) {
-            $this->output->error($e::class . ': ' . $e->getMessage() . PHP_EOL . $e->getTraceAsString());
+        } catch (Throwable $throwable) {
+            $this->output->error($throwable::class . ': ' . $throwable->getMessage() . PHP_EOL . $throwable->getTraceAsString());
             return CommandInterface::FAILURE;
         }
     }

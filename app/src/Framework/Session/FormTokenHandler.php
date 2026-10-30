@@ -11,6 +11,7 @@ use SensitiveParameter;
 final readonly class FormTokenHandler
 {
     private const int MAX_TOKENS = 10;
+
     private const string SESSION_PREFIX = 'formToken-';
 
     public function __construct(private SessionListManager $sessionListManager)
@@ -40,7 +41,7 @@ final readonly class FormTokenHandler
      */
     public function createToken(string $key): string
     {
-        $token = self::generateToken();
+        $token = $this->generateToken();
 
         $this->sessionListManager->addValue(
             self::SESSION_PREFIX . $key,
@@ -54,7 +55,7 @@ final readonly class FormTokenHandler
     /**
      * @return non-empty-string
      */
-    private static function generateToken(): string
+    private function generateToken(): string
     {
         return StringGenerator::hex(32);
     }

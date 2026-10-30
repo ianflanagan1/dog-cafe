@@ -10,6 +10,7 @@ use SensitiveParameter;
 final class Session implements SessionInterface
 {
     private bool $started = false;
+
     private bool $closed = false;
 
     /**
@@ -134,7 +135,7 @@ final class Session implements SessionInterface
             : $this->startOptions;
 
         // The lock is what stops concurrent requests overwriting each other's changes. session_start() can't enable it, so php.ini must
-        if (($options['save_handler'] ?? null) === 'redis' && filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL) !== true) {
+        if (($options['save_handler'] ?? null) === 'redis' && !filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL)) {
             throw new SessionException('redis.session.locking_enabled must be on in php.ini');
         }
 

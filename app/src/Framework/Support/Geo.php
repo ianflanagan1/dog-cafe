@@ -7,6 +7,7 @@ namespace App\Framework\Support;
 final class Geo
 {
     private const float EARTH_CIRCUMFERENCE_KM = 40075.017;   // (Earth radius (km) × 2 × π)
+
     private const float KM_PER_LAT = 111.31949079327357;      // Earth circumference (km) / 360 degrees
 
     /**

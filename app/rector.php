@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Attribute\ExplicitAttributeNamedArgsRector;
+use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
@@ -58,6 +59,8 @@ return RectorConfig::configure()
         RemoveNonExistingVarAnnotationRector::class,
         // Can't read @phpstan-ignore, so it deletes POINT_INDEX_TYPE, which documents the point tuple layout
         RemoveUnusedPrivateClassConstantRector::class => [__DIR__ . '/src/MapPoints/MapCacheFileManager.php'],
+        // ValidatorTest's arrow-function cases test that form of callback, which this rule would make first-class callables
+        ArrowFunctionDelegatingCallToFirstClassCallableRector::class => [__DIR__ . '/tests/Unit/Framework/Validation/ValidatorTest.php'],
         // renderComponent()'s $p looks unused, but the template it includes reads it
         RemoveUnusedPrivateMethodParameterRector::class => [__DIR__ . '/src/Framework/View/ViewRenderer.php'],
     ]);

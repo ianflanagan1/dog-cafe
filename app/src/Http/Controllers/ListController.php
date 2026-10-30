@@ -12,6 +12,7 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
 use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\ListRequest;
+use App\Models\Town;
 use App\Models\Venue;
 use App\Repositories\TownRepository;
 use App\Services\ListVenuePageService;
@@ -24,7 +25,9 @@ use App\Services\TownResolver;
 final readonly class ListController extends Controller
 {
     public const int PAGE_SIZE = 20;
+
     private const string HTML_ROUTE = '/list';
+
     private const string API_ROUTE = '/api/v1/search-list';
 
     #[Get(path: '/:townStr')]
@@ -100,7 +103,7 @@ final readonly class ListController extends Controller
             ? null
             : $townRepository->findByNameUrlLower($townStr);
 
-        if ($town === null) {
+        if (!$town instanceof Town) {
             throw new NotFoundException();
         }
 
@@ -117,7 +120,7 @@ final readonly class ListController extends Controller
         );
 
         return Response::json(200, [
-            'items'         => array_map(fn (array $v): array => ListVenuePageService::processForJson($v), $venues),
+            'items'         => array_map(ListVenuePageService::processForJson(...), $venues),
             'totalPages'    => $totalPages,
             'timestamp'     => $validated['timestamp'],
         ]);

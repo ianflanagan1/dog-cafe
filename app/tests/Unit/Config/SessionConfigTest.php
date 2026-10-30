@@ -24,7 +24,7 @@ final class SessionConfigTest extends TestCase
     /**
      * @return array<string, scalar>
      */
-    private static function configWithEnv(string $setting): array
+    private function configWithEnv(string $setting): array
     {
         putenv($setting); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
 
@@ -52,26 +52,26 @@ final class SessionConfigTest extends TestCase
 
     public function test_the_cookie_is_restricted_to_the_requested_host_by_default(): void
     {
-        $this->assertSame('', self::configWithEnv('SESSION_DOMAIN')['cookie_domain']);
+        $this->assertSame('', $this->configWithEnv('SESSION_DOMAIN')['cookie_domain']);
     }
 
     public function test_a_domain_shares_the_cookie_across_its_subdomains(): void
     {
-        $this->assertSame('example.test', self::configWithEnv('SESSION_DOMAIN=example.test')['cookie_domain']);
+        $this->assertSame('example.test', $this->configWithEnv('SESSION_DOMAIN=example.test')['cookie_domain']);
     }
 
     public function test_an_empty_domain_restricts_the_cookie_to_the_requested_host(): void
     {
-        $this->assertSame('', self::configWithEnv('SESSION_DOMAIN=')['cookie_domain']);
+        $this->assertSame('', $this->configWithEnv('SESSION_DOMAIN=')['cookie_domain']);
     }
 
     public function test_the_cookie_is_only_sent_over_https_by_default(): void
     {
-        $this->assertTrue(self::configWithEnv('SESSION_SECURE_COOKIE')['cookie_secure']);
+        $this->assertTrue($this->configWithEnv('SESSION_SECURE_COOKIE')['cookie_secure']);
     }
 
     public function test_the_cookie_can_be_allowed_over_http(): void
     {
-        $this->assertFalse(self::configWithEnv('SESSION_SECURE_COOKIE=false')['cookie_secure']);
+        $this->assertFalse($this->configWithEnv('SESSION_SECURE_COOKIE=false')['cookie_secure']);
     }
 }

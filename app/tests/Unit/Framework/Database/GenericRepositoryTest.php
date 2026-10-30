@@ -15,18 +15,14 @@ final class GenericRepositoryTest extends TestCase
 {
     public function test_fetch_rows_applies_the_limit_and_offset(): void
     {
-        $sql = self::sqlOf(
-            static fn (GenericRepository $repository): array => $repository->fetchRows('id', 'town', 'name = ?', 'Bath', 'name', 10, 20),
-        );
+        $sql = $this->sqlOf(static fn (GenericRepository $repository): array => $repository->fetchRows('id', 'town', 'name = ?', 'Bath', 'name', 10, 20));
 
         $this->assertMatchesRegularExpression('/LIMIT 10\s+OFFSET 20/', $sql);
     }
 
     public function test_fetch_rows_with_sql_where_applies_the_limit_and_offset(): void
     {
-        $sql = self::sqlOf(
-            static fn (GenericRepository $repository): array => $repository->fetchRowsWithSqlWhere('id', 'town', new SqlWhere([], []), 'name', 10, 20),
-        );
+        $sql = $this->sqlOf(static fn (GenericRepository $repository): array => $repository->fetchRowsWithSqlWhere('id', 'town', new SqlWhere([], []), 'name', 10, 20));
 
         $this->assertMatchesRegularExpression('/LIMIT 10\s+OFFSET 20/', $sql);
     }
@@ -36,7 +32,7 @@ final class GenericRepositoryTest extends TestCase
      *
      * @param callable(GenericRepository): mixed $query
      */
-    private static function sqlOf(callable $query): string
+    private function sqlOf(callable $query): string
     {
         $statement = self::createStub(PDOStatement::class);
         $statement->method('execute')->willReturn(true);

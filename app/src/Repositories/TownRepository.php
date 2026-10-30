@@ -19,7 +19,9 @@ use RuntimeException;
 final readonly class TownRepository
 {
     private const string CACHE_KEY_TOWNS_LIST = 'townsList';
+
     private const string CACHE_KEY_DEFAULT_TOWN = 'defaultTown';
+
     private const int DEFAULT_ID = 3719; // London
 
     public function __construct(
@@ -66,7 +68,7 @@ final readonly class TownRepository
         $towns = $this->getAllArrays();
 
         return array_map(
-            fn (array $array): Town => Town::fromArray($array),
+            Town::fromArray(...),
             $towns
         );
     }

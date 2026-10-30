@@ -27,7 +27,7 @@ final readonly class FavouriteRepository
      */
     public function save(int $appUserId, int $venueId, string $venueExtId): int
     {
-        $favouriteId = $this->database->insert(
+        return $this->database->insert(
             'INSERT INTO favourite (app_user_id, venue_id, venue_ext_id, created_at)
             VALUES (?, ?, ?, NOW())',
             [
@@ -36,8 +36,6 @@ final readonly class FavouriteRepository
                 $venueExtId,
             ],
         );
-
-        return $favouriteId;
     }
 
     /**

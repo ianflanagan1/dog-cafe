@@ -63,7 +63,7 @@ final class FormTokenHandlerTest extends TestCase
         $oldest = $this->formTokenHandler->createToken('a-key');
         $newer = [];
 
-        for ($i = 0; $i < $maxTokens; $i++) {
+        for ($i = 0; $i < $maxTokens; ++$i) {
             $newer[] = $this->formTokenHandler->createToken('a-key');
         }
 

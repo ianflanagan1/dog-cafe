@@ -53,7 +53,7 @@ final class RedisCache implements CacheInterface
     {
         $this->assertValidKey($key);
 
-        $seconds = self::seconds($ttl);
+        $seconds = $this->seconds($ttl);
 
         if ($seconds !== null && $seconds <= 0) {
             // PSR-16: an item whose TTL is zero or less has already expired
@@ -138,7 +138,7 @@ final class RedisCache implements CacheInterface
             return true;
         }
 
-        $seconds = self::seconds($ttl);
+        $seconds = $this->seconds($ttl);
 
         if ($seconds !== null && $seconds <= 0) {
             // PSR-16: an item whose TTL is zero or less has already expired
@@ -222,7 +222,7 @@ final class RedisCache implements CacheInterface
             : $default;
     }
 
-    private static function seconds(null|int|DateInterval $ttl): ?int
+    private function seconds(null|int|DateInterval $ttl): ?int
     {
         return $ttl instanceof DateInterval
             ? new DateTime('@0')->add($ttl)->getTimestamp()
@@ -231,7 +231,7 @@ final class RedisCache implements CacheInterface
 
     private function connection(): Redis
     {
-        if ($this->redis === null) {
+        if (!$this->redis instanceof Redis) {
             $redis = ($this->redisFactory)();
 
             // Values are serialized here, so the client must store and return them as they are

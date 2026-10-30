@@ -50,7 +50,7 @@ final class ContainerTest extends TestCase
         $callCount = 0;
         $container = new Container([
             'id' => function () use (&$callCount): stdClass {
-                $callCount++;
+                ++$callCount;
 
                 return new stdClass();
             },

@@ -36,6 +36,7 @@ final class Database
         PDO::ATTR_EMULATE_PREPARES      => false,
         PDO::ATTR_ERRMODE               => PDO::ERRMODE_EXCEPTION,
     ];
+
     private ?PDO $pdo = null;
 
     /**
@@ -61,8 +62,8 @@ final class Database
             $statement = $this->execute($sql, $values);
             $rows = $statement->rowCount();
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         return $rows;
@@ -81,8 +82,8 @@ final class Database
             $statement = $this->execute($sql, $values);
             $res = $statement->fetch(PDO::FETCH_ASSOC);
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         if ($res === false) {
@@ -106,8 +107,8 @@ final class Database
             /** @var list<array<string|int, mixed>> */
             $res = $statement->fetchAll(PDO::FETCH_ASSOC);
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         return $res;
@@ -125,8 +126,8 @@ final class Database
             $statement = $this->execute($sql, $values);
             $res = $statement->fetchColumn(0);
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         return $res;
@@ -145,8 +146,8 @@ final class Database
             $statement = $this->execute($sql, $values);
             $res = $statement->fetchAll(PDO::FETCH_COLUMN, 0);
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         assert(array_is_list($res), 'FETCH_COLUMN must return a list');
@@ -167,8 +168,8 @@ final class Database
             $this->execute($sql, $values);
             $lastInsertId = $this->connect()->lastInsertId();
 
-        } catch (PDOException $e) {
-            self::error($e, $sql);
+        } catch (PDOException $pdoException) {
+            $this->error($pdoException, $sql);
         }
 
         if ($lastInsertId === '' || $lastInsertId === false) {
@@ -205,7 +206,7 @@ final class Database
 
     private function connect(): PDO
     {
-        if ($this->pdo === null) {
+        if (!$this->pdo instanceof PDO) {
             $pdo = ($this->pdoFactory)($this->config);
 
             foreach (self::REQUIRED_ATTRIBUTES as $attribute => $value) {
@@ -221,7 +222,7 @@ final class Database
     /**
      * @param non-empty-string $sql
      */
-    private static function error(PDOException $e, string $sql): never
+    private function error(PDOException $e, string $sql): never
     {
         // Note: Don't Log bound values (potentially sensitive)
         Log::error('Database error:' . $e->getMessage() . ' - ' . $sql);

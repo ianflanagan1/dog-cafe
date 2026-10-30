@@ -17,6 +17,7 @@ use App\Models\Town;
 final readonly class TownSessionStore
 {
     private const string SESSION_KEY_SEARCH_TOWN = 'lastSpecifiedTown';
+
     private const string SESSION_KEY_IP_TOWN = 'ipTown';
 
     public function __construct(

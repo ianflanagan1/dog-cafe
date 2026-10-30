@@ -94,7 +94,7 @@ final readonly class ListVenuePageService
      * @param list<VenueType> $types
      * @return non-empty-string
      */
-    private static function buildTotalPagesCacheKey(int $townId, int $pageSize, array $types): string
+    private function buildTotalPagesCacheKey(int $townId, int $pageSize, array $types): string
     {
         $typeValues = array_map(fn (VenueType $type): int => $type->value, $types);
         sort($typeValues);
@@ -110,7 +110,7 @@ final readonly class ListVenuePageService
      * @param list<VenueType> $types
      * @return non-empty-string
      */
-    private static function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $orderBy): string
+    private function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $orderBy): string
     {
         $typeValues = array_map(fn (VenueType $type): int => $type->value, $types);
         sort($typeValues);
@@ -151,7 +151,7 @@ final readonly class ListVenuePageService
             $orderBy
         );
 
-        $processed = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $items);
+        $processed = array_map(VenueHydrator::processTypes(...), $items);
         $processed = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $processed);
 
         return [$totalPages, $processed];
@@ -171,7 +171,7 @@ final readonly class ListVenuePageService
         ?SqlWhere &$where,
     ): int {
         // Check cache
-        $cacheKey = self::buildTotalPagesCacheKey($townId, $pageSize, $types);
+        $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
         $totalPages = $this->cache->get($cacheKey);
 
         assert(
@@ -210,7 +210,7 @@ final readonly class ListVenuePageService
         ?SqlWhere &$where,
     ): array {
         // Check cache
-        $cacheKey = self::buildItemsCacheKey($townId, $page, $pageSize, $types, $orderBy);
+        $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $orderBy);
         $items = $this->cache->get($cacheKey);
 
         assert(
@@ -260,7 +260,7 @@ final readonly class ListVenuePageService
             $orderBy,
         );
 
-        $items = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $rows);
+        $items = array_map(VenueHydrator::processTypes(...), $rows);
         $this->cache->set($itemsCacheKey, json_encode($items), self::TTL);
         return $items;
     }

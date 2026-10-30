@@ -21,7 +21,9 @@ final readonly class LoginController extends Controller
 {
     // COUPLED:oauth-redirect-paths. = google-console and discord-portal redirect URI paths (docs/external/); ⊆ nginx:PHP location routes
     private const string REDIRECT_ROUTE_GOOGLE  = '/redirect-google-login';
+
     private const string REDIRECT_ROUTE_DISCORD = '/redirect-discord-login';
+
     private const string OAUTH_STATE_KEY = 'oauthState';
 
     #[Get(path: '/login')]

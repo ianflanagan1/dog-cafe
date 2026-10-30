@@ -8,6 +8,7 @@ enum VenueOrderBy: int
 {
     case Smart  = 1;
     case NearTo = 2;
+
     /**
      * @return non-empty-string
      */

@@ -29,7 +29,9 @@ use App\Session\FavouriteSessionStore;
 final readonly class FavouriteController extends Controller
 {
     public const int PAGE_SIZE = 20;
+
     private const string HTML_ROUTE = '/favs';
+
     private const string API_ROUTE = '/api/v1/search-favs';
 
     #[Get(path: self::HTML_ROUTE)]
@@ -66,7 +68,7 @@ final readonly class FavouriteController extends Controller
             townNameUrl: null,
         );
 
-        $venues = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $rows);
+        $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
 
         return $viewRenderer->render(
@@ -112,7 +114,7 @@ final readonly class FavouriteController extends Controller
             $validated['order_by'],
         );
 
-        $venues = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $rows);
+        $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
 
         return Response::json(200, [

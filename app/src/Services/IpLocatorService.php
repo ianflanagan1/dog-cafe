@@ -40,7 +40,7 @@ final readonly class IpLocatorService
             || !is_string($result['countryCode']) || $result['countryCode'] === ''
             || !is_float($result['lat']) || !is_float($result['lon'])
         ) {
-            if (!self::isDevRequestIp($ip)) {
+            if (!$this->isDevRequestIp($ip)) {
                 Log::warningWithValue('IP location failed', $result);
             }
 
@@ -59,10 +59,7 @@ final readonly class IpLocatorService
      */
     public static function isInServedArea(string $countryCode): bool
     {
-        return $countryCode === 'GB'     // England, Scotland, Wales, Northern Ireland
-            || $countryCode === 'IM'     // Isle of Man
-            || $countryCode === 'JE'     // Jersey
-            || $countryCode === 'GG'     // Guernsey
+        return in_array($countryCode, ['GB', 'IM', 'JE', 'GG'], strict: true)     // Guernsey
             // || $countryCode === 'IE'    // Ireland
         ;
 
@@ -72,7 +69,7 @@ final readonly class IpLocatorService
     /**
      * @param non-empty-string $ip
      */
-    private static function isDevRequestIp(string $ip): bool
+    private function isDevRequestIp(string $ip): bool
     {
         return in_array($ip, ['127.0.0.1', '::1'], strict: true) ||         // Localhost
             preg_match('/^172\.(1[6-9]|2[0-9]|3[0-1])\./', $ip) === 1 ||  // Docker bridge

@@ -53,8 +53,8 @@ final readonly class SuggestController extends Controller
             /** @var SuggestValidated */
             $validated = $request->validate();
 
-        } catch (InputValidationException $e) {
-            return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 422, $e->inputs, $e->errors);
+        } catch (InputValidationException $inputValidationException) {
+            return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 422, $inputValidationException->inputs, $inputValidationException->errors);
         }
 
         $suggestRepository->add($validated['suggest']);

@@ -58,7 +58,7 @@ final class ViteManifestTest extends TestCase
                 '/build/assets/search-c3.css',
                 '/build/assets/map-a1.css',
             ],
-            self::hrefs('stylesheet', $manifest->tags('js/pages/map.js')),
+            $this->hrefs('stylesheet', $manifest->tags('js/pages/map.js')),
         );
     }
 
@@ -72,7 +72,7 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             ['/build/assets/ajax-c3.js', '/build/assets/paginate-b2.js'],
-            self::hrefs('modulepreload', $manifest->tags('js/pages/list.js')),
+            $this->hrefs('modulepreload', $manifest->tags('js/pages/list.js')),
         );
     }
 
@@ -89,9 +89,9 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             ['/build/assets/ajax-d4.js', '/build/assets/search-b2.js', '/build/assets/paginate-c3.js'],
-            self::hrefs('modulepreload', $tags),
+            $this->hrefs('modulepreload', $tags),
         );
-        $this->assertSame(['/build/assets/ajax-d4.css'], self::hrefs('stylesheet', $tags));
+        $this->assertSame(['/build/assets/ajax-d4.css'], $this->hrefs('stylesheet', $tags));
     }
 
     public function test_dynamically_imported_chunks_are_left_to_load_on_demand(): void
@@ -128,7 +128,7 @@ final class ViteManifestTest extends TestCase
     /**
      * @return list<string>
      */
-    private static function hrefs(string $rel, string $tags): array
+    private function hrefs(string $rel, string $tags): array
     {
         preg_match_all('/<link rel="' . $rel . '" href="([^"]+)"/', $tags, $matches);
 

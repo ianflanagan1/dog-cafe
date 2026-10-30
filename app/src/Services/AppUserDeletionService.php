@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Framework\Session\Auth;
 use App\Framework\Support\Log;
+use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 
 /**
@@ -31,7 +32,7 @@ final readonly class AppUserDeletionService
 
         $appUser = $this->appUserRepository->findById($appUserId);
 
-        if ($appUser === null) {
+        if (!$appUser instanceof AppUser) {
             Log::error('$appUser is null');
             return false;
         }

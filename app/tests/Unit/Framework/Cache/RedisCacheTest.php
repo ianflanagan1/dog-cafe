@@ -41,7 +41,7 @@ final class RedisCacheTest extends TestCase
 
         $this->cache = new RedisCache(
             function () use ($redis): Redis {
-                $this->factoryCalls++;
+                ++$this->factoryCalls;
                 return $redis;
             },
         );
@@ -202,13 +202,13 @@ final class RedisCacheTest extends TestCase
         ];
 
         $this->assertSame($expected, $this->cache->getMultiple(['key1', 'key2', 'key3'], 'default'));
-        $this->assertSame($expected, $this->cache->getMultiple(self::generate(['key1', 'key2', 'key3']), 'default'));
+        $this->assertSame($expected, $this->cache->getMultiple($this->generate(['key1', 'key2', 'key3']), 'default'));
     }
 
     public function test_set_multiple_stores_every_value(): void
     {
         $this->assertTrue($this->cache->setMultiple(['key1' => 'value1', 'key2' => 2]));
-        $this->assertTrue($this->cache->setMultiple(self::generate(['key3' => 'value3'])));
+        $this->assertTrue($this->cache->setMultiple($this->generate(['key3' => 'value3'])));
 
         $this->assertSame(
             ['key1' => 'value1', 'key2' => 2, 'key3' => 'value3'],
@@ -247,7 +247,7 @@ final class RedisCacheTest extends TestCase
         $this->cache->set('key2', 'value');
         $this->cache->set('kept', 'value');
 
-        $this->assertTrue($this->cache->deleteMultiple(self::generate(['key1', 'key2', 'missing'])));
+        $this->assertTrue($this->cache->deleteMultiple($this->generate(['key1', 'key2', 'missing'])));
 
         $this->assertSame(['key1' => null, 'key2' => null, 'kept' => 'value'], $this->cache->getMultiple(['key1', 'key2', 'kept']));
     }
@@ -421,7 +421,7 @@ final class RedisCacheTest extends TestCase
         foreach ($keys as $key) {
             if (isset($this->stored[$key])) {
                 unset($this->stored[$key], $this->expiries[$key]);
-                $removed++;
+                ++$removed;
             }
         }
 
@@ -434,7 +434,7 @@ final class RedisCacheTest extends TestCase
      * @param array<TKey, TValue> $items
      * @return Generator<TKey, TValue>
      */
-    private static function generate(array $items): Generator
+    private function generate(array $items): Generator
     {
         yield from $items;
     }

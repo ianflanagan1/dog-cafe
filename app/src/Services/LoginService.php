@@ -9,6 +9,7 @@ use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
+use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
 use Google\Client;
@@ -23,10 +24,15 @@ use Uri\Rfc3986\Uri;
 final readonly class LoginService
 {
     private const string GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+
     private const string DISCORD_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
+
     private const string DISCORD_TOKEN_URL = 'https://discordapp.com/api/oauth2/token';
+
     private const string DISCORD_USERS_URL = 'https://discordapp.com/api/users/@me';
+
     private const string DISCORD_AVATAR_URL_BASE = 'https://cdn.discordapp.com/avatars/';
+
     private const string SESSION_KEY_PRE_LOGIN_LOCATION = 'loginLocation';
 
     /**
@@ -59,7 +65,7 @@ final readonly class LoginService
      */
     public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): string
     {
-        return self::authorizeUrl(self::GOOGLE_AUTHORIZE_URL, [
+        return $this->authorizeUrl(self::GOOGLE_AUTHORIZE_URL, [
             'response_type'     => 'code',
             'access_type'       => 'online',
             'client_id'         => $this->config['googleClientId'],
@@ -81,7 +87,7 @@ final readonly class LoginService
      */
     public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): string
     {
-        return self::authorizeUrl(self::DISCORD_AUTHORIZE_URL, [
+        return $this->authorizeUrl(self::DISCORD_AUTHORIZE_URL, [
             'client_id'         => $this->config['discordClientId'],
             'response_type'     => 'code',
             'redirect_uri'      => $this->appUrl . $route,
@@ -98,7 +104,7 @@ final readonly class LoginService
      */
     public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): bool
     {
-        if (!self::validateCode($code)) {
+        if (!$this->validateCode($code)) {
             return false;
         }
 
@@ -170,7 +176,7 @@ final readonly class LoginService
      */
     public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): bool
     {
-        if (!self::validateCode($code)) {
+        if (!$this->validateCode($code)) {
             return false;
         }
 
@@ -329,7 +335,7 @@ final readonly class LoginService
         $appUser = $this->appUserRepository->findByEmail($email);
 
         // Existing user
-        if ($appUser !== null) {
+        if ($appUser instanceof AppUser) {
             $id = $appUser->id;
 
             $pictureFilename = $this->appUserPictureService->updateIfChanged(
@@ -359,7 +365,7 @@ final readonly class LoginService
      * @param array<non-empty-string, string> $query
      * @return non-empty-string
      */
-    private static function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): string
+    private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): string
     {
         $url = new Uri($authorizeUrl)
             ->withQuery(http_build_query($query, encoding_type: PHP_QUERY_RFC3986))
@@ -370,7 +376,7 @@ final readonly class LoginService
         return $url;
     }
 
-    private static function validateCode(#[SensitiveParameter] mixed $code): bool
+    private function validateCode(#[SensitiveParameter] mixed $code): bool
     {
         if (!is_string($code) || $code === '') {
             Log::errorWithValue('`code` invalid', $code);

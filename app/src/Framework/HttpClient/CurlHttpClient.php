@@ -20,14 +20,14 @@ final class CurlHttpClient implements HttpClientInterface
     #[NoDiscard]
     public function getJson(string $url, #[SensitiveParameter] array $headers): array|false
     {
-        return self::decodeJson($this->send($url, $headers, [], fileHandle: null));
+        return $this->decodeJson($this->send($url, $headers, [], fileHandle: null));
     }
 
     #[Override]
     #[NoDiscard]
     public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false
     {
-        return self::decodeJson($this->send($url, $headers, $form, fileHandle: null));
+        return $this->decodeJson($this->send($url, $headers, $form, fileHandle: null));
     }
 
     #[Override]
@@ -40,7 +40,7 @@ final class CurlHttpClient implements HttpClientInterface
     /**
      * @return array<mixed>|false
      */
-    private static function decodeJson(string|bool $body): array|false
+    private function decodeJson(string|bool $body): array|false
     {
         if ($body === false) {
             return false;
@@ -90,7 +90,7 @@ final class CurlHttpClient implements HttpClientInterface
             CURLOPT_CONNECTTIMEOUT  => 5,
             CURLOPT_TIMEOUT         => 30,
             CURLOPT_HEADER          => false,   // Output only contains body
-            CURLOPT_SHARE           => self::persistentShare(),
+            CURLOPT_SHARE           => $this->persistentShare(),
         ];
 
         if ($headers !== []) {
@@ -134,7 +134,7 @@ final class CurlHttpClient implements HttpClientInterface
      * DNS cache, connections and TLS sessions shared by every request this worker makes, so repeat calls to the same
      * host skip the lookup and handshake. Cookies are deliberately not shared between users' requests.
      */
-    private static function persistentShare(): CurlSharePersistentHandle
+    private function persistentShare(): CurlSharePersistentHandle
     {
         return curl_share_init_persistent([
             CURL_LOCK_DATA_DNS,
