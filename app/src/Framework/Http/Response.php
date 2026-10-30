@@ -65,7 +65,7 @@ final readonly class Response
      */
     public static function jsonError(int $status, ErrorCode $code): self
     {
-        return self::jsonErrors($status, [new Error($code)]);
+        return self::jsonErrors($status, [new Error($code, [])]);
     }
 
     /**

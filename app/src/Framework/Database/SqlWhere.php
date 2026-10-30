@@ -13,8 +13,8 @@ final class SqlWhere
      * @param list<?scalar> $parameters
      */
     public function __construct(
-        private array $statements = [],
-        private array $parameters = [],
+        private array $statements,
+        private array $parameters,
     ) {
     }
 

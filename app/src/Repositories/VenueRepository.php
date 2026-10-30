@@ -51,12 +51,11 @@ final readonly class VenueRepository
      * @param float $lng2
      * @param list<VenueType> $types
      * @param bool $openNow
-     * @param bool $filterActive
      * @return SqlWhere
      */
-    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types = [], bool $openNow = false, bool $filterActive = true): SqlWhere
+    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
     {
-        $where = new SqlWhere();
+        $where = new SqlWhere([], []);
 
         $where->addParameter(min($lat1, $lat2));
         $where->addParameter(max($lat1, $lat2));
@@ -66,21 +65,19 @@ final readonly class VenueRepository
         $where->addStatement('lat BETWEEN ? AND ?');
         $where->addStatement('lng BETWEEN ? AND ?');
 
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, null, $filterActive);
-        ;
+        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, null, true);
     }
 
     /**
      * @param list<VenueType> $types
      * @param bool $openNow
      * @param ?PosInt $townId
-     * @param bool $filterActive
      * @return SqlWhere
      */
-    public static function getWhereForList(?int $townId = null, array $types = [], bool $openNow = false, bool $filterActive = true): SqlWhere
+    public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
     {
-        $where = new SqlWhere();
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, $filterActive);
+        $where = new SqlWhere([], []);
+        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, true);
     }
 
     /**
@@ -91,9 +88,9 @@ final readonly class VenueRepository
      * @param bool $filterActive
      * @return SqlWhere
      */
-    public static function getWhereForFavs(array $favourites, ?int $townId = null, array $types = [], bool $openNow = false, bool $filterActive = true): SqlWhere
+    public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
     {
-        $where = new SqlWhere();
+        $where = new SqlWhere([], []);
 
         if ($favourites !== []) {
             $where->addStatement('(id = ' . implode(' OR id = ', $favourites) . ')');
@@ -284,6 +281,8 @@ final readonly class VenueRepository
             Venue::TABLE,
             self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openNow),
             'lat DESC',
+            0,
+            0,
         );
 
         foreach ($items as &$venue) {
@@ -311,7 +310,7 @@ final readonly class VenueRepository
      * @param bool $filterActive
      * @return SqlWhere
      */
-    private static function commonWhereStatements(SqlWhere $where, array $types, bool $openNow, Locality $locality, ?int $townId = null, bool $filterActive = true): SqlWhere
+    private static function commonWhereStatements(SqlWhere $where, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
     {
         // Don't return venues that are permanently closed
         if ($filterActive) {

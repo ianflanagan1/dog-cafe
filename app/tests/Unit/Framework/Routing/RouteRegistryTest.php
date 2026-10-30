@@ -212,7 +212,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(HttpMethod::GET, '/non-existent'));
+        $this->routeRegistry->resolve(new Request(HttpMethod::GET, '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     public function test_resolving_non_existent_route_from_cache_throws(): void
@@ -227,7 +227,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(HttpMethod::GET, '/non-existent'));
+        $this->routeRegistry->resolve(new Request(HttpMethod::GET, '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
@@ -243,7 +243,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(HttpMethod::PUT, '/abc'));
+        $this->routeRegistry->resolve(new Request(HttpMethod::PUT, '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     public function test_resolve_existing_route_with_wrong_method_from_cache_throws(): void
@@ -267,7 +267,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(HttpMethod::POST, '/abc'));
+        $this->routeRegistry->resolve(new Request(HttpMethod::POST, '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     /**
@@ -652,7 +652,7 @@ final class RouteRegistryTest extends TestCase
                 $this->expectException(get_class($route['expected']));
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri']));
+            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
 
             if (! $route['expected'] instanceof Exception) {
                 $this->assertSame($route['expected'], $actionable);
@@ -692,7 +692,7 @@ final class RouteRegistryTest extends TestCase
                 $this->expectException(get_class($route['expected']));
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri']));
+            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
 
             if (! $route['expected'] instanceof Exception) {
                 $this->assertSame($route['expected'], $actionable);

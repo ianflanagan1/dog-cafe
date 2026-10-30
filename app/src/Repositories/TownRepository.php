@@ -135,6 +135,8 @@ final readonly class TownRepository
             'venue_count > ?',
             0,
             'venue_count DESC',
+            0,
+            0,
         );
 
         assert(

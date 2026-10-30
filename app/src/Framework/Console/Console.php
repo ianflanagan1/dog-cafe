@@ -65,7 +65,7 @@ final readonly class Console
         $width = max(array_map(strlen(...), array_keys($descriptions)));
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
-        $this->output->line();
+        $this->output->line('');
         $this->output->line('Commands:');
 
         foreach ($descriptions as $name => $description) {

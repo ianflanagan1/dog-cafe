@@ -160,7 +160,7 @@ final class RouteRegistry
     /**
      * @param list<class-string> $controllers
      */
-    public function start(array $controllers = []): void
+    public function start(array $controllers): void
     {
         $routesCache = $this->cache->get(self::CACHE_KEY_ROUTES);
         $actionsCache = $this->cache->get(self::CACHE_KEY_ACTIONS);

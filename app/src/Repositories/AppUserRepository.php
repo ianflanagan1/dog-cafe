@@ -30,7 +30,7 @@ final readonly class AppUserRepository
      * @param ?non-empty-string $picture
      * @return PosInt
      */
-    public function save(string $email, ?string $name = null, ?string $picture = null): int
+    public function save(string $email, ?string $name, ?string $picture): int
     {
         return $this->database->insert(
             'INSERT INTO ' . AppUser::TABLE . ' (email, name, picture, created_at) VALUES

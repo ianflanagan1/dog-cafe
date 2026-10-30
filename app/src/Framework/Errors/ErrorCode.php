@@ -21,7 +21,7 @@ enum ErrorCode: int
     /**
      * @param  array<string, scalar|Stringable>  $placeholders  Array of placeholders with text to inject into the message.
      */
-    public function message(array $placeholders = []): string
+    public function message(array $placeholders): string
     {
         $message = match ($this) {
             self::RequiredParameterMissing => '`:field` is required',

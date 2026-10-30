@@ -338,7 +338,7 @@ final readonly class LoginService
      * @param ?non-empty-string $pictureUrl
      * @return PosInt
      */
-    private function handleLogin(string $email, ?string $name = null, ?string $pictureUrl = null): int
+    private function handleLogin(string $email, ?string $name, ?string $pictureUrl): int
     {
         $appUser = $this->appUserRepository->findByEmail($email);
 

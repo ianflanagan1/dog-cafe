@@ -8,13 +8,13 @@ final class FloatComparator
 {
     private const float EPSILON = 0.0000001;
 
-    public static function lessThan(float $a, float $b, float $epsilon = self::EPSILON): bool
+    public static function lessThan(float $a, float $b): bool
     {
-        return $a < $b - $epsilon;
+        return $a < $b - self::EPSILON;
     }
 
-    public static function greaterThan(float $a, float $b, float $epsilon = self::EPSILON): bool
+    public static function greaterThan(float $a, float $b): bool
     {
-        return $a > $b + $epsilon;
+        return $a > $b + self::EPSILON;
     }
 }

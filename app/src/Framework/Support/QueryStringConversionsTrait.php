@@ -8,10 +8,9 @@ trait QueryStringConversionsTrait
 {
     /**
      * @param string $names
-     * @param non-empty-string $separator
      * @return list<self>
      */
-    public static function fromCommaSeparatedString(string $names, string $separator = ','): array
+    public static function fromCommaSeparatedString(string $names): array
     {
         if ($names === '') {
             return [];
@@ -20,7 +19,7 @@ trait QueryStringConversionsTrait
         $cases = [];
         $validNames = array_map(strtolower(...), array_column(self::cases(), 'name'));
 
-        foreach (explode($separator, strtolower($names)) as $name) {
+        foreach (explode(',', strtolower($names)) as $name) {
             $index = array_search($name, $validNames, true);
 
             if ($index !== false) {

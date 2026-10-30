@@ -23,7 +23,7 @@ final class VenueRouteBuilderService
      * @param ?non-empty-string $town
      * @return ?non-empty-string
      */
-    public static function build(string $base, int $totalPages, int $page = 1, array $types = [], bool $openNow = false, ?string $town = null): ?string
+    public static function build(string $base, int $totalPages, int $page, array $types, bool $openNow, ?string $town): ?string
     {
         $args = [];
 

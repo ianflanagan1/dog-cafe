@@ -16,7 +16,7 @@ final readonly class Error
      */
     public function __construct(
         public ErrorCode $code,
-        array $placeholders = [],
+        array $placeholders,
     ) {
         $this->message = $this->code->message($placeholders);
     }

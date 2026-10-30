@@ -37,7 +37,7 @@ final class ListControllerTest extends TestCase
         $this->expectException(NotFoundException::class);
 
         new ListController()->listJson(
-            new ListRequest(new Request(HttpMethod::GET, '/api/v1/search-list/nowhere')),
+            new ListRequest(new Request(HttpMethod::GET, '/api/v1/search-list/nowhere', query: [], parsedBody: [], headers: [], serverParams: [])),
             new TownRepository($genericRepository, $cache),
             new ListVenuePageService($cache, new VenueRepository($genericRepository)),
             'nowhere',

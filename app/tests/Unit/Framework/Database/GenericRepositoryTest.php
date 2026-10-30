@@ -25,7 +25,7 @@ final class GenericRepositoryTest extends TestCase
     public function test_fetch_rows_with_sql_where_applies_the_limit_and_offset(): void
     {
         $sql = self::sqlOf(
-            static fn (GenericRepository $repository): array => $repository->fetchRowsWithSqlWhere('id', 'town', new SqlWhere(), 'name', 10, 20),
+            static fn (GenericRepository $repository): array => $repository->fetchRowsWithSqlWhere('id', 'town', new SqlWhere([], []), 'name', 10, 20),
         );
 
         $this->assertMatchesRegularExpression('/LIMIT 10\s+OFFSET 20/', $sql);

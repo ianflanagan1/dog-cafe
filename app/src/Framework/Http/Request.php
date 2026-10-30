@@ -30,10 +30,10 @@ final readonly class Request
     public function __construct(
         public HttpMethod $method,
         public string $target,
-        public array $query = [],
-        public array $parsedBody = [],
-        public array $headers = [],
-        public array $serverParams = [],
+        public array $query,
+        public array $parsedBody,
+        public array $headers,
+        public array $serverParams,
     ) {
     }
 

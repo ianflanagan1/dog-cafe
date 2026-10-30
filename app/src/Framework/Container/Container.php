@@ -18,7 +18,7 @@ final class Container implements ContainerInterface
     /**
      * @param array<string, callable|string|object> $instructions
      */
-    public function __construct(private array $instructions = [])
+    public function __construct(private array $instructions)
     {
     }
 
@@ -28,7 +28,7 @@ final class Container implements ContainerInterface
     #[Override]
     public function get(string $id): object
     {
-        return $this->resolve($id);
+        return $this->resolve($id, []);
     }
 
     public function set(string $id, callable|string|object $instruction): void
@@ -48,7 +48,7 @@ final class Container implements ContainerInterface
      * @param array<string, mixed> $provided
      * @return mixed
      */
-    public function call(string $class, string $method, array $provided = []): mixed
+    public function call(string $class, string $method, array $provided): mixed
     {
         $instance = $this->get($class);
 
@@ -76,7 +76,7 @@ final class Container implements ContainerInterface
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
      * @return object
      */
-    private function resolve(string $id, array $loopTracker = []): object
+    private function resolve(string $id, array $loopTracker): object
     {
         if (in_array($id, $loopTracker, true)) {
             throw new ContainerException('Circular dependency: ' . implode(' -> ', $loopTracker) . ' -> ' . $id);
@@ -116,7 +116,7 @@ final class Container implements ContainerInterface
                 ? new ReflectionMethod($instruction[0], $instruction[1])
                 : new ReflectionFunction($instruction(...));
 
-        $args = $this->buildDependencies($reflection->getParameters(), $loopTracker);
+        $args = $this->buildDependencies($reflection->getParameters(), $loopTracker, []);
         $instance = $instruction(...$args);
 
         if (!is_object($instance)) {
@@ -161,7 +161,7 @@ final class Container implements ContainerInterface
             return $this->instructions[$id];
         }
 
-        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies($parameters, $loopTracker));
+        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies($parameters, $loopTracker, []));
         return $this->instructions[$id];
     }
 
@@ -171,7 +171,7 @@ final class Container implements ContainerInterface
      * @param array<string, mixed> $provided
      * @return list<mixed>
      */
-    private function buildDependencies(array $parameters, array $loopTracker, array $provided = []): array
+    private function buildDependencies(array $parameters, array $loopTracker, array $provided): array
     {
         if ($parameters === []) {
             return [];

@@ -252,7 +252,7 @@ final class MapCacheFileManager
         $typesString = VenueType::typesToString($types);
 
         if (!$openNow) {
-            return self::buildCacheFileBase($zoom, $typesString);
+            return self::buildCacheFileBase($zoom, $typesString, false, null, null);
         }
 
         $now = $locality->now();
@@ -271,7 +271,7 @@ final class MapCacheFileManager
      * @param ?non-empty-string $time
      * @return non-empty-string
      */
-    private static function buildCacheFileBase(int $zoom, string $typesString, bool $openNow = false, ?int $day = null, ?string $time = null): string
+    private static function buildCacheFileBase(int $zoom, string $typesString, bool $openNow, ?int $day, ?string $time): string
     {
         $typesString = "/types={$typesString}";
 

@@ -43,7 +43,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
     ): Response {
-        $auth->guard(true);
+        $auth->guard(redirect: true);
 
         /** @var ListValidated */
         $validated = $request->validate();
@@ -63,6 +63,7 @@ final readonly class FavouriteController extends Controller
             $validated['page'],
             $validated['types'],
             $validated['open_now'],
+            null,
         );
 
         $venues = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $rows);
@@ -97,7 +98,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
     ): Response {
-        $auth->guard();
+        $auth->guard(redirect: false);
 
         /** @var ListValidated */
         $validated = $request->validate();
@@ -131,7 +132,7 @@ final readonly class FavouriteController extends Controller
         FavouriteSessionStore $favouriteSessionStore,
         VenueRepository $venueRepository,
     ): Response {
-        $auth->guard();
+        $auth->guard(redirect: false);
 
         /** @var FavValidated */
         $validated = $request->validate();
@@ -158,7 +159,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         string $extId,
     ): Response {
-        $auth->guard();
+        $auth->guard(redirect: false);
 
         if (!Venue::stringMightBeExtId($extId)) {
             throw new NotFoundException();

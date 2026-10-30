@@ -21,7 +21,7 @@ final readonly class GenericRepository
      * @param string $orderBy
      * @return string
      */
-    public static function getOrderByString(string $orderBy = ''): string
+    public static function getOrderByString(string $orderBy): string
     {
         return $orderBy !== ''
             ? "ORDER BY {$orderBy}"
@@ -32,7 +32,7 @@ final readonly class GenericRepository
      * @param NonNegInt $limit
      * @return string
      */
-    public static function getLimitString(int $limit = 0): string
+    public static function getLimitString(int $limit): string
     {
         return $limit > 0
             ? "LIMIT {$limit}"
@@ -43,7 +43,7 @@ final readonly class GenericRepository
      * @param NonNegInt $offset
      * @return string
      */
-    public static function getOffsetString(int $offset = 0): string
+    public static function getOffsetString(int $offset): string
     {
         return $offset > 0
             ? "OFFSET {$offset}"
@@ -119,9 +119,9 @@ final readonly class GenericRepository
         string $table,
         string $where,
         bool|float|int|string|null $parameter,
-        string $orderBy = '',
-        int $limit = 0,
-        int $offset = 0,
+        string $orderBy,
+        int $limit,
+        int $offset,
     ): array {
         $orderBySql = self::getOrderByString($orderBy);
         $limitSql = self::getLimitString($limit);
@@ -176,9 +176,9 @@ final readonly class GenericRepository
         string $columns,
         string $table,
         SqlWhere $where,
-        string $orderBy = '',
-        int $limit = 0,
-        int $offset = 0,
+        string $orderBy,
+        int $limit,
+        int $offset,
     ): array {
         $orderBySql = self::getOrderByString($orderBy);
         $limitSql = self::getLimitString($limit);

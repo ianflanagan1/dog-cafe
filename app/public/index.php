@@ -11,4 +11,4 @@ require __DIR__ . '/../vendor/autoload.php';
 $instructions = require CONFIG_PATH . '/containerBindings.php';
 
 $container = new Container($instructions);
-$container->call(App::class, 'run');
+$container->call(App::class, 'run', []);

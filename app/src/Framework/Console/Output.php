@@ -19,7 +19,7 @@ final readonly class Output
     ) {
     }
 
-    public function line(string $text = ''): void
+    public function line(string $text): void
     {
         fwrite($this->stdout, $text . PHP_EOL);
     }

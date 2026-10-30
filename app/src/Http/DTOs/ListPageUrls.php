@@ -41,10 +41,10 @@ final readonly class ListPageUrls
     public static function from(
         string $base,
         int $totalPages,
-        int $page = 1,
-        array $types = [],
-        bool $openNow = false,
-        ?string $townNameUrl = null,
+        int $page,
+        array $types,
+        bool $openNow,
+        ?string $townNameUrl,
     ): self {
         $canonical = VenueRouteBuilderService::build(
             $base,

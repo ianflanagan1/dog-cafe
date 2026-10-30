@@ -69,7 +69,7 @@ final class Auth
      * @param bool $redirect
      * @return PosInt
      */
-    public function guard(bool $redirect = false): int
+    public function guard(bool $redirect): int
     {
         $id = $this->id();
 

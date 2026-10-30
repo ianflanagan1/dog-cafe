@@ -26,7 +26,7 @@ final readonly class AccountManagementController extends Controller
      */
     public function settings(ViewRenderer $viewRenderer, Auth $auth, FormTokenHandler $formTokenHandler): Response
     {
-        $auth->guard(true);
+        $auth->guard(redirect: true);
 
         return $viewRenderer->render(
             status: 200,
@@ -48,7 +48,7 @@ final readonly class AccountManagementController extends Controller
     #[Post('/logout')]
     public function logout(Request $request, ViewRenderer $viewRenderer, Auth $auth, FormTokenHandler $formTokenHandler): Response
     {
-        $auth->guard(true);
+        $auth->guard(redirect: true);
 
         if (!$formTokenHandler->isValidToken(self::LOGOUT_KEY, $request->formToken('logout_form_token'))) {
             return $viewRenderer->error(403);
@@ -67,7 +67,7 @@ final readonly class AccountManagementController extends Controller
         FormTokenHandler $formTokenHandler,
         AppUserDeletionService $appUserDeletionService,
     ): Response {
-        $auth->guard(true);
+        $auth->guard(redirect: true);
 
         if (!$formTokenHandler->isValidToken(self::DELETE_KEY, $request->formToken('delete_form_token'))) {
             return $viewRenderer->error(403);

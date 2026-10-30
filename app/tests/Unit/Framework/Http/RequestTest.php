@@ -12,13 +12,13 @@ final class RequestTest extends TestCase
 {
     public function test_path_strips_query_string(): void
     {
-        $this->assertSame('/list/london', new Request(HttpMethod::GET, '/list/london?page=2&q=a?b')->path());
-        $this->assertSame('/list/london', new Request(HttpMethod::GET, '/list/london')->path());
+        $this->assertSame('/list/london', new Request(HttpMethod::GET, '/list/london?page=2&q=a?b', query: [], parsedBody: [], headers: [], serverParams: [])->path());
+        $this->assertSame('/list/london', new Request(HttpMethod::GET, '/list/london', query: [], parsedBody: [], headers: [], serverParams: [])->path());
     }
 
     public function test_header_lookup_is_case_insensitive(): void
     {
-        $request = new Request(HttpMethod::GET, '/', headers: ['accept' => 'text/html']);
+        $request = new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: ['accept' => 'text/html'], serverParams: []);
 
         $this->assertSame('text/html', $request->header('Accept'));
         $this->assertNull($request->header('x-missing'));
@@ -26,9 +26,9 @@ final class RequestTest extends TestCase
 
     public function test_wants_json(): void
     {
-        $json = new Request(HttpMethod::GET, '/', headers: ['accept' => 'application/json, text/plain']);
-        $html = new Request(HttpMethod::GET, '/', headers: ['accept' => 'text/html']);
-        $none = new Request(HttpMethod::GET, '/');
+        $json = new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: ['accept' => 'application/json, text/plain'], serverParams: []);
+        $html = new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: ['accept' => 'text/html'], serverParams: []);
+        $none = new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: [], serverParams: []);
 
         $this->assertTrue($json->wantsJson());
         $this->assertFalse($html->wantsJson());
@@ -37,7 +37,7 @@ final class RequestTest extends TestCase
 
     public function test_inputs_uses_query_for_get(): void
     {
-        $request = new Request(HttpMethod::GET, '/', query: ['a' => '1'], parsedBody: ['b' => '2']);
+        $request = new Request(HttpMethod::GET, '/', query: ['a' => '1'], parsedBody: ['b' => '2'], headers: [], serverParams: []);
 
         $this->assertSame(['a' => '1'], $request->inputs());
     }
@@ -45,7 +45,7 @@ final class RequestTest extends TestCase
     public function test_inputs_uses_body_for_methods_with_body(): void
     {
         foreach ([HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE] as $method) {
-            $request = new Request($method, '/', query: ['a' => '1'], parsedBody: ['b' => '2']);
+            $request = new Request($method, '/', query: ['a' => '1'], parsedBody: ['b' => '2'], headers: [], serverParams: []);
 
             $this->assertSame(['b' => '2'], $request->inputs(), $method->value);
         }
@@ -53,11 +53,11 @@ final class RequestTest extends TestCase
 
     public function test_form_token_returns_null_unless_non_empty_string(): void
     {
-        $request = new Request(HttpMethod::POST, '/', parsedBody: [
+        $request = new Request(HttpMethod::POST, '/', query: [], parsedBody: [
             'valid'  => 'abc',
             'empty'  => '',
             'array'  => ['abc'],
-        ]);
+        ], headers: [], serverParams: []);
 
         $this->assertSame('abc', $request->formToken('valid'));
         $this->assertNull($request->formToken('empty'));
@@ -67,7 +67,7 @@ final class RequestTest extends TestCase
 
     public function test_ip(): void
     {
-        $this->assertSame('1.2.3.4', new Request(HttpMethod::GET, '/', serverParams: ['REMOTE_ADDR' => '1.2.3.4'])->ip());
-        $this->assertNull(new Request(HttpMethod::GET, '/', serverParams: ['REMOTE_ADDR' => ''])->ip());
+        $this->assertSame('1.2.3.4', new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: [], serverParams: ['REMOTE_ADDR' => '1.2.3.4'])->ip());
+        $this->assertNull(new Request(HttpMethod::GET, '/', query: [], parsedBody: [], headers: [], serverParams: ['REMOTE_ADDR' => ''])->ip());
     }
 }

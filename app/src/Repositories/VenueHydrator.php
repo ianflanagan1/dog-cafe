@@ -102,7 +102,7 @@ final class VenueHydrator
      * @param list<PosInt> $favourites
      * @return VenueFull
      */
-    public static function processFull(array $venue, array $favourites = []): array
+    public static function processFull(array $venue, array $favourites): array
     {
         $openClose = self::getOpenClose($venue);
 

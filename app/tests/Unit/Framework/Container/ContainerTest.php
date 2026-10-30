@@ -53,7 +53,7 @@ final class ContainerTest extends TestCase
 
     public function test_get_caches_result_for_class(): void
     {
-        $container = new Container();
+        $container = new Container([]);
 
         $a = $container->get(stdClass::class);
         $b = $container->get(stdClass::class);
@@ -75,28 +75,28 @@ final class ContainerTest extends TestCase
 
     public function test_get_resolves_class_with_no_constructor(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $a = $container->get(NoConstructor::class);
         $this->assertInstanceOf(NoConstructor::class, $a);
     }
 
     public function test_get_resolves_class_with_no_parameters(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $a = $container->get(NoParameters::class);
         $this->assertInstanceOf(NoParameters::class, $a);
     }
 
     public function test_get_resolves_class_with_parameters(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $a = $container->get(NoParameters::class);
         $this->assertInstanceOf(NoParameters::class, $a);
     }
 
     public function test_get_resolves_autowiring_all_parameters(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $a = $container->get(AutowiringD::class);
 
         $this->assertInstanceOf(AutowiringD::class, $a);
@@ -121,7 +121,7 @@ final class ContainerTest extends TestCase
 
     public function test_get_resolves_nested_autowiring(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $a = $container->get(AutowiringA::class);
 
         $this->assertInstanceOf(AutowiringA::class, $a);
@@ -229,7 +229,7 @@ final class ContainerTest extends TestCase
 
     public function test_get_throws_exception_for_autowiring_without_defaults(): void
     {
-        $container = new Container();
+        $container = new Container([]);
 
         $this->expectException(ContainerException::class);
         $container->get(NoDefaults::class);
@@ -237,7 +237,7 @@ final class ContainerTest extends TestCase
 
     public function test_get_throws_exception_for_autowiring_with_circular_reference(): void
     {
-        $container = new Container();
+        $container = new Container([]);
 
         $this->expectException(ContainerException::class);
         $container->get(CircularA::class);
@@ -245,14 +245,14 @@ final class ContainerTest extends TestCase
 
     public function test_get_throws_exception_for_nonexistent_class(): void
     {
-        $container = new Container();
+        $container = new Container([]);
         $this->expectException(NotFoundExceptionInterface::class);
         $container->get('nonexistent');
     }
 
     public function test_get_throws_exception_for_non_instantiable_class(): void
     {
-        $container = new Container();
+        $container = new Container([]);
 
         $this->expectException(ContainerException::class);
         $container->get(AbstractClass::class);
@@ -361,7 +361,7 @@ final class ContainerTest extends TestCase
     #[DataProvider('cases_to_test_set_and_get')]
     public function test_set_and_get(array $instructions, string $idToTest, string $expectedClass): void
     {
-        $container = new Container();
+        $container = new Container([]);
 
         foreach ($instructions as $id => $instruction) {
             $container->set($id, $instruction);
