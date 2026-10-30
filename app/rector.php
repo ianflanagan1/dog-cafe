@@ -48,10 +48,10 @@ return RectorConfig::configure()
     ->withSkip([
         // Adds a @see tag pointing each class at its test: Rector's own convention, not this project's
         AddSeeTestAnnotationRector::class,
-        // Rector can't see #[Get]/#[Post]/... routing or reflection, so it would delete route parameters and the
-        // fixtures tests reflect on (the same blind spot phpstan.neon ignores shipmonk.deadMethod for)
-        RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests'],
-        RemoveUnusedPublicMethodParameterRector::class => [__DIR__ . '/src/Http/Controllers', __DIR__ . '/tests'],
+        // Tests reflect on these fixtures (routing attributes, autowiring) rather than call them, so their empty
+        // methods and unused parameters are the point
+        RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Fixtures'],
+        RemoveUnusedPublicMethodParameterRector::class => [__DIR__ . '/tests/Fixtures'],
         // renderComponent()'s $p looks unused, but the template it includes reads it
         RemoveUnusedPrivateMethodParameterRector::class => [__DIR__ . '/src/Framework/View/ViewRenderer.php'],
     ]);

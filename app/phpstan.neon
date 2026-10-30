@@ -203,10 +203,10 @@ parameters:
         # Test fixtures exist to be reflected on (routing, autowiring), not called or read
         -
             identifier: shipmonk.deadMethod
-            path: tests/*
+            path: tests/Fixtures/*
         -
             identifier: shipmonk.deadProperty.neverRead
-            path: tests/*
+            path: tests/Fixtures/*
         # Tests may simulate configuration with ini_set() (in separate processes). App code may not: production disables it
         -
             identifier: disallowed.function

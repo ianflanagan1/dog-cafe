@@ -11,6 +11,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use stdClass;
+use Tests\Fixtures\Container\AbstractClass;
+use Tests\Fixtures\Container\AutowiringA;
+use Tests\Fixtures\Container\AutowiringB;
+use Tests\Fixtures\Container\AutowiringC1;
+use Tests\Fixtures\Container\AutowiringC2;
+use Tests\Fixtures\Container\AutowiringD;
+use Tests\Fixtures\Container\CircularA;
+use Tests\Fixtures\Container\ClassWithContainer;
+use Tests\Fixtures\Container\NoConstructor;
+use Tests\Fixtures\Container\NoDefaults;
+use Tests\Fixtures\Container\NoParameters;
+use Tests\Fixtures\Container\TestClass;
 
 final class ContainerTest extends TestCase
 {
@@ -388,115 +400,4 @@ final class ContainerTest extends TestCase
 
         $this->assertNotSame($a, $container->get('id'));
     }
-}
-
-final class ClassWithContainer
-{
-    public function __construct(
-        public readonly Container $containerFromInterface,
-        public readonly Container $containerFromClass,
-    ) {
-    }
-}
-
-final class TestClass
-{
-    public static function createInstance(): stdClass
-    {
-        return new stdClass();
-    }
-}
-
-final class NoConstructor
-{
-}
-
-final class NoParameters
-{
-    public function __construct()
-    {
-    }
-}
-
-final class AutowiringA
-{
-    public function __construct(
-        public readonly AutowiringB $b,
-        public readonly AutowiringD $d,
-        public readonly int $int = 1,
-        public readonly string $string = 'a',
-    ) {
-    }
-}
-
-final class AutowiringB
-{
-    public function __construct(
-        public readonly AutowiringC1 $c1,
-        public readonly AutowiringC2 $c2,
-        public readonly AutowiringD $d,
-        public readonly int $int = 2,
-        public readonly string $string = 'b',
-    ) {
-    }
-}
-
-final class AutowiringC1
-{
-    public function __construct(
-        public readonly AutowiringD $d,
-        public readonly int $int = 3,
-        public readonly string $string = 'c1',
-    ) {
-    }
-}
-
-final class AutowiringC2
-{
-    public function __construct(
-        public readonly int $int = 3,
-        public readonly string $string = 'c2',
-    ) {
-    }
-}
-
-final class AutowiringD
-{
-    public function __construct(
-        public readonly int $int = 4,
-        public readonly string $string = 'd',
-    ) {
-    }
-}
-
-final class NoDefaults
-{
-    public function __construct(public readonly int $a)
-    {
-    }
-}
-
-final class CircularA
-{
-    public function __construct(public readonly CircularB $b)
-    {
-    }
-}
-
-final class CircularB
-{
-    public function __construct(public readonly CircularC $c)
-    {
-    }
-}
-
-final class CircularC
-{
-    public function __construct(public readonly CircularA $a)
-    {
-    }
-}
-
-abstract class AbstractClass
-{
 }

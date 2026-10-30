@@ -22,6 +22,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
+use Tests\Fixtures\Routing\LongRouteController;
+use Tests\Fixtures\Routing\ParameterRouteMethodWithMultipleRoutesController;
+use Tests\Fixtures\Routing\SegmentRouteMethodWithMultipleRoutesController;
+use Tests\Fixtures\Routing\SingleMethodWithMultipleMethodsController;
 use Tests\Traits\ConstantAccessTrait;
 
 /**
@@ -723,53 +727,5 @@ final class RouteRegistryTest extends TestCase
         $output = "DynamicTest\\{$className}";
 
         return $output;
-    }
-}
-
-final class SingleMethodWithMultipleMethodsController
-{
-    #[Get('/abc')]
-    public function get(): void
-    {
-    }
-
-    #[Post('/abc')]
-    public function post(): void
-    {
-    }
-
-    #[Delete('/abc')]
-    public function delete(): void
-    {
-    }
-}
-
-final class SegmentRouteMethodWithMultipleRoutesController
-{
-    #[Get('/')]
-    #[Get('/abc')]
-    #[Get('/abc/def')]
-    #[Get('/123/456/789')]
-    public function get(): void
-    {
-    }
-}
-
-final class ParameterRouteMethodWithMultipleRoutesController
-{
-    #[Get('/:para1')]
-    #[Get('/abc/:para1')]
-    #[Get('/:para1/def')]
-    #[Get('/ghi/:para1/jkl')]
-    public function get(string $para1): void
-    {
-    }
-}
-
-final class LongRouteController
-{
-    #[Get('/abc/def/ghi/jkl/mno/pqr/stu/vwx/:para1')]
-    public function get(string $para1): void
-    {
     }
 }

@@ -8,6 +8,8 @@ use App\Framework\Validation\InputValidationException;
 use App\Framework\Validation\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\Validation\CallbackClass;
+use Tests\Fixtures\Validation\CallbackEnum;
 
 final class ValidatorTest extends TestCase
 {
@@ -244,24 +246,5 @@ final class ValidatorTest extends TestCase
         $this->expectException(InputValidationException::class);
 
         Validator::handle($inputs, $expectedInputs);
-    }
-}
-
-enum CallbackEnum: string
-{
-    case CASE_AA = 'aa';
-    case CASE_BB = 'bb';
-    case CASE_CC = 'cc';
-}
-
-final class CallbackClass
-{
-    public function __construct(public readonly int $property)
-    {
-    }
-
-    public static function fromString(string $input): self
-    {
-        return new self((int) $input);
     }
 }
