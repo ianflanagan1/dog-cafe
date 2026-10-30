@@ -2,25 +2,26 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Attribute\ExplicitAttributeNamedArgsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
+use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 
-// Run Rector before Pint: Rector rewrites code, then Pint (pint.json, pint-test.json) owns the formatting
 return RectorConfig::configure()
     // COUPLED:static-analysis-paths. = phpstan.neon parameters.paths = Taskfile.yaml lint-file LINTED_DIRECTORIES
     ->withPaths([
         __DIR__ . '/bin',
-        __DIR__ . '/src',
         __DIR__ . '/config',
         __DIR__ . '/public',
         __DIR__ . '/scripts',
+        __DIR__ . '/src',
         __DIR__ . '/tests',
     ])
     ->withRootFiles()
-    // The target version comes from composer.json's require.php
     ->withPhpSets()
     ->withPreparedSets(
         deadCode: true,
@@ -41,7 +42,6 @@ return RectorConfig::configure()
     )
     ->withComposerBased(phpunit: true)
     ->withAttributesSets(phpunit: true)
-    // Every class here is final unless designed for extension, so Rector may narrow visibility and types as if it were
     ->withTreatClassesAsFinal(true)
     // Matches pint.json's global_namespace_import and fully_qualified_strict_types
     ->withImportNames(importNames: true, importDocBlockNames: true, importShortClasses: true, removeUnusedImports: true)
@@ -52,6 +52,12 @@ return RectorConfig::configure()
         // methods and unused parameters are the point
         RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Fixtures'],
         RemoveUnusedPublicMethodParameterRector::class => [__DIR__ . '/tests/Fixtures'],
+        // PHPUnit's attributes are @no-named-arguments, which this rule ignores
+        ExplicitAttributeNamedArgsRector::class => [__DIR__ . '/tests'],
+        // Strips the nameless /** @var T */ that narrows a return value (the form pint.json's phpdoc_var_without_name keeps)
+        RemoveNonExistingVarAnnotationRector::class,
+        // Can't read @phpstan-ignore, so it deletes POINT_INDEX_TYPE, which documents the point tuple layout
+        RemoveUnusedPrivateClassConstantRector::class => [__DIR__ . '/src/MapPoints/MapCacheFileManager.php'],
         // renderComponent()'s $p looks unused, but the template it includes reads it
         RemoveUnusedPrivateMethodParameterRector::class => [__DIR__ . '/src/Framework/View/ViewRenderer.php'],
     ]);
