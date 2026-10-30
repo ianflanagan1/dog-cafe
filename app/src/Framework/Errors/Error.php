@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Framework\Errors;
 
-final readonly class Error
+use JsonSerializable;
+use Override;
+
+final readonly class Error implements JsonSerializable
 {
     public string $message;
 
@@ -24,6 +27,7 @@ final readonly class Error
     /**
      * @return array{code: int, message: string}
      */
+    #[Override]
     public function jsonSerialize(): array
     {
         return [
