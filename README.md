@@ -74,6 +74,15 @@ Login works in a slot once its hostname is registered with Google and Discord: s
 task phpstan
 ```
 
+## Refactoring
+
+```
+task rector:check
+task rector
+```
+
+`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task pint` afterwards, because Pint owns the formatting.
+
 ## Unit Tests
 
 ```

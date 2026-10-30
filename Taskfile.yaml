@@ -123,6 +123,46 @@ tasks:
       - worktree-env rm {{.CLI_ARGS}}
 
 
+  ##### CHECKS #####
+  # The static-checks Claude Code hooks run lint-file on each file Claude edits, and check before it finishes
+
+  check:
+    desc: Run Pint, Rector, PHPStan and PHPUnit without changing anything; fails on any problem
+    cmds:
+      - task: pint:check
+      - task: rector:check
+      - task: phpstan
+      - task: test
+
+  lint-file:
+    desc: 'Fix, format and analyse the given PHP files; skips other files, e.g. task lint-file -- app/src/Foo.php'
+    vars:
+      USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
+      # COUPLED:static-analysis-paths. = app/phpstan.neon parameters.paths = app/rector.php withPaths()
+      LINTED_DIRECTORIES: bin src config public scripts tests
+      # Paths inside the php container, whose working directory is app/. Each argument may be absolute, as the
+      # hook passes it, or relative to the project root
+      PHP_FILES: >-
+        {{- range .CLI_ARGS_LIST -}}
+          {{- $path := trimPrefix (printf "%s/" $.ROOT_DIR) . | trimPrefix (printf "%s/" $.PHP_DIRECTORY) -}}
+          {{- if and (hasSuffix ".php" $path) (has (index (splitList "/" $path) 0) (splitList " " $.LINTED_DIRECTORIES)) -}}
+            {{- $path }}{{ "\n" -}}
+          {{- end -}}
+        {{- end -}}
+      FILES: '{{range splitLines .PHP_FILES}}{{if .}}{{shellQuote .}} {{end}}{{end}}'
+      SRC_FILES: '{{range splitLines .PHP_FILES}}{{if and . (not (hasPrefix "tests/" .))}}{{shellQuote .}} {{end}}{{end}}'
+      TEST_FILES: '{{range splitLines .PHP_FILES}}{{if hasPrefix "tests/" .}}{{shellQuote .}} {{end}}{{end}}'
+      EXEC: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php'
+    status:
+      - '{{if .FILES}}false{{else}}true{{end}}'
+    cmds:
+      # Rector rewrites first, then Pint formats what it wrote (as app/rector.php says)
+      - '{{.EXEC}} ./vendor/bin/rector process --no-progress-bar --no-diffs --config=rector.php {{.FILES}}'
+      - '{{if .SRC_FILES}}{{.EXEC}} ./vendor/bin/pint --quiet --config=pint.json {{.SRC_FILES}}{{end}}'
+      - '{{if .TEST_FILES}}{{.EXEC}} ./vendor/bin/pint --quiet --config=pint-test.json {{.TEST_FILES}}{{end}}'
+      - '{{.EXEC}} ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.FILES}}'
+
+
   ##### TESTING #####
 
   test:
@@ -137,12 +177,31 @@ tasks:
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}'
 
+  rector:
+    desc: 'Apply Rector''s refactorings, then run task pint, e.g. task rector -- src/Http'
+    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
+
+  rector:check:
+    desc: Show Rector's refactorings without applying them; fails if there are any
+    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --dry-run --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
+
   pint:
     desc: Run Pint on src and tests
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint.json'
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint-test.json tests/'
+
+  pint:check:
+    desc: Show Pint's fixes to src and tests without applying them; fails if there are any
+    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test -v --config=pint.json'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test -v --config=pint-test.json tests/'
 
   pint:staged:
     desc: Check the staged PHP files with Pint, as the pre-commit hook does

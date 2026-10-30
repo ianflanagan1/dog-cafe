@@ -49,7 +49,13 @@ parameters:
     # Also report overrides that are only possibly incompatible, e.g. narrowing an inherited string param to non-empty-string in PHPDoc
     reportMaybesInMethodSignatures: true
     reportStaticMethodSignatures: true
-    errorFormat: table  # raw table checkstyle json prettyJson junit github gitlab teamcity
+    # Dead code detection switches itself off when only some files are analysed (task lint-file), which leaves its
+    # inline ignores unmatched; this formatter drops those errors, then prints as wrappedErrorFormatter
+    errorFormat: filterOutUnmatchedInlineIgnoresDuringPartialAnalysis
+    shipmonkDeadCode:
+        filterOutUnmatchedInlineIgnoresDuringPartialAnalysis:
+            wrappedErrorFormatter: table  # raw table checkstyle json prettyJson junit github gitlab teamcity
+    # COUPLED:static-analysis-paths. = rector.php withPaths() = Taskfile.yaml lint-file LINTED_DIRECTORIES
     paths:
         - bin
         - src
