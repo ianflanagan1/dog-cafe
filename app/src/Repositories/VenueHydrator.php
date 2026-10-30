@@ -37,7 +37,6 @@ final class VenueHydrator
 
     /**
      * @param VenueMinimalForCache $venue
-     * @param Locality $locality
      * @return VenueMinimalForHtml
      */
     public static function processOpeningTimes(array $venue, Locality $locality): array

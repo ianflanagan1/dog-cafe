@@ -125,11 +125,7 @@ final readonly class ViewRenderer
     }
 
     /**
-     * @param string $filePath
      * @param array<string, mixed> $parameters
-     * @param string $type
-     * @param string $output
-     * @return string
      */
     private static function insertComponent(string $output, string $type, string $filePath, array $parameters): string
     {
@@ -149,9 +145,7 @@ final readonly class ViewRenderer
     }
 
     /**
-     * @param string $filePath
      * @param array<string, mixed> $p Parameters to manage inserts into the HTML template
-     * @return string
      */
     private static function renderComponent(string $filePath, array $p): string
     {

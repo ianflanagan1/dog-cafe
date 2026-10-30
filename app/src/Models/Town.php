@@ -43,9 +43,6 @@ final class Town extends Model
      * @param non-empty-string $nameUrlLower
      * @param non-empty-string $nameSearch
      * @param non-empty-string $county
-     * @param int $venueCount
-     * @param float $lat
-     * @param float $lng
      */
     public function __construct(
         public readonly int $id,

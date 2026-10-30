@@ -66,7 +66,6 @@ final class Auth
     }
 
     /**
-     * @param bool $redirect
      * @return PosInt
      */
     public function guard(bool $redirect): int
@@ -83,7 +82,6 @@ final class Auth
     /**
      * @param PosInt $id
      * @param ?non-empty-string $picture
-     * @return void
      */
     public function login(int $id, ?string $picture): void
     {

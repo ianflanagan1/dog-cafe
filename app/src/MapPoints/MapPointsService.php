@@ -51,7 +51,6 @@ final readonly class MapPointsService
      *      lngChunkSize: float,
      *      chunkDecimals: PosInt,
      * }> $zoomLevelProperties
-     * @param VenueRepository $venueRepository
      */
     public function __construct(
         private array $config,
@@ -61,13 +60,8 @@ final readonly class MapPointsService
     }
 
     /**
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param MapZoom $zoom
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @return list<SinglePoint|ClusterPoint>
      */
     public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
@@ -87,12 +81,7 @@ final readonly class MapPointsService
     }
 
     /**
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param MapZoom $zoom
      * @return list<SinglePoint|ClusterPoint>
      */
@@ -115,13 +104,8 @@ final readonly class MapPointsService
     }
 
     /**
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param MapZoom $zoom
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @return list<SinglePoint|ClusterPoint>
      */
     private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array

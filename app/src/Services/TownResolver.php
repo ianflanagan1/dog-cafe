@@ -30,7 +30,6 @@ final readonly class TownResolver
      *
      * @param string $townStr Town name from the request URL, or empty if none
      * @param ?non-empty-string $ip Client IP address, used for step 3
-     * @return Town
      * @throws RouteNotFoundException If $townStr is not empty and matches no town
      */
     public function resolve(string $townStr, ?string $ip): Town

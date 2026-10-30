@@ -60,8 +60,6 @@ final readonly class ListVenuePageService
      * @param PosInt $page
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param VenueOrderBy $orderBy
      * @return VenuePage
      */
     public function get(
@@ -133,8 +131,6 @@ final readonly class ListVenuePageService
      * @param PosInt $page
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param VenueOrderBy $orderBy
      * @return VenuePage
      */
     private function getForDynamicState(
@@ -165,8 +161,6 @@ final readonly class ListVenuePageService
      * @param PosInt $townId
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param ?SqlWhere $where
      * @return NonNegInt
      */
     private function getTotalPages(
@@ -204,9 +198,6 @@ final readonly class ListVenuePageService
      * @param PosInt $page
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param VenueOrderBy $orderBy
-     * @param ?SqlWhere $where
      * @return list<VenueMinimalForHtml>
      */
     private function getItems(
@@ -253,8 +244,6 @@ final readonly class ListVenuePageService
      * @param non-empty-string $itemsCacheKey
      * @param PosInt $page
      * @param PosInt $pageSize
-     * @param SqlWhere $where
-     * @param VenueOrderBy $orderBy
      * @return list<VenueMinimalForCache>
      */
     private function itemsRefreshCache(
@@ -279,7 +268,6 @@ final readonly class ListVenuePageService
     /**
      * @param non-empty-string $totalPageCacheKey
      * @param PosInt $pageSize
-     * @param SqlWhere $where
      * @return NonNegInt
      */
     private function totalPagesRefreshCache(

@@ -23,7 +23,6 @@ final readonly class ActionExecutor
 
     /**
      * @param Actionable $actionable
-     * @return Response
      */
     public function handle(array $actionable): Response
     {

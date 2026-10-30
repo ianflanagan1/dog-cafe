@@ -79,8 +79,6 @@ final class MapPointsBuilder
      * Then generate `SinglePoints` from all remaining (`clustered` false) Venues
      *
      * @param list<VenueMapRaw> $venues
-     * @param float $latClusterLimit
-     * @param float $lngClusterLimit
      * @return list<SinglePoint|ClusterPoint>
      */
     public static function generateSingleAndClusterPoints(array $venues, float $latClusterLimit, float $lngClusterLimit): array
@@ -123,8 +121,6 @@ final class MapPointsBuilder
      * - `clustered` is a boolean to show whether or not the Venue has been used in a ClusterPoint.
      *
      * @param list<VenueMapRaw> $venues
-     * @param float $latClusterLimit
-     * @param float $lngClusterLimit
      * @return list<ClusteringMetadata>
      */
     private static function createClusteringMetadata(array $venues, float $latClusterLimit, float $lngClusterLimit): array
@@ -159,7 +155,6 @@ final class MapPointsBuilder
      * Set `clustered` to true for all Venues in a new cluster and determine the minimum and maximum Latitude and
      * Longitude.
      *
-     * @param int $index
      * @param non-empty-list<VenueMapRaw> $venues
      * @param non-empty-list<ClusteringMetadata> $metadata
      * @return array{
@@ -262,10 +257,6 @@ final class MapPointsBuilder
     }
 
     /**
-     * @param float $latMin
-     * @param float $latMax
-     * @param float $lngMin
-     * @param float $lngMax
      * @param int<2, max> $count
      * @return ClusterPoint
      */

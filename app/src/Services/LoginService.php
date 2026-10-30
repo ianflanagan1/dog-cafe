@@ -36,12 +36,6 @@ final readonly class LoginService
      *      discordClientId: non-empty-string,
      *      discordClientSecret: non-empty-string,
      * } $config
-     * @param AppUserRepository $appUserRepository
-     * @param SessionInterface $session
-     * @param FavouriteSessionStore $favouriteSessionStore
-     * @param AppUserPictureService $appUserPictureService
-     * @param Auth $auth
-     * @param HttpClientInterface $httpClient
      * @param non-empty-string $appUrl Base URL without trailing slash, e.g. `https://example.com`
      */
     public function __construct(
@@ -101,7 +95,6 @@ final readonly class LoginService
     /**
      * @param string $code
      * @param non-empty-string $route
-     * @return bool
      */
     public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): bool
     {
@@ -174,7 +167,6 @@ final readonly class LoginService
     /**
      * @param string $code
      * @param non-empty-string $route
-     * @return bool
      */
     public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): bool
     {
@@ -298,10 +290,6 @@ final readonly class LoginService
         return true;
     }
 
-    /**
-     * @param ?string $location
-     * @return void
-     */
     public function storePreLoginLocation(?string $location): void
     {
         if ($location === null || $location === '') {

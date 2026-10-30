@@ -27,17 +27,12 @@ final class SqlWhere implements Stringable
 
     /**
      * @param non-empty-string $statement
-     * @return void
      */
     public function addStatement(string $statement): void
     {
         $this->statements[] = $statement;
     }
 
-    /**
-     * @param ?scalar $parameter
-     * @return void
-     */
     public function addParameter(bool|float|int|string|null $parameter): void
     {
         $this->parameters[] = $parameter;

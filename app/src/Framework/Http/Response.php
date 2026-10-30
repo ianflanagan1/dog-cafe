@@ -25,7 +25,6 @@ final readonly class Response
     /**
      * @param PosInt $status
      * @param array<string, string> $headers Lowercase, hyphenated names, e.g. `content-type`
-     * @param string $body
      */
     public function __construct(
         public int $status,

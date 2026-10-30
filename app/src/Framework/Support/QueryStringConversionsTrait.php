@@ -7,7 +7,6 @@ namespace App\Framework\Support;
 trait QueryStringConversionsTrait
 {
     /**
-     * @param string $names
      * @return list<self>
      */
     public static function fromCommaSeparatedString(string $names): array

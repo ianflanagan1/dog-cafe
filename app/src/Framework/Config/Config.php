@@ -16,7 +16,6 @@ final readonly class Config
     }
 
     /**
-     * @param string $index
      * @return array<string, ?scalar>
      */
     public function get(string $index): array

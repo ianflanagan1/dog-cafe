@@ -24,7 +24,6 @@ final readonly class FavouriteRepository
      * @param PosInt $appUserId
      * @param PosInt $venueId
      * @param non-empty-string $venueExtId
-     * @return int
      */
     public function save(int $appUserId, int $venueId, string $venueExtId): int
     {
@@ -44,7 +43,6 @@ final readonly class FavouriteRepository
     /**
      * @param PosInt $appUserId
      * @param PosInt $venueId
-     * @return bool
      */
     public function delete(int $appUserId, int $venueId): bool
     {

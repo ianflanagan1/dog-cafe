@@ -56,7 +56,6 @@ final readonly class IpLocatorService
 
     /**
      * @param non-empty-string $countryCode
-     * @return bool
      */
     public static function isInServedArea(string $countryCode): bool
     {
@@ -72,7 +71,6 @@ final readonly class IpLocatorService
 
     /**
      * @param non-empty-string $ip
-     * @return bool
      */
     private static function isDevRequestIp(string $ip): bool
     {

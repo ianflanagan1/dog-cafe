@@ -20,7 +20,6 @@ use RequestParseBodyException;
 final readonly class Request
 {
     /**
-     * @param HttpMethod $method
      * @param non-empty-string $target Path and query string, e.g. `/list/london?page=2`
      * @param Inputs $query
      * @param Inputs $parsedBody

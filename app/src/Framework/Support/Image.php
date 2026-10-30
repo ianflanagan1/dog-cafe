@@ -20,7 +20,6 @@ final readonly class Image
      * @param non-empty-string $url
      * @param non-empty-string $path
      * @param non-empty-string $filename
-     * @param bool $overwrite
      * @param Permissions $filePermissions
      * @param Permissions $mkdirPermissions
      * @return non-empty-string|false The filename with extension, or false on failure

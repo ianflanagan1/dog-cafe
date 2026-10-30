@@ -35,7 +35,6 @@ final class VenueHtmlHelper
 
     /**
      * @param VenueTypeCacheArray $types
-     * @return string
      */
     public static function buildTypesHtml(array $types): string
     {

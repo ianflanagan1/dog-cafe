@@ -97,8 +97,6 @@ final class Validator
 
     /**
      * @param Inputs $inputs
-     * @param string $field
-     * @param int $type
      */
     private static function filter(array $inputs, string $field, int $type, mixed $options, mixed $default): mixed
     {
@@ -123,7 +121,6 @@ final class Validator
      * @param list<Error> $errors
      * @param non-empty-string $field
      * @param ?list<non-empty-string> $rules
-     * @return void
      */
     private static function validate(array &$errors, string $field, mixed $value, ?array $rules, string $type): void
     {

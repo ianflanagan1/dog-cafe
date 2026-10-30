@@ -30,7 +30,6 @@ final readonly class TownRepository
 
     /**
      * @param PosInt $id
-     * @return Town
      */
     public function getById(int $id): Town
     {
@@ -45,7 +44,6 @@ final readonly class TownRepository
 
     /**
      * @param non-empty-string $nameUrl
-     * @return ?Town
      */
     public function findByNameUrlLower(string $nameUrl): ?Town
     {
@@ -75,8 +73,6 @@ final readonly class TownRepository
 
     /**
      * Get the default Town (London)
-     *
-     * @return Town
      */
     public function getDefault(): Town
     {
@@ -173,7 +169,6 @@ final readonly class TownRepository
     /**
      * @param non-empty-string $key
      * @param TownFromDatabase|list<TownFromDatabase> $input
-     * @return void
      */
     private function saveToCache(string $key, array $input): void
     {

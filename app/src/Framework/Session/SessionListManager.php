@@ -43,7 +43,6 @@ final readonly class SessionListManager
     /**
      * @param non-empty-string $key
      * @param PosInt $max
-     * @return void
      */
     public function addValue(string $key, mixed $value, int $max): void
     {
@@ -60,7 +59,6 @@ final readonly class SessionListManager
 
     /**
      * @param non-empty-string $key
-     * @return bool
      */
     public function consumeValue(string $key, mixed $value): bool
     {

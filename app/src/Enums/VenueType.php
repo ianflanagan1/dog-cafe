@@ -63,9 +63,6 @@ enum VenueType: int implements JsonSerializable
      * Using an array instead of an Object allows caching with `json_decode()` which is more efficient than
      * `unserialize()`
      *
-     * @param bool $isCafe
-     * @param bool $isRestaurant
-     * @param bool $isBar
      * @return VenueTypeCacheArray
      */
     public static function getCacheArray(bool $isCafe, bool $isRestaurant, bool $isBar): array

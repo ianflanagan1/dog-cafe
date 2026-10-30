@@ -74,12 +74,9 @@ final readonly class SuggestController extends Controller
     }
 
     /**
-     * @param ViewRenderer $viewRenderer
-     * @param FormTokenHandler $formTokenHandler
      * @param PosInt $status
      * @param Inputs $inputs
      * @param list<Error> $errors
-     * @return Response
      */
     private function renderSuggestPage(
         ViewRenderer $viewRenderer,

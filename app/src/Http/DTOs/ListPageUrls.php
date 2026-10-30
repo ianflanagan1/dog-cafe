@@ -34,7 +34,6 @@ final readonly class ListPageUrls
      * @param NonNegInt $totalPages
      * @param PosInt $page
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param ?non-empty-string $townNameUrl
      */
     public static function from(

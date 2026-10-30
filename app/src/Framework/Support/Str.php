@@ -7,7 +7,6 @@ namespace App\Framework\Support;
 final class Str
 {
     /**
-     * @param string $input
      * @return ?non-empty-string
      */
     public static function nullIfEmpty(string $input): ?string

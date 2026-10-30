@@ -219,9 +219,7 @@ final class Database
     }
 
     /**
-     * @param PDOException $e
      * @param non-empty-string $sql
-     * @return never
      */
     private static function error(PDOException $e, string $sql): never
     {

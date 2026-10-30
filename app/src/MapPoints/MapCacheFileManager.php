@@ -47,15 +47,8 @@ final class MapCacheFileManager
      * Get an array points from cache files for the specified geographical "rectangle", the specified zoom level, and
      * the specified filters.
      *
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param MapZoom $zoom
-     * @param float $latChunkSize
-     * @param float $lngChunkSize
      * @param NonNegInt $chunkDecimals
      * @return list<SinglePoint|ClusterPoint>
      */
@@ -96,10 +89,6 @@ final class MapCacheFileManager
     /**
      * From an array of `Chunks`, return only the point that are within the specified geographical "rectangle".
      *
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<list<SinglePoint|ClusterPoint>> $chunks
      * @return list<SinglePoint|ClusterPoint>
      */
@@ -140,15 +129,8 @@ final class MapCacheFileManager
     /**
      * Get an array of `Chunks` for the passed zoom level and filters that overlap with the passed "rectangle".
      *
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param MapZoom $zoom
-     * @param float $latChunkSize
-     * @param float $lngChunkSize
      * @param NonNegInt $chunkDecimals
      * @return list<Chunk>
      */
@@ -205,12 +187,6 @@ final class MapCacheFileManager
     /**
      * Determine the appropriate minimum and maximum Latitude and Longitude of `Chunks` that overlap with the pass rectangle.
      *
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
-     * @param float $latChunkSize
-     * @param float $lngChunkSize
      * @return array{
      *      0: float,
      *      1: float,
@@ -242,8 +218,6 @@ final class MapCacheFileManager
      * Determine the location base for cache files from the passed zoom level and filters.
      *
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param Locality $locality
      * @param MapZoom $zoom
      * @return non-empty-string
      */
@@ -266,7 +240,6 @@ final class MapCacheFileManager
     /**
      * @param MapZoom $zoom
      * @param non-empty-string $typesString
-     * @param bool $openNow
      * @param ?DayOfWeek $day
      * @param ?non-empty-string $time
      * @return non-empty-string
@@ -321,14 +294,12 @@ final class MapCacheFileManager
      * Get location of a cache file.
      *
      * @param non-empty-string $cacheFileBase
-     * @param float $lat
-     * @param float $lng
      * @param NonNegInt $decimals
      * @return non-empty-string
      */
     private static function getCacheFile(string $cacheFileBase, float $lat, float $lng, int $decimals): string
     {
-        return $cacheFileBase . '/lat=' . (string) round($lat, $decimals) . '/lng=' . (string) round($lng, $decimals);
+        return $cacheFileBase . '/lat=' . round($lat, $decimals) . '/lng=' . round($lng, $decimals);
     }
 
     /**

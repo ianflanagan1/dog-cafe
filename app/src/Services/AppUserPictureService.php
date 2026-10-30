@@ -150,7 +150,6 @@ final readonly class AppUserPictureService
      * @param non-empty-string $filename
      * @param non-empty-string $newUrl
      * @param non-empty-string $uniqueSuffix
-     * @return bool
      */
     private static function compare(string $filename, string $newUrl, string $uniqueSuffix): bool
     {

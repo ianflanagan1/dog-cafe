@@ -22,7 +22,6 @@ final readonly class TownSearchService
     }
 
     /**
-     * @param string $query
      * @return list<TownForJson>
      */
     public function search(string $query): array

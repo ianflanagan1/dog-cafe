@@ -20,7 +20,6 @@ final readonly class FormTokenHandler
     /**
      * @param non-empty-string $key
      * @param ?non-empty-string $token
-     * @return bool
      */
     #[NoDiscard]
     public function isValidToken(string $key, #[SensitiveParameter] ?string $token): bool

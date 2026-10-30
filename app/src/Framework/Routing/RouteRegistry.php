@@ -122,7 +122,6 @@ final class RouteRegistry
     }
 
     /**
-     * @param Request $request
      * @return Actionable
      */
     public function resolve(Request $request): array
@@ -224,10 +223,8 @@ final class RouteRegistry
 
     /**
      * @param non-empty-string $route
-     * @param HttpMethod $httpMethod
      * @param NonNegInt $actionIndex
      * @param RouteSegment|RouteParameter $routes
-     * @return void
      */
     private function registerRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -264,10 +261,8 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param HttpMethod $httpMethod
      * @param NonNegInt $actionIndex
      * @param RouteSegment|RouteParameter $routes
-     * @return void
      */
     private static function registerRouteRecursive(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -289,15 +284,12 @@ final class RouteRegistry
             $actionIndex,
             $routes,
         );
-        return;
     }
 
     /**
      * @param non-empty-list<string> $segments
-     * @param HttpMethod $httpMethod
      * @param NonNegInt $actionIndex
      * @param RouteSegment|RouteParameter $routes
-     * @return void
      */
     private static function registerParameter(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -345,10 +337,8 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param HttpMethod $httpMethod
      * @param NonNegInt $actionIndex
      * @param RouteSegment|RouteParameter $routes
-     * @return void
      */
     private static function registerSegment(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -383,7 +373,6 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param RouteSegment|RouteParameter $routes
-     * @param HttpMethod $httpMethod
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */
@@ -418,7 +407,6 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param RouteSegment|RouteParameter $routes
-     * @param HttpMethod $httpMethod
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */
@@ -463,7 +451,6 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param RouteSegment|RouteParameter $routes
-     * @param HttpMethod $httpMethod
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */

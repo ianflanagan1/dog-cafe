@@ -45,7 +45,6 @@ final readonly class AppUserRepository
 
     /**
      * @param PosInt $id
-     * @return ?AppUser
      */
     public function findById(int $id): ?AppUser
     {
@@ -89,7 +88,6 @@ final readonly class AppUserRepository
     /**
      * @param PosInt $id
      * @param ?non-empty-string $picture
-     * @return bool
      */
     public function updatePicture(int $id, ?string $picture): bool
     {
@@ -108,7 +106,6 @@ final readonly class AppUserRepository
 
     /**
      * @param PosInt $id
-     * @return bool
      */
     public function anonymise(int $id): bool
     {

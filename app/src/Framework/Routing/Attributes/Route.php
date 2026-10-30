@@ -13,7 +13,6 @@ abstract readonly class Route
 {
     /**
      * @param non-empty-string $path
-     * @param HttpMethod $method
      */
     public function __construct(
         public string $path,

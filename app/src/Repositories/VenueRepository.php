@@ -45,13 +45,7 @@ final readonly class VenueRepository
     }
 
     /**
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @return SqlWhere
      */
     public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
     {
@@ -70,9 +64,7 @@ final readonly class VenueRepository
 
     /**
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param ?PosInt $townId
-     * @return SqlWhere
      */
     public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
     {
@@ -83,10 +75,7 @@ final readonly class VenueRepository
     /**
      * @param list<PosInt> $favourites
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param ?PosInt $townId
-     * @param bool $filterActive
-     * @return SqlWhere
      */
     public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
     {
@@ -162,10 +151,8 @@ final readonly class VenueRepository
     }
 
     /**
-     * @param SqlWhere $where
      * @param PosInt $page
      * @param PosInt $pageSize
-     * @param VenueOrderBy $orderBy
      * @return list<VenueMinimalFromDatabase>
      */
     public function fetch(int $page, int $pageSize, SqlWhere $where, VenueOrderBy $orderBy): array
@@ -189,8 +176,6 @@ final readonly class VenueRepository
      * @param PosInt $page
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param VenueOrderBy $orderBy
      * @return VenuePageRaw
      */
     public function getVenuePageRawForList(
@@ -221,7 +206,6 @@ final readonly class VenueRepository
 
     /**
      * @param PosInt $pageSize
-     * @param SqlWhere $where
      * @return NonNegInt
      */
     public function getTotalPages(int $pageSize, SqlWhere $where): int
@@ -234,8 +218,6 @@ final readonly class VenueRepository
      * @param PosInt $page
      * @param PosInt $pageSize
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param VenueOrderBy $orderBy
      * @return VenuePageRaw
      */
     public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, bool $openNow, VenueOrderBy $orderBy): array
@@ -258,12 +240,7 @@ final readonly class VenueRepository
     }
 
     /**
-     * @param float $lat1
-     * @param float $lat2
-     * @param float $lng1
-     * @param float $lng2
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @return list<VenueMapRaw>
      */
     public function fetchForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): array
@@ -302,13 +279,8 @@ final readonly class VenueRepository
     }
 
     /**
-     * @param SqlWhere $where
      * @param list<VenueType> $types
-     * @param bool $openNow
-     * @param Locality $locality
      * @param ?PosInt $townId
-     * @param bool $filterActive
-     * @return SqlWhere
      */
     private static function commonWhereStatements(SqlWhere $where, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
     {

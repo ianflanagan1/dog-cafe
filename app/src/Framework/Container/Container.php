@@ -22,9 +22,6 @@ final class Container implements ContainerInterface
     {
     }
 
-    /**
-     * @return object
-     */
     #[Override]
     public function get(string $id): object
     {
@@ -44,7 +41,6 @@ final class Container implements ContainerInterface
 
     /**
      * @param class-string $class
-     * @param string $method
      * @param array<string, mixed> $provided
      */
     public function call(string $class, string $method, array $provided): mixed
@@ -71,9 +67,7 @@ final class Container implements ContainerInterface
      * If the identifier maps to a string (or is absent from the instructions), the class is
      * instantiated by name with dependencies resolved and the result is stored and returned.
      *
-     * @param string $id
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
-     * @return object
      */
     private function resolve(string $id, array $loopTracker): object
     {
@@ -102,9 +96,7 @@ final class Container implements ContainerInterface
     }
 
     /**
-     * @param string $id
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
-     * @return object
      */
     private function resolveCallable(string $id, array $loopTracker): object
     {
@@ -130,9 +122,7 @@ final class Container implements ContainerInterface
     /**
      * Instantiate a class by name, resolving and injecting its dependencies recursively.
      *
-     * @param string $id
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
-     * @return object
      */
     private function resolveClassName(string $id, array $loopTracker): object
     {

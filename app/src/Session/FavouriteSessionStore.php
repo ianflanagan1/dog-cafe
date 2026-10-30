@@ -50,7 +50,6 @@ final readonly class FavouriteSessionStore
     /**
      * @param PosInt $venueId
      * @param non-empty-string $extId
-     * @return bool
      */
     public function add(int $venueId, string $extId): bool
     {
@@ -71,7 +70,6 @@ final readonly class FavouriteSessionStore
 
     /**
      * @param PosInt $venueId
-     * @return bool
      */
     public function delete(int $venueId): bool
     {

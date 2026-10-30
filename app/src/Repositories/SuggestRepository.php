@@ -20,7 +20,6 @@ final readonly class SuggestRepository
     }
 
     /**
-     * @param string $text
      * @return PosInt
      */
     public function add(string $text): int

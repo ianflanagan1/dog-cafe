@@ -21,10 +21,8 @@ final readonly class File
     /**
      * @param non-empty-string $url
      * @param non-empty-string $file
-     * @param bool $overwrite
      * @param Permissions $filePermissions
      * @param Permissions $mkdirPermissions
-     * @return bool
      */
     #[NoDiscard]
     public function download(string $url, string $file, bool $overwrite, int $filePermissions, int $mkdirPermissions): bool
@@ -86,7 +84,6 @@ final readonly class File
 
     /**
      * @param non-empty-string $file
-     * @return bool
      */
     public function delete(string $file): bool
     {
@@ -119,9 +116,7 @@ final readonly class File
      *
      * @param non-empty-string $source
      * @param non-empty-string $target
-     * @param bool $overwrite
      * @param Permissions $mkdirPermissions
-     * @return bool
      */
     #[NoDiscard]
     public function rename(string $source, string $target, bool $overwrite, int $mkdirPermissions): bool
@@ -174,7 +169,6 @@ final readonly class File
     /**
      * @param non-empty-string $location
      * @param NonNegInt $permissions
-     * @return bool
      */
     public function setPermissions(string $location, int $permissions): bool
     {
@@ -204,7 +198,6 @@ final readonly class File
 
     /**
      * @param non-empty-string $file
-     * @return bool
      */
     private function ensureReadable(string $file): bool
     {
@@ -223,7 +216,6 @@ final readonly class File
 
     /**
      * @param non-empty-string $file
-     * @return bool
      */
     private function ensureWritable(string $file): bool
     {
@@ -242,9 +234,7 @@ final readonly class File
 
     /**
      * @param non-empty-string $file
-     * @param bool $overwrite
      * @param Permissions $mkdirPermissions
-     * @return bool
      */
     private function ensureTargetWritable(string $file, bool $overwrite, int $mkdirPermissions): bool
     {

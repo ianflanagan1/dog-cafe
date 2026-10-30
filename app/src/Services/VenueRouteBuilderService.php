@@ -19,7 +19,6 @@ final class VenueRouteBuilderService
      * @param NonNegInt $totalPages
      * @param NonNegInt $page Can be 0, when building for "last page" from Page 1.
      * @param list<VenueType> $types
-     * @param bool $openNow
      * @param ?non-empty-string $town
      * @return ?non-empty-string
      */

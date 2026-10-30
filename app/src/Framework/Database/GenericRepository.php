@@ -17,10 +17,6 @@ final readonly class GenericRepository
     ) {
     }
 
-    /**
-     * @param string $orderBy
-     * @return string
-     */
     public static function getOrderByString(string $orderBy): string
     {
         return $orderBy !== ''
@@ -30,7 +26,6 @@ final readonly class GenericRepository
 
     /**
      * @param NonNegInt $limit
-     * @return string
      */
     public static function getLimitString(int $limit): string
     {
@@ -41,7 +36,6 @@ final readonly class GenericRepository
 
     /**
      * @param NonNegInt $offset
-     * @return string
      */
     public static function getOffsetString(int $offset): string
     {
@@ -53,7 +47,6 @@ final readonly class GenericRepository
     /**
      * @param NonNegInt $totalPages
      * @param PosInt $page
-     * @return bool
      */
     public static function pageHasItems(int $totalPages, int $page): bool
     {
@@ -64,7 +57,6 @@ final readonly class GenericRepository
      * @param non-empty-string $columns
      * @param non-empty-string $table
      * @param non-empty-string $where
-     * @param ?scalar $parameter
      * @return ?array<string, ?scalar>
      */
     public function findRow(string $columns, string $table, string $where, bool|float|int|string|null $parameter): ?array
@@ -86,8 +78,6 @@ final readonly class GenericRepository
      * @param non-empty-string $selectColumn
      * @param non-empty-string $table
      * @param non-empty-string $where
-     * @param ?scalar $parameter
-     * @return ?scalar
      */
     public function findValue(string $selectColumn, string $table, string $where, bool|float|int|string|null $parameter): bool|float|int|string|null
     {
@@ -108,8 +98,6 @@ final readonly class GenericRepository
      * @param non-empty-string $columns
      * @param non-empty-string $table
      * @param non-empty-string $where
-     * @param ?scalar $parameter
-     * @param string $orderBy
      * @param NonNegInt $limit
      * @param NonNegInt $offset
      * @return list<array<string, ?scalar>>
@@ -145,7 +133,6 @@ final readonly class GenericRepository
     /**
      * @param non-empty-string $columns
      * @param non-empty-string $table
-     * @param SqlWhere $where
      * @return ?array<string, ?scalar>
      */
     public function findRowWithSqlWhere(string $columns, string $table, SqlWhere $where): ?array
@@ -166,8 +153,6 @@ final readonly class GenericRepository
     /**
      * @param non-empty-string $columns
      * @param non-empty-string $table
-     * @param SqlWhere $where
-     * @param string $orderBy
      * @param NonNegInt $limit
      * @param NonNegInt $offset
      * @return list<array<string, ?scalar>>
@@ -200,8 +185,6 @@ final readonly class GenericRepository
     }
 
     /**
-     * @param SqlWhere $sqlWhere
-     * @param string $table
      * @return NonNegInt
      */
     public function getTotal(SqlWhere $sqlWhere, string $table): int
@@ -219,8 +202,6 @@ final readonly class GenericRepository
     }
 
     /**
-     * @param SqlWhere $sqlWhere
-     * @param string $table
      * @param PosInt $pageSize
      * @return NonNegInt
      */
