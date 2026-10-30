@@ -24,20 +24,20 @@ final class AppUserPictureServiceTest extends TestCase
 
     private const string SUFFIX = 'someone@example.test';
 
-    private Filesystem $media;
+    private Filesystem $filesystem;
 
-    private AppUserPictureService $service;
+    private AppUserPictureService $appUserPictureService;
 
     #[Override]
     protected function setUp(): void
     {
         $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
-        $this->media = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
+        $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
         $file = new File(self::createStub(HttpClientInterface::class));
         $database = UnconnectedDatabase::create();
-        $this->service = new AppUserPictureService(
+        $this->appUserPictureService = new AppUserPictureService(
             new AppUserRepository($database, new GenericRepository($database)),
-            $this->media,
+            $this->filesystem,
             new Image($file),
             $file,
         );
@@ -46,7 +46,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        $this->media->deleteDirectory('');
+        $this->filesystem->deleteDirectory('');
     }
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
@@ -81,18 +81,18 @@ final class AppUserPictureServiceTest extends TestCase
         $file = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
         file_put_contents($file, 'image bytes');
 
-        $this->assertTrue($this->service->store($file, 'abc.jpg'));
+        $this->assertTrue($this->appUserPictureService->store($file, 'abc.jpg'));
 
-        $this->assertSame('image bytes', $this->media->read('user/abc.jpg'));
+        $this->assertSame('image bytes', $this->filesystem->read('user/abc.jpg'));
         $this->assertFileDoesNotExist($file);
     }
 
     public function test_a_deleted_picture_is_removed_from_media(): void
     {
-        $this->media->write('user/abc.jpg', 'image bytes');
+        $this->filesystem->write('user/abc.jpg', 'image bytes');
 
-        $this->assertTrue($this->service->delete('abc.jpg'));
+        $this->assertTrue($this->appUserPictureService->delete('abc.jpg'));
 
-        $this->assertFalse($this->media->fileExists('user/abc.jpg'));
+        $this->assertFalse($this->filesystem->fileExists('user/abc.jpg'));
     }
 }

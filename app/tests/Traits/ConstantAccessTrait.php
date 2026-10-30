@@ -14,16 +14,16 @@ trait ConstantAccessTrait
      */
     protected static function getConstantValue(string $class, string|array $const): mixed
     {
-        $reflection = new ReflectionClass($class);
+        $reflectionClass = new ReflectionClass($class);
 
         if (is_string($const)) {
-            return $reflection->getConstant($const);
+            return $reflectionClass->getConstant($const);
         }
 
         $array = [];
 
         foreach ($const as $c) {
-            $array[] = $reflection->getConstant($c);
+            $array[] = $reflectionClass->getConstant($c);
         }
 
         return $array;

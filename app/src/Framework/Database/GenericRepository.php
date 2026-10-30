@@ -135,16 +135,16 @@ final readonly class GenericRepository
      * @param non-empty-string $table
      * @return ?array<string, ?scalar>
      */
-    public function findRowWithSqlWhere(string $columns, string $table, SqlWhere $where): ?array
+    public function findRowWithSqlWhere(string $columns, string $table, SqlWhere $sqlWhere): ?array
     {
         /** @var ?array<string, ?scalar> */
 
         $res = $this->database->fetch(
             "SELECT {$columns}
             FROM {$table}
-            {$where}
+            {$sqlWhere}
             LIMIT 1",
-            $where->getParameters(),
+            $sqlWhere->getParameters(),
         );
 
         return $res;
@@ -160,7 +160,7 @@ final readonly class GenericRepository
     public function fetchRowsWithSqlWhere(
         string $columns,
         string $table,
-        SqlWhere $where,
+        SqlWhere $sqlWhere,
         string $orderBy,
         int $limit,
         int $offset,
@@ -174,11 +174,11 @@ final readonly class GenericRepository
         $res = $this->database->fetchAll(
             "SELECT {$columns}
             FROM {$table}
-            {$where}
+            {$sqlWhere}
             {$orderBySql}
             {$limitSql}
             {$offsetSql}",
-            $where->getParameters(),
+            $sqlWhere->getParameters(),
         );
 
         return $res;

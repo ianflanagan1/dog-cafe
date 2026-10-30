@@ -47,15 +47,15 @@ final class Container implements ContainerInterface
     {
         $instance = $this->get($class);
 
-        $reflection = new ReflectionMethod($instance, $method);
-        $parameters = $reflection->getParameters();
+        $reflectionMethod = new ReflectionMethod($instance, $method);
+        $parameters = $reflectionMethod->getParameters();
         $args = $this->buildDependencies(
             $parameters,
             [$class],
             $provided
         );
 
-        return $reflection->invokeArgs($instance, $args);
+        return $reflectionMethod->invokeArgs($instance, $args);
     }
 
     /**
@@ -172,14 +172,14 @@ final class Container implements ContainerInterface
 
         /** @var list<mixed> */
         return array_map(
-            function (ReflectionParameter $parameter) use ($loopTracker, $provided): mixed {
-                $name = $parameter->getName();
+            function (ReflectionParameter $reflectionParameter) use ($loopTracker, $provided): mixed {
+                $name = $reflectionParameter->getName();
 
                 if (array_key_exists($name, $provided)) {
                     return $provided[$name];
                 }
 
-                $type = $parameter->getType();
+                $type = $reflectionParameter->getType();
 
                 if ($type === null) {
                     throw new ContainerException('Cannot resolve parameter: no type hint provided');
@@ -197,8 +197,8 @@ final class Container implements ContainerInterface
                     return $this->resolve($type->getName(), $loopTracker);
                 }
 
-                if ($parameter->isDefaultValueAvailable()) {
-                    return $parameter->getDefaultValue();
+                if ($reflectionParameter->isDefaultValueAvailable()) {
+                    return $reflectionParameter->getDefaultValue();
                 }
 
                 throw new ContainerException('Cannot resolve parameter: ' . $name);

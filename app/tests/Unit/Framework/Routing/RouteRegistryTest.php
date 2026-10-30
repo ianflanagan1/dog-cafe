@@ -601,16 +601,16 @@ final class RouteRegistryTest extends TestCase
         $this->routeRegistry->start($controllers);
 
         // Test routes
-        foreach ($routesToResolve as $route) {
+        foreach ($routesToResolve as $routeToResolve) {
 
-            if ($route['expected'] instanceof Exception) { // todo: remove?
-                $this->expectException($route['expected']::class);
+            if ($routeToResolve['expected'] instanceof Exception) { // todo: remove?
+                $this->expectException($routeToResolve['expected']::class);
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
+            $actionable = $this->routeRegistry->resolve(new Request($routeToResolve['method'], $routeToResolve['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
 
-            if (! $route['expected'] instanceof Exception) {
-                $this->assertSame($route['expected'], $actionable);
+            if (! $routeToResolve['expected'] instanceof Exception) {
+                $this->assertSame($routeToResolve['expected'], $actionable);
             }
         }
     }
@@ -641,16 +641,16 @@ final class RouteRegistryTest extends TestCase
         $this->routeRegistry->start([]);
 
         // Test routes
-        foreach ($routesToResolve as $route) {
+        foreach ($routesToResolve as $routeToResolve) {
 
-            if ($route['expected'] instanceof Exception) { // todo: remove?
-                $this->expectException($route['expected']::class);
+            if ($routeToResolve['expected'] instanceof Exception) { // todo: remove?
+                $this->expectException($routeToResolve['expected']::class);
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request($route['method'], $route['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
+            $actionable = $this->routeRegistry->resolve(new Request($routeToResolve['method'], $routeToResolve['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
 
-            if (! $route['expected'] instanceof Exception) {
-                $this->assertSame($route['expected'], $actionable);
+            if (! $routeToResolve['expected'] instanceof Exception) {
+                $this->assertSame($routeToResolve['expected'], $actionable);
             }
         }
     }

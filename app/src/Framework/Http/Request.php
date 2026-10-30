@@ -52,7 +52,7 @@ final readonly class Request
         assert(is_string($requestMethod), 'REQUEST_METHOD must be a string');
         assert(is_string($requestUri), 'REQUEST_URI must be a string');
 
-        $method = HttpMethod::from(strtolower($requestMethod));
+        $httpMethod = HttpMethod::from(strtolower($requestMethod));
 
         /** @var Inputs */
         $query = $_GET;
@@ -61,12 +61,12 @@ final readonly class Request
         $serverParams = $_SERVER;
 
         return new self(
-            $method,
+            $httpMethod,
             $requestUri === ''
                 ? '/'
                 : $requestUri,
             $query,
-            self::parseBodyFromGlobals($method),
+            self::parseBodyFromGlobals($httpMethod),
             $headers,
             $serverParams,
         );
@@ -135,14 +135,14 @@ final readonly class Request
      *
      * @return Inputs
      */
-    private static function parseBodyFromGlobals(HttpMethod $method): array
+    private static function parseBodyFromGlobals(HttpMethod $httpMethod): array
     {
-        if ($method === HttpMethod::POST) {
+        if ($httpMethod === HttpMethod::POST) {
             /** @var Inputs */
             return $_POST;
         }
 
-        if (!in_array($method, [HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true)) {
+        if (!in_array($httpMethod, [HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true)) {
             return [];
         }
 

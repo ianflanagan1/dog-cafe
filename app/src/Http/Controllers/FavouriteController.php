@@ -39,7 +39,7 @@ final readonly class FavouriteController extends Controller
      * Render a page showing a list of Venues favourited by the logged-in user.
      */
     public function favsHtml(
-        ListRequest $request,
+        ListRequest $listRequest,
         ViewRenderer $viewRenderer,
         Auth $auth,
         VenueRepository $venueRepository,
@@ -48,7 +48,7 @@ final readonly class FavouriteController extends Controller
         $auth->guard(redirect: true);
 
         /** @var ListValidated */
-        $validated = $request->validate();
+        $validated = $listRequest->validate();
 
         [$totalPages, $rows] = $venueRepository->getVenuePageRawForFavs(
             $favouriteSessionStore->getAll(),
@@ -59,7 +59,7 @@ final readonly class FavouriteController extends Controller
             $validated['order_by'],
         );
 
-        $urls = ListPageUrls::from(
+        $listPageUrls = ListPageUrls::from(
             self::HTML_ROUTE,
             $totalPages,
             $validated['page'],
@@ -76,15 +76,15 @@ final readonly class FavouriteController extends Controller
             page: 'favs',
             layoutParameters: [
                 'search'    => false,
-                'canonical' => $urls->canonical,
+                'canonical' => $listPageUrls->canonical,
             ],
             headParameters: [
-                'urls'      => $urls,
+                'urls'      => $listPageUrls,
             ],
             bodyParameters: [
                 'page'          => $validated['page'],
                 'totalPages'    => $totalPages,
-                'urls'          => $urls,
+                'urls'          => $listPageUrls,
                 'venues'        => $venues,
             ],
         );
@@ -95,7 +95,7 @@ final readonly class FavouriteController extends Controller
      * Return list of Venues for lazy-loading the Favourites page for the logged-in user.
      */
     public function fansJson(
-        ListRequest $request,
+        ListRequest $listRequest,
         Auth $auth,
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
@@ -103,7 +103,7 @@ final readonly class FavouriteController extends Controller
         $auth->guard(redirect: false);
 
         /** @var ListValidated */
-        $validated = $request->validate();
+        $validated = $listRequest->validate();
 
         [$totalPages, $rows] = $venueRepository->getVenuePageRawForFavs(
             $favouriteSessionStore->getAll(),
@@ -129,7 +129,7 @@ final readonly class FavouriteController extends Controller
      * Add a favourite Venue for the logged-in user.
      */
     public function favAdd(
-        FavRequest $request,
+        FavRequest $favRequest,
         Auth $auth,
         FavouriteSessionStore $favouriteSessionStore,
         VenueRepository $venueRepository,
@@ -137,7 +137,7 @@ final readonly class FavouriteController extends Controller
         $auth->guard(redirect: false);
 
         /** @var FavValidated */
-        $validated = $request->validate();
+        $validated = $favRequest->validate();
         $id = $venueRepository->findIdByExtId($validated['ext_id']);
 
         if ($id === null) {

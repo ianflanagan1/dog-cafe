@@ -222,10 +222,10 @@ final class Database
     /**
      * @param non-empty-string $sql
      */
-    private function error(PDOException $e, string $sql): never
+    private function error(PDOException $pdoException, string $sql): never
     {
         // Note: Don't Log bound values (potentially sensitive)
-        Log::error('Database error:' . $e->getMessage() . ' - ' . $sql);
+        Log::error('Database error:' . $pdoException->getMessage() . ' - ' . $sql);
         throw new SystemException();
     }
 }

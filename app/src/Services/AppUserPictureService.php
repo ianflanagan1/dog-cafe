@@ -24,7 +24,7 @@ final readonly class AppUserPictureService
 
     public function __construct(
         private AppUserRepository $appUserRepository,
-        private FilesystemOperator $media,
+        private FilesystemOperator $filesystemOperator,
         private Image $image,
         private File $file,
     ) {
@@ -99,7 +99,7 @@ final readonly class AppUserPictureService
         }
 
         try {
-            $this->media->writeStream($this->path($filename), $stream);
+            $this->filesystemOperator->writeStream($this->path($filename), $stream);
         } catch (FilesystemException $filesystemException) {
             Log::error("Failed to store picture {$filename}: {$filesystemException->getMessage()}");
             return false;
@@ -117,7 +117,7 @@ final readonly class AppUserPictureService
     public function delete(string $filename): bool
     {
         try {
-            $this->media->delete($this->path($filename));
+            $this->filesystemOperator->delete($this->path($filename));
         } catch (FilesystemException $filesystemException) {
             Log::error("Failed to delete picture {$filename}: {$filesystemException->getMessage()}");
             return false;

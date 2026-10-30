@@ -112,12 +112,12 @@ final readonly class LoginService
 
         $redirectUrl = $this->appUrl . $route;
 
-        $clientGoogle = new Client();
-        $clientGoogle->setClientId($this->config['googleClientId']);
-        $clientGoogle->setClientSecret($this->config['googleClientSecret']);
-        $clientGoogle->setRedirectUri($redirectUrl);
+        $client = new Client();
+        $client->setClientId($this->config['googleClientId']);
+        $client->setClientSecret($this->config['googleClientSecret']);
+        $client->setRedirectUri($redirectUrl);
 
-        $token = $clientGoogle->fetchAccessTokenWithAuthCode($code);
+        $token = $client->fetchAccessTokenWithAuthCode($code);
         $accessToken = $token['access_token'] ?? null;
 
         if (!is_string($accessToken) || $accessToken === '') {
@@ -125,10 +125,10 @@ final readonly class LoginService
             return false;
         }
 
-        $clientGoogle->setAccessToken($accessToken);
+        $client->setAccessToken($accessToken);
 
         /** @var Userinfo */
-        $userinfoResource = new Oauth2($clientGoogle)->userinfo;
+        $userinfoResource = new Oauth2($client)->userinfo;
         $userinfo = $userinfoResource->get();
 
         // https://github.com/googleapis/google-api-php-client-services/blob/main/src/Oauth2/Userinfo.php

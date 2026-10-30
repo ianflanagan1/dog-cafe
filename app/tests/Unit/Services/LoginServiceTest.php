@@ -31,11 +31,11 @@ final class LoginServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $session = new ArraySession();
+        $arraySession = new ArraySession();
         $database = UnconnectedDatabase::create();
         $httpClient = self::createStub(HttpClientInterface::class);
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
-        $auth = new Auth($session);
+        $auth = new Auth($arraySession);
         $file = new File($httpClient);
 
         $this->loginService = new LoginService(
@@ -46,8 +46,8 @@ final class LoginServiceTest extends TestCase
                 'discordClientSecret'   => 'discord-secret',
             ],
             $appUserRepository,
-            $session,
-            new FavouriteSessionStore($session, new FavouriteRepository($database), $auth),
+            $arraySession,
+            new FavouriteSessionStore($arraySession, new FavouriteRepository($database), $auth),
             new AppUserPictureService($appUserRepository, self::createStub(FilesystemOperator::class), new Image($file), $file),
             $auth,
             $httpClient,
@@ -60,8 +60,8 @@ final class LoginServiceTest extends TestCase
      */
     public static function providers(): Iterator
     {
-        yield 'Google' => [static fn (LoginService $service): string => $service->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
-        yield 'Discord' => [static fn (LoginService $service): string => $service->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
+        yield 'Google' => [static fn (LoginService $loginService): string => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
+        yield 'Discord' => [static fn (LoginService $loginService): string => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
     }
 
     #[DataProvider('providers')]

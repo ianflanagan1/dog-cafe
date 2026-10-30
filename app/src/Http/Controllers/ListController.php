@@ -36,16 +36,16 @@ final readonly class ListController extends Controller
      * Render a page showing a list of Venues in a particular town according to specified filters.
      */
     public function listHtml(
-        ListRequest $request,
+        ListRequest $listRequest,
         ViewRenderer $viewRenderer,
         TownResolver $townResolver,
         ListVenuePageService $listVenuePageService,
         string $townStr,
     ): Response {
-        $town = $townResolver->resolve($townStr, $request->ip());
+        $town = $townResolver->resolve($townStr, $listRequest->ip());
 
         /** @var ListValidated */
-        $validated = $request->validate();
+        $validated = $listRequest->validate();
 
         [$totalPages, $venues] = $listVenuePageService->get(
             $town->id,
@@ -57,7 +57,7 @@ final readonly class ListController extends Controller
         );
 
         // Generate "current", "next", and "prev" URLs for pagination
-        $urls = ListPageUrls::from(
+        $listPageUrls = ListPageUrls::from(
             self::HTML_ROUTE,
             $totalPages,
             $validated['page'],
@@ -66,17 +66,17 @@ final readonly class ListController extends Controller
             $town->nameUrl,
         );
 
-        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], strict: true);
+        $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
 
         return $viewRenderer->render(
             status: 200,
             page: 'list',
             layoutParameters: [
                 'search'    => true,
-                'canonical' => $urls->canonical,
+                'canonical' => $listPageUrls->canonical,
             ],
             headParameters: [
-                'urls'      => $urls,
+                'urls'      => $listPageUrls,
                 'pageTitle' => "{$town->name}'s Dog-Friendly Cafes!",
             ],
             bodyParameters: [
@@ -87,7 +87,7 @@ final readonly class ListController extends Controller
                 'restaurant'    => $isType(VenueType::Restaurant),
                 'bar'           => $isType(VenueType::Bar),
                 'open_now'      => $validated['open_now'],
-                'urls'          => $urls,
+                'urls'          => $listPageUrls,
                 'venues'        => $venues,
             ],
         );
@@ -97,7 +97,7 @@ final readonly class ListController extends Controller
     /**
      * Return list of Venues for lazy-loading the Venues list page.
      */
-    public function listJson(ListRequest $request, TownRepository $townRepository, ListVenuePageService $listVenuePageService, string $townStr): Response
+    public function listJson(ListRequest $listRequest, TownRepository $townRepository, ListVenuePageService $listVenuePageService, string $townStr): Response
     {
         $town = $townStr === ''
             ? null
@@ -108,7 +108,7 @@ final readonly class ListController extends Controller
         }
 
         /** @var ListValidated */
-        $validated = $request->validate();
+        $validated = $listRequest->validate();
 
         [$totalPages, $venues] = $listVenuePageService->get(
             $town->id,

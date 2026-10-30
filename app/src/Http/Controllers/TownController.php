@@ -19,10 +19,10 @@ final readonly class TownController extends Controller
     /**
      * Return a list of towns matching a text search query.
      */
-    public function searchTown(SearchTownRequest $request, TownSearchService $townSearchService): Response
+    public function searchTown(SearchTownRequest $searchTownRequest, TownSearchService $townSearchService): Response
     {
         /** @var SearchTownValidated */
-        $validated = $request->validate();
+        $validated = $searchTownRequest->validate();
 
         return Response::json(200, [
             'results' => $townSearchService->search($validated['search']),

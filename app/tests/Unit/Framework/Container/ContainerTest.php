@@ -172,14 +172,14 @@ final class ContainerTest extends TestCase
                     new AutowiringD(11, 'd-1'),
                 );
             },
-            AutowiringB::class => function (ContainerInterface $container, AutowiringC2 $injectedC2): AutowiringB {
+            AutowiringB::class => function (ContainerInterface $container, AutowiringC2 $autowiringC2): AutowiringB {
 
                 /** @var AutowiringC1 */
                 $c1 = $container->get(AutowiringC1::class);
 
                 return new AutowiringB(
                     $c1,
-                    $injectedC2,
+                    $autowiringC2,
                     new AutowiringD(12, 'd-2'),
                 );
             },
@@ -219,9 +219,9 @@ final class ContainerTest extends TestCase
     public function test_get_resolves_closure_with_dependencies(): void
     {
         $container = new Container([
-            stdClass::class => function (AutowiringD $d): stdClass {
+            stdClass::class => function (AutowiringD $autowiringD): stdClass {
                 $obj = new stdClass();
-                $obj->d = $d;
+                $obj->d = $autowiringD;
 
                 return $obj;
             },

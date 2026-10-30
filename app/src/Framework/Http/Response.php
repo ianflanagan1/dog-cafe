@@ -62,9 +62,9 @@ final readonly class Response
     /**
      * @param PosInt $status
      */
-    public static function jsonError(int $status, ErrorCode $code): self
+    public static function jsonError(int $status, ErrorCode $errorCode): self
     {
-        return self::jsonErrors($status, [new Error($code, [])]);
+        return self::jsonErrors($status, [new Error($errorCode, [])]);
     }
 
     /**

@@ -154,10 +154,10 @@ final readonly class ViewRenderer
             throw new RuntimeException('No Vite manifest at ' . ASSET_MANIFEST_PATH . ': build the frontend');
         }
 
-        $manifest = ViteManifest::fromJson($json, self::ASSET_BASE);
+        $viteManifest = ViteManifest::fromJson($json, self::ASSET_BASE);
 
         // COUPLED:vite-entries. = frontend:css/pages/, frontend:js/pages/
-        return $manifest->tags('css/pages/' . $page . '.css') . $manifest->tags('js/pages/' . $page . '.js');
+        return $viteManifest->tags('css/pages/' . $page . '.css') . $viteManifest->tags('js/pages/' . $page . '.js');
     }
 
     private function getAndCheckFilePath(string $type, string $name): string

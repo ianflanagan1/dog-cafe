@@ -51,17 +51,17 @@ final readonly class VenueRepository
      */
     public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
     {
-        $where = new SqlWhere([], []);
+        $sqlWhere = new SqlWhere([], []);
 
-        $where->addParameter(min($lat1, $lat2));
-        $where->addParameter(max($lat1, $lat2));
-        $where->addParameter(min($lng1, $lng2));
-        $where->addParameter(max($lng1, $lng2));
+        $sqlWhere->addParameter(min($lat1, $lat2));
+        $sqlWhere->addParameter(max($lat1, $lat2));
+        $sqlWhere->addParameter(min($lng1, $lng2));
+        $sqlWhere->addParameter(max($lng1, $lng2));
 
-        $where->addStatement('lat BETWEEN ? AND ?');
-        $where->addStatement('lng BETWEEN ? AND ?');
+        $sqlWhere->addStatement('lat BETWEEN ? AND ?');
+        $sqlWhere->addStatement('lng BETWEEN ? AND ?');
 
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, townId: null, filterActive: true);
+        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, townId: null, filterActive: true);
     }
 
     /**
@@ -70,8 +70,8 @@ final readonly class VenueRepository
      */
     public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
     {
-        $where = new SqlWhere([], []);
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, filterActive: true);
+        $sqlWhere = new SqlWhere([], []);
+        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, $townId, filterActive: true);
     }
 
     /**
@@ -81,13 +81,13 @@ final readonly class VenueRepository
      */
     public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
     {
-        $where = new SqlWhere([], []);
+        $sqlWhere = new SqlWhere([], []);
 
         if ($favourites !== []) {
-            $where->addStatement('(id = ' . implode(' OR id = ', $favourites) . ')');
+            $sqlWhere->addStatement('(id = ' . implode(' OR id = ', $favourites) . ')');
         }
 
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, $filterActive);
+        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, $townId, $filterActive);
     }
 
     /**
@@ -157,15 +157,15 @@ final readonly class VenueRepository
      * @param PosInt $pageSize
      * @return list<VenueMinimalFromDatabase>
      */
-    public function fetch(int $page, int $pageSize, SqlWhere $where, VenueOrderBy $orderBy): array
+    public function fetch(int $page, int $pageSize, SqlWhere $sqlWhere, VenueOrderBy $venueOrderBy): array
     {
         /** @phpstan-var list<VenueMinimalFromDatabase> */
 
         $res = $this->genericRepository->fetchRowsWithSqlWhere(
             self::COLUMNS_MINIMAL,
             Venue::TABLE,
-            $where,
-            $orderBy->getString(),
+            $sqlWhere,
+            $venueOrderBy->getString(),
             $pageSize,
             $pageSize * ($page - 1),
         );
@@ -186,10 +186,10 @@ final readonly class VenueRepository
         int $pageSize,
         array $types,
         bool $openNow,
-        VenueOrderBy $orderBy,
+        VenueOrderBy $venueOrderBy,
     ): array {
-        $where = self::getWhereForList($townId, $types, $openNow);
-        $totalPages = $this->getTotalPages($pageSize, $where);
+        $sqlWhere = self::getWhereForList($townId, $types, $openNow);
+        $totalPages = $this->getTotalPages($pageSize, $sqlWhere);
 
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
             $items = [];
@@ -198,8 +198,8 @@ final readonly class VenueRepository
             $items = $this->fetch(
                 $page,
                 $pageSize,
-                $where,
-                $orderBy,
+                $sqlWhere,
+                $venueOrderBy,
             );
         }
 
@@ -210,9 +210,9 @@ final readonly class VenueRepository
      * @param PosInt $pageSize
      * @return NonNegInt
      */
-    public function getTotalPages(int $pageSize, SqlWhere $where): int
+    public function getTotalPages(int $pageSize, SqlWhere $sqlWhere): int
     {
-        return $this->genericRepository->getTotalPages($where, Venue::TABLE, $pageSize);
+        return $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
     }
 
     /**
@@ -222,20 +222,20 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @return VenuePageRaw
      */
-    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, bool $openNow, VenueOrderBy $orderBy): array
+    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, bool $openNow, VenueOrderBy $venueOrderBy): array
     {
         if ($favourites === []) {
             return [0, []];
         }
 
-        $where = self::getWhereForFavs($favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
-        $totalPages = $this->genericRepository->getTotalPages($where, Venue::TABLE, $pageSize);
+        $sqlWhere = self::getWhereForFavs($favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
+        $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
             $page,
             $pageSize,
-            $where,
-            $orderBy,
+            $sqlWhere,
+            $venueOrderBy,
         );
 
         return [$totalPages, $items];
@@ -264,9 +264,9 @@ final readonly class VenueRepository
             0,
         );
 
-        foreach ($items as &$venue) {
-            $venue['lat'] = (float) $venue['lat'];
-            $venue['lng'] = (float) $venue['lng'];
+        foreach ($items as &$item) {
+            $item['lat'] = (float) $item['lat'];
+            $item['lng'] = (float) $item['lng'];
         }
 
         /**
@@ -284,21 +284,21 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    private static function commonWhereStatements(SqlWhere $where, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
+    private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
     {
         // Don't return venues that are permanently closed
         if ($filterActive) {
-            $where->addStatement('active = true');
+            $sqlWhere->addStatement('active = true');
         }
 
         if ($townId !== null) {
-            $where->addStatement("town_id = {$townId}");
+            $sqlWhere->addStatement("town_id = {$townId}");
         }
 
         switch (count($types)) {
-            case 1: $where->addStatement("{$types[0]->dbColumn()} = true");
+            case 1: $sqlWhere->addStatement("{$types[0]->dbColumn()} = true");
                 break;
-            case 2: $where->addStatement("({$types[0]->dbColumn()} = true OR {$types[1]->dbColumn()} = true)");
+            case 2: $sqlWhere->addStatement("({$types[0]->dbColumn()} = true OR {$types[1]->dbColumn()} = true)");
                 break;
         }
 
@@ -308,11 +308,11 @@ final readonly class VenueRepository
             $open   = Venue::COLUMN_PREFIX_OPEN_TIME . $day;
             $close  = Venue::COLUMN_PREFIX_CLOSE_TIME . $day;
 
-            $where->addParameter($now->format('H:i:s'));
-            $where->addStatement("CAST(? AS TIME) BETWEEN {$open} AND {$close}");
+            $sqlWhere->addParameter($now->format('H:i:s'));
+            $sqlWhere->addStatement("CAST(? AS TIME) BETWEEN {$open} AND {$close}");
         }
 
-        return $where;
+        return $sqlWhere;
     }
 
     /**

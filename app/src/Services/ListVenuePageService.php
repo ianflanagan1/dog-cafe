@@ -68,11 +68,11 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         bool $openNow,
-        VenueOrderBy $orderBy,
+        VenueOrderBy $venueOrderBy,
     ): array {
         // "Dynamic" queries depend on variables lke current day/time etc.
         if ($openNow) {
-            return $this->getForDynamicState($townId, $page, $pageSize, $types, $openNow, $orderBy);
+            return $this->getForDynamicState($townId, $page, $pageSize, $types, $openNow, $venueOrderBy);
         }
 
         $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openNow, $where);
@@ -83,7 +83,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, retrieve items
-        $items = $this->getItems($townId, $page, $pageSize, $types, $openNow, $orderBy, $where);
+        $items = $this->getItems($townId, $page, $pageSize, $types, $openNow, $venueOrderBy, $where);
 
         return [$totalPages, $items];
     }
@@ -96,7 +96,7 @@ final readonly class ListVenuePageService
      */
     private function buildTotalPagesCacheKey(int $townId, int $pageSize, array $types): string
     {
-        $typeValues = array_map(fn (VenueType $type): int => $type->value, $types);
+        $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
         sort($typeValues);
         $typesStr = implode('_', $typeValues);
 
@@ -110,13 +110,13 @@ final readonly class ListVenuePageService
      * @param list<VenueType> $types
      * @return non-empty-string
      */
-    private function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $orderBy): string
+    private function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $venueOrderBy): string
     {
-        $typeValues = array_map(fn (VenueType $type): int => $type->value, $types);
+        $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
         sort($typeValues);
         $typesStr = implode('_', $typeValues);
 
-        return "venueListItems.{$townId}.{$typesStr}.{$orderBy->value}.{$pageSize}.{$page}";
+        return "venueListItems.{$townId}.{$typesStr}.{$venueOrderBy->value}.{$pageSize}.{$page}";
     }
 
     /**
@@ -139,7 +139,7 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         bool $openNow,
-        VenueOrderBy $orderBy,
+        VenueOrderBy $venueOrderBy,
     ): array {
 
         [$totalPages, $items] = $this->venueRepository->getVenuePageRawForList(
@@ -148,7 +148,7 @@ final readonly class ListVenuePageService
             $pageSize,
             $types,
             $openNow,
-            $orderBy
+            $venueOrderBy
         );
 
         $processed = array_map(VenueHydrator::processTypes(...), $items);
@@ -168,7 +168,7 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         bool $openNow,
-        ?SqlWhere &$where,
+        ?SqlWhere &$sqlWhere,
     ): int {
         // Check cache
         $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
@@ -184,12 +184,12 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, get from database and save to cache
-        $where ??= VenueRepository::getWhereForList($townId, $types, $openNow);
+        $sqlWhere ??= VenueRepository::getWhereForList($townId, $types, $openNow);
 
         return $this->totalPagesRefreshCache(
             $cacheKey,
             $pageSize,
-            $where,
+            $sqlWhere,
         );
     }
 
@@ -206,11 +206,11 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         bool $openNow,
-        VenueOrderBy $orderBy,
-        ?SqlWhere &$where,
+        VenueOrderBy $venueOrderBy,
+        ?SqlWhere &$sqlWhere,
     ): array {
         // Check cache
-        $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $orderBy);
+        $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $venueOrderBy);
         $items = $this->cache->get($cacheKey);
 
         assert(
@@ -225,14 +225,14 @@ final readonly class ListVenuePageService
 
             // Otherwise, get from database and save to cache
         } else {
-            $where ??= VenueRepository::getWhereForList($townId, $types, $openNow);
+            $sqlWhere ??= VenueRepository::getWhereForList($townId, $types, $openNow);
 
             $items = $this->itemsRefreshCache(
                 $cacheKey,
                 $page,
                 $pageSize,
-                $where,
-                $orderBy,
+                $sqlWhere,
+                $venueOrderBy,
             );
         }
 
@@ -250,14 +250,14 @@ final readonly class ListVenuePageService
         string $itemsCacheKey,
         int $page,
         int $pageSize,
-        SqlWhere $where,
-        VenueOrderBy $orderBy,
+        SqlWhere $sqlWhere,
+        VenueOrderBy $venueOrderBy,
     ): array {
         $rows = $this->venueRepository->fetch(
             $page,
             $pageSize,
-            $where,
-            $orderBy,
+            $sqlWhere,
+            $venueOrderBy,
         );
 
         $items = array_map(VenueHydrator::processTypes(...), $rows);
@@ -273,9 +273,9 @@ final readonly class ListVenuePageService
     private function totalPagesRefreshCache(
         string $totalPageCacheKey,
         int $pageSize,
-        SqlWhere $where,
+        SqlWhere $sqlWhere,
     ): int {
-        $result = $this->venueRepository->getTotalPages($pageSize, $where);
+        $result = $this->venueRepository->getTotalPages($pageSize, $sqlWhere);
         $this->cache->set($totalPageCacheKey, $result, self::TTL);
         return $result;
     }

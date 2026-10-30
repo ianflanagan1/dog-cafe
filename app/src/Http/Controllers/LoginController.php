@@ -30,10 +30,10 @@ final readonly class LoginController extends Controller
     /**
      * Render login page.
      */
-    public function login(LoginRequest $request, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
+    public function login(LoginRequest $loginRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
         /** @var LoginValidated */
-        $validated = $request->validate();
+        $validated = $loginRequest->validate();
 
         // Store the route to return to after successful login
         $loginService->storePreLoginLocation($validated['location']);
@@ -61,14 +61,14 @@ final readonly class LoginController extends Controller
     /**
      * Handle to callback from Google OAuth.
      */
-    public function redirectGoogleLogin(LoginRedirectRequest $request, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
+    public function redirectGoogleLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
-        if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $request->formToken('state'))) {
+        if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
             return $viewRenderer->error(403);
         }
 
         /** @var LoginRedirectValidated */
-        $validated = $request->validate();
+        $validated = $loginRedirectRequest->validate();
 
         $loginService->processLoginGoogle($validated['code'], self::REDIRECT_ROUTE_GOOGLE);
         return Response::redirect(303, $loginService->getPreLoginLocation());
@@ -78,14 +78,14 @@ final readonly class LoginController extends Controller
     /**
      * Handle to callback from Discord OAuth.
      */
-    public function redirectDiscordLogin(LoginRedirectRequest $request, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
+    public function redirectDiscordLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
-        if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $request->formToken('state'))) {
+        if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
             return $viewRenderer->error(403);
         }
 
         /** @var LoginRedirectValidated */
-        $validated = $request->validate();
+        $validated = $loginRedirectRequest->validate();
 
         $loginService->processLoginDiscord($validated['code'], self::REDIRECT_ROUTE_DISCORD);
         return Response::redirect(303, $loginService->getPreLoginLocation());

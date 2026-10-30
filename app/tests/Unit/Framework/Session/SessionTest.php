@@ -138,14 +138,14 @@ final class SessionTest extends TestCase
 
     public function test_destroying_the_session_expires_its_cookie_in_the_browser(): void
     {
-        $cookieSender = new RecordingCookieSender();
-        $session = $this->fileSession($cookieSender);
+        $recordingCookieSender = new RecordingCookieSender();
+        $session = $this->fileSession($recordingCookieSender);
         $session->put('key', 'value');
 
         $session->destroy();
 
-        $this->assertCount(1, $cookieSender->sentCookies);
-        $cookie = $cookieSender->sentCookies[0];
+        $this->assertCount(1, $recordingCookieSender->sentCookies);
+        $cookie = $recordingCookieSender->sentCookies[0];
 
         $this->assertSame(session_name(), $cookie['name']);
         $this->assertSame('', $cookie['value']);

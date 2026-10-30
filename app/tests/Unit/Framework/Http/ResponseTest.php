@@ -49,10 +49,10 @@ final class ResponseTest extends TestCase
 
     public function test_with_header_returns_new_instance_with_lowercase_name(): void
     {
-        $original = new Response(200, [], 'body');
-        $modified = $original->withHeader('Cache-Control', 'no-store');
+        $response = new Response(200, [], 'body');
+        $modified = $response->withHeader('Cache-Control', 'no-store');
 
-        $this->assertSame([], $original->headers);
+        $this->assertSame([], $response->headers);
         $this->assertSame(['cache-control' => 'no-store'], $modified->headers);
         $this->assertSame('body', $modified->body);
     }

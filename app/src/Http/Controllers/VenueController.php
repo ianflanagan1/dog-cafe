@@ -28,10 +28,10 @@ final readonly class VenueController extends Controller
     /**
      * Return the minimal details of a venue, when the user selects a Venue on the map.
      */
-    public function venueMinimal(VenueShortRequest $request, VenueRepository $venueRepository): Response
+    public function venueMinimal(VenueShortRequest $venueShortRequest, VenueRepository $venueRepository): Response
     {
         /** @var VenueShortValidated */
-        $validated = $request->validate();
+        $validated = $venueShortRequest->validate();
 
         $row = $venueRepository->findMinimalByExtId($validated['ext_id']);
 

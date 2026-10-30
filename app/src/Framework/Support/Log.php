@@ -39,10 +39,10 @@ final class Log
         self::write('ERROR', $message . PHP_EOL . self::prettify($value));
     }
 
-    public static function exception(Throwable $exception): void
+    public static function exception(Throwable $throwable): void
     {
-        $message = $exception::class . ': ' . $exception->getMessage();
-        $trace = $exception->getTraceAsString();
+        $message = $throwable::class . ': ' . $throwable->getMessage();
+        $trace = $throwable->getTraceAsString();
 
         self::write('EXCEPTION', $message . PHP_EOL . $trace);
     }

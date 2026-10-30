@@ -40,18 +40,18 @@ final readonly class SuggestController extends Controller
      * On success, redirect to the success page.
      */
     public function suggestPost(
-        SuggestRequest $request,
+        SuggestRequest $suggestRequest,
         ViewRenderer $viewRenderer,
         FormTokenHandler $formTokenHandler,
         SuggestRepository $suggestRepository,
     ): Response {
-        if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $request->formToken('form_token'))) {
+        if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $suggestRequest->formToken('form_token'))) {
             return Response::redirect(303, self::SUGGEST_ROUTE);
         }
 
         try {
             /** @var SuggestValidated */
-            $validated = $request->validate();
+            $validated = $suggestRequest->validate();
 
         } catch (InputValidationException $inputValidationException) {
             return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 422, $inputValidationException->inputs, $inputValidationException->errors);

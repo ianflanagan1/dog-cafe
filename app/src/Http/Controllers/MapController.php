@@ -24,14 +24,14 @@ final readonly class MapController extends Controller
     /**
      * Render map page, starting centred on the resolved town.
      */
-    public function map(MapRequest $request, ViewRenderer $viewRenderer, TownResolver $townResolver, string $townStr): Response
+    public function map(MapRequest $mapRequest, ViewRenderer $viewRenderer, TownResolver $townResolver, string $townStr): Response
     {
-        $town = $townResolver->resolve($townStr, $request->ip());
+        $town = $townResolver->resolve($townStr, $mapRequest->ip());
 
         /** @var MapValidated */
-        $validated = $request->validate();
+        $validated = $mapRequest->validate();
 
-        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], strict: true);
+        $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
 
         return $viewRenderer->render(
             status: 200,
@@ -57,10 +57,10 @@ final readonly class MapController extends Controller
     /**
      * Return Venues (single and clustered points) for a given map rectangle and filters.
      */
-    public function searchMap(SearchMapRequest $request, MapPointsService $mapPointsService): Response
+    public function searchMap(SearchMapRequest $searchMapRequest, MapPointsService $mapPointsService): Response
     {
         /** @var SearchMapValidated */
-        $validated = $request->validate();
+        $validated = $searchMapRequest->validate();
 
         $points = $mapPointsService->get(
             $validated['lat1'],
