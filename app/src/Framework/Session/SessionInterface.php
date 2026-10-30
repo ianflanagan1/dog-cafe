@@ -10,7 +10,10 @@ interface SessionInterface
 
     public function isActive(): bool;
 
-    public function get(string $key, mixed $default = null): mixed;
+    /**
+     * The value stored under the key, or null when there is none
+     */
+    public function get(string $key): mixed;
 
     public function regenerate(): bool;
 

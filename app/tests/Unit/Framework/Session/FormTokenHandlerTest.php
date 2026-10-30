@@ -7,113 +7,86 @@ namespace Tests\Unit\Framework\Session;
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\Session\SessionListManager;
 use Override;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\ArraySession;
 use Tests\Traits\ConstantAccessTrait;
 
 final class FormTokenHandlerTest extends TestCase
 {
     use ConstantAccessTrait;
 
-    /** @var SessionListManager&MockObject */
-    protected SessionListManager $sessionListManagerMock;
-
-    protected FormTokenHandler $formTokenHandler;
-
-    protected int $MAX_TOKENS;
-
-    protected string $SESSION_PREFIX;
+    private FormTokenHandler $formTokenHandler;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->sessionListManagerMock = $this->createMock(SessionListManager::class);
-        $this->formTokenHandler = new FormTokenHandler($this->sessionListManagerMock);
-
-        // Get protected class constants
-        /** @var array{0: non-empty-string, 1: int} */
-        $result = self::getConstantValue(FormTokenHandler::class, ['SESSION_PREFIX', 'MAX_TOKENS']);
-
-        [$this->SESSION_PREFIX, $this->MAX_TOKENS] = $result;
+        $this->formTokenHandler = new FormTokenHandler(new SessionListManager(new ArraySession()));
     }
 
-    public function test_is_valid_token_returns_false_if_token_is_null(): void
+    public function test_a_missing_token_is_invalid(): void
     {
-        $this->sessionListManagerMock->expects($this->never())->method('consumeValue');
-
-        $result = $this->formTokenHandler->isValidToken('a-key', null);
-        $this->assertFalse($result);
+        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', null));
     }
 
-    public function test_is_valid_token_delegates_to_session_list_manager(): void
+    public function test_a_token_that_was_never_issued_is_invalid(): void
     {
-        $key = 'a-key';
-        $token = 'abc123';
-
-        $this->sessionListManagerMock
-            ->expects($this->once())
-            ->method('consumeValue')
-            ->with($this->SESSION_PREFIX.$key, $token)
-            ->willReturn(true);
-
-        $result = $this->formTokenHandler->isValidToken($key, $token);
-        $this->assertTrue($result);
+        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', 'abc123'));
     }
 
-    public function test_is_valid_token_returns_false_if_session_list_manager_returns_false(): void
+    public function test_an_issued_token_is_valid_for_its_key(): void
     {
-        $key = 'a-key';
-        $token = 'abc123';
-
-        $this->sessionListManagerMock
-            ->expects($this->once())
-            ->method('consumeValue')
-            ->with($this->SESSION_PREFIX.$key, $token)
-            ->willReturn(false);
-
-        $result = $this->formTokenHandler->isValidToken($key, $token);
-        $this->assertFalse($result);
-    }
-
-    public function test_create_token_stores_and_returns_a_256_bit_hex_token(): void
-    {
-        $capturedToken = null;
-
-        $this->sessionListManagerMock
-            ->expects($this->once())
-            ->method('addValue')
-            ->with(
-                $this->SESSION_PREFIX.'a-key',
-                self::callback(function (mixed $token) use (&$capturedToken): bool {
-                    $capturedToken = $token;
-
-                    return true;
-                }),
-                $this->MAX_TOKENS,
-            );
-
         $token = $this->formTokenHandler->createToken('a-key');
 
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
-        $this->assertSame($capturedToken, $token);
+        $this->assertTrue($this->formTokenHandler->isValidToken('a-key', $token));
     }
 
-    #[AllowMockObjectsWithoutExpectations]
-    public function test_create_token_returns_unique_values_for_different_keys(): void
+    public function test_a_token_is_valid_only_once(): void
     {
-        $token1 = $this->formTokenHandler->createToken('key1');
-        $token2 = $this->formTokenHandler->createToken('key2');
+        $token = $this->formTokenHandler->createToken('a-key');
+        $this->assertTrue($this->formTokenHandler->isValidToken('a-key', $token));
 
-        $this->assertNotSame($token1, $token2);
+        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', $token));
     }
 
-    #[AllowMockObjectsWithoutExpectations]
-    public function test_create_token_returns_unique_values_for_same_key(): void
+    public function test_a_token_is_invalid_for_another_key(): void
     {
-        $token1a = $this->formTokenHandler->createToken('key1');
-        $token1b = $this->formTokenHandler->createToken('key1');
+        $token = $this->formTokenHandler->createToken('a-key');
 
-        $this->assertNotSame($token1a, $token1b);
+        $this->assertFalse($this->formTokenHandler->isValidToken('another-key', $token));
+    }
+
+    public function test_only_the_newest_tokens_for_a_key_stay_valid(): void
+    {
+        /** @var int */
+        $maxTokens = self::getConstantValue(FormTokenHandler::class, 'MAX_TOKENS');
+
+        $oldest = $this->formTokenHandler->createToken('a-key');
+        $newer = [];
+
+        for ($i = 0; $i < $maxTokens; $i++) {
+            $newer[] = $this->formTokenHandler->createToken('a-key');
+        }
+
+        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', $oldest));
+
+        foreach ($newer as $token) {
+            $this->assertTrue($this->formTokenHandler->isValidToken('a-key', $token));
+        }
+    }
+
+    public function test_a_token_is_a_256_bit_hex_string(): void
+    {
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $this->formTokenHandler->createToken('a-key'));
+    }
+
+    public function test_every_token_is_different(): void
+    {
+        $tokens = [
+            $this->formTokenHandler->createToken('key1'),
+            $this->formTokenHandler->createToken('key1'),
+            $this->formTokenHandler->createToken('key2'),
+        ];
+
+        $this->assertSame($tokens, array_unique($tokens));
     }
 }

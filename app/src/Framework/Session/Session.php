@@ -45,13 +45,13 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function get(string $key, mixed $default = null): mixed
+    public function get(string $key): mixed
     {
         $this->startForReading();
 
         return $this->has($key)
             ? $_SESSION[$key]
-            : $default;
+            : null;
     }
 
     #[Override]

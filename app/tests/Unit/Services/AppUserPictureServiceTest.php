@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Framework\Database\GenericRepository;
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Support\File;
 use App\Framework\Support\Image;
@@ -15,6 +16,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\UnconnectedDatabase;
 
 final class AppUserPictureServiceTest extends TestCase
 {
@@ -31,8 +33,9 @@ final class AppUserPictureServiceTest extends TestCase
         $this->mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
         $this->media = new Filesystem(new LocalFilesystemAdapter($this->mediaRoot));
         $file = new File(self::createStub(HttpClientInterface::class));
+        $database = UnconnectedDatabase::create();
         $this->service = new AppUserPictureService(
-            self::createStub(AppUserRepository::class),
+            new AppUserRepository($database, new GenericRepository($database)),
             $this->media,
             new Image($file),
             $file,

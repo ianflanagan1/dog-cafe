@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Framework\Routing;
 
-use App\Framework\Cache\RedisCache;
 use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Framework\Routing\ActionExecutor;
@@ -22,6 +21,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\SimpleCache\CacheInterface;
 use Tests\Traits\ConstantAccessTrait;
 
 /**
@@ -35,7 +35,7 @@ class RouteRegistryTest extends TestCase
 
     protected RouteRegistry $routeRegistry;
 
-    protected MockObject&RedisCache $cacheMock;
+    protected MockObject&CacheInterface $cacheMock;
 
     protected string $CACHE_KEY_ROUTES;
 
@@ -44,7 +44,7 @@ class RouteRegistryTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->cacheMock = $this->createMock(RedisCache::class);
+        $this->cacheMock = $this->createMock(CacheInterface::class);
         $this->routeRegistry = new RouteRegistry($this->cacheMock);
 
         // Get protected class constants

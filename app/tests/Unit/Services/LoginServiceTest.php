@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Framework\Database\GenericRepository;
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
-use App\Framework\Session\Session;
+use App\Framework\Support\File;
+use App\Framework\Support\Image;
 use App\Repositories\AppUserRepository;
+use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
+use League\Flysystem\FilesystemOperator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\ArraySession;
+use Tests\Fakes\UnconnectedDatabase;
 use Uri\Rfc3986\Uri;
 
 final class LoginServiceTest extends TestCase
@@ -24,6 +30,13 @@ final class LoginServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
+        $session = new ArraySession();
+        $database = UnconnectedDatabase::create();
+        $httpClient = self::createStub(HttpClientInterface::class);
+        $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
+        $auth = new Auth($session);
+        $file = new File($httpClient);
+
         $this->loginService = new LoginService(
             [
                 'googleClientId'        => 'google-client',
@@ -31,12 +44,12 @@ final class LoginServiceTest extends TestCase
                 'discordClientId'       => 'discord-client',
                 'discordClientSecret'   => 'discord-secret',
             ],
-            self::createStub(AppUserRepository::class),
-            self::createStub(Session::class),
-            self::createStub(FavouriteSessionStore::class),
-            self::createStub(AppUserPictureService::class),
-            self::createStub(Auth::class),
-            self::createStub(HttpClientInterface::class),
+            $appUserRepository,
+            $session,
+            new FavouriteSessionStore($session, new FavouriteRepository($database), $auth),
+            new AppUserPictureService($appUserRepository, self::createStub(FilesystemOperator::class), new Image($file), $file),
+            $auth,
+            $httpClient,
             'https://example.com',
         );
     }
