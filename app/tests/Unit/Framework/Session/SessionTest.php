@@ -125,6 +125,19 @@ final class SessionTest extends TestCase
         $session->put('key', 'value');
     }
 
+    public function test_regenerating_gives_the_session_a_new_id_and_keeps_its_data(): void
+    {
+        $session = $this->fileSession(new RecordingCookieSender());
+        $session->put('key', 'value');
+
+        $oldId = session_id();
+
+        $session->regenerate();
+
+        $this->assertNotSame($oldId, session_id());
+        $this->assertSame('value', $session->get('key'));
+    }
+
     public function test_destroying_the_session_discards_its_data(): void
     {
         $session = $this->fileSession(new RecordingCookieSender());

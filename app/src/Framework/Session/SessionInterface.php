@@ -8,14 +8,15 @@ interface SessionInterface
 {
     public function close(): void;
 
-    public function isActive(): bool;
-
     /**
      * The value stored under the key, or null when there is none
      */
     public function get(string $key): mixed;
 
-    public function regenerate(): bool;
+    /**
+     * Gives the session a new id, keeping its data, so an id an attacker fixed before login is useless after it
+     */
+    public function regenerate(): void;
 
     /**
      * Deletes the session's data and expires its cookie. Like close(), no further writes are accepted
@@ -23,6 +24,4 @@ interface SessionInterface
     public function destroy(): void;
 
     public function put(string $key, mixed $value): void;
-
-    public function has(string $key): bool;
 }

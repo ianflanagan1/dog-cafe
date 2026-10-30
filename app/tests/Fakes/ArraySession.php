@@ -15,18 +15,11 @@ final class ArraySession implements SessionInterface
     /** @var array<string, mixed> */
     private array $values = [];
 
-    private bool $active = false;
+    public private(set) int $regenerations = 0;
 
     #[Override]
     public function close(): void
     {
-        $this->active = false;
-    }
-
-    #[Override]
-    public function isActive(): bool
-    {
-        return $this->active;
     }
 
     #[Override]
@@ -36,28 +29,20 @@ final class ArraySession implements SessionInterface
     }
 
     #[Override]
-    public function regenerate(): bool
+    public function regenerate(): void
     {
-        return true;
+        ++$this->regenerations;
     }
 
     #[Override]
     public function destroy(): void
     {
         $this->values = [];
-        $this->active = false;
     }
 
     #[Override]
     public function put(string $key, mixed $value): void
     {
         $this->values[$key] = $value;
-        $this->active = true;
-    }
-
-    #[Override]
-    public function has(string $key): bool
-    {
-        return array_key_exists($key, $this->values);
     }
 }

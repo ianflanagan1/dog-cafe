@@ -48,12 +48,6 @@ final class Session implements SessionInterface
     }
 
     #[Override]
-    public function isActive(): bool
-    {
-        return session_status() === PHP_SESSION_ACTIVE;
-    }
-
-    #[Override]
     public function put(string $key, mixed $value): void
     {
         $this->startForWriting();
@@ -71,14 +65,6 @@ final class Session implements SessionInterface
     }
 
     #[Override]
-    public function has(string $key): bool
-    {
-        $this->startForReading();
-
-        return array_key_exists($key, $_SESSION);
-    }
-
-    #[Override]
     public function close(): void
     {
         if ($this->isActive()) {
@@ -89,11 +75,13 @@ final class Session implements SessionInterface
     }
 
     #[Override]
-    public function regenerate(): bool
+    public function regenerate(): void
     {
         $this->startForWriting();
 
-        return session_regenerate_id(delete_old_session: true);
+        if (!session_regenerate_id(delete_old_session: true)) {
+            throw new SessionException('Unable to regenerate the session id');
+        }
     }
 
     #[Override]
@@ -118,6 +106,18 @@ final class Session implements SessionInterface
                 'samesite'  => $parameters['samesite'],
             ]);
         }
+    }
+
+    private function isActive(): bool
+    {
+        return session_status() === PHP_SESSION_ACTIVE;
+    }
+
+    private function has(string $key): bool
+    {
+        $this->startForReading();
+
+        return array_key_exists($key, $_SESSION);
     }
 
     private function start(bool $readAndClose): void

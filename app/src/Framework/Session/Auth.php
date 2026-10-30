@@ -90,6 +90,7 @@ final class Auth
             'picture' => $picture,
         ];
 
+        $this->session->regenerate();
         $this->session->put(self::SESSION_KEY, $userArray);
 
         $this->user = $userArray;
