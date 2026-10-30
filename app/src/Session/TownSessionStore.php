@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Session;
 
-use App\Framework\Session\Session;
+use App\Framework\Session\SessionInterface;
 use App\Models\Town;
 
 /**
@@ -20,7 +20,7 @@ final readonly class TownSessionStore
     private const string SESSION_KEY_IP_TOWN = 'ipTown';
 
     public function __construct(
-        private Session $session,
+        private SessionInterface $session,
     ) {
     }
 

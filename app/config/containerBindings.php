@@ -150,7 +150,7 @@ return [
 
         return new MediaUrl($mediaConfig['url']);
     },
-    RouteRegistry::class => function (RedisCache $cache): RouteRegistry {
+    RouteRegistry::class => function (CacheInterface $cache): RouteRegistry {
         /** @var list<class-string> */
         $controllers = require CONFIG_PATH . '/routerRegisterFromAttributes.php';
 
@@ -161,7 +161,7 @@ return [
     LoginService::class => function (
         Config $config,
         AppUserRepository $appUserRepository,
-        Session $session,
+        SessionInterface $session,
         FavouriteSessionStore $favouriteSessionStore,
         AppUserPictureService $appUserPictureService,
         Auth $auth,

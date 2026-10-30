@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
-use App\Framework\Session\Session;
+use App\Framework\Session\SessionInterface;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Repositories\AppUserRepository;
@@ -37,7 +37,7 @@ final readonly class LoginService
      *      discordClientSecret: non-empty-string,
      * } $config
      * @param AppUserRepository $appUserRepository
-     * @param Session $session
+     * @param SessionInterface $session
      * @param FavouriteSessionStore $favouriteSessionStore
      * @param AppUserPictureService $appUserPictureService
      * @param Auth $auth
@@ -47,7 +47,7 @@ final readonly class LoginService
     public function __construct(
         #[SensitiveParameter] private array $config,
         private AppUserRepository $appUserRepository,
-        private Session $session,
+        private SessionInterface $session,
         private FavouriteSessionStore $favouriteSessionStore,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,

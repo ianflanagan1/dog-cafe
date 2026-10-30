@@ -24,7 +24,7 @@ class Auth
     protected ?array $user = null;
 
     public function __construct(
-        protected Session $session,
+        protected SessionInterface $session,
     ) {
     }
 

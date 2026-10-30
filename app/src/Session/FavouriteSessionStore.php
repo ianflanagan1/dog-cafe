@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Session;
 
 use App\Framework\Session\Auth;
-use App\Framework\Session\Session;
+use App\Framework\Session\SessionInterface;
 use App\Framework\Support\StandardTypes;
 use App\Repositories\FavouriteRepository;
 
@@ -18,7 +18,7 @@ class FavouriteSessionStore
     protected const string SESSION_KEY = 'appUserFavourites';
 
     public function __construct(
-        protected Session $session,
+        protected SessionInterface $session,
         protected FavouriteRepository $favouriteRepository,
         protected Auth $auth,
     ) {

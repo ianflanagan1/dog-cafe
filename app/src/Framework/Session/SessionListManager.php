@@ -18,7 +18,7 @@ use App\Framework\Support\StandardTypes;
 readonly class SessionListManager
 {
     public function __construct(
-        protected Session $session,
+        protected SessionInterface $session,
     ) {
     }
 
