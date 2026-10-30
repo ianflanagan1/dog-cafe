@@ -22,7 +22,7 @@ final class HtmlEscaper
             return '';
         }
 
-        Log::error('Couldn\'t escape value', $value);
+        Log::errorWithValue('Couldn\'t escape value', $value);
         return '[invalid]';
     }
 }

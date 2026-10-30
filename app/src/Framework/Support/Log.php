@@ -12,16 +12,31 @@ use Throwable;
 final class Log
 {
     private const int PRETTIFY_SIZE_LIMIT = 5000;
-    private const string UNSET_DUMP = '__LOG_INTERNAL_UNSET_DUMP__';
 
-    public static function warning(string $message, mixed $dump = self::UNSET_DUMP): void
+    public static function warning(string $message): void
     {
-        self::writeStdErr('WARNING', $message, $dump);
+        self::write('WARNING', $message);
     }
 
-    public static function error(string $message, mixed $dump = self::UNSET_DUMP): void
+    /**
+     * Log a warning followed by a readable dump of a value
+     */
+    public static function warningWithValue(string $message, mixed $value): void
     {
-        self::writeStdErr('ERROR', $message, $dump);
+        self::write('WARNING', $message . PHP_EOL . self::prettify($value));
+    }
+
+    public static function error(string $message): void
+    {
+        self::write('ERROR', $message);
+    }
+
+    /**
+     * Log an error followed by a readable dump of a value
+     */
+    public static function errorWithValue(string $message, mixed $value): void
+    {
+        self::write('ERROR', $message . PHP_EOL . self::prettify($value));
     }
 
     public static function exception(Throwable $exception): void
@@ -29,15 +44,10 @@ final class Log
         $message = $exception::class . ': ' . $exception->getMessage();
         $trace = $exception->getTraceAsString();
 
-        self::writeStdErr('EXCEPTION', $message . PHP_EOL . $trace);
+        self::write('EXCEPTION', $message . PHP_EOL . $trace);
     }
 
-    private static function writeStdErr(string $level, string $message, mixed $dump = self::UNSET_DUMP): void
-    {
-        self::write($level, $message, $dump, 'php://stderr');
-    }
-
-    private static function write(string $level, string $message, mixed $dump, string $stream): void
+    private static function write(string $level, string $message): void
     {
         $timestamp = date('Y-m-d H:i:s');
         $caller = self::getCaller();
@@ -46,13 +56,9 @@ final class Log
             ? '[' . ($caller['class'] ?? '') . '::' . $caller['function'] . '(' . ($caller['line'] ?? '') . ')]'
             : '';
 
-        $suffix = $dump !== self::UNSET_DUMP
-            ? PHP_EOL . self::prettify($dump)
-            : '';
+        $record = "[{$timestamp}] [{$level}] {$prefix} {$message}";
 
-        $record = "[{$timestamp}] [{$level}] {$prefix} {$message}{$suffix}";
-
-        $handle = fopen($stream, 'a');
+        $handle = fopen('php://stderr', 'a');
 
         // Fallback if cannot open stream
         if ($handle === false) {
@@ -72,7 +78,7 @@ final class Log
      */
     private static function prettify(mixed $dump): string
     {
-        $output = self::describeValue($dump);
+        $output = self::describeValue($dump, 0);
 
         return strlen($output) > self::PRETTIFY_SIZE_LIMIT
             ? substr($output, 0, self::PRETTIFY_SIZE_LIMIT) . '... [truncated]'
@@ -86,7 +92,7 @@ final class Log
      * @param NonNegInt $depth
      * @return non-empty-string
      */
-    private static function describeValue(mixed $value, int $depth = 0): string
+    private static function describeValue(mixed $value, int $depth): string
     {
         $indent = str_repeat('  ', $depth);
 

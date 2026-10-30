@@ -41,7 +41,7 @@ final readonly class IpLocatorService
             || !is_float($result['lat']) || !is_float($result['lon'])
         ) {
             if (!self::isDevRequestIp($ip)) {
-                Log::warning('IP location failed', $result);
+                Log::warningWithValue('IP location failed', $result);
             }
 
             return null;

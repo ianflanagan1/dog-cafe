@@ -47,14 +47,14 @@ final class CurlHttpClient implements HttpClientInterface
         }
 
         if (!is_string($body) || $body === '') {
-            Log::error('Response invalid', $body);
+            Log::errorWithValue('Response invalid', $body);
             return false;
         }
 
         $decoded = json_decode($body, true);
 
         if (!is_array($decoded)) {
-            Log::error('Response is not array', $decoded);
+            Log::errorWithValue('Response is not array', $decoded);
             return false;
         }
 
@@ -123,7 +123,7 @@ final class CurlHttpClient implements HttpClientInterface
         $httpCode = curl_getinfo($handle, CURLINFO_HTTP_CODE);
 
         if ($httpCode >= 400) {
-            Log::error("Download returned HTTP {$httpCode} for {$url}", $res);
+            Log::errorWithValue("Download returned HTTP {$httpCode} for {$url}", $res);
             return false;
         }
 

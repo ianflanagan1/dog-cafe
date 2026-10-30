@@ -140,17 +140,17 @@ final readonly class LoginService
 
         // The model declares these as string, but fields the API didn't return are left null
         if (!is_string($email) || $email === '') { // @phpstan-ignore function.alreadyNarrowedType
-            Log::error('`email` invalid', $email);
+            Log::errorWithValue('`email` invalid', $email);
             return false;
         }
 
         if (!is_string($name)) { // @phpstan-ignore function.alreadyNarrowedType
-            Log::error('`name` invalid', $name);
+            Log::errorWithValue('`name` invalid', $name);
             return false;
         }
 
         if (!is_string($pictureUrl)) { // @phpstan-ignore function.alreadyNarrowedType
-            Log::error('`picture` invalid', $pictureUrl);
+            Log::errorWithValue('`picture` invalid', $pictureUrl);
             return false;
         }
 
@@ -214,7 +214,7 @@ final readonly class LoginService
          */
 
         if ($result === false) {
-            Log::error('Failed getting token', [
+            Log::errorWithValue('Failed getting token', [
                 'code'          => $code,
                 'redirect_uri'  => $redirectUrl,
             ]);
@@ -222,7 +222,7 @@ final readonly class LoginService
         }
 
         if (!isset($result['access_token']) || !is_string($result['access_token'])) {
-            Log::error('`access_token` invalid', $result);
+            Log::errorWithValue('`access_token` invalid', $result);
             return false;
         }
 
@@ -270,12 +270,12 @@ final readonly class LoginService
         }
 
         if (!isset($user['id']) || !is_string($user['id']) || $user['id'] === '') {
-            Log::error('`id` invalid', $user);
+            Log::errorWithValue('`id` invalid', $user);
             return false;
         }
 
         if (!isset($user['email']) || !is_string($user['email']) || $user['email'] === '') {
-            Log::error('`email` invalid', $user);
+            Log::errorWithValue('`email` invalid', $user);
             return false;
         }
 
@@ -387,7 +387,7 @@ final readonly class LoginService
     private static function validateCode(#[SensitiveParameter] mixed $code): bool
     {
         if (!is_string($code) || $code === '') {
-            Log::error('`code` invalid', $code);
+            Log::errorWithValue('`code` invalid', $code);
             return false;
         }
 
