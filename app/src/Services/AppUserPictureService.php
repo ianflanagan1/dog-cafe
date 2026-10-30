@@ -68,9 +68,9 @@ final readonly class AppUserPictureService
             $url,
             $tempDir,
             self::createFilename($url, $uniqueSuffix),
-            true,
-            0600,
-            0700,
+            overwrite: true,
+            filePermissions: 0600,
+            mkdirPermissions: 0700,
         );
 
         if ($filename === false) {
@@ -169,7 +169,7 @@ final readonly class AppUserPictureService
     {
         assert($filename !== null, 'Only a saved picture can be removed');
 
-        $this->appUserRepository->updatePicture($appUserId, null);
+        $this->appUserRepository->updatePicture($appUserId, picture: null);
         $this->delete($filename);
 
         return null;

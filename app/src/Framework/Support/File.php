@@ -30,7 +30,7 @@ final readonly class File
         $uri = Uri::parse($url);
 
         // Anything else (e.g. file://) would let curl read local files or reach non-HTTP services
-        if ($uri === null || !in_array($uri->getScheme(), ['http', 'https'], true) || ($uri->getHost() ?? '') === '') {
+        if ($uri === null || !in_array($uri->getScheme(), ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
             Log::error("Invalid URL for download: {$url}");
             return false;
         }
@@ -69,7 +69,7 @@ final readonly class File
             return false;
         }
 
-        if (!$this->rename($tempFile, $file, false, $mkdirPermissions)) {
+        if (!$this->rename($tempFile, $file, overwrite: false, mkdirPermissions: $mkdirPermissions)) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
             $this->delete($tempFile);
             return false;
@@ -101,7 +101,7 @@ final readonly class File
         }
 
         // Verify post-conditions
-        clearstatcache(true, $file);
+        clearstatcache(clear_realpath_cache: true, filename: $file);
 
         if (file_exists($file)) {
             Log::error("File still exists after deletion: {$file}");
@@ -140,8 +140,8 @@ final readonly class File
         }
 
         // Verify post-conditions
-        clearstatcache(true, $source);
-        clearstatcache(true, $target);
+        clearstatcache(clear_realpath_cache: true, filename: $source);
+        clearstatcache(clear_realpath_cache: true, filename: $target);
 
         if (file_exists($source)) {
             Log::error("Source file still exists after rename: {$source}");
@@ -181,7 +181,7 @@ final readonly class File
         }
 
         // Verify post-conditions
-        clearstatcache(true, $location);
+        clearstatcache(clear_realpath_cache: true, filename: $location);
 
         $newPermissions = fileperms($location) & 0777;
 
@@ -242,7 +242,7 @@ final readonly class File
 
         // If directory doesn't exist, create it
         if (!is_dir($path)) {
-            if (!mkdir($path, $mkdirPermissions, true) && !is_dir($path)) {
+            if (!mkdir($path, $mkdirPermissions, recursive: true) && !is_dir($path)) {
                 Log::error("Failed to create directory: {$path}");
                 return false;
             }

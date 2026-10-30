@@ -92,7 +92,7 @@ final class Session implements SessionInterface
     {
         $this->startForWriting();
 
-        return session_regenerate_id(true);
+        return session_regenerate_id(delete_old_session: true);
     }
 
     #[Override]

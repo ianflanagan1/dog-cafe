@@ -42,7 +42,7 @@ return RectorConfig::configure()
     )
     ->withComposerBased(phpunit: true)
     ->withAttributesSets(phpunit: true)
-    ->withTreatClassesAsFinal(true)
+    ->withTreatClassesAsFinal(isTreatClassesAsFinal: true)
     // Matches pint.json's global_namespace_import and fully_qualified_strict_types
     ->withImportNames(importNames: true, importDocBlockNames: true, importShortClasses: true, removeUnusedImports: true)
     ->withSkip([

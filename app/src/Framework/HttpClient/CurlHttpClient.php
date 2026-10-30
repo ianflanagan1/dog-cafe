@@ -20,14 +20,14 @@ final class CurlHttpClient implements HttpClientInterface
     #[NoDiscard]
     public function getJson(string $url, #[SensitiveParameter] array $headers): array|false
     {
-        return self::decodeJson($this->send($url, $headers, [], null));
+        return self::decodeJson($this->send($url, $headers, [], fileHandle: null));
     }
 
     #[Override]
     #[NoDiscard]
     public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false
     {
-        return self::decodeJson($this->send($url, $headers, $form, null));
+        return self::decodeJson($this->send($url, $headers, $form, fileHandle: null));
     }
 
     #[Override]
@@ -51,7 +51,7 @@ final class CurlHttpClient implements HttpClientInterface
             return false;
         }
 
-        $decoded = json_decode($body, true);
+        $decoded = json_decode($body, associative: true);
 
         if (!is_array($decoded)) {
             Log::errorWithValue('Response is not array', $decoded);

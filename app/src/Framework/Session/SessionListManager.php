@@ -63,7 +63,7 @@ final readonly class SessionListManager
     public function consumeValue(string $key, mixed $value): bool
     {
         $list = $this->getAllValues($key);
-        $index = array_search($value, $list, true);
+        $index = array_search($value, $list, strict: true);
 
         if ($index === false) {
             return false;

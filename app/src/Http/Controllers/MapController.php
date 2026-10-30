@@ -20,7 +20,7 @@ use App\Services\TownResolver;
  */
 final readonly class MapController extends Controller
 {
-    #[Get('/map/:townStr')]
+    #[Get(path: '/map/:townStr')]
     /**
      * Render map page, starting centred on the resolved town.
      */
@@ -31,7 +31,7 @@ final readonly class MapController extends Controller
         /** @var MapValidated */
         $validated = $request->validate();
 
-        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], true);
+        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], strict: true);
 
         return $viewRenderer->render(
             status: 200,
@@ -53,7 +53,7 @@ final readonly class MapController extends Controller
         );
     }
 
-    #[Get('/api/v1/search-map')]
+    #[Get(path: '/api/v1/search-map')]
     /**
      * Return Venues (single and clustered points) for a given map rectangle and filters.
      */

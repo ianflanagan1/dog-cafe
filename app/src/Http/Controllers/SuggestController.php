@@ -25,7 +25,7 @@ final readonly class SuggestController extends Controller
 {
     private const string SUGGEST_ROUTE = '/suggest';
 
-    #[Get(self::SUGGEST_ROUTE)]
+    #[Get(path: self::SUGGEST_ROUTE)]
     /**
      * Render a fresh Add Suggestion page.
      */
@@ -34,7 +34,7 @@ final readonly class SuggestController extends Controller
         return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 200, [], []);
     }
 
-    #[Post(self::SUGGEST_ROUTE)]
+    #[Post(path: self::SUGGEST_ROUTE)]
     /**
      * Handle a posted suggestion. On failure, render the Add Suggestion page with errors and prefilled input.
      * On success, redirect to the success page.

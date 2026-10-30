@@ -24,7 +24,7 @@ final readonly class LoginController extends Controller
     private const string REDIRECT_ROUTE_DISCORD = '/redirect-discord-login';
     private const string OAUTH_STATE_KEY = 'oauthState';
 
-    #[Get('/login')]
+    #[Get(path: '/login')]
     /**
      * Render login page.
      */
@@ -55,7 +55,7 @@ final readonly class LoginController extends Controller
         );
     }
 
-    #[Get(self::REDIRECT_ROUTE_GOOGLE)]
+    #[Get(path: self::REDIRECT_ROUTE_GOOGLE)]
     /**
      * Handle to callback from Google OAuth.
      */
@@ -72,7 +72,7 @@ final readonly class LoginController extends Controller
         return Response::redirect(303, $loginService->getPreLoginLocation());
     }
 
-    #[Get(self::REDIRECT_ROUTE_DISCORD)]
+    #[Get(path: self::REDIRECT_ROUTE_DISCORD)]
     /**
      * Handle to callback from Discord OAuth.
      */

@@ -24,7 +24,7 @@ use App\Session\FavouriteSessionStore;
 
 final readonly class VenueController extends Controller
 {
-    #[Get('/api/v1/venue-short')]
+    #[Get(path: '/api/v1/venue-short')]
     /**
      * Return the minimal details of a venue, when the user selects a Venue on the map.
      */
@@ -47,7 +47,7 @@ final readonly class VenueController extends Controller
         ]);
     }
 
-    #[Get('/venue/:venueReference')]
+    #[Get(path: '/venue/:venueReference')]
     /**
      * Render a details page for a particular Venue.
      */

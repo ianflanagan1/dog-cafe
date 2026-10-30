@@ -71,7 +71,7 @@ final class Container implements ContainerInterface
      */
     private function resolve(string $id, array $loopTracker): object
     {
-        if (in_array($id, $loopTracker, true)) {
+        if (in_array($id, $loopTracker, strict: true)) {
             throw new ContainerException('Circular dependency: ' . implode(' -> ', $loopTracker) . ' -> ' . $id);
         }
 
@@ -185,7 +185,7 @@ final class Container implements ContainerInterface
                     throw new ContainerException('Cannot resolve parameter: no type hint provided');
                 }
 
-                if (in_array((string) $type, [ContainerInterface::class, Container::class], true)) {
+                if (in_array((string) $type, [ContainerInterface::class, Container::class], strict: true)) {
                     return $this;
                 }
 

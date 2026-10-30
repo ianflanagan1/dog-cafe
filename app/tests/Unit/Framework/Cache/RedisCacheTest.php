@@ -171,7 +171,7 @@ final class RedisCacheTest extends TestCase
 
     public function test_has_reports_whether_an_item_is_stored(): void
     {
-        $this->cache->set('key', null);
+        $this->cache->set('key', value: null);
 
         $this->assertTrue($this->cache->has('key'));
         $this->assertFalse($this->cache->has('missing'));

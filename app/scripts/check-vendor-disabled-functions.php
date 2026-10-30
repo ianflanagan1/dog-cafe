@@ -70,7 +70,7 @@ echo 'Production vendor code calls no disabled functions beyond the ' . array_su
  */
 function disabledFunctions(string $iniPath): array
 {
-    $ini = parse_ini_string((string) file_get_contents($iniPath), false, INI_SCANNER_RAW);
+    $ini = parse_ini_string((string) file_get_contents($iniPath), process_sections: false, scanner_mode: INI_SCANNER_RAW);
     $list = is_array($ini) ? ($ini['disable_functions'] ?? '') : '';
 
     if (!is_string($list) || trim($list) === '') {
@@ -84,7 +84,7 @@ function disabledFunctions(string $iniPath): array
         $names === false
             ? []
             : $names,
-        true,
+        value: true,
     );
 }
 
@@ -93,7 +93,7 @@ function disabledFunctions(string $iniPath): array
  */
 function productionPackageDirectories(): array
 {
-    $installed = json_decode((string) file_get_contents(VENDOR_DIR . '/composer/installed.json'), true);
+    $installed = json_decode((string) file_get_contents(VENDOR_DIR . '/composer/installed.json'), associative: true);
 
     if (!is_array($installed) || !is_array($installed['packages'] ?? null)) {
         fwrite(STDERR, "vendor/composer/installed.json is missing or unreadable\n");
@@ -101,7 +101,7 @@ function productionPackageDirectories(): array
     }
 
     $devPackageNames = is_array($installed['dev-package-names'] ?? null) ? $installed['dev-package-names'] : [];
-    $devPackages = array_fill_keys(array_filter($devPackageNames, is_string(...)), true);
+    $devPackages = array_fill_keys(array_filter($devPackageNames, is_string(...)), value: true);
     $directories = [];
 
     foreach ($installed['packages'] as $package) {
@@ -165,7 +165,7 @@ function calledFunctions(string $directory, array $functions): array
 function isGlobalFunctionCall(array $tokens, int $index): bool
 {
     $next = $index + 1;
-    while (is_array($tokens[$next] ?? null) && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+    while (is_array($tokens[$next] ?? null) && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
         $next++;
     }
 
@@ -174,12 +174,12 @@ function isGlobalFunctionCall(array $tokens, int $index): bool
     }
 
     $previous = $index - 1;
-    while (is_array($tokens[$previous] ?? null) && in_array($tokens[$previous][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+    while (is_array($tokens[$previous] ?? null) && in_array($tokens[$previous][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
         $previous--;
     }
 
     $before = $tokens[$previous] ?? null;
 
     return !is_array($before)
-        || !in_array($before[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW, T_CONST], true);
+        || !in_array($before[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW, T_CONST], strict: true);
 }

@@ -50,17 +50,17 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
     {
-        $this->assertSame(AppUserPictureChange::Unchanged, AppUserPictureService::change(null, null, self::SUFFIX));
+        $this->assertSame(AppUserPictureChange::Unchanged, AppUserPictureService::change(existingFilename: null, newUrl: null, uniqueSuffix: self::SUFFIX));
     }
 
     public function test_a_user_without_a_picture_who_now_has_one_gets_it(): void
     {
-        $this->assertSame(AppUserPictureChange::Replace, AppUserPictureService::change(null, self::URL, self::SUFFIX));
+        $this->assertSame(AppUserPictureChange::Replace, AppUserPictureService::change(existingFilename: null, newUrl: self::URL, uniqueSuffix: self::SUFFIX));
     }
 
     public function test_a_user_whose_provider_no_longer_has_a_picture_loses_theirs(): void
     {
-        $this->assertSame(AppUserPictureChange::Remove, AppUserPictureService::change('abc.jpg', null, self::SUFFIX));
+        $this->assertSame(AppUserPictureChange::Remove, AppUserPictureService::change('abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX));
     }
 
     public function test_a_user_whose_saved_picture_came_from_the_same_url_is_unchanged(): void

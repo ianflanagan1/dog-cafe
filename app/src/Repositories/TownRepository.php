@@ -81,7 +81,7 @@ final readonly class TownRepository
 
         // If found, decode and hydrate
         if ($town !== null) {
-            $town = json_decode($town, true);
+            $town = json_decode($town, associative: true);
             /** @phpstan-var TownFromDatabase $town */
             return Town::fromArray($town);
         }
@@ -103,7 +103,7 @@ final readonly class TownRepository
 
         // If found, decode
         if ($towns !== null) {
-            $towns = json_decode($towns, true);
+            $towns = json_decode($towns, associative: true);
 
             // Otherwise, get from database and refresh cache
         } else {

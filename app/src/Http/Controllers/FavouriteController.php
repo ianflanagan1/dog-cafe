@@ -32,7 +32,7 @@ final readonly class FavouriteController extends Controller
     private const string HTML_ROUTE = '/favs';
     private const string API_ROUTE = '/api/v1/search-favs';
 
-    #[Get(self::HTML_ROUTE)]
+    #[Get(path: self::HTML_ROUTE)]
     /**
      * Render a page showing a list of Venues favourited by the logged-in user.
      */
@@ -63,7 +63,7 @@ final readonly class FavouriteController extends Controller
             $validated['page'],
             $validated['types'],
             $validated['open_now'],
-            null,
+            townNameUrl: null,
         );
 
         $venues = array_map(fn (array $v): array => VenueHydrator::processTypes($v), $rows);
@@ -88,7 +88,7 @@ final readonly class FavouriteController extends Controller
         );
     }
 
-    #[Get(self::API_ROUTE)]
+    #[Get(path: self::API_ROUTE)]
     /**
      * Return list of Venues for lazy-loading the Favourites page for the logged-in user.
      */
@@ -122,7 +122,7 @@ final readonly class FavouriteController extends Controller
         ]);
     }
 
-    #[Post('/api/v1/favs')]
+    #[Post(path: '/api/v1/favs')]
     /**
      * Add a favourite Venue for the logged-in user.
      */
@@ -149,7 +149,7 @@ final readonly class FavouriteController extends Controller
         return Response::json(201, ['success' => true]);
     }
 
-    #[Delete('/api/v1/favs/:extId')]
+    #[Delete(path: '/api/v1/favs/:extId')]
     /**
      * Delete a favourite Venue for the logged-in user.
      */

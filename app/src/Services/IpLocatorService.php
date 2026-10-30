@@ -74,7 +74,7 @@ final readonly class IpLocatorService
      */
     private static function isDevRequestIp(string $ip): bool
     {
-        return in_array($ip, ['127.0.0.1', '::1'], true) ||         // Localhost
+        return in_array($ip, ['127.0.0.1', '::1'], strict: true) ||         // Localhost
             preg_match('/^172\.(1[6-9]|2[0-9]|3[0-1])\./', $ip) === 1 ||  // Docker bridge
             preg_match('/^192\.168\./', $ip) === 1 ||                     // Home router network
             preg_match('/^10\./', $ip) === 1;                             // Private class A

@@ -15,7 +15,7 @@ use App\Services\TownSearchService;
  */
 final readonly class TownController extends Controller
 {
-    #[Get('/api/v1/search-town')]
+    #[Get(path: '/api/v1/search-town')]
     /**
      * Return a list of towns matching a text search query.
      */

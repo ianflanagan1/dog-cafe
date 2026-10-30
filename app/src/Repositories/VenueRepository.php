@@ -59,7 +59,7 @@ final readonly class VenueRepository
         $where->addStatement('lat BETWEEN ? AND ?');
         $where->addStatement('lng BETWEEN ? AND ?');
 
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, null, true);
+        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, townId: null, filterActive: true);
     }
 
     /**
@@ -69,7 +69,7 @@ final readonly class VenueRepository
     public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
     {
         $where = new SqlWhere([], []);
-        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, true);
+        return self::commonWhereStatements($where, $types, $openNow, Locality::UnitedKingdom, $townId, filterActive: true);
     }
 
     /**
@@ -226,7 +226,7 @@ final readonly class VenueRepository
             return [0, []];
         }
 
-        $where = self::getWhereForFavs($favourites, null, $types, $openNow, false);
+        $where = self::getWhereForFavs($favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
         $totalPages = $this->genericRepository->getTotalPages($where, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(

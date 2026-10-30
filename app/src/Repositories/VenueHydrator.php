@@ -107,7 +107,7 @@ final class VenueHydrator
 
         // Limit to 7 images
         if ($venue['images'] !== null) {
-            $images = json_decode($venue['images'], true);
+            $images = json_decode($venue['images'], associative: true);
 
             assert(
                 is_array($images) && array_is_list($images),

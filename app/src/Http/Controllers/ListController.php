@@ -27,8 +27,8 @@ final readonly class ListController extends Controller
     private const string HTML_ROUTE = '/list';
     private const string API_ROUTE = '/api/v1/search-list';
 
-    #[Get('/:townStr')]
-    #[Get(self::HTML_ROUTE . '/:townStr')]
+    #[Get(path: '/:townStr')]
+    #[Get(path: self::HTML_ROUTE . '/:townStr')]
     /**
      * Render a page showing a list of Venues in a particular town according to specified filters.
      */
@@ -63,7 +63,7 @@ final readonly class ListController extends Controller
             $town->nameUrl,
         );
 
-        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], true);
+        $isType = fn (VenueType $t): bool => in_array($t, $validated['types'], strict: true);
 
         return $viewRenderer->render(
             status: 200,
@@ -90,7 +90,7 @@ final readonly class ListController extends Controller
         );
     }
 
-    #[Get(self::API_ROUTE . '/:townStr')]
+    #[Get(path: self::API_ROUTE . '/:townStr')]
     /**
      * Return list of Venues for lazy-loading the Venues list page.
      */

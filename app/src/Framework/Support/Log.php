@@ -103,14 +103,14 @@ final class Log
         }
 
         if (is_scalar($value)) {
-            return $indent . gettype($value) . ': ' . var_export($value, true);
+            return $indent . gettype($value) . ': ' . var_export($value, return: true);
         }
 
         if ($value instanceof Throwable) {
             return $indent . $value::class . ': ' . $value->getMessage();
         }
 
-        return $indent . gettype($value) . ': ' . print_r($value, true);
+        return $indent . gettype($value) . ': ' . print_r($value, return: true);
     }
 
     /**

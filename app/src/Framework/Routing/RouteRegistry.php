@@ -165,8 +165,8 @@ final class RouteRegistry
         $actionsCache = $this->cache->get(self::CACHE_KEY_ACTIONS);
 
         if (is_string($routesCache) && is_string($actionsCache)) {
-            $routesCache = json_decode($routesCache, true);
-            $actionsCache = json_decode($actionsCache, true);
+            $routesCache = json_decode($routesCache, associative: true);
+            $actionsCache = json_decode($actionsCache, associative: true);
 
             if (is_array($routesCache) && is_array($actionsCache)) {
                 /** @var RouteSegment $routesCache */

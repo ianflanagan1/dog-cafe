@@ -205,7 +205,7 @@ final class RouteRegistryTest extends TestCase
                 }
 
                 if ($value !== $expected[$key]) {
-                    self::fail("Unexpected value for `{$key}`: ".var_export($value, true).' instead of '.var_export($expected[$key], true));
+                    self::fail("Unexpected value for `{$key}`: ".var_export($value, return: true).' instead of '.var_export($expected[$key], return: true));
                 }
 
                 return true;
@@ -638,7 +638,7 @@ final class RouteRegistryTest extends TestCase
                 }
 
                 if ($value !== $expected[$key]) {
-                    self::fail("Unexpected value for `{$key}`: ".var_export($value, true).' instead of '.var_export($expected[$key], true));
+                    self::fail("Unexpected value for `{$key}`: ".var_export($value, return: true).' instead of '.var_export($expected[$key], return: true));
                 }
 
                 return true;

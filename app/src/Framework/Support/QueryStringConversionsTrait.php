@@ -19,7 +19,7 @@ trait QueryStringConversionsTrait
         $validNames = array_map(strtolower(...), array_column(self::cases(), 'name'));
 
         foreach (explode(',', strtolower($names)) as $name) {
-            $index = array_search($name, $validNames, true);
+            $index = array_search($name, $validNames, strict: true);
 
             if ($index !== false) {
                 $cases[] = self::cases()[$index];

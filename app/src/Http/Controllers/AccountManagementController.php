@@ -20,7 +20,7 @@ final readonly class AccountManagementController extends Controller
     private const string LOGOUT_KEY = 'accountLogout';
     private const string DELETE_KEY = 'accountDelete';
 
-    #[Get('/settings')]
+    #[Get(path: '/settings')]
     /**
      * Render account management page.
      */
@@ -45,7 +45,7 @@ final readonly class AccountManagementController extends Controller
         );
     }
 
-    #[Post('/logout')]
+    #[Post(path: '/logout')]
     public function logout(Request $request, ViewRenderer $viewRenderer, Auth $auth, FormTokenHandler $formTokenHandler): Response
     {
         $auth->guard(redirect: true);
@@ -59,7 +59,7 @@ final readonly class AccountManagementController extends Controller
         return Response::redirect(303, '/');
     }
 
-    #[Delete('/account')]
+    #[Delete(path: '/account')]
     public function deleteAccount(
         Request $request,
         ViewRenderer $viewRenderer,

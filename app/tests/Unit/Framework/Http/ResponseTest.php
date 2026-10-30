@@ -24,7 +24,7 @@ final class ResponseTest extends TestCase
         $response = Response::jsonError(404, ErrorCode::ItemNotFound);
 
         /** @var array{data: array{errors: list<array{code: int}>}} */
-        $decoded = json_decode($response->body, true);
+        $decoded = json_decode($response->body, associative: true);
 
         $this->assertSame(404, $response->status);
         $this->assertSame(ErrorCode::ItemNotFound->value, $decoded['data']['errors'][0]['code']);

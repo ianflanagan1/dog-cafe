@@ -38,7 +38,7 @@ final class FileTest extends TestCase
         $httpClient = $this->createMock(HttpClientInterface::class);
         $httpClient->expects($this->never())->method('download');
 
-        $this->assertFalse(new File($httpClient)->download($url, $target, true, 0600, 0700));
+        $this->assertFalse(new File($httpClient)->download($url, $target, overwrite: true, filePermissions: 0600, mkdirPermissions: 0700));
         $this->assertFileDoesNotExist($target);
         $this->assertFileDoesNotExist($target . '.part');
     }

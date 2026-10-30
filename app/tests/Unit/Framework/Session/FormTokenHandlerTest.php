@@ -25,7 +25,7 @@ final class FormTokenHandlerTest extends TestCase
 
     public function test_a_missing_token_is_invalid(): void
     {
-        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', null));
+        $this->assertFalse($this->formTokenHandler->isValidToken('a-key', token: null));
     }
 
     public function test_a_token_that_was_never_issued_is_invalid(): void

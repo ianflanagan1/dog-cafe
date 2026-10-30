@@ -33,7 +33,7 @@ final readonly class ViteManifest
      */
     public static function fromJson(string $json, string $base): self
     {
-        $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        $decoded = json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
 
         if (!is_array($decoded)) {
             throw new UnexpectedValueException('Vite manifest is not an object');

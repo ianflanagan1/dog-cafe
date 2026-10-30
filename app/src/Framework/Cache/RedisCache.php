@@ -182,7 +182,7 @@ final class RedisCache implements CacheInterface
     private function assertValidKey(mixed $key): void
     {
         if (!is_string($key) || preg_match(self::KEY_PATTERN, $key) !== 1) {
-            throw new InvalidKeyException('Cache keys must match ' . self::KEY_PATTERN . '. Got: ' . var_export($key, true));
+            throw new InvalidKeyException('Cache keys must match ' . self::KEY_PATTERN . '. Got: ' . var_export($key, return: true));
         }
     }
 

@@ -10,7 +10,7 @@ use App\Framework\Routing\Attributes\Get;
 
 final readonly class BasicController extends Controller
 {
-    #[Get('/docs')]
+    #[Get(path: '/docs')]
     /**
      * Redirect to external documentation.
      */
