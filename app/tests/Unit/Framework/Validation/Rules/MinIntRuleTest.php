@@ -7,6 +7,7 @@ namespace Tests\Unit\Framework\Validation\Rules;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Validation\Rules\MinIntRule;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -15,41 +16,33 @@ final class MinIntRuleTest extends TestCase
     private const string FIELD = 'field';
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          limit: int,
-     *          value: int,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{limit: int, value: int}>
      */
-    public static function cases_to_test_rule_passes(): array
+    public static function cases_to_test_rule_passes(): Iterator
     {
-        return [
-            'Positive limit; equal value' => [
-                'limit' => 5,
-                'value' => 5,
-            ],
-            'Positive  limit; higher value' => [
-                'limit' => 5,
-                'value' => 7,
-            ],
-            'Zero limit; equal value' => [
-                'limit' => 0,
-                'value' => 0,
-            ],
-            'Zero limit; higher value' => [
-                'limit' => 0,
-                'value' => 1,
-            ],
-            'Negative limit; equal value' => [
-                'limit' => -2,
-                'value' => -2,
-            ],
-            'Negative limit; higher value' => [
-                'limit' => -2,
-                'value' => -1,
-            ],
+        yield 'Positive limit; equal value' => [
+            'limit' => 5,
+            'value' => 5,
+        ];
+        yield 'Positive  limit; higher value' => [
+            'limit' => 5,
+            'value' => 7,
+        ];
+        yield 'Zero limit; equal value' => [
+            'limit' => 0,
+            'value' => 0,
+        ];
+        yield 'Zero limit; higher value' => [
+            'limit' => 0,
+            'value' => 1,
+        ];
+        yield 'Negative limit; equal value' => [
+            'limit' => -2,
+            'value' => -2,
+        ];
+        yield 'Negative limit; higher value' => [
+            'limit' => -2,
+            'value' => -1,
         ];
     }
 
@@ -62,29 +55,21 @@ final class MinIntRuleTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          limit: int,
-     *          value: int,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{limit: int, value: int}>
      */
-    public static function cases_to_test_rule_fails(): array
+    public static function cases_to_test_rule_fails(): Iterator
     {
-        return [
-            'Positive  limit, lower value' => [
-                'limit' => 5,
-                'value' => 3,
-            ],
-            'Zero limit, lower value' => [
-                'limit' => 0,
-                'value' => -2,
-            ],
-            'Negative  limit, lower value' => [
-                'limit' => -2,
-                'value' => -6,
-            ],
+        yield 'Positive  limit, lower value' => [
+            'limit' => 5,
+            'value' => 3,
+        ];
+        yield 'Zero limit, lower value' => [
+            'limit' => 0,
+            'value' => -2,
+        ];
+        yield 'Negative  limit, lower value' => [
+            'limit' => -2,
+            'value' => -6,
         ];
     }
 

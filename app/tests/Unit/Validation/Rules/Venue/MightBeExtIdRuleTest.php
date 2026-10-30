@@ -7,6 +7,7 @@ namespace Tests\Unit\Validation\Rules\Venue;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Validation\Rules\Venue\MightBeExtIdRule;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -15,19 +16,12 @@ final class MightBeExtIdRuleTest extends TestCase
     private const string FIELD = 'field';
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          value: string,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{value: string}>
      */
-    public static function cases_to_test_rule_passes(): array
+    public static function cases_to_test_rule_passes(): Iterator
     {
-        return [
-            '22-character alpha-numeric string' => [
-                'value' => 'abcdefghijklmnopqrstuv',
-            ],
+        yield '22-character alpha-numeric string' => [
+            'value' => 'abcdefghijklmnopqrstuv',
         ];
     }
 
@@ -40,25 +34,18 @@ final class MightBeExtIdRuleTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          value: string,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{value: string}>
      */
-    public static function cases_to_test_rule_fails(): array
+    public static function cases_to_test_rule_fails(): Iterator
     {
-        return [
-            '21-character alpha-numeric string' => [
-                'value' => 'abcdefghijklmnopqrstu',
-            ],
-            '23-character alpha-numeric string' => [
-                'value' => 'abcdefghijklmnopqrstuvw',
-            ],
-            '22-character non-alpha-numeric string' => [
-                'value' => 'a-cdefghijklmnopqrstuv',
-            ],
+        yield '21-character alpha-numeric string' => [
+            'value' => 'abcdefghijklmnopqrstu',
+        ];
+        yield '23-character alpha-numeric string' => [
+            'value' => 'abcdefghijklmnopqrstuvw',
+        ];
+        yield '22-character non-alpha-numeric string' => [
+            'value' => 'a-cdefghijklmnopqrstuv',
         ];
     }
 

@@ -21,10 +21,10 @@ final class DatabaseTest extends TestCase
     private Database $database;
 
     /** @var MockObject&PDO */
-    private PDO $pdoMock;
+    private MockObject $pdoMock;
 
     /** @var MockObject&PDOStatement */
-    private PDOStatement $statementMock;
+    private MockObject $statementMock;
 
     #[Override]
     protected function setUp(): void

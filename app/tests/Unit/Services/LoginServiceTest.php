@@ -15,6 +15,7 @@ use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
+use Iterator;
 use League\Flysystem\FilesystemOperator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -55,14 +56,12 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return array<non-empty-string, array{Closure(LoginService): string, non-empty-string, non-empty-string}>
+     * @return Iterator<non-empty-string, array{Closure(LoginService): string, non-empty-string, non-empty-string}>
      */
-    public static function providers(): array
+    public static function providers(): Iterator
     {
-        return [
-            'Google'    => [static fn (LoginService $service): string => $service->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'],
-            'Discord'   => [static fn (LoginService $service): string => $service->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'],
-        ];
+        yield 'Google' => [static fn (LoginService $service): string => $service->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
+        yield 'Discord' => [static fn (LoginService $service): string => $service->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
     }
 
     #[DataProvider('providers')]

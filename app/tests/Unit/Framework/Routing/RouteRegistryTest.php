@@ -13,6 +13,7 @@ use App\Framework\Routing\RouteNotValidException;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Support\StringGenerator;
 use Exception;
+use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,29 +57,22 @@ final class RouteRegistryTest extends TestCase
     }
 
     /**
-     * @return array<
-     *   non-empty-string,
-     *   array<
-     *     non-empty-string
-     *   >
-     * >
+     * @return Iterator<non-empty-string, array<non-empty-string>>
      */
-    public static function cases_to_test_registering_invalid_route_throws(): array
+    public static function cases_to_test_registering_invalid_route_throws(): Iterator
     {
-        return [
-            'Trailing slash (segment)' => ['/abc/def/'],
-            'Trailing slash (parameter)' => ['/abc/:def/'],
-            'No leading slash (one segment)' => ['abc'],
-            'No leading slash (two segments)' => ['abc/def'],
-            'No leading slash (one parameter)' => [':abc'],
-            'No leading slash (two parameters)' => [':abc/:def'],
-            'No leading slash (mixed 1)' => [':abc/def'],
-            'No leading slash (mixed 2)' => ['abc/:def'],
-            'Double slash (only)' => ['//'],
-            'Double slash (at start)' => ['//abc'],
-            'Double slash (midway)' => ['/abc//def'],
-            'Double slash (at end)' => ['/abc/def//'],
-        ];
+        yield 'Trailing slash (segment)' => ['/abc/def/'];
+        yield 'Trailing slash (parameter)' => ['/abc/:def/'];
+        yield 'No leading slash (one segment)' => ['abc'];
+        yield 'No leading slash (two segments)' => ['abc/def'];
+        yield 'No leading slash (one parameter)' => [':abc'];
+        yield 'No leading slash (two parameters)' => [':abc/:def'];
+        yield 'No leading slash (mixed 1)' => [':abc/def'];
+        yield 'No leading slash (mixed 2)' => ['abc/:def'];
+        yield 'Double slash (only)' => ['//'];
+        yield 'Double slash (at start)' => ['//abc'];
+        yield 'Double slash (midway)' => ['/abc//def'];
+        yield 'Double slash (at end)' => ['/abc/def//'];
     }
 
     /**
@@ -93,40 +87,32 @@ final class RouteRegistryTest extends TestCase
     }
 
     /**
-     * @return array<
-     *   non-empty-string,
-     *   array<
-     *     non-empty-string
-     *   >
-     * >
+     * @return Iterator<non-empty-string, array<non-empty-string>>
      */
-    public static function cases_to_test_registering_route_with_invalid_segment_name_throws(): array
+    public static function cases_to_test_registering_route_with_invalid_segment_name_throws(): Iterator
     {
-        return [
-            'Parameter with no name' => [':'],
-            'Parameter stating with a number' => [':2foo'],
-            'Parameter with a dash' => [':foo-bar'],
-            'Parameter with an asterisk' => [':foo*bar'],
-            'Parameter with a tilde' => [':foo~bar'],
-            'Parameter with a dot' => [':foo.bar'],
-            'Parameter with a bracket' => [':foo(bar'],
-            'Parameter with a comma' => [':foo,bar'],
-            'Parameter with a colon (midway)' => [':foo:bar'],
-            'Parameter with a plus sign' => [':foo+bar'],
-            'Parameter with a percent sign' => [':foo%bar'],
-            'Parameter with a at sign' => [':foo@bar'],
-            'Parameter with a equals sign' => [':foo=bar'],
-            'Parameter with a back slash' => [':foo\bar'],
-
-            'Segment with a bracket' => ['foo(bar'],
-            'Segment with a comma' => ['foo,bar'],
-            'Segment with a colon (midway)' => ['foo:bar'],
-            'Segment with a plus sign' => ['foo+bar'],
-            'Segment with a percent sign' => ['foo%bar'],
-            'Segment with a at sign' => ['foo@bar'],
-            'Segment with a equals sign' => ['foo=bar'],
-            'Segment with a back slash' => ['foo\bar'],
-        ];
+        yield 'Parameter with no name' => [':'];
+        yield 'Parameter stating with a number' => [':2foo'];
+        yield 'Parameter with a dash' => [':foo-bar'];
+        yield 'Parameter with an asterisk' => [':foo*bar'];
+        yield 'Parameter with a tilde' => [':foo~bar'];
+        yield 'Parameter with a dot' => [':foo.bar'];
+        yield 'Parameter with a bracket' => [':foo(bar'];
+        yield 'Parameter with a comma' => [':foo,bar'];
+        yield 'Parameter with a colon (midway)' => [':foo:bar'];
+        yield 'Parameter with a plus sign' => [':foo+bar'];
+        yield 'Parameter with a percent sign' => [':foo%bar'];
+        yield 'Parameter with a at sign' => [':foo@bar'];
+        yield 'Parameter with a equals sign' => [':foo=bar'];
+        yield 'Parameter with a back slash' => [':foo\bar'];
+        yield 'Segment with a bracket' => ['foo(bar'];
+        yield 'Segment with a comma' => ['foo,bar'];
+        yield 'Segment with a colon (midway)' => ['foo:bar'];
+        yield 'Segment with a plus sign' => ['foo+bar'];
+        yield 'Segment with a percent sign' => ['foo%bar'];
+        yield 'Segment with a at sign' => ['foo@bar'];
+        yield 'Segment with a equals sign' => ['foo=bar'];
+        yield 'Segment with a back slash' => ['foo\bar'];
     }
 
     #[DataProvider('cases_to_test_registering_route_with_invalid_segment_name_throws')]
@@ -145,22 +131,15 @@ final class RouteRegistryTest extends TestCase
     }
 
     /**
-     * @return array<
-     *   non-empty-string,
-     *   array<
-     *     non-empty-string
-     *   >
-     * >
+     * @return Iterator<non-empty-string, array<non-empty-string>>
      */
-    public static function cases_to_test_registering_conflicting_routes_throws(): array
+    public static function cases_to_test_registering_conflicting_routes_throws(): Iterator
     {
-        return [
-            'Conflicting parameter (at start)' => ['/:abc'],
-            'Conflicting parameter (midway)' => ['/abc/:def/ghi'],
-            'Conflicting parameter (at end)' => ['/abc/def/:ghi'],
-            'Conflicting segment routes (single)' => ['/abc'],
-            'Conflicting segment routes (double)' => ['/abc/def'],
-        ];
+        yield 'Conflicting parameter (at start)' => ['/:abc'];
+        yield 'Conflicting parameter (midway)' => ['/abc/:def/ghi'];
+        yield 'Conflicting parameter (at end)' => ['/abc/def/:ghi'];
+        yield 'Conflicting segment routes (single)' => ['/abc'];
+        yield 'Conflicting segment routes (double)' => ['/abc/def'];
     }
 
     /**
@@ -259,7 +238,7 @@ final class RouteRegistryTest extends TestCase
 
         $actions = [[SingleMethodWithMultipleMethodsController::class, 'get']];
 
-        $this->cacheMock
+        $this->cacheMock->expects($this->atLeast(2))
             ->method('get')
             ->willReturnMap([
                 [$this->CACHE_KEY_ROUTES, null, json_encode($routes)],
@@ -272,165 +251,72 @@ final class RouteRegistryTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          controllers: list<class-string>,
-     *          routes: array<mixed>,
-     *          actions: list<ControllerAction>,
-     *          routesToResolve: list<array{
-     *              uri: non-empty-string,
-     *              method: HttpMethod,
-     *              expected: Actionable|Exception
-     *          }>
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{controllers: list<class-string>, routes: array<mixed>, actions: list<ControllerAction>, routesToResolve: list<array{uri: non-empty-string, method: HttpMethod, expected: (Actionable|Exception)}>}>
      */
-    public static function cases_to_test_valid_routes(): array
+    public static function cases_to_test_valid_routes(): Iterator
     {
-        return [
-
-            // #[Get('/abc')]
-            // #[Post('/abc')]
-            // #[Delete('/abc')]
-
-            'Same route with different methods' => [
-                'controllers' => [SingleMethodWithMultipleMethodsController::class],
-                'routes' => [
-                    'seg' => [
-                        'abc' => [
-                            'get' => 0,
-                            'post' => 1,
-                            'delete' => 2,
-                        ],
-                    ],
-                ],
-                'actions' => [
-                    [SingleMethodWithMultipleMethodsController::class, 'get'],
-                    [SingleMethodWithMultipleMethodsController::class, 'post'],
-                    [SingleMethodWithMultipleMethodsController::class, 'delete'],
-                ],
-                'routesToResolve' => [
-                    [
-                        'uri' => '/abc',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            SingleMethodWithMultipleMethodsController::class,
-                            'get',
-                            [],
-                        ],
-                    ],
-                    [
-                        'uri' => '/abc',
-                        'method' => HttpMethod::POST,
-                        'expected' => [
-                            SingleMethodWithMultipleMethodsController::class,
-                            'post',
-                            [],
-                        ],
-                    ],
-                    [
-                        'uri' => '/abc',
-                        'method' => HttpMethod::DELETE,
-                        'expected' => [
-                            SingleMethodWithMultipleMethodsController::class,
-                            'delete',
-                            [],
-                        ],
+        // #[Get('/abc')]
+        // #[Post('/abc')]
+        // #[Delete('/abc')]
+        yield 'Same route with different methods' => [
+            'controllers' => [SingleMethodWithMultipleMethodsController::class],
+            'routes' => [
+                'seg' => [
+                    'abc' => [
+                        'get' => 0,
+                        'post' => 1,
+                        'delete' => 2,
                     ],
                 ],
             ],
-
-            // /////////////////////////////////////////////////////////////////////////////////
-
-            // #[Get('/')]
-            // #[Get('/abc')]
-            // #[Get('/abc/def')]
-            // #[Get('/123/456/789')]
-
-            'Same route with multiple methods' => [
-                'controllers' => [SegmentRouteMethodWithMultipleRoutesController::class],
-                'routes' => [
-                    'seg' => [
-                        '' => [
-                            'get' => 0,
-                        ],
-                        'abc' => [
-                            'get' => 0,
-                            'seg' => [
-                                'def' => [
-                                    'get' => 0,
-                                ],
-                            ],
-                        ],
-                        '123' => [
-                            'seg' => [
-                                '456' => [
-                                    'seg' => [
-                                        '789' => [
-                                            'get' => 0,
-                                        ],
-                                    ],
-                                ],
-                            ],
-                        ],
+            'actions' => [
+                [SingleMethodWithMultipleMethodsController::class, 'get'],
+                [SingleMethodWithMultipleMethodsController::class, 'post'],
+                [SingleMethodWithMultipleMethodsController::class, 'delete'],
+            ],
+            'routesToResolve' => [
+                [
+                    'uri' => '/abc',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        SingleMethodWithMultipleMethodsController::class,
+                        'get',
+                        [],
                     ],
                 ],
-                'actions' => [
-                    [SegmentRouteMethodWithMultipleRoutesController::class, 'get'],
+                [
+                    'uri' => '/abc',
+                    'method' => HttpMethod::POST,
+                    'expected' => [
+                        SingleMethodWithMultipleMethodsController::class,
+                        'post',
+                        [],
+                    ],
                 ],
-                'routesToResolve' => [
-                    [
-                        'uri' => '/',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            SegmentRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            [],
-                        ],
-                    ],
-                    [
-                        'uri' => '/abc',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            SegmentRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            [],
-                        ],
-                    ],
-                    [
-                        'uri' => '/abc/def',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            SegmentRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            [],
-                        ],
-                    ],
-                    [
-                        'uri' => '/123/456/789',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            SegmentRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            [],
-                        ],
+                [
+                    'uri' => '/abc',
+                    'method' => HttpMethod::DELETE,
+                    'expected' => [
+                        SingleMethodWithMultipleMethodsController::class,
+                        'delete',
+                        [],
                     ],
                 ],
             ],
-
-            // /////////////////////////////////////////////////////////////////////////////////
-
-            // #[Get('/:para1')]
-            // #[Get('/abc/:para1')]
-            // #[Get('/:para1/def')]
-            // #[Get('/ghi/:para1/jkl')]
-
-            'Parameter route with multiple routes' => [
-                'controllers' => [ParameterRouteMethodWithMultipleRoutesController::class],
-                'routes' => [
-                    'par' => [
-                        'name' => 'para1',
+        ];
+        // /////////////////////////////////////////////////////////////////////////////////
+        // #[Get('/')]
+        // #[Get('/abc')]
+        // #[Get('/abc/def')]
+        // #[Get('/123/456/789')]
+        yield 'Same route with multiple methods' => [
+            'controllers' => [SegmentRouteMethodWithMultipleRoutesController::class],
+            'routes' => [
+                'seg' => [
+                    '' => [
+                        'get' => 0,
+                    ],
+                    'abc' => [
                         'get' => 0,
                         'seg' => [
                             'def' => [
@@ -438,18 +324,11 @@ final class RouteRegistryTest extends TestCase
                             ],
                         ],
                     ],
-                    'seg' => [
-                        'abc' => [
-                            'par' => [
-                                'name' => 'para1',
-                                'get' => 0,
-                            ],
-                        ],
-                        'ghi' => [
-                            'par' => [
-                                'name' => 'para1',
+                    '123' => [
+                        'seg' => [
+                            '456' => [
                                 'seg' => [
-                                    'jkl' => [
+                                    '789' => [
                                         'get' => 0,
                                     ],
                                 ],
@@ -457,112 +336,187 @@ final class RouteRegistryTest extends TestCase
                         ],
                     ],
                 ],
-                'actions' => [
-                    [ParameterRouteMethodWithMultipleRoutesController::class, 'get'],
+            ],
+            'actions' => [
+                [SegmentRouteMethodWithMultipleRoutesController::class, 'get'],
+            ],
+            'routesToResolve' => [
+                [
+                    'uri' => '/',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        SegmentRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        [],
+                    ],
                 ],
-                'routesToResolve' => [
-                    [
-                        'uri' => '/',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => ''],
+                [
+                    'uri' => '/abc',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        SegmentRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        [],
+                    ],
+                ],
+                [
+                    'uri' => '/abc/def',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        SegmentRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        [],
+                    ],
+                ],
+                [
+                    'uri' => '/123/456/789',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        SegmentRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        [],
+                    ],
+                ],
+            ],
+        ];
+        // /////////////////////////////////////////////////////////////////////////////////
+        // #[Get('/:para1')]
+        // #[Get('/abc/:para1')]
+        // #[Get('/:para1/def')]
+        // #[Get('/ghi/:para1/jkl')]
+        yield 'Parameter route with multiple routes' => [
+            'controllers' => [ParameterRouteMethodWithMultipleRoutesController::class],
+            'routes' => [
+                'par' => [
+                    'name' => 'para1',
+                    'get' => 0,
+                    'seg' => [
+                        'def' => [
+                            'get' => 0,
                         ],
                     ],
-                    [
-                        'uri' => '/123',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => '123'],
+                ],
+                'seg' => [
+                    'abc' => [
+                        'par' => [
+                            'name' => 'para1',
+                            'get' => 0,
                         ],
                     ],
-                    [
-                        'uri' => '/abc',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => ''],
-                        ],
-                    ],
-                    [
-                        'uri' => '/abc/123',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => '123'],
-                        ],
-                    ],
-                    [
-                        'uri' => '//def',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => ''],
-                        ],
-                    ],
-                    [
-                        'uri' => '/123/def',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => '123'],
-                        ],
-                    ],
-                    [
-                        'uri' => '/ghi//jkl',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => ''],
-                        ],
-                    ],
-                    [
-                        'uri' => '/ghi/123/jkl',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            ParameterRouteMethodWithMultipleRoutesController::class,
-                            'get',
-                            ['para1' => '123'],
+                    'ghi' => [
+                        'par' => [
+                            'name' => 'para1',
+                            'seg' => [
+                                'jkl' => [
+                                    'get' => 0,
+                                ],
+                            ],
                         ],
                     ],
                 ],
             ],
-
-            // /////////////////////////////////////////////////////////////////////////////////
-
-            // #[Get('/abc/def/ghi/jkl/mno/pqr/stu/vwx/:para1')]
-
-            'Long route controller' => [
-                'controllers' => [LongRouteController::class],
-                'routes' => [
-                    'seg' => [
-                        'abc' => [
-                            'seg' => [
-                                'def' => [
-                                    'seg' => [
-                                        'ghi' => [
-                                            'seg' => [
-                                                'jkl' => [
-                                                    'seg' => [
-                                                        'mno' => [
-                                                            'seg' => [
-                                                                'pqr' => [
-                                                                    'seg' => [
-                                                                        'stu' => [
-                                                                            'seg' => [
-                                                                                'vwx' => [
-                                                                                    'par' => [
-                                                                                        'name' => 'para1',
-                                                                                        'get' => 0,
-                                                                                    ],
+            'actions' => [
+                [ParameterRouteMethodWithMultipleRoutesController::class, 'get'],
+            ],
+            'routesToResolve' => [
+                [
+                    'uri' => '/',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => ''],
+                    ],
+                ],
+                [
+                    'uri' => '/123',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => '123'],
+                    ],
+                ],
+                [
+                    'uri' => '/abc',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => ''],
+                    ],
+                ],
+                [
+                    'uri' => '/abc/123',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => '123'],
+                    ],
+                ],
+                [
+                    'uri' => '//def',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => ''],
+                    ],
+                ],
+                [
+                    'uri' => '/123/def',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => '123'],
+                    ],
+                ],
+                [
+                    'uri' => '/ghi//jkl',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => ''],
+                    ],
+                ],
+                [
+                    'uri' => '/ghi/123/jkl',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        ParameterRouteMethodWithMultipleRoutesController::class,
+                        'get',
+                        ['para1' => '123'],
+                    ],
+                ],
+            ],
+        ];
+        // /////////////////////////////////////////////////////////////////////////////////
+        // #[Get('/abc/def/ghi/jkl/mno/pqr/stu/vwx/:para1')]
+        yield 'Long route controller' => [
+            'controllers' => [LongRouteController::class],
+            'routes' => [
+                'seg' => [
+                    'abc' => [
+                        'seg' => [
+                            'def' => [
+                                'seg' => [
+                                    'ghi' => [
+                                        'seg' => [
+                                            'jkl' => [
+                                                'seg' => [
+                                                    'mno' => [
+                                                        'seg' => [
+                                                            'pqr' => [
+                                                                'seg' => [
+                                                                    'stu' => [
+                                                                        'seg' => [
+                                                                            'vwx' => [
+                                                                                'par' => [
+                                                                                    'name' => 'para1',
+                                                                                    'get' => 0,
                                                                                 ],
                                                                             ],
                                                                         ],
@@ -580,18 +534,18 @@ final class RouteRegistryTest extends TestCase
                         ],
                     ],
                 ],
-                'actions' => [
-                    [LongRouteController::class, 'get'],
-                ],
-                'routesToResolve' => [
-                    [
-                        'uri' => '/abc/def/ghi/jkl/mno/pqr/stu/vwx/123',
-                        'method' => HttpMethod::GET,
-                        'expected' => [
-                            LongRouteController::class,
-                            'get',
-                            ['para1' => '123'],
-                        ],
+            ],
+            'actions' => [
+                [LongRouteController::class, 'get'],
+            ],
+            'routesToResolve' => [
+                [
+                    'uri' => '/abc/def/ghi/jkl/mno/pqr/stu/vwx/123',
+                    'method' => HttpMethod::GET,
+                    'expected' => [
+                        LongRouteController::class,
+                        'get',
+                        ['para1' => '123'],
                     ],
                 ],
             ],

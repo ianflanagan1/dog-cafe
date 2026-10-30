@@ -74,6 +74,7 @@ final readonly class File
             $this->delete($tempFile);
             return false;
         }
+
         return $this->setPermissions($file, $filePermissions);
     }
 

@@ -5,46 +5,40 @@ declare(strict_types=1);
 namespace Tests\Unit\Framework\Validation\Filters;
 
 use App\Framework\Validation\Filters\IsPresent;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class IsPresentTest extends TestCase
 {
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          value: mixed,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{value: mixed}>
      */
-    public static function cases_to_test_rule_passes(): array
+    public static function cases_to_test_rule_passes(): Iterator
     {
-        return [
-            'Non-empty string' => [
-                'value' => 'abcd',
-            ],
-            'Empty string' => [
-                'value' => '',
-            ],
-            'Int' => [
-                'value' => 4,
-            ],
-            'Float' => [
-                'value' => 4.1,
-            ],
-            'True' => [
-                'value' => true,
-            ],
-            'False' => [
-                'value' => false,
-            ],
-            'Array' => [
-                'value' => ['a', 'b'],
-            ],
-            'Nested array' => [
-                'value' => [['a', 'b'], ['a', 'b']],
-            ],
+        yield 'Non-empty string' => [
+            'value' => 'abcd',
+        ];
+        yield 'Empty string' => [
+            'value' => '',
+        ];
+        yield 'Int' => [
+            'value' => 4,
+        ];
+        yield 'Float' => [
+            'value' => 4.1,
+        ];
+        yield 'True' => [
+            'value' => true,
+        ];
+        yield 'False' => [
+            'value' => false,
+        ];
+        yield 'Array' => [
+            'value' => ['a', 'b'],
+        ];
+        yield 'Nested array' => [
+            'value' => [['a', 'b'], ['a', 'b']],
         ];
     }
 
@@ -57,19 +51,12 @@ final class IsPresentTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          value: mixed,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{value: mixed}>
      */
-    public static function cases_to_test_rule_fails(): array
+    public static function cases_to_test_rule_fails(): Iterator
     {
-        return [
-            'Null' => [
-                'value' => null,
-            ],
+        yield 'Null' => [
+            'value' => null,
         ];
     }
 

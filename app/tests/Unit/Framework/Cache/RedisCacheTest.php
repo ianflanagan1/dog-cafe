@@ -8,6 +8,7 @@ use App\Framework\Cache\RedisCache;
 use Closure;
 use DateInterval;
 use Generator;
+use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -74,24 +75,21 @@ final class RedisCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return Iterator<string, array{mixed}>
      */
-    public static function valuesOfEveryType(): array
+    public static function valuesOfEveryType(): Iterator
     {
         $object = new stdClass();
         $object->name = 'value';
-
-        return [
-            'string' => ['value'],
-            'numeric string' => ['5'],
-            'int' => [5],
-            'float' => [1.5],
-            'true' => [true],
-            'false' => [false],
-            'null' => [null],
-            'array' => [['a' => 1, 'b' => [2, 3]]],
-            'object' => [$object],
-        ];
+        yield 'string' => ['value'];
+        yield 'numeric string' => ['5'];
+        yield 'int' => [5];
+        yield 'float' => [1.5];
+        yield 'true' => [true];
+        yield 'false' => [false];
+        yield 'null' => [null];
+        yield 'array' => [['a' => 1, 'b' => [2, 3]]];
+        yield 'object' => [$object];
     }
 
     #[DataProvider('valuesOfEveryType')]
@@ -111,14 +109,12 @@ final class RedisCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int|DateInterval}>
+     * @return Iterator<string, array{(DateInterval | int)}>
      */
-    public static function oneHourTtls(): array
+    public static function oneHourTtls(): Iterator
     {
-        return [
-            'seconds' => [3600],
-            'interval' => [new DateInterval('PT1H')],
-        ];
+        yield 'seconds' => [3600];
+        yield 'interval' => [new DateInterval('PT1H')];
     }
 
     #[DataProvider('oneHourTtls')]
@@ -131,18 +127,15 @@ final class RedisCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int|DateInterval}>
+     * @return Iterator<string, array{(DateInterval | int)}>
      */
-    public static function expiredTtls(): array
+    public static function expiredTtls(): Iterator
     {
         $negativeInterval = new DateInterval('PT1H');
         $negativeInterval->invert = 1;
-
-        return [
-            'zero' => [0],
-            'negative seconds' => [-1],
-            'negative interval' => [$negativeInterval],
-        ];
+        yield 'zero' => [0];
+        yield 'negative seconds' => [-1];
+        yield 'negative interval' => [$negativeInterval];
     }
 
     #[DataProvider('expiredTtls')]
@@ -269,24 +262,22 @@ final class RedisCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return Iterator<string, array{string}>
      */
-    public static function keysOutsideThePortablePsr16Set(): array
+    public static function keysOutsideThePortablePsr16Set(): Iterator
     {
-        return [
-            'empty' => [''],
-            'colon (reserved)' => ['a:b'],
-            'braces (reserved)' => ['a{b}'],
-            'parentheses (reserved)' => ['a(b)'],
-            'slash (reserved)' => ['a/b'],
-            'backslash (reserved)' => ['a\\b'],
-            'at sign (reserved)' => ['a@b'],
-            'space' => ['a b'],
-            'comma' => ['a,b'],
-            'hyphen' => ['a-b'],
-            'trailing newline' => ["a\n"],
-            'non-ASCII letter' => ['café'],
-        ];
+        yield 'empty' => [''];
+        yield 'colon (reserved)' => ['a:b'];
+        yield 'braces (reserved)' => ['a{b}'];
+        yield 'parentheses (reserved)' => ['a(b)'];
+        yield 'slash (reserved)' => ['a/b'];
+        yield 'backslash (reserved)' => ['a\\b'];
+        yield 'at sign (reserved)' => ['a@b'];
+        yield 'space' => ['a b'];
+        yield 'comma' => ['a,b'];
+        yield 'hyphen' => ['a-b'];
+        yield 'trailing newline' => ["a\n"];
+        yield 'non-ASCII letter' => ['café'];
     }
 
     #[DataProvider('keysOutsideThePortablePsr16Set')]
@@ -298,20 +289,19 @@ final class RedisCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{Closure(RedisCache): mixed}>
+     * @return Iterator<string, array{Closure(RedisCache): mixed}>
      */
-    public static function callsWithAnIllegalKey(): array
+    public static function callsWithAnIllegalKey(): Iterator
     {
-        return [
-            'get' => [static fn (RedisCache $cache): mixed => $cache->get('a:b')],
-            'set' => [static fn (RedisCache $cache): bool => $cache->set('a:b', 'value')],
-            'delete' => [static fn (RedisCache $cache): bool => $cache->delete('a:b')],
-            'has' => [static fn (RedisCache $cache): bool => $cache->has('a:b')],
-            'getMultiple' => [static fn (RedisCache $cache): iterable => $cache->getMultiple(['key1', 'a:b'])],
-            'getMultiple with a non-string key' => [static fn (RedisCache $cache): iterable => $cache->getMultiple([1])], // @phpstan-ignore argument.type (the int key is the illegal input)
-            'setMultiple' => [static fn (RedisCache $cache): bool => $cache->setMultiple(['key1' => 'value', 'a:b' => 'value'])],
-            'deleteMultiple' => [static fn (RedisCache $cache): bool => $cache->deleteMultiple(['key1', 'a:b'])],
-        ];
+        yield 'get' => [static fn (RedisCache $cache): mixed => $cache->get('a:b')];
+        yield 'set' => [static fn (RedisCache $cache): bool => $cache->set('a:b', 'value')];
+        yield 'delete' => [static fn (RedisCache $cache): bool => $cache->delete('a:b')];
+        yield 'has' => [static fn (RedisCache $cache): bool => $cache->has('a:b')];
+        yield 'getMultiple' => [static fn (RedisCache $cache): iterable => $cache->getMultiple(['key1', 'a:b'])];
+        // @phpstan-ignore argument.type (the int key is the illegal input)
+        yield 'getMultiple with a non-string key' => [static fn (RedisCache $cache): iterable => $cache->getMultiple([1])];
+        yield 'setMultiple' => [static fn (RedisCache $cache): bool => $cache->setMultiple(['key1' => 'value', 'a:b' => 'value'])];
+        yield 'deleteMultiple' => [static fn (RedisCache $cache): bool => $cache->deleteMultiple(['key1', 'a:b'])];
     }
 
     /**
@@ -342,12 +332,12 @@ final class RedisCacheTest extends TestCase
         );
 
         $redis->method('set')->willReturnCallback(function (string $key, mixed $value, mixed $options = null): bool {
-            self::assertIsString($value);
+            $this->assertIsString($value);
             $this->stored[$key] = $value;
             unset($this->expiries[$key]);
 
             if (is_array($options) && isset($options['EX'])) {
-                self::assertIsInt($options['EX']);
+                $this->assertIsInt($options['EX']);
                 $this->expiries[$key] = $options['EX'];
             }
 

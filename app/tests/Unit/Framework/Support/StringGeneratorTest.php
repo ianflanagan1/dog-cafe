@@ -5,21 +5,20 @@ declare(strict_types=1);
 namespace Tests\Unit\Framework\Support;
 
 use App\Framework\Support\StringGenerator;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class StringGeneratorTest extends TestCase
 {
     /**
-     * @return array<non-empty-string, array{positive-int}>
+     * @return Iterator<non-empty-string, array{int<1, max>}>
      */
-    public static function byte_counts(): array
+    public static function byte_counts(): Iterator
     {
-        return [
-            'One byte'      => [1],
-            'Eight bytes'   => [8],
-            '32 bytes'      => [32],
-        ];
+        yield 'One byte' => [1];
+        yield 'Eight bytes' => [8];
+        yield '32 bytes' => [32];
     }
 
     /**

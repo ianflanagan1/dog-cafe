@@ -7,21 +7,20 @@ namespace Tests\Unit\Enums;
 use App\Enums\Locality;
 use DateTimeImmutable;
 use DateTimeZone;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class LocalityTest extends TestCase
 {
     /**
-     * @return array<string, array{non-empty-string, non-empty-string}>
+     * @return Iterator<string, array{non-empty-string, non-empty-string}>
      */
-    public static function ukProvider(): array
+    public static function ukProvider(): Iterator
     {
-        return [
-            'winter: GMT, same as UTC'          => ['2026-01-15 09:30:00', '2026-01-15 09:30 4'],
-            'summer: BST, UTC+1'                => ['2026-07-15 09:30:00', '2026-07-15 10:30 3'],
-            'summer: UTC late evening is next day' => ['2026-07-18 23:30:00', '2026-07-19 00:30 0'],
-        ];
+        yield 'winter: GMT, same as UTC' => ['2026-01-15 09:30:00', '2026-01-15 09:30 4'];
+        yield 'summer: BST, UTC+1' => ['2026-07-15 09:30:00', '2026-07-15 10:30 3'];
+        yield 'summer: UTC late evening is next day' => ['2026-07-18 23:30:00', '2026-07-19 00:30 0'];
     }
 
     #[DataProvider('ukProvider')]

@@ -7,24 +7,23 @@ namespace Tests\Unit\Framework\Support;
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Support\File;
 use App\Framework\Support\StringGenerator;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FileTest extends TestCase
 {
     /**
-     * @return array<non-empty-string, array{non-empty-string}>
+     * @return Iterator<non-empty-string, array{non-empty-string}>
      */
-    public static function urls_that_are_not_http(): array
+    public static function urls_that_are_not_http(): Iterator
     {
-        return [
-            'Local file'        => ['file:///etc/passwd'],
-            'FTP'               => ['ftp://example.com/image.jpg'],
-            'Gopher'            => ['gopher://example.com/'],
-            'No scheme'         => ['example.com/image.jpg'],
-            'Not a URL'         => ['not a url'],
-            'HTTP without host' => ['http:///image.jpg'],
-        ];
+        yield 'Local file' => ['file:///etc/passwd'];
+        yield 'FTP' => ['ftp://example.com/image.jpg'];
+        yield 'Gopher' => ['gopher://example.com/'];
+        yield 'No scheme' => ['example.com/image.jpg'];
+        yield 'Not a URL' => ['not a url'];
+        yield 'HTTP without host' => ['http:///image.jpg'];
     }
 
     /**

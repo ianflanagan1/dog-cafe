@@ -6,6 +6,7 @@ namespace Tests\Unit\Framework\Container;
 
 use App\Framework\Container\Container;
 use App\Framework\Container\ContainerException;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -60,7 +61,7 @@ final class ContainerTest extends TestCase
         $b = $container->get('id');
 
         $this->assertSame($a, $b);
-        $this->assertEquals(1, $callCount, 'Should only be invoked once');
+        $this->assertSame(1, $callCount, 'Should only be invoked once');
     }
 
     public function test_get_caches_result_for_class(): void
@@ -274,83 +275,71 @@ final class ContainerTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          instructions: array<
-     *              non-empty-string,
-     *              callable|string|object,
-     *          >,
-     *          idToTest: non-empty-string,
-     *          expectedClass: class-string
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{instructions: array<non-empty-string, (callable | object | string)>, idToTest: non-empty-string, expectedClass: class-string}>
      */
-    public static function cases_to_test_set_and_get(): array
+    public static function cases_to_test_set_and_get(): Iterator
     {
-        return [
-            'object' => [
-                'instructions' => [
-                    'id' => new stdClass(),
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
+        yield 'object' => [
+            'instructions' => [
+                'id' => new stdClass(),
             ],
-            'string' => [
-                'instructions' => [
-                    'id' => stdClass::class,
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'string' => [
+            'instructions' => [
+                'id' => stdClass::class,
             ],
-            'closure' => [
-                'instructions' => [
-                    'id' => fn (): stdClass => new stdClass(),
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'closure' => [
+            'instructions' => [
+                'id' => fn (): stdClass => new stdClass(),
             ],
-            'closure_arrow_function' => [
-                'instructions' => [
-                    'id' => static fn (): stdClass => new stdClass(),
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'closure_arrow_function' => [
+            'instructions' => [
+                'id' => static fn (): stdClass => new stdClass(),
             ],
-            'callable_array_static' => [
-                'instructions' => [
-                    'id' => TestClass::createInstance(...),
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'callable_array_static' => [
+            'instructions' => [
+                'id' => TestClass::createInstance(...),
             ],
-            'callable_array_instance' => [
-                'instructions' => [
-                    'id' => [
-                        new class () {
-                            public function make(): stdClass
-                            {
-                                return new stdClass();
-                            }
-                        },
-                        'make',
-                    ],
-                ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
-            ],
-            'callable_invokable_object' => [
-                'instructions' => [
-                    'id' => new class () {
-                        public function __invoke(): stdClass
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'callable_array_instance' => [
+            'instructions' => [
+                'id' => [
+                    new class () {
+                        public function make(): stdClass
                         {
                             return new stdClass();
                         }
                     },
+                    'make',
                 ],
-                'idToTest' => 'id',
-                'expectedClass' => stdClass::class,
             ],
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
+        ];
+        yield 'callable_invokable_object' => [
+            'instructions' => [
+                'id' => new class () {
+                    public function __invoke(): stdClass
+                    {
+                        return new stdClass();
+                    }
+                },
+            ],
+            'idToTest' => 'id',
+            'expectedClass' => stdClass::class,
         ];
     }
 

@@ -7,6 +7,7 @@ namespace Tests\Unit\Framework\Validation\Rules;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Validation\Rules\MinFloatRule;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -15,61 +16,53 @@ final class MinFloatRuleTest extends TestCase
     private const string FIELD = 'field';
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          limit: float,
-     *          value: float,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{limit: float, value: float}>
      */
-    public static function cases_to_test_rule_passes(): array
+    public static function cases_to_test_rule_passes(): Iterator
     {
-        return [
-            'Positive integer limit; equal value' => [
-                'limit' => 5,
-                'value' => 5,
-            ],
-            'Positive integer limit; higher value' => [
-                'limit' => 5,
-                'value' => 5.1,
-            ],
-            'Positive float limit; equal value' => [
-                'limit' => 5.5,
-                'value' => 5.5,
-            ],
-            'Positive float limit; higher value' => [
-                'limit' => 5.5,
-                'value' => 5.6,
-            ],
-            'Positive float limit; value lower by epsilon' => [
-                'limit' => 5.5,
-                'value' => 5.49999999999999,
-            ],
-            'Zero limit; equal value' => [
-                'limit' => 0,
-                'value' => 0,
-            ],
-            'Zero limit; higher value' => [
-                'limit' => 0,
-                'value' => 1.1,
-            ],
-            'Negative integer limit; equal value' => [
-                'limit' => -2,
-                'value' => -2,
-            ],
-            'Negative integer limit; higher value' => [
-                'limit' => -2,
-                'value' => -1,
-            ],
-            'Negative float limit; equal value' => [
-                'limit' => -2.5,
-                'value' => -2.5,
-            ],
-            'Negative float limit; higher value' => [
-                'limit' => -2.5,
-                'value' => -1.2,
-            ],
+        yield 'Positive integer limit; equal value' => [
+            'limit' => 5,
+            'value' => 5,
+        ];
+        yield 'Positive integer limit; higher value' => [
+            'limit' => 5,
+            'value' => 5.1,
+        ];
+        yield 'Positive float limit; equal value' => [
+            'limit' => 5.5,
+            'value' => 5.5,
+        ];
+        yield 'Positive float limit; higher value' => [
+            'limit' => 5.5,
+            'value' => 5.6,
+        ];
+        yield 'Positive float limit; value lower by epsilon' => [
+            'limit' => 5.5,
+            'value' => 5.49999999999999,
+        ];
+        yield 'Zero limit; equal value' => [
+            'limit' => 0,
+            'value' => 0,
+        ];
+        yield 'Zero limit; higher value' => [
+            'limit' => 0,
+            'value' => 1.1,
+        ];
+        yield 'Negative integer limit; equal value' => [
+            'limit' => -2,
+            'value' => -2,
+        ];
+        yield 'Negative integer limit; higher value' => [
+            'limit' => -2,
+            'value' => -1,
+        ];
+        yield 'Negative float limit; equal value' => [
+            'limit' => -2.5,
+            'value' => -2.5,
+        ];
+        yield 'Negative float limit; higher value' => [
+            'limit' => -2.5,
+            'value' => -1.2,
         ];
     }
 
@@ -82,37 +75,29 @@ final class MinFloatRuleTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          limit: float,
-     *          value: float,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{limit: float, value: float}>
      */
-    public static function cases_to_test_rule_fails(): array
+    public static function cases_to_test_rule_fails(): Iterator
     {
-        return [
-            'Positive integer limit, lower value' => [
-                'limit' => 5,
-                'value' => 4.9,
-            ],
-            'Positive float limit, lower value' => [
-                'limit' => 5.5,
-                'value' => 5.4,
-            ],
-            'Zero limit, lower value' => [
-                'limit' => 0,
-                'value' => -0.2,
-            ],
-            'Negative integer limit, lower value' => [
-                'limit' => -2,
-                'value' => -2.2,
-            ],
-            'Negative float limit, lower value' => [
-                'limit' => -2.5,
-                'value' => -2.7,
-            ],
+        yield 'Positive integer limit, lower value' => [
+            'limit' => 5,
+            'value' => 4.9,
+        ];
+        yield 'Positive float limit, lower value' => [
+            'limit' => 5.5,
+            'value' => 5.4,
+        ];
+        yield 'Zero limit, lower value' => [
+            'limit' => 0,
+            'value' => -0.2,
+        ];
+        yield 'Negative integer limit, lower value' => [
+            'limit' => -2,
+            'value' => -2.2,
+        ];
+        yield 'Negative float limit, lower value' => [
+            'limit' => -2.5,
+            'value' => -2.7,
         ];
     }
 

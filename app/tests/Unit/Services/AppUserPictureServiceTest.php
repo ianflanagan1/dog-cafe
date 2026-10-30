@@ -24,8 +24,6 @@ final class AppUserPictureServiceTest extends TestCase
 
     private const string SUFFIX = 'someone@example.test';
 
-    private string $mediaRoot;
-
     private Filesystem $media;
 
     private AppUserPictureService $service;
@@ -33,8 +31,8 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
-        $this->media = new Filesystem(new LocalFilesystemAdapter($this->mediaRoot));
+        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
+        $this->media = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
         $file = new File(self::createStub(HttpClientInterface::class));
         $database = UnconnectedDatabase::create();
         $this->service = new AppUserPictureService(

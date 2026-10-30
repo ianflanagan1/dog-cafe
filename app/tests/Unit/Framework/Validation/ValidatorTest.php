@@ -6,6 +6,7 @@ namespace Tests\Unit\Framework\Validation;
 
 use App\Framework\Validation\InputValidationException;
 use App\Framework\Validation\Validator;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Validation\CallbackClass;
@@ -14,49 +15,41 @@ use Tests\Fixtures\Validation\CallbackEnum;
 final class ValidatorTest extends TestCase
 {
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          input: mixed,
-     *          output: int,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{input: mixed, output: int}>
      */
-    public static function cases_to_test_filter_integer(): array
+    public static function cases_to_test_filter_integer(): Iterator
     {
-        return [
-            'Valid' => [
-                'input' => '1',
-                'output' => 1,
-            ],
-            'Below min' => [
-                'input' => '0',
-                'output' => 6,
-            ],
-            'Above max' => [
-                'input' => '10',
-                'output' => 6,
-            ],
-            'Float' => [
-                'input' => '2.1',
-                'output' => 6,
-            ],
-            'Alphabetic' => [
-                'input' => 'abcd 10',
-                'output' => 6,
-            ],
-            'Empty string' => [
-                'input' => '',
-                'output' => 6,
-            ],
-            'Null' => [
-                'input' => null,
-                'output' => 6,
-            ],
-            'Array' => [
-                'input' => ['a', 'b'],
-                'output' => 6,
-            ],
+        yield 'Valid' => [
+            'input' => '1',
+            'output' => 1,
+        ];
+        yield 'Below min' => [
+            'input' => '0',
+            'output' => 6,
+        ];
+        yield 'Above max' => [
+            'input' => '10',
+            'output' => 6,
+        ];
+        yield 'Float' => [
+            'input' => '2.1',
+            'output' => 6,
+        ];
+        yield 'Alphabetic' => [
+            'input' => 'abcd 10',
+            'output' => 6,
+        ];
+        yield 'Empty string' => [
+            'input' => '',
+            'output' => 6,
+        ];
+        yield 'Null' => [
+            'input' => null,
+            'output' => 6,
+        ];
+        yield 'Array' => [
+            'input' => ['a', 'b'],
+            'output' => 6,
         ];
     }
 
@@ -85,45 +78,37 @@ final class ValidatorTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          input: mixed,
-     *          output: float,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{input: mixed, output: float}>
      */
-    public static function cases_to_test_filter_float(): array
+    public static function cases_to_test_filter_float(): Iterator
     {
-        return [
-            'Valid' => [
-                'input' => '1.1',
-                'output' => 1.1,
-            ],
-            'Below min' => [
-                'input' => '0',
-                'output' => 6.2,
-            ],
-            'Above max' => [
-                'input' => '10.2',
-                'output' => 6.2,
-            ],
-            'Alphabetic' => [
-                'input' => 'abcd 10',
-                'output' => 6.2,
-            ],
-            'Empty string' => [
-                'input' => '',
-                'output' => 6.2,
-            ],
-            'Null' => [
-                'input' => null,
-                'output' => 6.2,
-            ],
-            'Array' => [
-                'input' => ['a', 'b'],
-                'output' => 6.2,
-            ],
+        yield 'Valid' => [
+            'input' => '1.1',
+            'output' => 1.1,
+        ];
+        yield 'Below min' => [
+            'input' => '0',
+            'output' => 6.2,
+        ];
+        yield 'Above max' => [
+            'input' => '10.2',
+            'output' => 6.2,
+        ];
+        yield 'Alphabetic' => [
+            'input' => 'abcd 10',
+            'output' => 6.2,
+        ];
+        yield 'Empty string' => [
+            'input' => '',
+            'output' => 6.2,
+        ];
+        yield 'Null' => [
+            'input' => null,
+            'output' => 6.2,
+        ];
+        yield 'Array' => [
+            'input' => ['a', 'b'],
+            'output' => 6.2,
         ];
     }
 
@@ -152,49 +137,39 @@ final class ValidatorTest extends TestCase
     }
 
     /**
-     * @return array<
-     *      non-empty-string,
-     *      array{
-     *          options: mixed,
-     *          default: mixed,
-     *          input: mixed,
-     *          output: mixed,
-     *      }
-     * >
+     * @return Iterator<non-empty-string, array{options: mixed, default: mixed, input: mixed, output: mixed}>
      */
-    public static function cases_to_test_filter_callback(): array
+    public static function cases_to_test_filter_callback(): Iterator
     {
-        return [
-            'Enum tryFrom: match' => [
-                'options' => CallbackEnum::tryFrom(...),
-                'default' => CallbackEnum::CASE_CC,
-                'input' => 'bb',
-                'output' => CallbackEnum::CASE_BB,
-            ],
-            'Enum tryFrom: default' => [
-                'options' => CallbackEnum::tryFrom(...),
-                'default' => CallbackEnum::CASE_CC,
-                'input' => 'dd',
-                'output' => CallbackEnum::CASE_CC,
-            ],
-            'Enum arrow function: match' => [
-                'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
-                'default' => CallbackEnum::CASE_CC,
-                'input' => 'bb',
-                'output' => CallbackEnum::CASE_BB,
-            ],
-            'Enum arrow function: default' => [
-                'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
-                'default' => CallbackEnum::CASE_CC,
-                'input' => 'dd',
-                'output' => CallbackEnum::CASE_CC,
-            ],
-            'Class callable' => [
-                'options' => [CallbackClass::class, 'fromString'],
-                'default' => null,
-                'input' => '11',
-                'output' => new CallbackClass(11),
-            ],
+        yield 'Enum tryFrom: match' => [
+            'options' => CallbackEnum::tryFrom(...),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => 'bb',
+            'output' => CallbackEnum::CASE_BB,
+        ];
+        yield 'Enum tryFrom: default' => [
+            'options' => CallbackEnum::tryFrom(...),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => 'dd',
+            'output' => CallbackEnum::CASE_CC,
+        ];
+        yield 'Enum arrow function: match' => [
+            'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => 'bb',
+            'output' => CallbackEnum::CASE_BB,
+        ];
+        yield 'Enum arrow function: default' => [
+            'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => 'dd',
+            'output' => CallbackEnum::CASE_CC,
+        ];
+        yield 'Class callable' => [
+            'options' => [CallbackClass::class, 'fromString'],
+            'default' => null,
+            'input' => '11',
+            'output' => new CallbackClass(11),
         ];
     }
 

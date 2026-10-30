@@ -13,7 +13,7 @@ final class SessionConfigTest extends TestCase
     /**
      * @return array<string, scalar>
      */
-    private static function config(): array
+    private function config(): array
     {
         /** @var array<string, scalar> */
         $config = require CONFIG_PATH . '/session.php';
@@ -28,19 +28,19 @@ final class SessionConfigTest extends TestCase
     {
         putenv($setting); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
 
-        return self::config();
+        return $this->config();
     }
 
     public function test_every_setting_is_a_session_directive(): void
     {
-        foreach (array_keys(self::config()) as $key) {
+        foreach (array_keys($this->config()) as $key) {
             $this->assertNotFalse(ini_get('session.' . $key), "`$key` is not a session.* directive");
         }
     }
 
     public function test_the_session_is_protected_against_fixation_and_cookie_theft(): void
     {
-        $config = self::config();
+        $config = $this->config();
 
         $this->assertTrue($config['use_strict_mode'] ?? null);
         $this->assertTrue($config['use_cookies'] ?? null);
