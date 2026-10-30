@@ -139,7 +139,7 @@ tasks:
     vars:
       USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
       # COUPLED:static-analysis-paths. = app/phpstan.neon parameters.paths = app/rector.php withPaths()
-      LINTED_DIRECTORIES: bin src config public scripts tests
+      LINTED_DIRECTORIES: bin src config public resources scripts tests
       # Paths inside the php container, whose working directory is app/. Each argument may be absolute, as the
       # hook passes it, or relative to the project root
       PHP_FILES: >-

@@ -188,7 +188,7 @@ $typesHtml = VenueHtmlHelper::buildTypesHtml($p['venue']['types']);
                 echo '<a href="/login?location=' . $e($p['loginRedirectUrl']) . '"><img src="/images/core/fav-off.svg" /></a>';
 
             } else {
-                if ($p['venue']['fav']) {
+                if ($p['venue']['fav'] === 1) {
                     echo '<div id="favButton"><img src="/images/core/fav-on.svg" /></div>';
                 } else {
                     echo '<div id="favButton"><img src="/images/core/fav-off.svg" /></div>';
@@ -202,7 +202,7 @@ $typesHtml = VenueHtmlHelper::buildTypesHtml($p['venue']['types']);
                 <div id="street"><?= $e($p['venue']['street']) ?></div>
                 <div id="area">
                     <?php
-            if ($p['venue']['area']) {
+            if ($p['venue']['area'] !== null) {
                 echo '<span>' . $e($p['venue']['area']) . '</span>';
             }
 ?>
@@ -212,7 +212,7 @@ $typesHtml = VenueHtmlHelper::buildTypesHtml($p['venue']['types']);
             <div>
                 <div id="phone"><?= $e($p['venue']['public_phone']) ?></div>
                 <?php
-if ($p['venue']['area']) {
+if ($p['venue']['website'] !== null) {
     echo '<a href="' . $e($p['venue']['website']) . '">Website</a>';
 }
 ?>

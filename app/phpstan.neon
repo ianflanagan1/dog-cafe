@@ -61,6 +61,7 @@ parameters:
         - src
         - config
         - public
+        - resources/views
         - scripts
         - tests
     # excluding static/ vendor/

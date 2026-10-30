@@ -37,9 +37,9 @@ $listHtml = VenueHtmlHelper::buildListHtml($p['venues']);
     <div id="pageHolder">
       <div class="page" data-page="<?= $e($p['page']) ?>">
         <?= $p['page'] > 1 ? '<div class="page-title">Page ' . $e($p['page']) . '</div>' : '' ?>
-        <?= $p['urls']->prevPageUrl ? '<noscript><a href="' . $e($p['urls']->prevPageUrl) . '">Previous page</a></noscript>' . "\n" : '' ?>
+        <?= $p['urls']->prevPageUrl !== null ? '<noscript><a href="' . $e($p['urls']->prevPageUrl) . '">Previous page</a></noscript>' . "\n" : '' ?>
         <?= $listHtml ?>
-        <?= $p['urls']->nextPageUrl ? '<noscript><a href="' . $e($p['urls']->nextPageUrl) . '">Next page</a></noscript>' . "\n" : '' ?>
+        <?= $p['urls']->nextPageUrl !== null ? '<noscript><a href="' . $e($p['urls']->nextPageUrl) . '">Next page</a></noscript>' . "\n" : '' ?>
       </div>
     </div>
   </div>

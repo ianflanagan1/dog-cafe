@@ -18,6 +18,7 @@ return RectorConfig::configure()
         __DIR__ . '/bin',
         __DIR__ . '/config',
         __DIR__ . '/public',
+        __DIR__ . '/resources/views',
         __DIR__ . '/scripts',
         __DIR__ . '/src',
         __DIR__ . '/tests',
