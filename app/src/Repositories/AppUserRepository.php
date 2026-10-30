@@ -49,9 +49,8 @@ final readonly class AppUserRepository
     public function findById(int $id): ?AppUser
     {
         /** @var ?AppUserArray */
-
         $res = $this->genericRepository->findRowWithSqlWhere(
-            'id, email, name, picture',
+            'id, picture',
             AppUser::TABLE,
             new SqlWhere(
                 ['active = true', 'id = ?'],
@@ -70,9 +69,8 @@ final readonly class AppUserRepository
     public function findByEmail(string $email): ?AppUser
     {
         /** @var ?AppUserArray */
-
         $res = $this->genericRepository->findRowWithSqlWhere(
-            'id, email, name, picture',
+            'id, picture',
             AppUser::TABLE,
             new SqlWhere(
                 ['active = true', 'email = ?'],

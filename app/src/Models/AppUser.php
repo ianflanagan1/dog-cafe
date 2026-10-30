@@ -12,8 +12,6 @@ use App\Framework\Support\StandardTypes;
  *
  * @phpstan-type AppUserArray array{
  *     id: PosInt,
- *     email: non-empty-string,
- *     name: ?non-empty-string,
  *     picture: ?non-empty-string
  * }
  */
@@ -23,14 +21,10 @@ final class AppUser extends Model
 
     /**
      * @param PosInt $id
-     * @param non-empty-string $email
-     * @param ?non-empty-string $name
      * @param ?non-empty-string $picture
      */
     public function __construct(
         public readonly int $id,
-        public readonly string $email,
-        public readonly ?string $name,
         public readonly ?string $picture,
     ) {
     }
@@ -42,8 +36,6 @@ final class AppUser extends Model
     {
         return new self(
             id:         $array['id'],
-            email:      $array['email'],
-            name:       $array['name'],
             picture:    $array['picture'],
         );
     }
