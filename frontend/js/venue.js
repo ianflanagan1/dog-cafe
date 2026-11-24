@@ -22,7 +22,7 @@ export async function initMap()
         },
         disableDefaultUI: true,
         clickableIcons: false,
-        mapId: 'dog-cafe-map',  // COUPLED:google-maps-map-id. = js:map.js mapId, google-console:Map ID
+        mapId: 'dog-cafe-map',  // COUPLED:google-maps-map-id: venue
     });
 
     let iconImageSelected = new google.maps.marker.PinElement({

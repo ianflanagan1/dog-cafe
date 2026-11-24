@@ -19,7 +19,7 @@ use League\Flysystem\FilesystemOperator;
  */
 final readonly class AppUserPictureService
 {
-    // COUPLED:user-picture-folder. = app:ViewRenderer::USER_PICTURE_FOLDER
+    // COUPLED:user-picture-folder: picture-service
     private const string FOLDER = 'user';
 
     public function __construct(

@@ -1,4 +1,4 @@
-# COUPLED:php-version. = docker:minimal-base FROM tag; must satisfy composer.json:require.php (^8.5)
+# COUPLED:php-version: builder
 FROM php:8.5-fpm-bookworm AS builder
 
 RUN mkdir --parents \
@@ -49,7 +49,7 @@ FROM builder AS dev
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
 
-# Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir. = xdebug.ini xdebug.output_dir
+# Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir: dev
 RUN mkdir /tmp/profiles \
     && chown --recursive www-data:www-data /tmp/profiles
 
@@ -105,7 +105,7 @@ RUN find vendor/ \
         \) -delete
 
 
-# COUPLED:php-version. = docker:builder FROM tag; must satisfy composer.json:require.php (^8.5)
+# COUPLED:php-version: minimal-base
 FROM php:8.5-fpm-bookworm AS minimal-base
 
 ENV HOME=/app \
@@ -162,7 +162,7 @@ FROM minimal-base AS minimal-dev
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
 
-# Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir. = xdebug.ini xdebug.output_dir
+# Output directory for Xdebug cachegrind files. COUPLED:xdebug-output-dir: minimal-dev
 RUN mkdir /tmp/profiles \
     && chown --recursive www-data:www-data /tmp/profiles
 
@@ -176,8 +176,8 @@ CMD []
 # Frontend build, for the manifest that ViewRenderer reads to link each page's CSS and JS.
 # frontend/ comes from the `frontend` named context, because this build's context is ./app (Taskfile.yaml build:php-prod --build-context).
 # Placed just before prod, so building an earlier target never needs that context
-# COUPLED:frontend-build. same steps as docker:nginx assets stage (both must produce the same manifest)
-# COUPLED:node-version. = compose:assets image, docker:nginx assets FROM tag
+# COUPLED:frontend-build: php
+# COUPLED:node-version: php
 FROM docker.io/library/node:24.22.1-alpine AS assets
 
 WORKDIR /frontend
@@ -188,11 +188,12 @@ COPY --from=frontend css/ ./css/
 COPY --from=frontend js/ ./js/
 RUN npm run build
 
+# COUPLED:frontend-build:END
 
 FROM minimal-base AS prod
 
 COPY --from=builder-prod /app /app
-# COUPLED:vite-build. = app:pathConstants.php ASSET_MANIFEST_PATH
+# COUPLED:vite-manifest-path: dockerfile
 COPY --from=assets /static/build/.vite/manifest.json /static/build/.vite/manifest.json
 
 RUN chown --recursive www-data:www-data /app \

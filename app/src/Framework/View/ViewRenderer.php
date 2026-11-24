@@ -22,10 +22,10 @@ final readonly class ViewRenderer
 {
     private const string LAYOUT = 'main';
 
-    // COUPLED:vite-build. = frontend:vite.config.js base, nginx:location /build/
+    // COUPLED:vite-base: view-renderer
     private const string ASSET_BASE = '/build/';
 
-    // COUPLED:user-picture-folder. = app:AppUserPictureService::FOLDER
+    // COUPLED:user-picture-folder: view-renderer
     private const string USER_PICTURE_FOLDER = 'user';
 
     public function __construct(
@@ -156,7 +156,7 @@ final readonly class ViewRenderer
 
         $viteManifest = ViteManifest::fromJson($json, self::ASSET_BASE);
 
-        // COUPLED:vite-entries. = frontend:css/pages/, frontend:js/pages/
+        // COUPLED:vite-entries: view-renderer
         return $viteManifest->tags('css/pages/' . $page . '.css') . $viteManifest->tags('js/pages/' . $page . '.js');
     }
 

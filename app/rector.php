@@ -13,7 +13,7 @@ use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 
 return RectorConfig::configure()
-    // COUPLED:static-analysis-paths. = phpstan.neon parameters.paths = Taskfile.yaml lint-file LINTED_DIRECTORIES
+    // COUPLED:static-analysis-paths: rector
     ->withPaths([
         __DIR__ . '/bin',
         __DIR__ . '/config',
@@ -22,6 +22,7 @@ return RectorConfig::configure()
         __DIR__ . '/scripts',
         __DIR__ . '/src',
         __DIR__ . '/tests',
+    // COUPLED:static-analysis-paths:END
     ])
     ->withRootFiles()
     ->withPhpSets()

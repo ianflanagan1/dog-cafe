@@ -1,0 +1,230 @@
+version = 1
+
+["COUPLED:dev-port:"]
+relations = ["app-url = http-port", "compose = http-port"]
+select = { app-url = ':(\d+)$', compose = 'HTTP_PORT:-(\d+)' }
+why = "APP_URL's default points at the port compose publishes nginx on"
+
+["COUPLED:dev-origin:"]
+relations = [
+    "discord description-of worktree-env",
+    "discord description-of http-port",
+    "google-maps description-of worktree-env",
+    "google-maps description-of http-port",
+    "google-oauth description-of worktree-env",
+    "google-oauth description-of http-port",
+]
+why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<slot>.dogcafe.<domain> for main and wt1 to wt9, which worktree-env makes from its name and slots"
+
+["COUPLED:public-domain:"]
+relations = ["same-as"]
+why = "the production domain is the one DNS points at the server, and the one Discord, Google OAuth and the Maps key list as the production origin, so a new domain changes each"
+
+["COUPLED:discord-redirect-path:"]
+relations = ["docs = login-controller"]
+why = "Discord redirects only to a URI registered in its portal, whose path is the app's Discord redirect route"
+
+["COUPLED:google-redirect-path:"]
+relations = ["docs = login-controller"]
+why = "Google redirects only to a URI registered in its console, whose path is the app's Google redirect route"
+
+["COUPLED:oauth-redirect-paths:"]
+relations = ["nginx same-set login-controller"]
+select = { nginx = '(redirect-[a-z]+-login)', login-controller = '/(redirect-[a-z]+-login)' }
+why = "nginx passes to PHP only the paths its location lists, so it must list each OAuth redirect route"
+
+["COUPLED:google-maps-api-key:"]
+relations = ["="]
+why = "the frontend loads the Maps API with the key the docs record, whose referrer restrictions are set in Google Cloud"
+
+["COUPLED:google-maps-map-id:"]
+relations = ["="]
+why = "the map and venue pages style their maps with the map ID created in Google Cloud"
+
+["COUPLED:image-namespace:"]
+relations = ["="]
+why = "the Taskfile tags images under the Docker Hub namespace they're pushed to"
+
+["COUPLED:media-mount:"]
+relations = ["compose = path-constants"]
+select = { compose = ':/app/(storage/media)/', path-constants = '\.\./(storage/media)' }
+why = "the php service mounts the media volume where the local media driver writes"
+
+["COUPLED:media-url:"]
+relations = ["nginx = env", "compose = env"]
+select = { nginx = '\^~ (/media)/', compose = 'target: (/media)/' }
+why = "in dev, nginx serves media at MEDIA_URL from the media volume, which compose mounts at that path"
+
+["COUPLED:media-csp:"]
+relations = ["nginx same-as env"]
+why = "the CSP's img-src must allow the host MEDIA_URL serves media from: production's S3 bucket, while dev's /media is 'self'"
+
+["COUPLED:disabled-functions:"]
+relations = ["phpstan superset-of php-ini", "phpunit-ini subset-of php-ini"]
+select = { phpstan = "'(\\w+)\\(\\)'", php-ini = '(?:= |,)(\w+)', phpunit-ini = '(?:= |,)(\w+)' }
+why = "PHPStan must flag every function production's php.ini disables, listed in the same order so the two diff cleanly, and PHPUnit's php.ini disables the same ones, less those the suite needs"
+
+["COUPLED:static-analysis-paths:"]
+relations = ["phpstan same-set rector", "taskfile same-set rector"]
+select = { phpstan = '^\s*- ([a-z]+)', rector = "__DIR__ \\. '/([a-z]+)", taskfile = '\b([a-z]+)\b' }
+why = "PHPStan, Rector and the Taskfile's lint-file check the same directories of app/"
+
+["COUPLED:frontend-build:"]
+relations = ["same-as"]
+why = "both images build the frontend, and must produce the same files, so the manifest PHP reads links the files nginx serves"
+
+["COUPLED:node-version:"]
+relations = ["="]
+why = "the dev assets watcher and both images build the frontend on the same Node release"
+
+["COUPLED:vite-base:"]
+relations = ["view-renderer = vite-config", "nginx = vite-config"]
+select = { view-renderer = '/(build)/', vite-config = '/(build)/', nginx = '\^/\((build)\|' }
+why = "vite builds assets for /build/, where PHP links them and nginx serves them as never changing"
+
+["COUPLED:vite-manifest-path:"]
+relations = ["dockerfile = path-constants"]
+select = { dockerfile = ' (\S+)$' }
+why = "the prod image puts vite's manifest where PHP reads it"
+
+["COUPLED:vite-entries:"]
+relations = ["view-renderer same-as vite-config"]
+why = "PHP links each page's entries by the names vite.config.js gives them, js/pages/<page>.js and css/pages/<page>.css"
+
+["COUPLED:user-picture-folder:"]
+relations = ["="]
+why = "pages link users' pictures from the folder the picture service stores them in"
+
+["COUPLED:php-version:"]
+relations = ["="]
+why = "the builder and runtime stages run the same PHP release, which must satisfy app/composer.json's require.php"
+
+["COUPLED:xdebug-output-dir:"]
+relations = ["dev = xdebug", "minimal-dev = xdebug"]
+select = { dev = 'mkdir (\S+)', minimal-dev = 'mkdir (\S+)' }
+why = "Xdebug writes its profiles to the directory each dev image creates and gives www-data"
+
+# Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
+
+[reviewed."COUPLED:dev-origin:"]
+definition = "5e14ea00b394a8fe"
+"COUPLED:dev-origin: discord" = { block = "98e0662fce0a450d" }
+"COUPLED:dev-origin: google-maps" = { block = "ad60ca121632c57f" }
+"COUPLED:dev-origin: google-oauth" = { block = "3d56a86eae780970" }
+"COUPLED:dev-origin: http-port" = { block = "db1ee3866926b6b4" }
+"COUPLED:dev-origin: worktree-env" = { block = "a532c2ffb33086b8" }
+
+[reviewed."COUPLED:dev-port:"]
+definition = "768835e7a8931993"
+"COUPLED:dev-port: app-url" = {}
+"COUPLED:dev-port: compose" = {}
+"COUPLED:dev-port: http-port" = {}
+
+[reviewed."COUPLED:disabled-functions:"]
+definition = "7db84779869f039a"
+"COUPLED:disabled-functions: php-ini" = {}
+"COUPLED:disabled-functions: phpstan" = {}
+"COUPLED:disabled-functions: phpunit-ini" = {}
+
+[reviewed."COUPLED:discord-redirect-path:"]
+definition = "d86a8ebe8add40cd"
+"COUPLED:discord-redirect-path: docs" = {}
+"COUPLED:discord-redirect-path: login-controller" = {}
+
+[reviewed."COUPLED:frontend-build:"]
+definition = "a9ef15eaffcfacf9"
+"COUPLED:frontend-build: nginx" = { block = "8535addc6bc38b87" }
+"COUPLED:frontend-build: php" = { block = "e33e4180a2ec8d36" }
+
+[reviewed."COUPLED:google-maps-api-key:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:google-maps-api-key: docs" = {}
+"COUPLED:google-maps-api-key: frontend" = {}
+
+[reviewed."COUPLED:google-maps-map-id:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:google-maps-map-id: docs" = {}
+"COUPLED:google-maps-map-id: map" = {}
+"COUPLED:google-maps-map-id: venue" = {}
+
+[reviewed."COUPLED:google-redirect-path:"]
+definition = "d86a8ebe8add40cd"
+"COUPLED:google-redirect-path: docs" = {}
+"COUPLED:google-redirect-path: login-controller" = {}
+
+[reviewed."COUPLED:image-namespace:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:image-namespace: docker-hub" = {}
+"COUPLED:image-namespace: taskfile" = {}
+
+[reviewed."COUPLED:media-csp:"]
+definition = "1f16bafcefd45d44"
+"COUPLED:media-csp: env" = { block = "c75728ff17c79af8" }
+"COUPLED:media-csp: nginx" = { block = "8cfae5559431887a" }
+
+[reviewed."COUPLED:media-mount:"]
+definition = "b743dc9a3a453f78"
+"COUPLED:media-mount: compose" = {}
+"COUPLED:media-mount: path-constants" = {}
+
+[reviewed."COUPLED:media-url:"]
+definition = "2d2463a772c308b5"
+"COUPLED:media-url: compose" = {}
+"COUPLED:media-url: env" = {}
+"COUPLED:media-url: nginx" = {}
+
+[reviewed."COUPLED:node-version:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:node-version: compose" = {}
+"COUPLED:node-version: nginx" = {}
+"COUPLED:node-version: php" = {}
+
+[reviewed."COUPLED:oauth-redirect-paths:"]
+definition = "b9446ce2947830b8"
+"COUPLED:oauth-redirect-paths: login-controller" = {}
+"COUPLED:oauth-redirect-paths: nginx" = {}
+
+[reviewed."COUPLED:php-version:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:php-version: builder" = {}
+"COUPLED:php-version: minimal-base" = {}
+
+[reviewed."COUPLED:public-domain:"]
+definition = "a9ef15eaffcfacf9"
+"COUPLED:public-domain: discord" = { block = "112c950666d7b1fd" }
+"COUPLED:public-domain: dns" = { block = "c6c7fa5077de15af" }
+"COUPLED:public-domain: google-maps" = { block = "02b3913565c5366e" }
+"COUPLED:public-domain: google-oauth" = { block = "8fdd351c3413f755" }
+
+[reviewed."COUPLED:static-analysis-paths:"]
+definition = "7af11f8a8894d559"
+"COUPLED:static-analysis-paths: phpstan" = {}
+"COUPLED:static-analysis-paths: rector" = {}
+"COUPLED:static-analysis-paths: taskfile" = {}
+
+[reviewed."COUPLED:user-picture-folder:"]
+definition = "a6fbfa7abd4e1ae3"
+"COUPLED:user-picture-folder: picture-service" = {}
+"COUPLED:user-picture-folder: view-renderer" = {}
+
+[reviewed."COUPLED:vite-base:"]
+definition = "7f4e6781d3efb5c0"
+"COUPLED:vite-base: nginx" = {}
+"COUPLED:vite-base: view-renderer" = {}
+"COUPLED:vite-base: vite-config" = {}
+
+[reviewed."COUPLED:vite-entries:"]
+definition = "6967957a96a497d5"
+"COUPLED:vite-entries: view-renderer" = { block = "d3be66e147787e87" }
+"COUPLED:vite-entries: vite-config" = { block = "eaa79d12b97fc030" }
+
+[reviewed."COUPLED:vite-manifest-path:"]
+definition = "b24125e0ed76032c"
+"COUPLED:vite-manifest-path: dockerfile" = {}
+"COUPLED:vite-manifest-path: path-constants" = {}
+
+[reviewed."COUPLED:xdebug-output-dir:"]
+definition = "293c61ecd2a6a42e"
+"COUPLED:xdebug-output-dir: dev" = {}
+"COUPLED:xdebug-output-dir: minimal-dev" = {}
+"COUPLED:xdebug-output-dir: xdebug" = {}

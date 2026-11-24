@@ -19,10 +19,13 @@ use App\Services\LoginService;
  */
 final readonly class LoginController extends Controller
 {
-    // COUPLED:oauth-redirect-paths. = google-console and discord-portal redirect URI paths (docs/external/); ⊆ nginx:PHP location routes
+    // COUPLED:oauth-redirect-paths: login-controller
+    // COUPLED:google-redirect-path: login-controller
     private const string REDIRECT_ROUTE_GOOGLE  = '/redirect-google-login';
 
+    // COUPLED:discord-redirect-path: login-controller
     private const string REDIRECT_ROUTE_DISCORD = '/redirect-discord-login';
+    // COUPLED:oauth-redirect-paths:END
 
     private const string OAUTH_STATE_KEY = 'oauthState';
 

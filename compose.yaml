@@ -36,22 +36,21 @@ services:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./deploy/nginx/nginx.dev.conf:/etc/nginx/conf.d/nginx.dev.conf:ro
       - ./static/:/static/:rw
-      # COUPLED:media-url. = app/.env.example MEDIA_URL, nginx:location /media/
       - type: volume
         source: media
-        target: /media/
+        target: /media/  # COUPLED:media-url: compose
         read_only: true
         volume:
           nocopy: true  # Alpine has folders at /media, which Docker would otherwise copy into a new volume
     networks:
       - public
     ports:
-      - ${HTTP_PORT:-8080}:80  # COUPLED:dev-origin. default = app/.env.example HTTP_PORT
+      - ${HTTP_PORT:-8080}:80  # COUPLED:dev-port: compose
       # - 433:433
 
   # Rebuilds static/build/ (CSS, JS and the manifest PHP reads) whenever frontend/ changes
   assets:
-    # COUPLED:node-version. = docker:nginx assets FROM tag, docker:php assets FROM tag
+    # COUPLED:node-version: compose
     image: docker.io/library/node:24.22.1-alpine
     user: 65532:65532
     working_dir: /frontend/
@@ -80,7 +79,7 @@ services:
       - ./deploy/php/php.tooling.ini:/usr/local/etc/php/conf.d-tooling/php.tooling.ini:ro
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro
       - ./deploy/php/php-fpm.conf:/usr/local/etc/php-fpm.conf:ro
-      - media:/app/storage/media/:rw  # COUPLED:media-mount. = app:MEDIA_PATH
+      - media:/app/storage/media/:rw  # COUPLED:media-mount: compose
       - ./static/:/static/:ro  # static/build/.vite/manifest.json (ASSET_MANIFEST_PATH)
     networks:
       public:

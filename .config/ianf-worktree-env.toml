@@ -3,7 +3,7 @@
 # Each checkout's own HTTPS hostname, .env and stack, for worktree-env: <slot>.dogcafe.<domain>,
 # where the domain is each machine's own. See ~/projects/cli/worktree-env.
 version = 1
-# COUPLED:dev-origin. https://<slot>.dogcafe.<domain> for main and wt1 to wt9 must be registered in google-console, discord-portal and the Maps key referrers (docs/external/)
+# COUPLED:dev-origin: worktree-env
 name = "dogcafe"
 slots = 9
 env-file = "app/.env"

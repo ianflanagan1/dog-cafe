@@ -6,7 +6,7 @@ TODO: steps 2 to 5 describe the old Docker Compose deploy, where Caddy served TL
 
 ## Couplings
 
-- COUPLED:public-domain. DNS records = prod-env:APP_URL, aws:TLS certificate and `www` redirect (TODO)
+- DNS records. COUPLED:public-domain: dns. Also the AWS TLS certificate and `www` redirect, once they're set up
 
 ## Set up
 
@@ -21,7 +21,7 @@ At the DNS provider for the domain, the one the registrar's nameservers point to
 
 ## When changing the domain
 
-`grep --recursive --line-number 'COUPLED:public-domain\.'` finds every site in the repo. Outside it, also update:
+`grep --recursive --line-number 'COUPLED:public-domain:'` finds every site in the repo. Outside it, also update:
 - the Google OAuth redirect URIs ([google-oauth.md](google-oauth.md))
 - the Discord redirects ([discord-oauth.md](discord-oauth.md))
 - the Maps key referrers ([google-maps.md](google-maps.md))

@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 // Each page has a script entry, js/pages/<page>.js, and a stylesheet entry, css/pages/<page>.css,
-// named for its directory in app/resources/views/pages/ (COUPLED:vite-entries. = app:ViewRenderer::assetTags())
+// named for its directory in app/resources/views/pages/. COUPLED:vite-entries: vite-config
 //
 // Stylesheets stay out of the scripts' imports: Rollup would split them into shared chunks whose order
 // needn't match the source, where an @import list keeps each page's cascade exactly as written
@@ -11,7 +11,7 @@ const entries = (dir, extension) => readdirSync(dir)
     .map((file) => `${dir}/${file}`);
 
 export default defineConfig({
-    // COUPLED:vite-build. = app:ViewRenderer::ASSET_BASE, app:pathConstants.php ASSET_MANIFEST_PATH (outDir), nginx:location /build/, docker:php manifest COPY
+    // COUPLED:vite-base: vite-config
     base: '/build/',
     publicDir: false,
     build: {

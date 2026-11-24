@@ -10,7 +10,7 @@ vars:
   PHP_DIRECTORY: app
   DEPLOY_DIRECTORY: deploy
 
-  # COUPLED:image-namespace. = docker-hub:account (docs/external/docker-hub.md)
+  # COUPLED:image-namespace: taskfile
   IMAGE_NAMESPACE: ianflanagan1
 
   PHP_DOCKERFILE: '{{.DEPLOY_DIRECTORY}}/php/Dockerfile'
@@ -138,7 +138,7 @@ tasks:
     desc: 'Fix, format and analyse the given PHP files; skips other files, e.g. task lint-file -- app/src/Foo.php'
     vars:
       USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
-      # COUPLED:static-analysis-paths. = app/phpstan.neon parameters.paths = app/rector.php withPaths()
+      # COUPLED:static-analysis-paths: taskfile
       LINTED_DIRECTORIES: bin src config public resources scripts tests
       # Paths inside the php container, whose working directory is app/. Each argument may be absolute, as the
       # hook passes it, or relative to the project root

@@ -4,10 +4,10 @@ The map and venue pages use the Maps JavaScript API with Advanced Markers. How t
 
 ## Couplings
 
-- COUPLED:google-maps-api-key. API key = js:googleMaps.js key (`AIzaSyCSpBqids50TGeihGvZEqdUpNQZ68HUo9c`)
-- COUPLED:google-maps-map-id. Map ID = js:map.js mapId, js:venue.js mapId (`dog-cafe-map`)
-- COUPLED:public-domain. production referrer origin = dns:records (dns.md)
-- COUPLED:dev-origin. dev referrer origins = each checkout's `APP_URL` in app/.env (app/.env.example, .config/ianf-worktree-env.toml)
+- API key: `AIzaSyCSpBqids50TGeihGvZEqdUpNQZ68HUo9c`. COUPLED:google-maps-api-key: docs
+- Map ID: `dog-cafe-map`. COUPLED:google-maps-map-id: docs
+- Production referrer origin. COUPLED:public-domain: google-maps
+- Dev referrer origins. COUPLED:dev-origin: google-maps
 
 ## API key
 

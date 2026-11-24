@@ -4,7 +4,7 @@ Where the Taskfile's image tags point. How to set it up on [Docker Hub](https://
 
 ## Couplings
 
-- COUPLED:image-namespace. Docker Hub account or organisation = task:IMAGE_NAMESPACE (`ianflanagan1`)
+- Docker Hub account or organisation: `ianflanagan1`. COUPLED:image-namespace: docker-hub
 
 ## Set up
 

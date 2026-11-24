@@ -55,7 +55,7 @@ parameters:
     shipmonkDeadCode:
         filterOutUnmatchedInlineIgnoresDuringPartialAnalysis:
             wrappedErrorFormatter: table  # raw table checkstyle json prettyJson junit github gitlab teamcity
-    # COUPLED:static-analysis-paths. = rector.php withPaths() = Taskfile.yaml lint-file LINTED_DIRECTORIES
+    # COUPLED:static-analysis-paths: phpstan
     paths:
         - bin
         - src
@@ -64,6 +64,7 @@ parameters:
         - resources/views
         - scripts
         - tests
+    # COUPLED:static-analysis-paths:END
     # excluding static/ vendor/
 
     # spaze/phpstan-disallowed-calls
@@ -89,7 +90,7 @@ parameters:
             allowIn:
                 - bin/console.php
                 - scripts/check-vendor-disabled-functions.php
-        # COUPLED:disabled-functions. ⊇ php.ini:disable_functions (deploy/php/php.ini); same order, so the two lists diff cleanly
+        # COUPLED:disabled-functions: phpstan
         # Applies to tests/ too: a test that needs one (php.phpunit.ini's exceptions) ignores it inline with a reason,
         # except ini_set(), which ignoreErrors allows throughout tests/
         -
@@ -195,6 +196,7 @@ parameters:
                 - 'md5_file()'
                 - 'sha1_file()'
             message: 'it is disabled in production (deploy/php/php.ini disable_functions)'
+        # COUPLED:disabled-functions:END
 
     ignoreErrors:
         # shipmonk/dead-code-detector can't see #[Get]/#[Post]/... routing, so every action looks unused

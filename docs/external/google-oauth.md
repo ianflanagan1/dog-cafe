@@ -4,9 +4,9 @@
 
 ## Couplings
 
-- COUPLED:oauth-redirect-paths. redirect URI path = app:LoginController::REDIRECT_ROUTE_GOOGLE
-- COUPLED:public-domain. production redirect URI origin = dns:records (dns.md)
-- COUPLED:dev-origin. dev redirect URI origins = each checkout's `APP_URL` in app/.env (app/.env.example, .config/ianf-worktree-env.toml)
+- Redirect URI path: `/redirect-google-login`. COUPLED:google-redirect-path: docs
+- Production redirect URI origin. COUPLED:public-domain: google-oauth
+- Dev redirect URI origins. COUPLED:dev-origin: google-oauth
 
 ## Set up
 

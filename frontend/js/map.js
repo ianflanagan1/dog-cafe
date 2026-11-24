@@ -72,7 +72,7 @@ export async function initMap()
         },
         disableDefaultUI: true,
         clickableIcons: false,
-        mapId: 'dog-cafe-map',  // COUPLED:google-maps-map-id. = js:venue.js mapId, google-console:Map ID
+        mapId: 'dog-cafe-map',  // COUPLED:google-maps-map-id: map
     });
     map.addListener('dragend', (e) => {
         loadPoints();
