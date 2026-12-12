@@ -41,8 +41,6 @@ RUN apt-get autoremove --yes \
         /var/tmp/* \
         /tmp/*
 
-COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/composer
-
 
 FROM builder AS dev
 
@@ -64,6 +62,9 @@ FROM builder AS builder-prod
 
 USER root
 
+# Only the production build runs Composer in a container; dev runs it on the host (Taskfile.yml composer)
+COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/composer
+
 COPY composer.json composer.lock ./
 # --no-scripts: post-install-cmd's vendor check needs scripts/, which isn't copied yet; it runs explicitly below
 RUN composer install --no-interaction --no-progress --no-dev --no-autoloader --no-scripts --prefer-dist
@@ -74,7 +75,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 
 # Fail the build if a production package calls a function production disables, beyond the reviewed calls.
 # php.ini comes from the `deploy` named context, because this build's context is ./app
-# (Taskfile.yaml build:php-prod --build-context)
+# (Taskfile.yml build:php-prod --build-context)
 COPY --from=deploy php/php.ini /tmp/php.production.ini
 RUN php scripts/check-vendor-disabled-functions.php /tmp/php.production.ini \
     && rm --recursive scripts /tmp/php.production.ini
@@ -174,7 +175,7 @@ CMD []
 
 
 # Frontend build, for the manifest that ViewRenderer reads to link each page's CSS and JS.
-# frontend/ comes from the `frontend` named context, because this build's context is ./app (Taskfile.yaml build:php-prod --build-context).
+# frontend/ comes from the `frontend` named context, because this build's context is ./app (Taskfile.yml build:php-prod --build-context).
 # Placed just before prod, so building an earlier target never needs that context
 # COUPLED:frontend-build: php
 # COUPLED:node-version: php
@@ -187,8 +188,8 @@ COPY --from=frontend vite.config.js ./
 COPY --from=frontend css/ ./css/
 COPY --from=frontend js/ ./js/
 RUN npm run build
-
 # COUPLED:frontend-build:END
+
 
 FROM minimal-base AS prod
 

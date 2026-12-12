@@ -25,6 +25,7 @@ final readonly class LoginController extends Controller
 
     // COUPLED:discord-redirect-path: login-controller
     private const string REDIRECT_ROUTE_DISCORD = '/redirect-discord-login';
+
     // COUPLED:oauth-redirect-paths:END
 
     private const string OAUTH_STATE_KEY = 'oauthState';

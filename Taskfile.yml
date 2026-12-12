@@ -56,8 +56,8 @@ tasks:
     cmds:
       - task: env:create
       - task: hooks:install
-      - task: up:detach
       - task: composer:install
+      - task: up:detach
 
   env:create:
     desc: Create app/.env from app/.env.example if it doesn't exist
@@ -67,7 +67,7 @@ tasks:
       - cp {{.PHP_DIRECTORY}}/.env.example {{.PHP_DIRECTORY}}/.env
 
   hooks:install:
-    desc: Use the git hooks in scripts/git-hooks (pre-commit runs Pint)
+    desc: Use the git hooks in scripts/git-hooks (pre-commit runs PHP-CS-Fixer)
     status:
       - test "$(git config core.hooksPath)" = scripts/git-hooks
     cmds:
@@ -127,12 +127,13 @@ tasks:
   # The static-checks Claude Code hooks run lint-file on each file Claude edits, and check before it finishes
 
   check:
-    desc: Run Pint, Rector, PHPStan and PHPUnit without changing anything; fails on any problem
+    desc: Run PHP-CS-Fixer, Rector, PHPStan, PHPUnit and coupled without changing anything; fails on any problem
     cmds:
-      - task: pint:check
+      - task: cs-fixer:check
       - task: rector:check
       - task: phpstan
       - task: test
+      - coupled
 
   lint-file:
     desc: 'Fix, format and analyse the given PHP files; skips other files, e.g. task lint-file -- app/src/Foo.php'
@@ -156,10 +157,10 @@ tasks:
     status:
       - '{{if .FILES}}false{{else}}true{{end}}'
     cmds:
-      # Rector rewrites first, then Pint formats what it wrote (as app/rector.php says)
+      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote (as app/rector.php says)
       - '{{.EXEC}} ./vendor/bin/rector process --no-progress-bar --no-diffs --config=rector.php {{.FILES}}'
-      - '{{if .SRC_FILES}}{{.EXEC}} ./vendor/bin/pint --quiet --config=pint.json {{.SRC_FILES}}{{end}}'
-      - '{{if .TEST_FILES}}{{.EXEC}} ./vendor/bin/pint --quiet --config=pint-test.json {{.TEST_FILES}}{{end}}'
+      - '{{if .SRC_FILES}}{{.EXEC}} ./vendor/bin/php-cs-fixer fix --quiet --config=php-cs-fixer.php {{.SRC_FILES}}{{end}}'
+      - '{{if .TEST_FILES}}{{.EXEC}} ./vendor/bin/php-cs-fixer fix --quiet --config=php-cs-fixer-test.php {{.TEST_FILES}}{{end}}'
       - '{{.EXEC}} ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.FILES}}'
 
 
@@ -178,7 +179,7 @@ tasks:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}'
 
   rector:
-    desc: 'Apply Rector''s refactorings, then run task pint, e.g. task rector -- src/Http'
+    desc: 'Apply Rector''s refactorings, then run task cs-fixer, e.g. task rector -- src/Http'
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
@@ -189,22 +190,22 @@ tasks:
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --dry-run --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
 
-  pint:
-    desc: Run Pint on src and tests
+  cs-fixer:
+    desc: Run PHP-CS-Fixer on src and tests
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint.json'
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint -v --config=pint-test.json tests/'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer.php'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer-test.php'
 
-  pint:check:
-    desc: Show Pint's fixes to src and tests without applying them; fails if there are any
+  cs-fixer:check:
+    desc: Show PHP-CS-Fixer's fixes to src and tests without applying them; fails if there are any
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test -v --config=pint.json'
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test -v --config=pint-test.json tests/'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer.php'
+      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer-test.php'
 
-  pint:staged:
-    desc: Check the staged PHP files with Pint, as the pre-commit hook does
+  cs-fixer:staged:
+    desc: Check the staged PHP files with PHP-CS-Fixer, as the pre-commit hook does
     vars:
       USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
       STAGED:
@@ -212,21 +213,21 @@ tasks:
       # Paths inside the php container, whose working directory is app/
       SRC_FILES: '{{range splitLines .STAGED}}{{if and . (not (hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .))}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
       TEST_FILES: '{{range splitLines .STAGED}}{{if hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
-      PINT: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/pint --test'
+      CS_FIXER: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none'
     status:
       - '{{if or .SRC_FILES .TEST_FILES}}false{{else}}true{{end}}'
     cmds:
       - |
         if ! {{.COMPOSE}} ps --status running --services | grep --quiet --line-regexp php; then
-          echo "pre-commit: the php container isn't running, so Pint can't check staged files." >&2
+          echo "pre-commit: the php container isn't running, so PHP-CS-Fixer can't check staged files." >&2
           echo "Start it with 'task up:detach', or skip the check with 'git commit --no-verify'." >&2
           exit 1
         fi
         status=0
-        {{if .SRC_FILES}}{{.PINT}} --config=pint.json {{.SRC_FILES}} || status=1{{end}}
-        {{if .TEST_FILES}}{{.PINT}} --config=pint-test.json {{.TEST_FILES}} || status=1{{end}}
+        {{if .SRC_FILES}}{{.CS_FIXER}} --config=php-cs-fixer.php {{.SRC_FILES}} || status=1{{end}}
+        {{if .TEST_FILES}}{{.CS_FIXER}} --config=php-cs-fixer-test.php {{.TEST_FILES}} || status=1{{end}}
         if [ $status -ne 0 ]; then
-          echo "pre-commit: Pint found style issues. Run 'task pint', review, stage the fixes and commit again." >&2
+          echo "pre-commit: PHP-CS-Fixer found style issues. Run 'task cs-fixer', review, stage the fixes and commit again." >&2
         fi
         exit $status
 
@@ -255,14 +256,16 @@ tasks:
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} php sh -c "umask 0002 && /bin/sh"'
 
+  ##### COMPOSER #####
+  # Runs on the host, with the PHP and Composer that devbox.json pins
+
   composer:
-    desc: 'Run Composer in the php container, e.g. task composer -- require --dev laravel/pint'
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    desc: 'Run Composer in app/, e.g. task composer -- require --dev rector/rector'
     preconditions:
       - sh: test -n '{{.CLI_ARGS}}'
         msg: 'Needs a Composer command after --'
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off --env COMPOSER_CACHE_DIR=/tmp/composer-cache php sh -c "umask 0002 && /usr/bin/composer {{.CLI_ARGS}} --no-interaction --no-progress"'
+      - composer --working-dir={{.PHP_DIRECTORY}} {{.CLI_ARGS}} --no-interaction --no-progress
 
   composer:install:
     desc: composer install

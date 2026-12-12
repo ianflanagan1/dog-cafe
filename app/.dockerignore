@@ -30,8 +30,9 @@ phpunit.xml
 # Misc
 *.key
 *.neon
-pint.json
-pint-test.json
+php-cs-fixer.php
+php-cs-fixer-test.php
+.php-cs-fixer*.cache
 rector.php
 *.log
 *.swp

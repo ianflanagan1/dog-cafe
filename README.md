@@ -16,7 +16,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 - [Docker](https://docs.docker.com/get-docker/) (latest stable version)
 - [Docker Compose](https://docs.docker.com/compose/install/) (if not included with Docker)
 - Git
-- [Task](https://taskfile.dev/installation/), or [Devbox](https://www.jetify.com/devbox), which provides it (`devbox shell`)
+- [Task](https://taskfile.dev/installation/), PHP 8.5 and [Composer](https://getcomposer.org/), or [Devbox](https://www.jetify.com/devbox), which provides them (`devbox shell`)
 
 ## Local Installation
 
@@ -33,7 +33,7 @@ git clone git@github.com:ianflanagan1/dog-cafe.git
 cd dog-cafe
 task setup
 ```
-`task setup` creates `app/.env` from `app/.env.example`, installs the git hooks, starts the dev stack and runs `composer install`. Each step is skipped if it's already done, so it's safe to re-run.
+`task setup` creates `app/.env` from `app/.env.example`, installs the git hooks, runs `composer install` on the host and starts the dev stack. Each step is skipped if it's already done, so it's safe to re-run.
 
 Access in a browser at `http://localhost:8080`.
 
@@ -81,7 +81,7 @@ task rector:check
 task rector
 ```
 
-`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task pint` afterwards, because Pint owns the formatting.
+`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task cs-fixer` afterwards, because PHP-CS-Fixer owns the formatting.
 
 ## Unit Tests
 
@@ -92,10 +92,13 @@ task test
 ## Code Style
 
 ```
-task pint
+task cs-fixer:check
+task cs-fixer
 ```
 
-A pre-commit hook (installed by `task setup`) checks staged PHP files with Pint. It needs the dev stack running. Skip it for one commit with `git commit --no-verify`.
+`cs-fixer:check` shows what PHP-CS-Fixer would change and fails if anything would. `cs-fixer` applies the changes. `app/php-cs-fixer.php` holds the rules; `app/php-cs-fixer-test.php` relaxes a few of them for `tests/`.
+
+A pre-commit hook (installed by `task setup`) checks staged PHP files with PHP-CS-Fixer. It needs the dev stack running. Skip it for one commit with `git commit --no-verify`.
 
 ## Project Structure
 

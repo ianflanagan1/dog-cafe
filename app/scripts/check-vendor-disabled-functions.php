@@ -13,7 +13,8 @@ declare(strict_types=1);
  *
  * Usage: php scripts/check-vendor-disabled-functions.php [path/to/production/php.ini]
  * The php.ini defaults to the one PHP loaded, which in the php container is the production file.
- * Runs from Composer's post-install-cmd and post-update-cmd, and in the production image build.
+ * Runs from Composer's post-install-cmd and post-update-cmd on the host, which pass deploy/php/php.ini, and in the
+ * production image build.
  */
 
 const VENDOR_DIR = __DIR__ . '/../vendor';

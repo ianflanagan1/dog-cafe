@@ -7,8 +7,8 @@ version = 1
 name = "dogcafe"
 slots = 9
 env-file = "app/.env"
-up = ["task", "setup"]
-down = ["task", "down:delete"]
+up = ["devbox", "run", "--", "task", "setup"]
+down = ["devbox", "run", "--", "task", "down:delete"]
 
 [env]
 COMPOSE_PROJECT_NAME = "{dir}"

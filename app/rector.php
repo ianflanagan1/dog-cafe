@@ -46,7 +46,7 @@ return RectorConfig::configure()
     ->withComposerBased(phpunit: true)
     ->withAttributesSets(phpunit: true)
     ->withTreatClassesAsFinal(isTreatClassesAsFinal: true)
-    // Matches pint.json's global_namespace_import and fully_qualified_strict_types
+    // Matches php-cs-fixer.php's global_namespace_import and fully_qualified_strict_types
     ->withImportNames(importNames: true, importDocBlockNames: true, importShortClasses: true, removeUnusedImports: true)
     ->withSkip([
         // Adds a @see tag pointing each class at its test: Rector's own convention, not this project's
@@ -57,7 +57,7 @@ return RectorConfig::configure()
         RemoveUnusedPublicMethodParameterRector::class => [__DIR__ . '/tests/Fixtures'],
         // PHPUnit's attributes are @no-named-arguments, which this rule ignores
         ExplicitAttributeNamedArgsRector::class => [__DIR__ . '/tests'],
-        // Strips the nameless /** @var T */ that narrows a return value (the form pint.json's phpdoc_var_without_name keeps)
+        // Strips the nameless /** @var T */ that narrows a return value (the form php-cs-fixer.php's phpdoc_var_without_name keeps)
         RemoveNonExistingVarAnnotationRector::class,
         // Can't read @phpstan-ignore, so it deletes POINT_INDEX_TYPE, which documents the point tuple layout
         RemoveUnusedPrivateClassConstantRector::class => [__DIR__ . '/src/MapPoints/MapCacheFileManager.php'],
