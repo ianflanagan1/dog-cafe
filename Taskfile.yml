@@ -2,7 +2,7 @@ version: '3'
 
 # Usage:
 #   task --list                                   list tasks
-#   task test -- tests/Unit/ContainerTest.php     pass arguments after --
+#   task test:unit -- tests/Unit/ContainerTest.php  pass arguments after --
 #   task php:shell ROOT=1                         run as root:root
 #   task build:php-dev NC=1                       build with --no-cache
 
@@ -41,6 +41,13 @@ x-flags:
   user-php-fpm-nginx: &user_php_fpm_nginx '{{if .ROOT}}--user root:root{{else}}--user {{.PHP_FPM_NGINX_USER}}:{{.GID}}{{end}}'
   user-other: &user_other '{{if .ROOT}}--user root:root{{end}}'
 
+includes:
+  # The agent worktree pool: task agent:start, agent:land, agent:status. Each slot is one of
+  # worktree-env's slots, wt1 to wt9, with its hostname and its own stack: see .agent-worktrees.toml.
+  agent:
+    taskfile: ~/projects/agent-worktrees/Taskfile.agent.yml
+    optional: true
+
 tasks:
 
   default:
@@ -52,12 +59,15 @@ tasks:
   ##### SETUP #####
 
   setup:
-    desc: Get a fresh clone running (safe to re-run)
+    desc: Get a fresh clone or an agent slot running, with the committed git hooks (safe to re-run)
     cmds:
       - task: env:create
-      - task: hooks:install
+      # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
+      # top of the working tree, so each agent slot runs its own copy of .githooks.
+      - git config core.hooksPath .githooks
       - task: composer:install
       - task: up:detach
+      - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
 
   env:create:
     desc: Create app/.env from app/.env.example if it doesn't exist
@@ -65,13 +75,6 @@ tasks:
       - test -f {{.PHP_DIRECTORY}}/.env
     cmds:
       - cp {{.PHP_DIRECTORY}}/.env.example {{.PHP_DIRECTORY}}/.env
-
-  hooks:install:
-    desc: Use the git hooks in scripts/git-hooks (pre-commit runs PHP-CS-Fixer)
-    status:
-      - test "$(git config core.hooksPath)" = scripts/git-hooks
-    cmds:
-      - git config core.hooksPath scripts/git-hooks
 
 
   ##### DOCKER COMPOSE #####
@@ -97,80 +100,76 @@ tasks:
       - '{{.COMPOSE}} down --volumes --remove-orphans'
 
 
-  ##### WORKTREES #####
-  # Each git worktree in its own slot, with its own HTTPS hostname and stack. Needs worktree-env
-  # (~/projects/cli/worktree-env) and local-https-proxy running.
-
-  worktree:list:
-    desc: List the worktree slots in use, with their URLs
-    preconditions: &worktree_env
-      - sh: command -v worktree-env
-        msg: 'Needs worktree-env: see ~/projects/cli/worktree-env'
-    cmds:
-      - worktree-env list
-
-  worktree:new:
-    desc: Create a worktree in the next free slot and start its stack
-    preconditions: *worktree_env
-    cmds:
-      - worktree-env new
-
-  worktree:rm:
-    desc: 'Stop a worktree''s stack, delete its volumes and remove it, e.g. task worktree:rm -- wt3'
-    interactive: true
-    preconditions: *worktree_env
-    cmds:
-      - worktree-env rm {{.CLI_ARGS}}
-
-
   ##### CHECKS #####
-  # The static-checks Claude Code hooks run lint-file on each file Claude edits, and check before it finishes
+  # Each check runs in the php container, so the stack must be running: task up:detach.
+
+  pre-commit:
+    desc: With everything staged, fix what the fixers can, lint, analyze, run the unit tests and stage the fixes; the git pre-commit hook runs it
+    # The fixers and checks work on the files on disk, not the index, so what
+    # is committed must be exactly the working tree: no unstaged change and no
+    # untracked file that isn't ignored.
+    preconditions:
+      - sh: git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]
+        msg: 'Unstaged or untracked changes: run git add -A, then commit again'
+      - &php_running
+        sh: '{{.COMPOSE}} ps --status running --services 2>/dev/null | grep --quiet --line-regexp php'
+        msg: "The php container isn't running, and the checks run in it: start the stack with task up:detach, then try again"
+    cmds:
+      - task: fix
+      - task: lint
+      - task: analyze
+      - task: test:unit
+      # Stage what the fixers changed, so it goes into the commit; git reads
+      # the index again after the hook.
+      - git add -A
 
   check:
-    desc: Run PHP-CS-Fixer, Rector, PHPStan, PHPUnit and coupled without changing anything; fails on any problem
+    desc: For CI. Fail where a fixer would change a file, lint, analyze and run every test; changes nothing
+    preconditions:
+      - *php_running
+    cmds:
+      - task: fix:check
+      - task: lint
+      - task: analyze
+      - task: test:all
+
+  fix:
+    desc: Apply Rector's refactorings, then PHP-CS-Fixer's fixes, to what app/rector.php and the PHP-CS-Fixer configs name
+    cmds:
+      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote (as app/rector.php says)
+      - task: rector
+      - task: cs-fixer
+
+  fix:check:
+    desc: Fail where PHP-CS-Fixer or Rector would change a file; changes nothing
     cmds:
       - task: cs-fixer:check
       - task: rector:check
-      - task: phpstan
-      - task: test
+
+  lint:
+    desc: Check the COUPLED markers
+    cmds:
       - coupled
 
-  lint-file:
-    desc: 'Fix, format and analyse the given PHP files; skips other files, e.g. task lint-file -- app/src/Foo.php'
-    vars:
-      USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
-      # COUPLED:static-analysis-paths: taskfile
-      LINTED_DIRECTORIES: bin src config public resources scripts tests
-      # Paths inside the php container, whose working directory is app/. Each argument may be absolute, as the
-      # hook passes it, or relative to the project root
-      PHP_FILES: >-
-        {{- range .CLI_ARGS_LIST -}}
-          {{- $path := trimPrefix (printf "%s/" $.ROOT_DIR) . | trimPrefix (printf "%s/" $.PHP_DIRECTORY) -}}
-          {{- if and (hasSuffix ".php" $path) (has (index (splitList "/" $path) 0) (splitList " " $.LINTED_DIRECTORIES)) -}}
-            {{- $path }}{{ "\n" -}}
-          {{- end -}}
-        {{- end -}}
-      FILES: '{{range splitLines .PHP_FILES}}{{if .}}{{shellQuote .}} {{end}}{{end}}'
-      SRC_FILES: '{{range splitLines .PHP_FILES}}{{if and . (not (hasPrefix "tests/" .))}}{{shellQuote .}} {{end}}{{end}}'
-      TEST_FILES: '{{range splitLines .PHP_FILES}}{{if hasPrefix "tests/" .}}{{shellQuote .}} {{end}}{{end}}'
-      EXEC: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php'
-    status:
-      - '{{if .FILES}}false{{else}}true{{end}}'
+  analyze:
+    desc: Run PHPStan
     cmds:
-      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote (as app/rector.php says)
-      - '{{.EXEC}} ./vendor/bin/rector process --no-progress-bar --no-diffs --config=rector.php {{.FILES}}'
-      - '{{if .SRC_FILES}}{{.EXEC}} ./vendor/bin/php-cs-fixer fix --quiet --config=php-cs-fixer.php {{.SRC_FILES}}{{end}}'
-      - '{{if .TEST_FILES}}{{.EXEC}} ./vendor/bin/php-cs-fixer fix --quiet --config=php-cs-fixer-test.php {{.TEST_FILES}}{{end}}'
-      - '{{.EXEC}} ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.FILES}}'
+      - task: phpstan
 
 
   ##### TESTING #####
 
-  test:
-    desc: 'Run PHPUnit, e.g. task test -- tests/Unit/ContainerTest.php'
+  test:unit:
+    desc: 'Run PHPUnit, e.g. task test:unit -- tests/Unit/ContainerTest.php'
     vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.PHPUNIT_INI}} php php ./vendor/bin/phpunit --configuration phpunit.xml --testdox {{.CLI_ARGS}}'
+
+  test:all:
+    desc: Run every test; PHPUnit's one suite is all there is
+    aliases: [test]
+    cmds:
+      - task: test:unit
 
   phpstan:
     desc: Run PHPStan
@@ -203,33 +202,6 @@ tasks:
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer.php'
       - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer-test.php'
-
-  cs-fixer:staged:
-    desc: Check the staged PHP files with PHP-CS-Fixer, as the pre-commit hook does
-    vars:
-      USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx
-      STAGED:
-        sh: git diff --cached --name-only --diff-filter=ACMR -- '{{.PHP_DIRECTORY}}/*.php'
-      # Paths inside the php container, whose working directory is app/
-      SRC_FILES: '{{range splitLines .STAGED}}{{if and . (not (hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .))}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
-      TEST_FILES: '{{range splitLines .STAGED}}{{if hasPrefix (printf "%s/tests/" $.PHP_DIRECTORY) .}}{{trimPrefix (printf "%s/" $.PHP_DIRECTORY) . | shellQuote}} {{end}}{{end}}'
-      CS_FIXER: '{{.COMPOSE}} exec --no-TTY {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none'
-    status:
-      - '{{if or .SRC_FILES .TEST_FILES}}false{{else}}true{{end}}'
-    cmds:
-      - |
-        if ! {{.COMPOSE}} ps --status running --services | grep --quiet --line-regexp php; then
-          echo "pre-commit: the php container isn't running, so PHP-CS-Fixer can't check staged files." >&2
-          echo "Start it with 'task up:detach', or skip the check with 'git commit --no-verify'." >&2
-          exit 1
-        fi
-        status=0
-        {{if .SRC_FILES}}{{.CS_FIXER}} --config=php-cs-fixer.php {{.SRC_FILES}} || status=1{{end}}
-        {{if .TEST_FILES}}{{.CS_FIXER}} --config=php-cs-fixer-test.php {{.TEST_FILES}} || status=1{{end}}
-        if [ $status -ne 0 ]; then
-          echo "pre-commit: PHP-CS-Fixer found style issues. Run 'task cs-fixer', review, stage the fixes and commit again." >&2
-        fi
-        exit $status
 
 
   ##### PHP CONTAINER #####

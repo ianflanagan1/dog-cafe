@@ -51,7 +51,7 @@ Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostnam
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
-- [worktree-env](https://github.com/ianflanagan1/worktree-env): sets each checkout's `app/.env` for its slot, and creates and removes worktrees. `.config/ianf-worktree-env.toml` holds this project's settings for it.
+- [worktree-env](https://github.com/ianflanagan1/worktree-env): sets each checkout's `app/.env` for its slot. `.config/ianf-worktree-env.toml` holds this project's settings for it.
 
 Then, in the main checkout:
 
@@ -60,13 +60,18 @@ worktree-env configure   # sets APP_URL, COMPOSE_FILE and the session cookie in 
 task down && task up:detach
 ```
 
-| | |
-|---|---|
-| `task worktree:new` | Creates a worktree in the next free slot, beside this checkout as `dog-cafe-wt<n>`, and starts its stack |
-| `task worktree:list` | Lists the slots in use, with their URLs |
-| `task worktree:rm -- wt3` | Stops that worktree's stack, deletes its volumes and removes it |
+The other slots, `wt1` to `wt9`, are the agent worktree pool's: run `task agent:start` for a session in the next free one, which needs the agent-worktrees repository checked out at `~/projects/agent-worktrees`. Pool slot `slot-NN`, at `~/agent-worktrees/dog-cafe/slot-NN`, is worktree-env's `wtN`: acquiring it copies this checkout's `app/.env`, runs `worktree-env configure` to set the slot's hostname and compose project (`dog-cafe-wtN`) in it, and starts its stack with `task setup`. `task agent:status` lists the slots.
 
 Login works in a slot once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
+
+## Checks
+
+```
+task setup   # once after cloning: also turns on the git pre-commit hook
+task check   # PHP-CS-Fixer and Rector without changing anything, coupled, PHPStan and PHPUnit
+```
+
+Every check runs in the php container, so the stack must be running (`task up:detach`). Before each commit the hook runs `task pre-commit`: it applies Rector's and PHP-CS-Fixer's fixes, then runs coupled, PHPStan and PHPUnit. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The sections below run each tool on its own.
 
 ## Static Analysis
 
@@ -86,7 +91,8 @@ task rector
 ## Unit Tests
 
 ```
-task test
+task test:unit
+task test:unit -- tests/Unit/ContainerTest.php
 ```
 
 ## Code Style
@@ -98,7 +104,6 @@ task cs-fixer
 
 `cs-fixer:check` shows what PHP-CS-Fixer would change and fails if anything would. `cs-fixer` applies the changes. `app/php-cs-fixer.php` holds the rules; `app/php-cs-fixer-test.php` relaxes a few of them for `tests/`.
 
-A pre-commit hook (installed by `task setup`) checks staged PHP files with PHP-CS-Fixer. It needs the dev stack running. Skip it for one commit with `git commit --no-verify`.
 
 ## Project Structure
 

@@ -65,9 +65,9 @@ select = { phpstan = "'(\\w+)\\(\\)'", php-ini = '(?:= |,)(\w+)', phpunit-ini = 
 why = "PHPStan must flag every function production's php.ini disables, listed in the same order so the two diff cleanly, and PHPUnit's php.ini disables the same ones, less those the suite needs"
 
 ["COUPLED:static-analysis-paths:"]
-relations = ["phpstan same-set rector", "taskfile same-set rector"]
-select = { phpstan = '^\s*- ([a-z]+)', rector = "__DIR__ \\. '/([a-z]+)", taskfile = '\b([a-z]+)\b' }
-why = "PHPStan, Rector and the Taskfile's lint-file check the same directories of app/"
+relations = ["phpstan same-set rector"]
+select = { phpstan = '^\s*- ([a-z]+)', rector = "__DIR__ \\. '/([a-z]+)" }
+why = "PHPStan and Rector check the same directories of app/"
 
 ["COUPLED:frontend-build:"]
 relations = ["same-as"]
@@ -103,6 +103,11 @@ why = "the builder and runtime stages run the same PHP release, which must satis
 relations = ["dev = xdebug", "minimal-dev = xdebug"]
 select = { dev = 'mkdir (\S+)', minimal-dev = 'mkdir (\S+)' }
 why = "Xdebug writes its profiles to the directory each dev image creates and gives www-data"
+
+["COUPLED:worktree-slots:"]
+relations = ["pool = worktree-env"]
+select = { pool = '^cap = (\d+)', worktree-env = '^slots = (\d+)' }
+why = "each agent pool slot takes one of worktree-env's slots, whose hostnames are registered for OAuth, so the pool has no more slots than worktree-env"
 
 # Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
 
@@ -197,10 +202,9 @@ definition = "a9ef15eaffcfacf9"
 "COUPLED:public-domain: google-oauth" = { block = "8fdd351c3413f755" }
 
 [reviewed."COUPLED:static-analysis-paths:"]
-definition = "7af11f8a8894d559"
+definition = "943ceada00b12607"
 "COUPLED:static-analysis-paths: phpstan" = {}
 "COUPLED:static-analysis-paths: rector" = {}
-"COUPLED:static-analysis-paths: taskfile" = {}
 
 [reviewed."COUPLED:user-picture-folder:"]
 definition = "a6fbfa7abd4e1ae3"
@@ -222,6 +226,11 @@ definition = "6967957a96a497d5"
 definition = "b24125e0ed76032c"
 "COUPLED:vite-manifest-path: dockerfile" = {}
 "COUPLED:vite-manifest-path: path-constants" = {}
+
+[reviewed."COUPLED:worktree-slots:"]
+definition = "468a5926df9ab113"
+"COUPLED:worktree-slots: pool" = {}
+"COUPLED:worktree-slots: worktree-env" = {}
 
 [reviewed."COUPLED:xdebug-output-dir:"]
 definition = "293c61ecd2a6a42e"

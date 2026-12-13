@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-#
-# Checks staged PHP files with PHP-CS-Fixer, through `task cs-fixer:staged`.
-# Install with: task hooks:install
-# Bypass once with: git commit --no-verify
-
-exec devbox run -- task --silent cs-fixer:staged

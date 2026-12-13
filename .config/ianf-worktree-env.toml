@@ -5,6 +5,7 @@
 version = 1
 # COUPLED:dev-origin: worktree-env
 name = "dogcafe"
+# COUPLED:worktree-slots: worktree-env
 slots = 9
 env-file = "app/.env"
 up = ["devbox", "run", "--", "task", "setup"]
