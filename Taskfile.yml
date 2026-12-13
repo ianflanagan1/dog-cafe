@@ -45,7 +45,7 @@ includes:
   # The agent worktree pool: task agent:start, agent:land, agent:status. Each slot is one of
   # worktree-env's slots, wt1 to wt9, with its hostname and its own stack: see .agent-worktrees.toml.
   agent:
-    taskfile: ~/projects/agent-worktrees/Taskfile.agent.yml
+    taskfile: ~/projects/go/agent-worktrees/Taskfile.agent.yml
     optional: true
 
 tasks:

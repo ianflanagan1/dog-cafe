@@ -60,7 +60,7 @@ worktree-env configure   # sets APP_URL, COMPOSE_FILE and the session cookie in 
 task down && task up:detach
 ```
 
-The other slots, `wt1` to `wt9`, are the agent worktree pool's: run `task agent:start` for a session in the next free one, which needs the agent-worktrees repository checked out at `~/projects/agent-worktrees`. Pool slot `slot-NN`, at `~/agent-worktrees/dog-cafe/slot-NN`, is worktree-env's `wtN`: acquiring it copies this checkout's `app/.env`, runs `worktree-env configure` to set the slot's hostname and compose project (`dog-cafe-wtN`) in it, and starts its stack with `task setup`. `task agent:status` lists the slots.
+The other slots, `wt1` to `wt9`, are the agent worktree pool's: run `task agent:start` for a session in the next free one, which needs the agent-worktrees repository checked out at `~/projects/go/agent-worktrees`. Pool slot `slot-NN`, at `~/agent-worktrees/dog-cafe/slot-NN`, is worktree-env's `wtN`: acquiring it copies this checkout's `app/.env`, runs `worktree-env configure` to set the slot's hostname and compose project (`dog-cafe-wtN`) in it, and starts its stack with `task setup`. `task agent:status` lists the slots.
 
 Login works in a slot once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
 
