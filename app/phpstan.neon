@@ -49,7 +49,7 @@ parameters:
     # Also report overrides that are only possibly incompatible, e.g. narrowing an inherited string param to non-empty-string in PHPDoc
     reportMaybesInMethodSignatures: true
     reportStaticMethodSignatures: true
-    # Dead code detection switches itself off when only some files are analysed (task lint-file), which leaves its
+    # Dead code detection switches itself off when only some files are analysed, which leaves its
     # inline ignores unmatched; this formatter drops those errors, then prints as wrappedErrorFormatter
     errorFormat: filterOutUnmatchedInlineIgnoresDuringPartialAnalysis
     shipmonkDeadCode:
