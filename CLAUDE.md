@@ -4,7 +4,7 @@ The PHP app runs in the dev stack's php container, and so do the checks, so star
 
 ## Checks
 
-The git pre-commit hook, `.githooks/pre-commit`, which `task setup` turns on, runs `task pre-commit`. That task refuses to run while the working tree has unstaged changes or untracked files, so commit with `git add -A && git commit -m "…"`, and while the php container isn't running. No Claude Code hook checks this project: static-checks leaves alone a project with a `pre-commit` task.
+The git pre-commit hook, `.githooks/pre-commit`, which `task setup` turns on, runs `task pre-commit`. That task refuses to run while the working tree has unstaged changes or untracked files, so commit with `git add -A && git commit -m "…"`, and while the php container isn't running. No Claude Code hook checks this project.
 
 Run each as `devbox run -- task <name>`:
 
