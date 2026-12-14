@@ -33,7 +33,11 @@ git clone git@github.com:ianflanagan1/dog-cafe.git
 cd dog-cafe
 task setup
 ```
-`task setup` creates `app/.env` from `app/.env.example`, installs the git hooks, runs `composer install` on the host and starts the dev stack. Each step is skipped if it's already done, so it's safe to re-run.
+`task setup` creates `app/.env` from `app/.env.example`, installs the git hooks and runs `composer install` on the host. Each step is skipped if it's already done, so it's safe to re-run. Then start the dev stack:
+
+```
+task up:detach
+```
 
 Access in a browser at `http://localhost:8080`.
 
@@ -47,7 +51,7 @@ Execute `task down:delete` to stop and remove all containers, named volumes and 
 
 ## HTTPS hostnames per checkout (optional)
 
-Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main checkout is `https://main.dogcafe.<domain>`; git worktrees take `wt1` to `wt9`, each with its own stack.
+Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main checkout is `https://main.dogcafe.<domain>`; git worktrees that worktree-env makes take `wt1` to `wt9`, each with its own stack, which worktree-env starts with `task setup up:detach`.
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
@@ -60,9 +64,9 @@ worktree-env configure   # sets APP_URL, COMPOSE_FILE and the session cookie in 
 task down && task up:detach
 ```
 
-The other slots, `wt1` to `wt9`, are the agent worktree pool's: run `task agent:start` for a session in the next free one, which needs the agent-worktrees repository checked out at `~/projects/go/agent-worktrees`. Pool slot `slot-NN`, at `~/agent-worktrees/dog-cafe/slot-NN`, is worktree-env's `wtN`: acquiring it copies this checkout's `app/.env`, runs `worktree-env configure` to set the slot's hostname and compose project (`dog-cafe-wtN`) in it, and starts its stack with `task setup`. `task agent:status` lists the slots.
+Login works in a worktree once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
 
-Login works in a slot once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
+The agent worktree pool is separate: run `task agent:start` for a session in the next free slot, which needs the agent-worktrees repository checked out at `~/projects/go/agent-worktrees`. A slot, at `~/agent-worktrees/dog-cafe/slot-NN`, runs only the checks, which need no stack: acquiring it runs `task setup`, and it has no hostname or stack of its own. `task agent:status` lists the slots.
 
 ## Checks
 

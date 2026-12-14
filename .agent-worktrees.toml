@@ -5,20 +5,13 @@
 # same one the pre-commit hook runs, here on the rebased tree.
 land_verify = "pre-commit"
 
-# Pool slot slot-NN is worktree-env's slot wtN: the same hostname, wtN.dogcafe.<domain>,
-# registered with Google's and Discord's OAuth, and the same compose project, dog-cafe-wtN,
-# that worktree-env new gave a worktree. worktree-env has nine slots, so the pool has nine.
-# COUPLED:worktree-slots: pool
-cap = 9
+# No cap of its own, so the global one applies: a slot runs only the checks, on the host, and
+# takes none of worktree-env's slots, hostnames or stacks, so nothing here limits their number.
 
-# The main checkout's .env holds the secrets; worktree-env configure then sets the slot's own
-# values in the copy, and task setup starts the slot's stack. Both run on every acquire, and
-# both leave a slot that is already set up as it is.
-copy = ["app/.env"]
-prepare = [
-  'n=$(basename "$AGENT_SLOT"); n=${n#slot-}; n=${n#0}; worktree-env configure --slot "wt$n" --dir "dog-cafe-wt$n"',
-  "task setup",
-]
+# task setup creates the slot's app/.env from app/.env.example, which the checks don't read,
+# runs composer install and allows direnv. It starts no containers: a slot has no stack. It
+# runs on every acquire, so composer.lock needs no watched lockfile of its own.
+prepare = ["task setup"]
 
 # Each watched lockfile's setup command, run in a slot when the lockfile
 # differs from the one the slot last ran it for.

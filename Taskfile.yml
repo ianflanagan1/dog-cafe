@@ -61,8 +61,8 @@ x-php-ini:
     XDEBUG_MODE: 'off'
 
 includes:
-  # The agent worktree pool: task agent:start, agent:land, agent:status. Each slot is one of
-  # worktree-env's slots, wt1 to wt9, with its hostname and its own stack: see .agent-worktrees.toml.
+  # The agent worktree pool: task agent:start, agent:land, agent:status. A slot runs the checks,
+  # which need no stack, and starts none: see .agent-worktrees.toml.
   agent:
     taskfile: ~/projects/go/agent-worktrees/Taskfile.agent.yml
     optional: true
@@ -78,14 +78,13 @@ tasks:
   ##### SETUP #####
 
   setup:
-    desc: Get a fresh clone or an agent slot running, with the committed git hooks (safe to re-run)
+    desc: Get a fresh clone or an agent slot ready for the checks, with the committed git hooks; starts no stack (safe to re-run)
     cmds:
       - task: env:create
       # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
       # top of the working tree, so each agent slot runs its own copy of .githooks.
       - git config core.hooksPath .githooks
       - task: composer:install
-      - task: up:detach
       - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
 
   env:create:

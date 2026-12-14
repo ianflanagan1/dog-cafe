@@ -104,11 +104,6 @@ relations = ["dev = xdebug", "minimal-dev = xdebug"]
 select = { dev = 'mkdir (\S+)', minimal-dev = 'mkdir (\S+)' }
 why = "Xdebug writes its profiles to the directory each dev image creates and gives www-data"
 
-["COUPLED:worktree-slots:"]
-relations = ["pool = worktree-env"]
-select = { pool = '^cap = (\d+)', worktree-env = '^slots = (\d+)' }
-why = "each agent pool slot takes one of worktree-env's slots, whose hostnames are registered for OAuth, so the pool has no more slots than worktree-env"
-
 # Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
 
 [reviewed."COUPLED:dev-origin:"]
@@ -226,11 +221,6 @@ definition = "6967957a96a497d5"
 definition = "b24125e0ed76032c"
 "COUPLED:vite-manifest-path: dockerfile" = {}
 "COUPLED:vite-manifest-path: path-constants" = {}
-
-[reviewed."COUPLED:worktree-slots:"]
-definition = "468a5926df9ab113"
-"COUPLED:worktree-slots: pool" = {}
-"COUPLED:worktree-slots: worktree-env" = {}
 
 [reviewed."COUPLED:xdebug-output-dir:"]
 definition = "293c61ecd2a6a42e"
