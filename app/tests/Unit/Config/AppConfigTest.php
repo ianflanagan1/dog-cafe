@@ -11,12 +11,21 @@ use RuntimeException;
 #[RunTestsInSeparateProcesses]
 final class AppConfigTest extends TestCase
 {
+    /** Every variable app.php requires, valid, so each test's one setting is all that differs */
+    private const array VALID_ENV = [
+        'APP_URL=https://example.test',
+        'MEDIA_DRIVER=local',
+        'MEDIA_URL=/media',
+    ];
+
     /**
      * @return array<string, array<string, ?scalar>>
      */
     private function configWithEnv(string $setting): array
     {
-        putenv($setting); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
+        foreach ([...self::VALID_ENV, $setting] as $assignment) {
+            putenv($assignment); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
+        }
 
         /** @var array<string, array<string, ?scalar>> */
         $config = require CONFIG_PATH . '/app.php';

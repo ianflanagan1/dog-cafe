@@ -13,10 +13,10 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
 ## Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) (latest stable version)
+- [Docker](https://docs.docker.com/get-docker/) (latest stable version), for the dev stack
 - [Docker Compose](https://docs.docker.com/compose/install/) (if not included with Docker)
 - Git
-- [Task](https://taskfile.dev/installation/), PHP 8.5 and [Composer](https://getcomposer.org/), or [Devbox](https://www.jetify.com/devbox), which provides them (`devbox shell`)
+- [Task](https://taskfile.dev/installation/), PHP 8.5 with the redis extension and [Composer](https://getcomposer.org/), or [Devbox](https://www.jetify.com/devbox), which provides them (`devbox shell`)
 
 ## Local Installation
 
@@ -71,7 +71,7 @@ task setup   # once after cloning: also turns on the git pre-commit hook
 task check   # PHP-CS-Fixer and Rector without changing anything, coupled, PHPStan and PHPUnit
 ```
 
-Every check runs in the php container, so the stack must be running (`task up:detach`). Before each commit the hook runs `task pre-commit`: it applies Rector's and PHP-CS-Fixer's fixes, then runs coupled, PHPStan and PHPUnit. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The sections below run each tool on its own.
+Every check runs on the host, with the PHP that `devbox.json` pins and the tools in `app/vendor`, so none needs the stack. Each loads the same php.ini layers as the php container, from `deploy/php/`: `php.ini`, `dev/`, then `phpunit/` for PHPUnit or `tooling/` for PHPStan, Rector and PHP-CS-Fixer. Before each commit the hook runs `task pre-commit`: it applies Rector's and PHP-CS-Fixer's fixes, then runs coupled, PHPStan and PHPUnit. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The sections below run each tool on its own.
 
 ## Static Analysis
 

@@ -47,6 +47,54 @@
         }
       }
     },
+    "php85Extensions.redis@6.3.0": {
+      "last_modified": "2026-12-11T21:24:11Z",
+      "resolved": "github:NixOS/nixpkgs/5845f98838c97f955775009bea141c8e442b692c#php85Extensions.redis",
+      "source": "devbox-search",
+      "version": "6.3.0",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/4kfxbax63cdg09s1zccmm48ipc9af1hp-php-redis-6.3.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/4kfxbax63cdg09s1zccmm48ipc9af1hp-php-redis-6.3.0"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/5vdy4p7h1sj5j6c8cma50r5l4siw2dmi-php-redis-6.3.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/5vdy4p7h1sj5j6c8cma50r5l4siw2dmi-php-redis-6.3.0"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/vf6wmz5cgjd6p4q3y5yzb0wbrhmvppbq-php-redis-6.3.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/vf6wmz5cgjd6p4q3y5yzb0wbrhmvppbq-php-redis-6.3.0"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/c49ks0spicsnp61kpv52l6nyl0ycrimz-php-redis-6.3.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/c49ks0spicsnp61kpv52l6nyl0ycrimz-php-redis-6.3.0"
+        }
+      }
+    },
     "php85Packages.composer@2.10.3": {
       "last_modified": "2026-10-30T07:30:20Z",
       "resolved": "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158#php85Packages.composer",

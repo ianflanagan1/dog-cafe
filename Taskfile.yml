@@ -24,10 +24,11 @@ vars:
   # Compose files come from COMPOSE_FILE in app/.env, or compose.yaml when it isn't set
   COMPOSE: docker compose --env-file ./{{.PHP_DIRECTORY}}/.env
 
-  # Extra php.ini layers (deploy/php/), mounted outside conf.d so only these commands load them.
-  # The leading colon keeps the default conf.d (php.dev.ini) and adds the named directory after it.
-  PHPUNIT_INI: --env PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-phpunit
-  TOOLING_INI: --env PHP_INI_SCAN_DIR=:/usr/local/etc/php/conf.d-tooling
+  # The checks run on the host, with the php that devbox.json pins and the tools in app/vendor,
+  # under the php.ini layers the dev container loads (deploy/php/): php.ini, then dev/, then
+  # phpunit/ for PHPUnit or tooling/ for PHPStan, Rector and PHP-CS-Fixer. Each layer is a
+  # directory, so PHP_INI_SCAN_DIR can name it.
+  PHP_INI_DIRECTORY: '{{.ROOT_DIR}}/{{.DEPLOY_DIRECTORY}}/php'
 
   PHP_FPM_NGINX_USER: '65532'
   GID:
@@ -40,6 +41,24 @@ x-flags:
   no-cache: &no_cache '{{if .NC}}--no-cache{{end}}'
   user-php-fpm-nginx: &user_php_fpm_nginx '{{if .ROOT}}--user root:root{{else}}--user {{.PHP_FPM_NGINX_USER}}:{{.GID}}{{end}}'
   user-other: &user_other '{{if .ROOT}}--user root:root{{end}}'
+
+# The environment that gives a check the php.ini layers. PHPRC names php.ini's directory, and
+# PHP_INI_SCAN_DIR the directories scanned after it, starting with the default one, where
+# devbox's PHP loads its extensions: devbox's php sets PHP_INI_SCAN_DIR to it when it starts,
+# and a PHP built with its default compiled in reports none, so the list then starts with
+# an empty entry, which PHP reads as that default. Children, such as PHPUnit's separate
+# processes and PHPStan's workers, inherit the same layers.
+x-php-ini:
+  vars: &php_ini_vars
+    PHP_DEFAULT_INI_SCAN_DIR:
+      sh: php -r 'echo getenv("PHP_INI_SCAN_DIR");'
+  phpunit-env: &phpunit_env
+    PHPRC: '{{.PHP_INI_DIRECTORY}}'
+    PHP_INI_SCAN_DIR: '{{.PHP_DEFAULT_INI_SCAN_DIR}}:{{.PHP_INI_DIRECTORY}}/dev:{{.PHP_INI_DIRECTORY}}/phpunit'
+  tooling-env: &tooling_env
+    PHPRC: '{{.PHP_INI_DIRECTORY}}'
+    PHP_INI_SCAN_DIR: '{{.PHP_DEFAULT_INI_SCAN_DIR}}:{{.PHP_INI_DIRECTORY}}/dev:{{.PHP_INI_DIRECTORY}}/tooling'
+    XDEBUG_MODE: 'off'
 
 includes:
   # The agent worktree pool: task agent:start, agent:land, agent:status. Each slot is one of
@@ -101,7 +120,7 @@ tasks:
 
 
   ##### CHECKS #####
-  # Each check runs in the php container, so the stack must be running: task up:detach.
+  # Each check runs on the host, so none needs the dev stack (see PHP_INI_DIRECTORY).
 
   pre-commit:
     desc: With everything staged, fix what the fixers can, lint, analyze, run the unit tests and stage the fixes; the git pre-commit hook runs it
@@ -111,9 +130,6 @@ tasks:
     preconditions:
       - sh: git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]
         msg: 'Unstaged or untracked changes: run git add -A, then commit again'
-      - &php_running
-        sh: '{{.COMPOSE}} ps --status running --services 2>/dev/null | grep --quiet --line-regexp php'
-        msg: "The php container isn't running, and the checks run in it: start the stack with task up:detach, then try again"
     cmds:
       - task: fix
       - task: lint
@@ -125,8 +141,6 @@ tasks:
 
   check:
     desc: For CI. Fail where a fixer would change a file, lint, analyze and run every test; changes nothing
-    preconditions:
-      - *php_running
     cmds:
       - task: fix:check
       - task: lint
@@ -161,9 +175,11 @@ tasks:
 
   test:unit:
     desc: 'Run PHPUnit, e.g. task test:unit -- tests/Unit/ContainerTest.php'
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *phpunit_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.PHPUNIT_INI}} php php ./vendor/bin/phpunit --configuration phpunit.xml --testdox {{.CLI_ARGS}}'
+      - php ./vendor/bin/phpunit --configuration phpunit.xml --testdox {{.CLI_ARGS}}
 
   test:all:
     desc: Run every test; PHPUnit's one suite is all there is
@@ -173,35 +189,45 @@ tasks:
 
   phpstan:
     desc: Run PHPStan
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *tooling_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}'
+      - php ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.neon {{.CLI_ARGS}}
 
   rector:
     desc: 'Apply Rector''s refactorings, then run task cs-fixer, e.g. task rector -- src/Http'
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *tooling_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
+      - php ./vendor/bin/rector process --no-progress-bar --config=rector.php {{.CLI_ARGS}}
 
   rector:check:
     desc: Show Rector's refactorings without applying them; fails if there are any
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *tooling_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/rector process --dry-run --no-progress-bar --config=rector.php {{.CLI_ARGS}}'
+      - php ./vendor/bin/rector process --dry-run --no-progress-bar --config=rector.php {{.CLI_ARGS}}
 
   cs-fixer:
     desc: Run PHP-CS-Fixer on src and tests
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *tooling_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer.php'
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer-test.php'
+      - php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer.php
+      - php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer-test.php
 
   cs-fixer:check:
     desc: Show PHP-CS-Fixer's fixes to src and tests without applying them; fails if there are any
-    vars: { USER_STRING_PHP_FPM_NGINX: *user_php_fpm_nginx }
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *tooling_env
     cmds:
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer.php'
-      - '{{.COMPOSE}} exec {{.USER_STRING_PHP_FPM_NGINX}} {{.TOOLING_INI}} --env XDEBUG_MODE=off php php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer-test.php'
+      - php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer.php
+      - php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer-test.php
 
 
   ##### PHP CONTAINER #####

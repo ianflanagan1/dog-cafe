@@ -4,6 +4,7 @@
     "go-task@3.53.1",
     "php@8.5",
     "php85Packages.composer@2.10.3",
-    "github:ianflanagan1/coupled/v0.3.0#coupled"
+    "github:ianflanagan1/coupled/v0.3.0#coupled",
+    "php85Extensions.redis@6.3.0"
   ]
 }
