@@ -62,7 +62,7 @@ x-php-ini:
 
 includes:
   # The agent worktree pool: task agent:start, agent:land, agent:status. A slot runs the checks,
-  # which need no stack, and starts none: see .agent-worktrees.toml.
+  # which need no stack, and starts none: see .config/agent-worktrees.toml.
   agent:
     taskfile: ~/projects/go/agent-worktrees/Taskfile.agent.yml
     optional: true
