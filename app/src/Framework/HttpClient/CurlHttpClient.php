@@ -6,6 +6,8 @@ namespace App\Framework\HttpClient;
 
 use App\Framework\Support\Log;
 use CurlSharePersistentHandle;
+use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpResultType\Success;
 use Override;
 use SensitiveParameter;
 
@@ -16,13 +18,13 @@ use SensitiveParameter;
 final class CurlHttpClient implements HttpClientInterface
 {
     #[Override]
-    public function getJson(string $url, #[SensitiveParameter] array $headers): array|false
+    public function getJson(string $url, #[SensitiveParameter] array $headers): Success|Failure
     {
         return $this->decodeJson($this->send(url: $url, headers: $headers, form: [], fileHandle: null));
     }
 
     #[Override]
-    public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false
+    public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): Success|Failure
     {
         return $this->decodeJson($this->send(url: $url, headers: $headers, form: $form, fileHandle: null));
     }
@@ -34,27 +36,27 @@ final class CurlHttpClient implements HttpClientInterface
     }
 
     /**
-     * @return array<mixed>|false
+     * @return Success<array<mixed>>|Failure<HttpClientError>
      */
-    private function decodeJson(string|bool $body): array|false
+    private function decodeJson(string|bool $body): Success|Failure
     {
         if ($body === false) {
-            return false;
+            return Failure::of(HttpClientError::RequestFailed);
         }
 
         if (!is_string($body) || $body === '') {
             Log::errorWithValue('Response invalid', $body);
-            return false;
+            return Failure::of(HttpClientError::ResponseInvalid);
         }
 
         $decoded = json_decode(json: $body, associative: true);
 
         if (!is_array($decoded)) {
             Log::errorWithValue('Response is not array', $decoded);
-            return false;
+            return Failure::of(HttpClientError::ResponseInvalid);
         }
 
-        return $decoded;
+        return Success::of($decoded);
     }
 
     /**

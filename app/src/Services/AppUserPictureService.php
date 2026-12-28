@@ -9,6 +9,7 @@ use App\Framework\Support\Image;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Repositories\AppUserRepository;
+use IanFlanagan\PhpResultType\Failure;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 
@@ -64,7 +65,7 @@ final readonly class AppUserPictureService
         $tempDir = sys_get_temp_dir();
         assert($tempDir !== '', 'The temp directory is always set');
 
-        $filename = $this->image->download(
+        $download = $this->image->download(
             url: $url,
             path: $tempDir,
             filename: self::createFilename($url, $uniqueSuffix),
@@ -73,9 +74,11 @@ final readonly class AppUserPictureService
             mkdirPermissions: 0700,
         );
 
-        if ($filename === false) {
+        if ($download instanceof Failure) {
             return null;
         }
+
+        $filename = $download->value;
 
         return $this->store($tempDir . '/' . $filename, $filename)
             ? $filename

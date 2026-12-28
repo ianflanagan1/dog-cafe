@@ -17,6 +17,7 @@ use Google\Client;
 use Google\Service\Oauth2;
 use Google\Service\Oauth2\Resource\Userinfo;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use SensitiveParameter;
 use Uri\Rfc3986\Uri;
@@ -185,7 +186,7 @@ final readonly class LoginService
 
         $redirectUrl = $this->appUrl . $route;
 
-        $result = $this->httpClient->postFormForJson(
+        $tokenResponse = $this->httpClient->postFormForJson(
             self::DISCORD_TOKEN_URL,
             [
                 'Content-Type: application/x-www-form-urlencoded',
@@ -212,7 +213,7 @@ final readonly class LoginService
          * } $result
          */
 
-        if ($result === false) {
+        if ($tokenResponse instanceof Failure) {
             Log::errorWithValue('Failed getting token', [
                 'code'          => $code,
                 'redirect_uri'  => $redirectUrl,
@@ -220,12 +221,14 @@ final readonly class LoginService
             return false;
         }
 
+        $result = $tokenResponse->value;
+
         if (!isset($result['access_token']) || !is_string($result['access_token'])) {
             Log::errorWithValue('`access_token` invalid', $result);
             return false;
         }
 
-        $user = $this->httpClient->getJson(
+        $userResponse = $this->httpClient->getJson(
             self::DISCORD_USERS_URL,
             [
                 'Authorization: Bearer ' . $result['access_token'],
@@ -264,9 +267,11 @@ final readonly class LoginService
          * } $user
          */
 
-        if ($user === false) {
+        if ($userResponse instanceof Failure) {
             return false;
         }
+
+        $user = $userResponse->value;
 
         if (!isset($user['id']) || !is_string($user['id']) || $user['id'] === '') {
             Log::errorWithValue('`id` invalid', $user);

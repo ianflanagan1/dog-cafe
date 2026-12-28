@@ -21,6 +21,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
+    - vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
     - vendor/ianflanagan1/phpstan-no-getters/rules.neon
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon

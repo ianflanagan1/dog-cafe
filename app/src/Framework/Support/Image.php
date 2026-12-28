@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Framework\Support;
 
+use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpResultType\Success;
+
 /**
  * @phpstan-import-type Permissions from StandardTypes
  */
@@ -22,14 +25,14 @@ final readonly class Image
      * @param non-empty-string $filename
      * @param Permissions $filePermissions
      * @param Permissions $mkdirPermissions
-     * @return non-empty-string|false The filename with extension, or false on failure
+     * @return Success<non-empty-string>|Failure<ImageError> The filename with extension
      */
-    public function download(string $url, string $path, string $filename, bool $overwrite, int $filePermissions, int $mkdirPermissions): string|false
+    public function download(string $url, string $path, string $filename, bool $overwrite, int $filePermissions, int $mkdirPermissions): Success|Failure
     {
         $tempFile = sys_get_temp_dir() . '/' . $filename;
 
         if (!$this->file->download(url: $url, file: $tempFile, overwrite: true, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
-            return false;
+            return Failure::of(ImageError::DownloadFailed);
         }
 
         $mime = mime_content_type($tempFile);
@@ -37,7 +40,7 @@ final readonly class Image
         if ($mime === false || $mime === '') {
             Log::errorWithValue("`mime_content_type()` failed for: {$url}", $mime);
             $this->file->delete($tempFile);
-            return false;
+            return Failure::of(ImageError::TypeUnknown);
         }
 
         $ext = $this->extensionFromMime($mime);
@@ -45,16 +48,16 @@ final readonly class Image
         if ($ext === null) {
             Log::error("Unknown MIME type: {$mime} for: {$url}");
             $this->file->delete($tempFile);
-            return false;
+            return Failure::of(ImageError::TypeUnknown);
         }
 
-        $filename .= ".{$ext}";
+        $savedFilename = "{$filename}.{$ext}";
 
-        if (!$this->file->rename($tempFile, $path . '/' . $filename, $overwrite, $mkdirPermissions)) {
-            return false;
+        if (!$this->file->rename($tempFile, $path . '/' . $savedFilename, $overwrite, $mkdirPermissions)) {
+            return Failure::of(ImageError::MoveFailed);
         }
 
-        return $filename;
+        return Success::of($savedFilename);
     }
 
     /**

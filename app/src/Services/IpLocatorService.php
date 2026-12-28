@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Support\Log;
+use IanFlanagan\PhpResultType\Failure;
 
 /**
  * @phpstan-type IpLocation array{
@@ -40,11 +41,13 @@ final readonly class IpLocatorService
      */
     public function find(string $ip): ?array
     {
-        $result = $this->httpClient->getJson(url: 'http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS, headers: []);
+        $response = $this->httpClient->getJson(url: 'http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS, headers: []);
 
-        if ($result === false) {
+        if ($response instanceof Failure) {
             return null;
         }
+
+        $result = $response->value;
 
         // On error, log (if not dev environment) and return null
         if (
