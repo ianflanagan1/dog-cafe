@@ -11,8 +11,8 @@ includes:
     - vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
     - vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
     - vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
-    - vendor/ianflanagan1/phpstan-inferable-var-tag-name/rules.neon
-    - vendor/ianflanagan1/phpstan-redundant-inherited-phpdoc/rules.neon
+    - vendor/ianflanagan1/phpstan-no-inferable-var-tag-names/rules.neon
+    - vendor/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/rules.neon
 
 parameters:
     level: 10           # 0-10
