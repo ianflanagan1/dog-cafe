@@ -52,7 +52,7 @@ final readonly class FavouriteController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        [$totalPages, $rows] = $venueRepository->getVenuePageRawForFavs(
+        ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
             $favouriteSessionStore->getAll(),
             $validated['page'],
             self::PAGE_SIZE,
@@ -96,7 +96,7 @@ final readonly class FavouriteController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        [$totalPages, $rows] = $venueRepository->getVenuePageRawForFavs(
+        ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
             $favouriteSessionStore->getAll(),
             $validated['page'],
             self::PAGE_SIZE,

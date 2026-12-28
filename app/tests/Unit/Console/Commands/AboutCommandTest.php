@@ -14,7 +14,8 @@ final class AboutCommandTest extends TestCase
 {
     public function test_it_shows_the_environment_url_and_php_version(): void
     {
-        [$output, $stdout] = $this->streamOutput();
+        $stdout = $this->memoryStream();
+        $output = new Output($stdout, $this->memoryStream());
 
         $exitCode = $this->command()->run(args: [], output: $output);
 
@@ -26,7 +27,8 @@ final class AboutCommandTest extends TestCase
 
     public function test_it_rejects_arguments_as_invalid(): void
     {
-        [$output, $stdout] = $this->streamOutput();
+        $stdout = $this->memoryStream();
+        $output = new Output($stdout, $this->memoryStream());
 
         $exitCode = $this->command()->run(['extra'], $output);
 
@@ -40,16 +42,14 @@ final class AboutCommandTest extends TestCase
     }
 
     /**
-     * @return array{Output, resource}
+     * @return resource
      */
-    private function streamOutput(): array
+    private function memoryStream(): mixed
     {
-        $stdout = fopen('php://memory', 'w+');
-        $stderr = fopen('php://memory', 'w+');
-        $this->assertIsResource($stdout);
-        $this->assertIsResource($stderr);
+        $stream = fopen('php://memory', 'w+');
+        $this->assertIsResource($stream);
 
-        return [new Output($stdout, $stderr), $stdout];
+        return $stream;
     }
 
     /**

@@ -137,36 +137,36 @@ final class RouteRegistryTest extends TestCase
                 ],
             ],
             'actions' => [
-                [SingleMethodWithMultipleMethodsController::class, 'get'],
-                [SingleMethodWithMultipleMethodsController::class, 'post'],
-                [SingleMethodWithMultipleMethodsController::class, 'delete'],
+                ['class' => SingleMethodWithMultipleMethodsController::class, 'method' => 'get'],
+                ['class' => SingleMethodWithMultipleMethodsController::class, 'method' => 'post'],
+                ['class' => SingleMethodWithMultipleMethodsController::class, 'method' => 'delete'],
             ],
             'routesToResolve' => [
                 [
                     'uri' => '/abc',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        SingleMethodWithMultipleMethodsController::class,
-                        'get',
-                        [],
+                        'class' => SingleMethodWithMultipleMethodsController::class,
+                        'method' => 'get',
+                        'parameters' => [],
                     ],
                 ],
                 [
                     'uri' => '/abc',
                     'method' => HttpMethod::POST,
                     'expected' => [
-                        SingleMethodWithMultipleMethodsController::class,
-                        'post',
-                        [],
+                        'class' => SingleMethodWithMultipleMethodsController::class,
+                        'method' => 'post',
+                        'parameters' => [],
                     ],
                 ],
                 [
                     'uri' => '/abc',
                     'method' => HttpMethod::DELETE,
                     'expected' => [
-                        SingleMethodWithMultipleMethodsController::class,
-                        'delete',
-                        [],
+                        'class' => SingleMethodWithMultipleMethodsController::class,
+                        'method' => 'delete',
+                        'parameters' => [],
                     ],
                 ],
             ],
@@ -205,43 +205,43 @@ final class RouteRegistryTest extends TestCase
                 ],
             ],
             'actions' => [
-                [SegmentRouteMethodWithMultipleRoutesController::class, 'get'],
+                ['class' => SegmentRouteMethodWithMultipleRoutesController::class, 'method' => 'get'],
             ],
             'routesToResolve' => [
                 [
                     'uri' => '/',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        SegmentRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        [],
+                        'class' => SegmentRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => [],
                     ],
                 ],
                 [
                     'uri' => '/abc',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        SegmentRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        [],
+                        'class' => SegmentRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => [],
                     ],
                 ],
                 [
                     'uri' => '/abc/def',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        SegmentRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        [],
+                        'class' => SegmentRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => [],
                     ],
                 ],
                 [
                     'uri' => '/123/456/789',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        SegmentRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        [],
+                        'class' => SegmentRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => [],
                     ],
                 ],
             ],
@@ -283,79 +283,79 @@ final class RouteRegistryTest extends TestCase
                 ],
             ],
             'actions' => [
-                [ParameterRouteMethodWithMultipleRoutesController::class, 'get'],
+                ['class' => ParameterRouteMethodWithMultipleRoutesController::class, 'method' => 'get'],
             ],
             'routesToResolve' => [
                 [
                     'uri' => '/',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => ''],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => ''],
                     ],
                 ],
                 [
                     'uri' => '/123',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => '123'],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => '123'],
                     ],
                 ],
                 [
                     'uri' => '/abc',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => ''],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => ''],
                     ],
                 ],
                 [
                     'uri' => '/abc/123',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => '123'],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => '123'],
                     ],
                 ],
                 [
                     'uri' => '//def',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => ''],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => ''],
                     ],
                 ],
                 [
                     'uri' => '/123/def',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => '123'],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => '123'],
                     ],
                 ],
                 [
                     'uri' => '/ghi//jkl',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => ''],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => ''],
                     ],
                 ],
                 [
                     'uri' => '/ghi/123/jkl',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        ParameterRouteMethodWithMultipleRoutesController::class,
-                        'get',
-                        ['para1' => '123'],
+                        'class' => ParameterRouteMethodWithMultipleRoutesController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => '123'],
                     ],
                 ],
             ],
@@ -403,16 +403,16 @@ final class RouteRegistryTest extends TestCase
                 ],
             ],
             'actions' => [
-                [LongRouteController::class, 'get'],
+                ['class' => LongRouteController::class, 'method' => 'get'],
             ],
             'routesToResolve' => [
                 [
                     'uri' => '/abc/def/ghi/jkl/mno/pqr/stu/vwx/123',
                     'method' => HttpMethod::GET,
                     'expected' => [
-                        LongRouteController::class,
-                        'get',
-                        ['para1' => '123'],
+                        'class' => LongRouteController::class,
+                        'method' => 'get',
+                        'parameters' => ['para1' => '123'],
                     ],
                 ],
             ],
@@ -539,7 +539,7 @@ final class RouteRegistryTest extends TestCase
             ],
         ];
 
-        $actions = [[SingleMethodWithMultipleMethodsController::class, 'get']];
+        $actions = [['class' => SingleMethodWithMultipleMethodsController::class, 'method' => 'get']];
 
         $this->cacheMock->expects($this->atLeast(2))
             ->method('get')

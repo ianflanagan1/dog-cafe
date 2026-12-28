@@ -38,6 +38,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-static-methods-taking-their-own-class/rules.neon
     - vendor/ianflanagan1/phpstan-no-static-state-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-traits/rules.neon
+    - vendor/ianflanagan1/phpstan-no-tuples/rules.neon
     - vendor/ianflanagan1/phpstan-only-promoted-parameters-in-constructors/rules.neon
 
 parameters:

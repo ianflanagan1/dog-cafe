@@ -9,9 +9,7 @@ use App\Repositories\TownRepository;
 use RuntimeException;
 
 /**
- * Service for searching towns by name prefix and formatting search results.
- *
- * @phpstan-import-type TownForJson from Town
+ * Service for searching towns by name prefix.
  */
 final readonly class TownSearchService
 {
@@ -22,7 +20,7 @@ final readonly class TownSearchService
     }
 
     /**
-     * @return list<TownForJson>
+     * @return list<Town>
      */
     public function search(string $query): array
     {
@@ -51,20 +49,6 @@ final readonly class TownSearchService
             }
         }
 
-        return $this->formatSearchResults($results);
-    }
-
-    /**
-     * @param list<Town> $towns
-     * @return list<TownForJson>
-     */
-    private function formatSearchResults(array $towns): array
-    {
-        return array_map(fn (Town $town): array => [
-            $town->nameUrl,
-            $town->name,
-            $town->county,
-            $town->venueCount,
-        ], $towns);
+        return $results;
     }
 }

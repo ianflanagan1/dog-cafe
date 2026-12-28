@@ -22,14 +22,6 @@ use App\Framework\Support\StandardTypes;
  *     lat: float,
  *     lng: float
  * }
- *
- * 0: name-url, 1: name, 2: county, 3: venue count
- * @phpstan-type TownForJson list{
- *      0: string,
- *      1: string,
- *      2: string,
- *      3: int
- * }
  */
 
 final class Town extends Model

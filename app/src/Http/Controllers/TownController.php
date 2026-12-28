@@ -8,6 +8,7 @@ use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Http\FormRequests\SearchTownRequest;
+use App\Models\Town;
 use App\Services\TownSearchService;
 
 /**
@@ -25,7 +26,11 @@ final readonly class TownController extends Controller
         $validated = $searchTownRequest->validate();
 
         return Response::json(status: 200, content: [
-            'results' => $townSearchService->search($validated['search']),
+            // Name in URLs, name, county, venue count
+            'results' => array_map(
+                static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
+                $townSearchService->search($validated['search']),
+            ),
         ]);
     }
 }

@@ -22,14 +22,14 @@ use UnexpectedValueException;
  * @phpstan-import-type VenueFullFromDatabase from Venue
  * @phpstan-import-type VenueMapRaw from Venue
  *
- * @phpstan-type VenuePageRaw list{
- *      0: NonNegInt,
- *      1: list<VenueMinimalFromDatabase>,
+ * @phpstan-type VenuePageRaw array{
+ *      total_pages: NonNegInt,
+ *      venues: list<VenueMinimalFromDatabase>,
  * }
  *
- * @phpstan-type VenuePage list{
- *      0: NonNegInt,
- *      1: list<VenueMinimalForHtml>,
+ * @phpstan-type VenuePage array{
+ *      total_pages: NonNegInt,
+ *      venues: list<VenueMinimalForHtml>,
  * }
  */
 final readonly class VenueRepository
@@ -203,7 +203,7 @@ final readonly class VenueRepository
             );
         }
 
-        return [$totalPages, $items];
+        return ['total_pages' => $totalPages, 'venues' => $items];
     }
 
     /**
@@ -225,7 +225,7 @@ final readonly class VenueRepository
     public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, OpeningFilter $openingFilter, VenueOrderBy $venueOrderBy): array
     {
         if ($favourites === []) {
-            return [0, []];
+            return ['total_pages' => 0, 'venues' => []];
         }
 
         $sqlWhere = self::getWhereForFavs(favourites: $favourites, townId: null, types: $types, openingFilter: $openingFilter);
@@ -238,7 +238,7 @@ final readonly class VenueRepository
             $venueOrderBy,
         );
 
-        return [$totalPages, $items];
+        return ['total_pages' => $totalPages, 'venues' => $items];
     }
 
     /**

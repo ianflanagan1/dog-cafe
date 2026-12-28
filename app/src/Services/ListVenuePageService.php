@@ -80,13 +80,13 @@ final readonly class ListVenuePageService
 
         // If we already know there are no items, return empty
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
-            return [$totalPages, []];
+            return ['total_pages' => $totalPages, 'venues' => []];
         }
 
         // Otherwise, retrieve items
         $items = $this->getItems($townId, $page, $pageSize, $types, $openingFilter, $venueOrderBy);
 
-        return [$totalPages, $items];
+        return ['total_pages' => $totalPages, 'venues' => $items];
     }
 
     /**
@@ -143,7 +143,7 @@ final readonly class ListVenuePageService
         VenueOrderBy $venueOrderBy,
     ): array {
 
-        [$totalPages, $items] = $this->venueRepository->getVenuePageRawForList(
+        ['total_pages' => $totalPages, 'venues' => $items] = $this->venueRepository->getVenuePageRawForList(
             $townId,
             $page,
             $pageSize,
@@ -155,7 +155,7 @@ final readonly class ListVenuePageService
         $processed = array_map(VenueHydrator::processTypes(...), $items);
         $processed = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $processed);
 
-        return [$totalPages, $processed];
+        return ['total_pages' => $totalPages, 'venues' => $processed];
     }
 
     /**

@@ -47,7 +47,7 @@ final readonly class ListController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        [$totalPages, $venues] = $listVenuePageService->get(
+        ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
             $town->id,
             $validated['page'],
             self::PAGE_SIZE,
@@ -94,7 +94,7 @@ final readonly class ListController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        [$totalPages, $venues] = $listVenuePageService->get(
+        ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
             $town->id,
             $validated['page'],
             self::PAGE_SIZE,

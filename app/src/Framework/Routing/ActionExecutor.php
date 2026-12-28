@@ -8,11 +8,10 @@ use App\Framework\Container\Container;
 use App\Framework\Http\Response;
 
 /**
- * Class name, method name, parameters
- * @phpstan-type Actionable list{
- *      0: class-string,
- *      1: non-empty-string,
- *      2: array<non-empty-string, string>
+ * @phpstan-type Actionable array{
+ *      class: class-string,
+ *      method: non-empty-string,
+ *      parameters: array<non-empty-string, string>
  * }
  */
 final readonly class ActionExecutor
@@ -27,7 +26,7 @@ final readonly class ActionExecutor
     public function handle(array $actionable): Response
     {
         /** @var Response */
-        $result = $this->container->call($actionable[0], $actionable[1], $actionable[2]);
+        $result = $this->container->call($actionable['class'], $actionable['method'], $actionable['parameters']);
 
         return $result;
     }

@@ -94,9 +94,9 @@ use ReflectionClass;
  *      head?: NonNegInt,
  * }
  *
- * @phpstan-type ControllerAction list{
- *      0: class-string,
- *      1: non-empty-string
+ * @phpstan-type ControllerAction array{
+ *      class: class-string,
+ *      method: non-empty-string
  * }
  */
 
@@ -104,7 +104,7 @@ final class RouteRegistry
 {
     private const string CACHE_KEY_ROUTES  = 'routerRoutes';
 
-    private const string CACHE_KEY_ACTIONS = 'routerActions';
+    private const string CACHE_KEY_ACTIONS = 'routerControllerActions';
 
     /**
      * Parameter name must be a colon followed by a valid PHP variable name
@@ -165,9 +165,7 @@ final class RouteRegistry
             throw new RouteNotFoundException();
         }
 
-        [$class, $method] = $this->actions[$actionIndex];
-
-        return [$class, $method, $parameters]; // @phpstan-ignore return.type (parameter names are non-empty by PARAMETER_ALLOWED; PHPStan loses this through the recursive routes tree)
+        return [...$this->actions[$actionIndex], 'parameters' => $parameters]; // @phpstan-ignore return.type (parameter names are non-empty by PARAMETER_ALLOWED; PHPStan loses this through the recursive routes tree)
     }
 
     /**
@@ -439,7 +437,7 @@ final class RouteRegistry
                 $routeAttributes = $method->getAttributes(Route::class, ReflectionAttribute::IS_INSTANCEOF);
 
                 if ($routeAttributes !== []) {
-                    $actions[] = [$controller, $method->getName()];
+                    $actions[] = ['class' => $controller, 'method' => $method->getName()];
                     $actionIndex = count($actions) - 1;
 
                     foreach ($routeAttributes as $routeAttribute) {
