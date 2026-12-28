@@ -131,6 +131,34 @@ final class VenuePageTest extends TestCase
         $this->assertStringContainsString('<a href="https://dog.example/?a=1&amp;b=2">Website</a>', $body);
     }
 
+    /**
+     * @return iterable<string, array{non-empty-string}>
+     */
+    public static function unsafeWebsites(): iterable
+    {
+        yield 'script' => ['javascript:alert(1)'];
+        yield 'script naming a web address' => ['javascript:alert(1)//https://dog.example'];
+        yield 'script on a line above a web address' => ["javascript:alert(1)\nhttps://dog.example"];
+        yield 'data' => ['data:text/html,<script>alert(1)</script>'];
+        yield 'no scheme' => ['dog.example'];
+    }
+
+    /**
+     * @param non-empty-string $website
+     */
+    #[DataProvider('unsafeWebsites')]
+    public function test_a_website_that_is_not_a_web_address_is_not_linked(string $website): void
+    {
+        $this->assertStringNotContainsString('Website', new VenuePage([...self::VENUE, 'website' => $website], loggedIn: false)->body()->markup);
+    }
+
+    public function test_a_web_addresss_scheme_may_be_in_capitals(): void
+    {
+        $body = new VenuePage([...self::VENUE, 'website' => 'HTTP://dog.example'], loggedIn: false)->body()->markup;
+
+        $this->assertStringContainsString('<a href="HTTP://dog.example">Website</a>', $body);
+    }
+
     public function test_a_venue_without_a_website_has_no_link(): void
     {
         $this->assertStringNotContainsString('Website', new VenuePage(self::VENUE, loggedIn: false)->body()->markup);

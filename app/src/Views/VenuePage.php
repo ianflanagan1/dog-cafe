@@ -104,9 +104,7 @@ final readonly class VenuePage implements Page
                 : null,
             'town'         => $venue['town'],
             'phone'        => $venue['public_phone'],
-            'website'      => $venue['website'] !== null
-                ? Html::fill('<a href="{url}">Website</a>', ['url' => $venue['website']])
-                : null,
+            'website'      => $this->website(),
             'openingTimes' => $this->openingTimes(),
         ]);
     }
@@ -170,6 +168,20 @@ final readonly class VenuePage implements Page
         return Html::fill('<div id="favButton"><img src="/images/core/{icon}.svg" /></div>', [
             'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
         ]);
+    }
+
+    /**
+     * Links only a web address, since escaping doesn't stop a `javascript:` one from running when it's clicked.
+     */
+    private function website(): ?Html
+    {
+        $website = $this->venue['website'];
+
+        if ($website === null || preg_match('#^https?://#i', $website) !== 1) {
+            return null;
+        }
+
+        return Html::fill('<a href="{url}">Website</a>', ['url' => $website]);
     }
 
     private function openingTimes(): Html
