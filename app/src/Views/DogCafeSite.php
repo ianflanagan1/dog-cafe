@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Framework\View\Site;
@@ -12,9 +13,9 @@ use Override;
 final readonly class DogCafeSite implements Site
 {
     #[Override]
-    public function document(Page $page, bool $loggedIn, ?string $userPictureUrl, Html $html): Html
+    public function document(Page $page, bool $loggedIn, ?Url $userPictureUrl, Html $html): Html
     {
-        $loginLink = Html::fill('<a href="/login?location={location}">Login</a>', ['location' => urlencode($page->canonical())]);
+        $loginLink = Html::fill('<a href="/login?location={location}">Login</a>', ['location' => urlencode($page->canonical()->address)]);
 
         return Html::fill(<<<'HTML'
             <!DOCTYPE html>
@@ -73,13 +74,10 @@ final readonly class DogCafeSite implements Site
         return new ErrorPage($status);
     }
 
-    /**
-     * @param ?non-empty-string $userPictureUrl
-     */
-    private function accountLinkWithPicture(?string $userPictureUrl): Html
+    private function accountLinkWithPicture(?Url $userPictureUrl): Html
     {
         return Html::fill('<a href="/settings"><img id="profile" src="{url}" />Account</a>', [
-            'url' => $userPictureUrl ?? '/images/core/user.svg',
+            'url' => $userPictureUrl ?? Url::from('/images/core/user.svg'),
         ]);
     }
 

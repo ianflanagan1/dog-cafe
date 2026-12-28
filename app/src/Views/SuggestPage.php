@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Errors\Error;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use Override;
@@ -32,9 +33,9 @@ final readonly class SuggestPage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
-        return self::PATH;
+        return Url::from(self::PATH);
     }
 
     #[Override]

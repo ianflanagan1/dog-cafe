@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Framework\View;
 
+use App\Framework\Support\Url;
+
 /**
  * One page's content, which ViewRenderer puts inside the site's layout.
  */
@@ -18,10 +20,8 @@ interface Page
 
     /**
      * The path of the page's preferred URL.
-     *
-     * @return non-empty-string
      */
-    public function canonical(): string;
+    public function canonical(): Url;
 
     /**
      * Whether the layout offers the town search.

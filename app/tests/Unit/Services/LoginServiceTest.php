@@ -9,6 +9,7 @@ use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Support\File;
 use App\Framework\Support\Image;
+use App\Framework\Support\Url;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
@@ -56,12 +57,12 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{Closure(LoginService): string, non-empty-string, non-empty-string}>
+     * @return Iterator<non-empty-string, array{Closure(LoginService): Url, non-empty-string, non-empty-string}>
      */
     public static function providers(): Iterator
     {
-        yield 'Google' => [static fn (LoginService $loginService): string => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
-        yield 'Discord' => [static fn (LoginService $loginService): string => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
+        yield 'Google' => [static fn (LoginService $loginService): Url => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
+        yield 'Discord' => [static fn (LoginService $loginService): Url => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
     }
 
     #[DataProvider('providers')]
@@ -83,14 +84,14 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @param Closure(LoginService): string $loginUrl
+     * @param Closure(LoginService): Url $loginUrl
      * @return array<mixed>
      */
     private function loginUrlQuery(Closure $loginUrl, string $host): array
     {
         $url = $loginUrl($this->loginService);
 
-        $uri = new Uri($url);
+        $uri = new Uri($url->address);
 
         $this->assertSame('https', $uri->getScheme());
         $this->assertSame($host, $uri->getHost());

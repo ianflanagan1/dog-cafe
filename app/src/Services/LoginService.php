@@ -9,6 +9,7 @@ use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
@@ -61,9 +62,8 @@ final readonly class LoginService
      *
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
      * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
-     * @return non-empty-string
      */
-    public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): string
+    public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): Url
     {
         return $this->authorizeUrl(self::GOOGLE_AUTHORIZE_URL, [
             'response_type'     => 'code',
@@ -83,9 +83,8 @@ final readonly class LoginService
      *
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
      * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
-     * @return non-empty-string
      */
-    public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): string
+    public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): Url
     {
         return $this->authorizeUrl(self::DISCORD_AUTHORIZE_URL, [
             'client_id'         => $this->config['discordClientId'],
@@ -363,17 +362,12 @@ final readonly class LoginService
     /**
      * @param non-empty-string $authorizeUrl
      * @param array<non-empty-string, string> $query
-     * @return non-empty-string
      */
-    private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): string
+    private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): Url
     {
-        $url = new Uri($authorizeUrl)
+        return Url::from(new Uri($authorizeUrl)
             ->withQuery(http_build_query($query, encoding_type: PHP_QUERY_RFC3986))
-            ->toString();
-
-        assert($url !== '', 'An absolute URI is never empty');
-
-        return $url;
+            ->toString());
     }
 
     private function validateCode(#[SensitiveParameter] mixed $code): bool

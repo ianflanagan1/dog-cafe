@@ -142,7 +142,8 @@ Html::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name]);
 - Every value is escaped, unless it is already `Html`. `Html::concat()` joins several.
 - The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from an `Html`, so a forgotten escape fails `task analyze`.
 - A placeholder with no value, or a value with no placeholder, throws when the template is filled, so each template needs a test that renders it.
-- Put placeholders only in text and in quoted attributes. Escaping doesn't make a value safe in a script, a style or an unquoted attribute, or as the start of a link's address.
+- Put placeholders only in text and in quoted attributes. Escaping doesn't make a value safe in a script, a style or an unquoted attribute.
+- Give a whole address, such as `href="{url}"`, as a `Url`, which holds only an http(s) address or a path on this site: escaping doesn't stop a `javascript:` one. `Url::webAddress()` parses one from outside, and is null when the text isn't one.
 
 PHP drops the newline after `?>`, and the pages keep the exact HTML of the PHP templates they came from, which is why some placeholders share a line with the next element.
 

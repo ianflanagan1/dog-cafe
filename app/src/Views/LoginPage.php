@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use Override;
 
 final readonly class LoginPage implements Page
 {
-    /**
-     * @param non-empty-string $urlGoogle
-     * @param non-empty-string $urlDiscord
-     */
     public function __construct(
-        private string $urlGoogle,
-        private string $urlDiscord,
+        private Url $urlGoogle,
+        private Url $urlDiscord,
     ) {
     }
 
@@ -27,9 +24,9 @@ final readonly class LoginPage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
-        return '/login';
+        return Url::from('/login');
     }
 
     #[Override]

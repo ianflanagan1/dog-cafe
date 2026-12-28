@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Framework\View;
 
+use App\Framework\Support\Url;
 use UnexpectedValueException;
 
 /**
@@ -80,10 +81,10 @@ final readonly class ViteManifest
             $tags[] = $this->stylesheetTag($css);
         }
 
-        $tags[] = Html::fill('    <script type="module" src="{url}"></script>' . "\n", ['url' => $this->base . $chunk['file']]);
+        $tags[] = Html::fill('    <script type="module" src="{url}"></script>' . "\n", ['url' => Url::from($this->base . $chunk['file'])]);
 
         foreach ($imported as $each) {
-            $tags[] = Html::fill('    <link rel="modulepreload" href="{url}">' . "\n", ['url' => $this->base . $each['file']]);
+            $tags[] = Html::fill('    <link rel="modulepreload" href="{url}">' . "\n", ['url' => Url::from($this->base . $each['file'])]);
         }
 
         return Html::concat($tags);
@@ -91,7 +92,7 @@ final readonly class ViteManifest
 
     private function stylesheetTag(string $file): Html
     {
-        return Html::fill('    <link rel="stylesheet" href="{url}">' . "\n", ['url' => $this->base . $file]);
+        return Html::fill('    <link rel="stylesheet" href="{url}">' . "\n", ['url' => Url::from($this->base . $file)]);
     }
 
     /**

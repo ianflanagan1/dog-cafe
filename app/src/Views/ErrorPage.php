@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use Override;
@@ -29,9 +30,9 @@ final readonly class ErrorPage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
-        return '/' . $this->status;
+        return Url::from('/' . $this->status);
     }
 
     #[Override]

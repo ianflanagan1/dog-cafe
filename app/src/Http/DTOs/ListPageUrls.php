@@ -7,6 +7,7 @@ namespace App\Http\DTOs;
 use App\Enums\VenueType;
 use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Services\VenueRouteBuilderService;
 
 /**
@@ -17,15 +18,11 @@ final readonly class ListPageUrls
 {
     /**
      * Immutable value object representing the canonical, previous, and next page URLs for a paginated venue listing.
-     *
-     * @param non-empty-string $canonical
-     * @param ?non-empty-string $prevPageUrl
-     * @param ?non-empty-string $nextPageUrl
      */
     public function __construct(
-        public string $canonical,
-        public ?string $prevPageUrl,
-        public ?string $nextPageUrl,
+        public Url $canonical,
+        public ?Url $prevPageUrl,
+        public ?Url $nextPageUrl,
     ) {
     }
 
@@ -75,6 +72,10 @@ final readonly class ListPageUrls
             $townNameUrl
         );
 
-        return new self($canonical, $prev, $next);
+        return new self(
+            Url::from($canonical),
+            $prev !== null ? Url::from($prev) : null,
+            $next !== null ? Url::from($next) : null,
+        );
     }
 }

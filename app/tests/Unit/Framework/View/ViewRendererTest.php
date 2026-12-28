@@ -6,6 +6,7 @@ namespace Tests\Unit\Framework\View;
 
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
+use App\Framework\Support\Url;
 use App\Framework\View\ViewRenderer;
 use App\Views\DogCafeSite;
 use App\Views\LoginPage;
@@ -65,7 +66,7 @@ final class ViewRendererTest extends TestCase
 
     private function page(): LoginPage
     {
-        return new LoginPage('https://google.example', 'https://discord.example');
+        return new LoginPage(Url::from('https://google.example'), Url::from('https://discord.example'));
     }
 
     /**

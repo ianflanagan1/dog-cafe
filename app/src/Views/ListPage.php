@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
@@ -44,7 +45,7 @@ final readonly class ListPage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
         return $this->listPageUrls->canonical;
     }

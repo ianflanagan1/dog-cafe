@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Framework\Media;
 
+use App\Framework\Support\Url;
+
 /**
  * Builds the public URL of a file in media storage, which is local disk served by nginx in dev and an S3 bucket in
  * production.
@@ -20,10 +22,9 @@ final readonly class MediaUrl
 
     /**
      * @param non-empty-string $path Path within media storage, e.g. `user/abc.jpg`
-     * @return non-empty-string
      */
-    public function of(string $path): string
+    public function of(string $path): Url
     {
-        return $this->baseUrl . '/' . implode('/', array_map(rawurlencode(...), explode('/', $path)));
+        return Url::from($this->baseUrl . '/' . implode('/', array_map(rawurlencode(...), explode('/', $path))));
     }
 }

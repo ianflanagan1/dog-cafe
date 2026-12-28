@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Models\Town;
@@ -27,9 +28,9 @@ final readonly class MapPage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
-        return '/map';
+        return Url::from('/map');
     }
 
     #[Override]

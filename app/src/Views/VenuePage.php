@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Models\Venue;
@@ -30,9 +31,9 @@ final readonly class VenuePage implements Page
     }
 
     #[Override]
-    public function canonical(): string
+    public function canonical(): Url
     {
-        return '/venue/' . $this->venue['human_url'];
+        return Url::from('/venue/' . $this->venue['human_url']);
     }
 
     #[Override]
@@ -161,7 +162,7 @@ final readonly class VenuePage implements Page
     {
         if (!$this->loggedIn) {
             return Html::fill('<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>', [
-                'location' => urlencode($this->canonical()),
+                'location' => urlencode($this->canonical()->address),
             ]);
         }
 
@@ -171,17 +172,15 @@ final readonly class VenuePage implements Page
     }
 
     /**
-     * Links only a web address, since escaping doesn't stop a `javascript:` one from running when it's clicked.
+     * Links only a web address, as the text comes from the database.
      */
     private function website(): ?Html
     {
-        $website = $this->venue['website'];
+        $url = Url::webAddress($this->venue['website'] ?? '');
 
-        if ($website === null || preg_match('#^https?://#i', $website) !== 1) {
-            return null;
-        }
-
-        return Html::fill('<a href="{url}">Website</a>', ['url' => $website]);
+        return $url instanceof Url
+            ? Html::fill('<a href="{url}">Website</a>', ['url' => $url])
+            : null;
     }
 
     private function openingTimes(): Html

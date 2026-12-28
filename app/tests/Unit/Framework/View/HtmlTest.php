@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Framework\View;
 
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,11 @@ final class HtmlTest extends TestCase
         $html = Html::fill('<b>{name}</b>', ['name' => '&']);
 
         $this->assertSame('<p><b>&amp;</b></p>', Html::fill('<p>{bold}</p>', ['bold' => $html])->markup);
+    }
+
+    public function test_an_address_is_escaped(): void
+    {
+        $this->assertSame('<a href="/list?a=1&amp;b=2">', Html::fill('<a href="{url}">', ['url' => Url::from('/list?a=1&b=2')])->markup);
     }
 
     public function test_a_placeholder_used_twice_is_filled_twice(): void

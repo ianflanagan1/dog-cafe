@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use App\Framework\Support\Url;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Town;
 use App\Views\ListPage;
@@ -39,7 +40,7 @@ final class ListPageTest extends TestCase
 
     public function test_the_canonical_page_keeps_the_page_number(): void
     {
-        $this->assertSame('/list/Bath_Wells?page=2', $this->page(cafe: true, restaurant: true, bar: true, openNow: false)->canonical());
+        $this->assertSame('/list/Bath_Wells?page=2', $this->page(cafe: true, restaurant: true, bar: true, openNow: false)->canonical()->address);
     }
 
     private function page(bool $cafe, bool $restaurant, bool $bar, bool $openNow): ListPage
@@ -48,7 +49,7 @@ final class ListPageTest extends TestCase
             new Town(1, 'Bath & Wells', 'Bath_Wells', 'bath_wells', 'bath wells', 'Somerset', 1, 51.25, -2.5),
             2,
             3,
-            new ListPageUrls('/list/Bath_Wells?page=2', prevPageUrl: null, nextPageUrl: null),
+            new ListPageUrls(Url::from('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
             [],
             $cafe,
             $restaurant,
