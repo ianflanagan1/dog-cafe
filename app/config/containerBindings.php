@@ -98,7 +98,7 @@ return [
          *      password: non-empty-string,
          * }
          */
-        $redisConfig = $config->get('redis');
+        $redisConfig = $config->get('sessionRedis');
 
         /** @var array<string, scalar> */
         $sessionConfig = $config->get('session');

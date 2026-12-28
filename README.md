@@ -176,5 +176,6 @@ Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`)
 | Map cache | The pre-built map cache, read-only at `/app/shared-backend/cache` in php |
 | Venue images | `small/` and `mid/` at `/static/images/small` and `/static/images/mid` in nginx |
 | Media | An S3 bucket (or S3-compatible store) that php can write and browsers can read, set by the `MEDIA_*` variables. Add the bucket's host to `img-src` in nginx.conf's Content-Security-Policy |
-| Redis | For sessions and the cache |
+| Redis for the cache | Set by the `REDIS_*` variables. It may delete any key when it is full (`deploy/redis/redis.conf`) |
+| Redis for sessions | A server of its own, set by the `SESSION_REDIS_*` variables, with `deploy/redis/redis.sessions.conf`: it must never delete a session to make room, which would log someone out |
 | TLS | HTTPS for the public domain, redirecting `www.`, in front of nginx on port 80 |

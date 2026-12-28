@@ -38,6 +38,12 @@ return [
         'port'      => (int) trim($env('REDIS_PORT', '6379')),
         'password'  => trim($env('REDIS_PASSWORD', '')),
     ],
+    // Sessions have a server of their own, since the cache's deletes keys when it is full
+    'sessionRedis' => [
+        'host'      => $requiredEnv('SESSION_REDIS_HOST'),
+        'port'      => (int) trim($env('SESSION_REDIS_PORT', '6379')),
+        'password'  => trim($env('SESSION_REDIS_PASSWORD', '')),
+    ],
     'session' => require __DIR__ . '/session.php',
     // Runtime files, such as profile pictures: on local disk (MEDIA_PATH) in dev, in an S3 bucket in production
     'media' => [

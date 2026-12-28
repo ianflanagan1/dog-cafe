@@ -9,6 +9,7 @@ networks:
 volumes:
   postgres:
   redis-data:
+  redis-sessions-data:
   media:  # MEDIA_DRIVER=local: php writes it, nginx serves it at /media/
 
 services:
@@ -86,6 +87,7 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
 
+  # The cache. It deletes the keys used least recently when it is full, so it holds nothing that must stay
   redis:
     image: docker.io/library/redis:7.4-alpine
     healthcheck:
@@ -105,6 +107,25 @@ services:
           - ${REDIS_HOST}
     # ports:
     #   - 6379:6379
+
+  # Sessions alone. It never deletes one to make room, which would log someone out
+  redis-sessions:
+    image: docker.io/library/redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      start_period: 1s
+      interval: 1s
+      timeout: 1s
+      retries: 1
+    entrypoint: ["/usr/local/bin/docker-entrypoint.sh"]
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${SESSION_REDIS_PASSWORD}"]
+    volumes:
+      - ./deploy/redis/redis.sessions.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-sessions-data:/data:rw
+    networks:
+      private:
+        aliases:
+          - ${SESSION_REDIS_HOST}
 
   postgres:
     image: docker.io/library/postgres:17.5-alpine

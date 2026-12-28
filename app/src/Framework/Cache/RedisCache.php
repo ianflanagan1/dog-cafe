@@ -18,9 +18,9 @@ use RuntimeException;
 final class RedisCache implements CacheInterface
 {
     /**
-     * Prepended to every key in Redis, so clear() can remove the cache's items alone: sessions share the database,
-     * and production disables FLUSHDB (deploy/redis/redis.conf). The `:` is Redis's namespacing convention. PSR-16
-     * reserves it only in the keys callers pass.
+     * Prepended to every key in Redis, so clear() can remove the cache's items alone, since production disables
+     * FLUSHDB (deploy/redis/redis.conf). The `:` is Redis's namespacing convention. PSR-16 reserves it only in the
+     * keys callers pass.
      */
     private const string PREFIX = 'cache:';
 

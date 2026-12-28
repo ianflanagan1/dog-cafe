@@ -333,7 +333,7 @@ tasks:
       - '{{.COMPOSE}} exec {{.USER_STRING_OTHER}} postgres /bin/sh'
 
   redis:exec:
-    desc: 'Run a command in the redis container, e.g. task redis:exec -- redis-cli'
+    desc: 'Run a command in the redis container, the cache, e.g. task redis:exec -- redis-cli'
     vars: { USER_STRING_OTHER: *user_other }
     preconditions:
       - sh: test -n '{{.CLI_ARGS}}'
@@ -347,6 +347,22 @@ tasks:
     interactive: true
     cmds:
       - '{{.COMPOSE}} exec {{.USER_STRING_OTHER}} redis /bin/sh'
+
+  redis-sessions:exec:
+    desc: 'Run a command in the redis-sessions container, e.g. task redis-sessions:exec -- redis-cli'
+    vars: { USER_STRING_OTHER: *user_other }
+    preconditions:
+      - sh: test -n '{{.CLI_ARGS}}'
+        msg: 'Needs a command after --'
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_OTHER}} redis-sessions {{.CLI_ARGS}}'
+
+  redis-sessions:shell:
+    desc: Open a shell in the redis-sessions container
+    vars: { USER_STRING_OTHER: *user_other }
+    interactive: true
+    cmds:
+      - '{{.COMPOSE}} exec {{.USER_STRING_OTHER}} redis-sessions /bin/sh'
 
 
   ##### BUILD #####

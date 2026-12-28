@@ -16,6 +16,7 @@ final class AppConfigTest extends TestCase
         'APP_URL=https://example.test',
         'MEDIA_DRIVER=local',
         'MEDIA_URL=/media',
+        'SESSION_REDIS_HOST=sessions.test',
     ];
 
     /**
@@ -52,6 +53,14 @@ final class AppConfigTest extends TestCase
     public function test_the_url_is_stored_without_surrounding_whitespace_or_a_trailing_slash(): void
     {
         $this->assertSame('https://example.test', $this->configWithEnv('APP_URL= https://example.test/ ')['app']['url']);
+    }
+
+    public function test_the_sessions_server_is_required_so_that_sessions_are_never_kept_in_the_cache_by_mistake(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('SESSION_REDIS_HOST');
+
+        $this->configWithEnv('SESSION_REDIS_HOST');
     }
 
     public function test_the_media_driver_is_required(): void
