@@ -495,7 +495,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
+        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []))));
     }
 
     public function test_resolving_non_existent_route_from_cache_throws(): void
@@ -510,7 +510,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
+        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []))));
     }
 
     public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
@@ -526,7 +526,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::PUT, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
+        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::PUT, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []))));
     }
 
     public function test_resolve_existing_route_with_wrong_method_from_cache_throws(): void
@@ -550,7 +550,7 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::POST, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
+        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::POST, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []))));
     }
 
     /**

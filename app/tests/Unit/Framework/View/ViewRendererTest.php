@@ -62,7 +62,7 @@ final class ViewRendererTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        $viewRenderer->render(status: 200, page: $this->page());
+        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: $this->page())));
     }
 
     public function test_a_manifest_that_is_not_vites_is_refused(): void
@@ -72,7 +72,7 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('NotAJsonObject');
 
-        $viewRenderer->render(status: 200, page: $this->page());
+        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: $this->page())));
     }
 
     public function test_a_page_the_frontend_build_has_no_files_for_is_refused(): void
@@ -82,7 +82,7 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('css/pages/settings.css');
 
-        $viewRenderer->render(status: 200, page: new SettingsPage('a-token', 'another-token'));
+        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: new SettingsPage('a-token', 'another-token'))));
     }
 
     private function page(): LoginPage

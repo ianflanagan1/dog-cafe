@@ -57,19 +57,19 @@ final readonly class File
         fclose($fileHandle);
 
         if ($res === false) {
-            $this->delete($tempFile);
+            $this->discard($tempFile);
             return false;
         }
 
         if (filesize($tempFile) === 0) {
             Log::error("Downloaded file was empty at {$tempFile}");
-            $this->delete($tempFile);
+            $this->discard($tempFile);
             return false;
         }
 
         if (!$this->rename(source: $tempFile, target: $file, overwrite: false, mkdirPermissions: $mkdirPermissions)) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
-            $this->delete($tempFile);
+            $this->discard($tempFile);
             return false;
         }
 
@@ -103,6 +103,18 @@ final readonly class File
         }
 
         return true;
+    }
+
+    /**
+     * Deletes a file nothing needs any more, so one that can't be deleted is only logged.
+     *
+     * @param non-empty-string $file
+     */
+    public function discard(string $file): void
+    {
+        if (!$this->delete($file)) {
+            Log::warning("Left behind: {$file}");
+        }
     }
 
     /**
@@ -153,7 +165,10 @@ final readonly class File
             $newOctal = FilePermissions::toOctal($newPermissions);
 
             Log::warning("Permissions were not preserved. From {$oldOctal} to {$newOctal}");
-            $this->setPermissions($target, $oldPermissions);
+
+            if (!$this->setPermissions($target, $oldPermissions)) {
+                Log::warning("Permissions stay at {$newOctal}: {$target}");
+            }
         }
 
         return true;

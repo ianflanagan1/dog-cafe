@@ -31,7 +31,7 @@ final class GenericRepositoryTest extends TestCase
     /**
      * The SQL the repository prepares when $query runs
      *
-     * @param Closure(GenericRepository): mixed $query
+     * @param Closure(GenericRepository): (array<mixed>|null) $query
      */
     private function sqlOf(Closure $query): string
     {
@@ -53,7 +53,7 @@ final class GenericRepositoryTest extends TestCase
             static fn (): PDO => $pdo,
         );
 
-        $query(new GenericRepository($database));
+        $this->assertContains($query(new GenericRepository($database)), [null, []]);
 
         return $prepared;
     }

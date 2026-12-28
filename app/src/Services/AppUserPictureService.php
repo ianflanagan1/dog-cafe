@@ -97,7 +97,7 @@ final readonly class AppUserPictureService
 
         if ($stream === false) {
             Log::error("fopen failed: {$file}");
-            $this->file->delete($file);
+            $this->file->discard($file);
             return false;
         }
 
@@ -108,25 +108,24 @@ final readonly class AppUserPictureService
             return false;
         } finally {
             fclose($stream);
-            $this->file->delete($file);
+            $this->file->discard($file);
         }
 
         return true;
     }
 
     /**
+     * Deletes a picture from media storage. One that can't be deleted is only logged, as nothing links to it any more.
+     *
      * @param non-empty-string $filename
      */
-    public function delete(string $filename): bool
+    public function delete(string $filename): void
     {
         try {
             $this->filesystemOperator->delete($this->path($filename));
         } catch (FilesystemException $filesystemException) {
             Log::error("Failed to delete picture {$filename}: {$filesystemException->getMessage()}");
-            return false;
         }
-
-        return true;
     }
 
     /**

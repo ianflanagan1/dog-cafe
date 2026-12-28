@@ -20,6 +20,6 @@ final class BuiltUrlTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        BuiltUrl::of('javascript:alert(1)');
+        self::fail('It gave ' . get_debug_type(BuiltUrl::of('javascript:alert(1)')));
     }
 }

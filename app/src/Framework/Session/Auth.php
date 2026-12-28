@@ -66,17 +66,13 @@ final class Auth
     }
 
     /**
-     * @return PosInt
+     * Throws UnauthenticatedException when nobody is logged in.
      */
-    public function guard(bool $redirect): int
+    public function guard(bool $redirect): void
     {
-        $id = $this->id();
-
-        if ($id === null) {
+        if (!$this->isLoggedIn()) {
             throw new UnauthenticatedException($redirect);
         }
-
-        return $id;
     }
 
     /**
@@ -117,10 +113,7 @@ final class Auth
         return $this->user[$key] ?? null;
     }
 
-    /**
-     * @return ?UserArray
-     */
-    private function resolveFromSession(): ?array
+    private function resolveFromSession(): void
     {
         $res = $this->session->get(self::SESSION_KEY);
         $this->resolved = true;
@@ -134,6 +127,5 @@ final class Auth
         /** @phpstan-var ?UserArray $res */
 
         $this->user = $res;
-        return $res;
     }
 }

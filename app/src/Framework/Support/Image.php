@@ -39,7 +39,7 @@ final readonly class Image
 
         if ($mime === false || $mime === '') {
             Log::errorWithValue("`mime_content_type()` failed for: {$url}", $mime);
-            $this->file->delete($tempFile);
+            $this->file->discard($tempFile);
             return Failure::of(ImageError::TypeUnknown);
         }
 
@@ -47,7 +47,7 @@ final readonly class Image
 
         if ($ext === null) {
             Log::error("Unknown MIME type: {$mime} for: {$url}");
-            $this->file->delete($tempFile);
+            $this->file->discard($tempFile);
             return Failure::of(ImageError::TypeUnknown);
         }
 

@@ -40,21 +40,23 @@ final class SessionTest extends TestCase
         $this->expectException(SessionException::class);
         $this->expectExceptionMessage('redis.session.locking_enabled');
 
-        $session->get('key');
+        self::fail('It gave ' . get_debug_type($session->get('key')));
     }
 
     public function test_constructing_the_session_does_not_start_it(): void
     {
-        $this->fileSession(new RecordingCookieSender());
+        $session = $this->fileSession(new RecordingCookieSender());
 
         $this->assertSame(PHP_SESSION_NONE, session_status());
+
+        $session->close();
     }
 
     public function test_the_session_starts_on_first_use(): void
     {
         $session = $this->fileSession(new RecordingCookieSender());
 
-        $session->get('key');
+        $this->assertNull($session->get('key'));
 
         $this->assertSame(PHP_SESSION_ACTIVE, session_status());
     }
@@ -94,7 +96,7 @@ final class SessionTest extends TestCase
         $session = $this->fileSession(new RecordingCookieSender());
         $session->close();
 
-        $session->get('key');
+        $this->assertNull($session->get('key'));
 
         $this->assertSame(PHP_SESSION_NONE, session_status());
     }

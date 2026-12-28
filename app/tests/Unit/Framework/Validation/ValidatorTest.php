@@ -211,7 +211,7 @@ final class ValidatorTest extends TestCase
 
         $this->expectException(InputValidationException::class);
 
-        Validator::handle($inputs, $expectedInputs);
+        self::fail('It gave ' . get_debug_type(Validator::handle($inputs, $expectedInputs)));
     }
 
     public function test_with_no_properties(): void
@@ -240,6 +240,6 @@ final class ValidatorTest extends TestCase
 
         $this->expectException(InputValidationException::class);
 
-        Validator::handle($inputs, $expectedInputs);
+        self::fail('It gave ' . get_debug_type(Validator::handle($inputs, $expectedInputs)));
     }
 }

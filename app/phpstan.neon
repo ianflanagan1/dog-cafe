@@ -20,6 +20,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
     - vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
+    - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
     - vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
     - vendor/ianflanagan1/phpstan-no-getters/rules.neon
@@ -220,6 +221,12 @@ parameters:
         # COUPLED:disabled-functions:END
 
     # php-preset-ianf-strict-2's settings for its rules
+    noDroppedReturnValues:
+        ownNamespaces:
+            - IanFlanagan
+        resultTypes:
+            - IanFlanagan\PhpResultType\Success
+            - IanFlanagan\PhpResultType\Failure
     noGlobalsOutsideListedPaths:
         paths:
             - tests/*

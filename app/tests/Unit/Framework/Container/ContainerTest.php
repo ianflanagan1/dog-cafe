@@ -123,7 +123,7 @@ final class ContainerTest extends TestCase
         ]);
 
         $this->expectException(ContainerException::class);
-        $container->get('id');
+        self::fail('It gave ' . get_debug_type($container->get('id')));
     }
 
     public function test_get_resolves_class_with_no_constructor(): void
@@ -281,7 +281,7 @@ final class ContainerTest extends TestCase
         $container = new Container(instructions: []);
 
         $this->expectException(ContainerException::class);
-        $container->get(NoDefaults::class);
+        self::fail('It gave ' . get_debug_type($container->get(NoDefaults::class)));
     }
 
     public function test_get_throws_exception_for_autowiring_with_circular_reference(): void
@@ -289,14 +289,14 @@ final class ContainerTest extends TestCase
         $container = new Container(instructions: []);
 
         $this->expectException(ContainerException::class);
-        $container->get(CircularA::class);
+        self::fail('It gave ' . get_debug_type($container->get(CircularA::class)));
     }
 
     public function test_get_throws_exception_for_nonexistent_class(): void
     {
         $container = new Container(instructions: []);
         $this->expectException(NotFoundExceptionInterface::class);
-        $container->get('nonexistent');
+        self::fail('It gave ' . get_debug_type($container->get('nonexistent')));
     }
 
     public function test_get_throws_exception_for_non_instantiable_class(): void
@@ -304,7 +304,7 @@ final class ContainerTest extends TestCase
         $container = new Container(instructions: []);
 
         $this->expectException(ContainerException::class);
-        $container->get(AbstractClass::class);
+        self::fail('It gave ' . get_debug_type($container->get(AbstractClass::class)));
     }
 
     public function test_has(): void

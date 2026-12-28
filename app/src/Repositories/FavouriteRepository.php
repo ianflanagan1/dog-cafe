@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Framework\Database\Database;
 use App\Framework\Support\StandardTypes;
+use RuntimeException;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -20,14 +21,13 @@ final readonly class FavouriteRepository
     }
 
     /**
-     * Summary of save
      * @param PosInt $appUserId
      * @param PosInt $venueId
      * @param non-empty-string $venueExtId
      */
-    public function save(int $appUserId, int $venueId, string $venueExtId): int
+    public function save(int $appUserId, int $venueId, string $venueExtId): void
     {
-        return $this->database->insert(
+        $rows = $this->database->action(
             'INSERT INTO favourite (app_user_id, venue_id, venue_ext_id, created_at)
             VALUES (?, ?, ?, NOW())',
             [
@@ -36,6 +36,10 @@ final readonly class FavouriteRepository
                 $venueExtId,
             ],
         );
+
+        if ($rows === 0) {
+            throw new RuntimeException('The favourite was not saved');
+        }
     }
 
     /**

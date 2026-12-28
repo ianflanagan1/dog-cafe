@@ -41,7 +41,11 @@ final readonly class AppUserDeletionService
             $this->appUserPictureService->delete($appUser->picture);
         }
 
-        $this->appUserRepository->anonymise($appUserId);
+        if (!$this->appUserRepository->anonymise($appUserId)) {
+            Log::error("No user {$appUserId} to anonymise");
+            return false;
+        }
+
         $this->auth->logout();
 
         return true;

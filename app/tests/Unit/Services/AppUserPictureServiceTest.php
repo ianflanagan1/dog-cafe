@@ -91,7 +91,7 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->filesystem->write('user/abc.jpg', 'image bytes');
 
-        $this->assertTrue($this->appUserPictureService->delete('abc.jpg'));
+        $this->appUserPictureService->delete('abc.jpg');
 
         $this->assertFalse($this->filesystem->fileExists('user/abc.jpg'));
     }

@@ -44,7 +44,7 @@ final readonly class FavouriteSessionStore
 
         /** @phpstan-var ?FavouritesArray $res */
 
-        return $res ?? $this->refresh($appUserId);
+        return $res ?? $this->load($appUserId);
     }
 
     /**
@@ -71,33 +71,34 @@ final readonly class FavouriteSessionStore
     /**
      * @param PosInt $venueId
      */
-    public function delete(int $venueId): bool
+    public function delete(int $venueId): void
     {
         $appUserId = $this->auth->id();
 
-        if ($appUserId === null) {
-            return false;
-        }
-
-        $res = $this->favouriteRepository->delete($appUserId, $venueId);
-
-        if ($res === false) {
-            return false;
+        // A venue that isn't a favourite needs no change
+        if ($appUserId === null || !$this->favouriteRepository->delete($appUserId, $venueId)) {
+            return;
         }
 
         $this->session->put(
             self::SESSION_KEY,
             array_diff($this->getAll(), [$venueId])
         );
+    }
 
-        return true;
+    /**
+     * @param PosInt $appUserId
+     */
+    public function refresh(int $appUserId): void
+    {
+        $this->session->put(self::SESSION_KEY, $this->favouriteRepository->fetchForUser($appUserId));
     }
 
     /**
      * @param PosInt $appUserId
      * @return FavouritesArray
      */
-    public function refresh(int $appUserId): array
+    private function load(int $appUserId): array
     {
         $favourites = $this->favouriteRepository->fetchForUser($appUserId);
         $this->session->put(self::SESSION_KEY, $favourites);

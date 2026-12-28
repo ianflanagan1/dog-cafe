@@ -129,15 +129,15 @@ final class RedisCacheTest extends TestCase
 
     public function test_the_connection_is_made_once_on_first_use(): void
     {
-        $this->redisCache->get('key1');
-        $this->redisCache->get('key2');
+        $this->assertFalse($this->redisCache->has('key1'));
+        $this->assertFalse($this->redisCache->has('key2'));
 
         $this->assertSame(1, $this->factoryCalls);
     }
 
     public function test_the_client_is_told_not_to_serialize_because_the_cache_serializes_values_itself(): void
     {
-        $this->redisCache->get('key');
+        $this->assertNull($this->redisCache->get('key'));
 
         $this->assertSame(Redis::SERIALIZER_NONE, $this->clientOptions[Redis::OPT_SERIALIZER] ?? null);
     }
@@ -151,7 +151,7 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('valuesOfEveryType')]
     public function test_a_stored_value_comes_back_with_its_type_intact(mixed $value): void
     {
-        $this->redisCache->set('key', $value);
+        $this->assertTrue($this->redisCache->set('key', $value));
 
         $this->assertEquals($value, $this->redisCache->get('key', 'default'));
         $this->assertSame(get_debug_type($value), get_debug_type($this->redisCache->get('key', 'default')));
@@ -159,7 +159,7 @@ final class RedisCacheTest extends TestCase
 
     public function test_an_item_set_without_a_ttl_never_expires(): void
     {
-        $this->redisCache->set('key', 'value');
+        $this->assertTrue($this->redisCache->set('key', 'value'));
 
         $this->assertSame([], $this->expiries);
     }
@@ -176,7 +176,7 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('expiredTtls')]
     public function test_setting_an_item_with_a_ttl_of_zero_or_less_removes_it(int|DateInterval $ttl): void
     {
-        $this->redisCache->set('key', 'old');
+        $this->assertTrue($this->redisCache->set('key', 'old'));
 
         $this->assertTrue($this->redisCache->set('key', 'new', $ttl));
 
@@ -185,7 +185,7 @@ final class RedisCacheTest extends TestCase
 
     public function test_deleting_an_item_removes_it(): void
     {
-        $this->redisCache->set('key', 'value');
+        $this->assertTrue($this->redisCache->set('key', 'value'));
 
         $this->assertTrue($this->redisCache->delete('key'));
 
@@ -199,7 +199,7 @@ final class RedisCacheTest extends TestCase
 
     public function test_has_reports_whether_an_item_is_stored(): void
     {
-        $this->redisCache->set(key: 'key', value: null);
+        $this->assertTrue($this->redisCache->set(key: 'key', value: null));
 
         $this->assertTrue($this->redisCache->has('key'));
         $this->assertFalse($this->redisCache->has('missing'));
@@ -208,8 +208,8 @@ final class RedisCacheTest extends TestCase
     public function test_clear_removes_every_cached_item_and_nothing_else_in_the_redis_database(): void
     {
         $this->stored['PHPREDIS_SESSION:abc'] = 'session data';
-        $this->redisCache->set('key1', 'value');
-        $this->redisCache->set('key2', 'value');
+        $this->assertTrue($this->redisCache->set('key1', 'value'));
+        $this->assertTrue($this->redisCache->set('key2', 'value'));
 
         $this->assertTrue($this->redisCache->clear());
 
@@ -220,8 +220,8 @@ final class RedisCacheTest extends TestCase
 
     public function test_get_multiple_returns_each_value_or_the_default(): void
     {
-        $this->redisCache->set('key1', 'value1');
-        $this->redisCache->set(key: 'key3', value: 3);
+        $this->assertTrue($this->redisCache->set('key1', 'value1'));
+        $this->assertTrue($this->redisCache->set(key: 'key3', value: 3));
 
         $expected = [
             'key1' => 'value1',
@@ -254,7 +254,7 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('oneHourTtls')]
     public function test_set_multiple_with_a_ttl_expires_every_item_after_it(int|DateInterval $ttl): void
     {
-        $this->redisCache->setMultiple(['key1' => 'value1', 'key2' => 'value2'], $ttl);
+        $this->assertTrue($this->redisCache->setMultiple(['key1' => 'value1', 'key2' => 'value2'], $ttl));
 
         $this->assertSame(['cache:key1' => 3600, 'cache:key2' => 3600], $this->expiries);
     }
@@ -262,7 +262,7 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('expiredTtls')]
     public function test_set_multiple_with_a_ttl_of_zero_or_less_removes_the_items(int|DateInterval $ttl): void
     {
-        $this->redisCache->set('key1', 'old');
+        $this->assertTrue($this->redisCache->set('key1', 'old'));
 
         $this->assertTrue($this->redisCache->setMultiple(['key1' => 'new', 'key2' => 'new'], $ttl));
 
@@ -271,9 +271,9 @@ final class RedisCacheTest extends TestCase
 
     public function test_delete_multiple_removes_the_items_and_succeeds_when_some_were_missing(): void
     {
-        $this->redisCache->set('key1', 'value');
-        $this->redisCache->set('key2', 'value');
-        $this->redisCache->set('kept', 'value');
+        $this->assertTrue($this->redisCache->set('key1', 'value'));
+        $this->assertTrue($this->redisCache->set('key2', 'value'));
+        $this->assertTrue($this->redisCache->set('kept', 'value'));
 
         $this->assertTrue($this->redisCache->deleteMultiple($this->generate(['key1', 'key2', 'missing'])));
 
@@ -291,7 +291,7 @@ final class RedisCacheTest extends TestCase
     {
         $key = 'AZaz09_.' . str_repeat(string: 'x', times: 100);
 
-        $this->redisCache->set($key, 'value');
+        $this->assertTrue($this->redisCache->set($key, 'value'));
 
         $this->assertSame('value', $this->redisCache->get($key));
     }
@@ -301,7 +301,7 @@ final class RedisCacheTest extends TestCase
     {
         $this->expectException(SimpleCacheInvalidArgumentException::class);
 
-        $this->redisCache->get($key);
+        self::fail('It gave ' . get_debug_type($this->redisCache->get($key)));
     }
 
     /**
@@ -312,7 +312,7 @@ final class RedisCacheTest extends TestCase
     {
         $this->expectException(SimpleCacheInvalidArgumentException::class);
 
-        $call($this->redisCache);
+        self::fail('It gave ' . get_debug_type($call($this->redisCache)));
     }
 
     /**

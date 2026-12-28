@@ -9,6 +9,7 @@ use App\Framework\Database\GenericRepository;
 use App\Framework\Database\SqlWhere;
 use App\Framework\Support\StandardTypes;
 use App\Models\AppUser;
+use RuntimeException;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -84,10 +85,12 @@ final readonly class AppUserRepository
     }
 
     /**
+     * Throws RuntimeException when no user has the id.
+     *
      * @param PosInt $id
      * @param ?non-empty-string $picture
      */
-    public function updatePicture(int $id, ?string $picture): bool
+    public function updatePicture(int $id, ?string $picture): void
     {
         $rows = $this->database->action(
             'UPDATE ' . AppUser::TABLE . ' SET
@@ -99,7 +102,9 @@ final readonly class AppUserRepository
             ],
         );
 
-        return $rows > 0;
+        if ($rows === 0) {
+            throw new RuntimeException("No user {$id} to give a picture");
+        }
     }
 
     /**

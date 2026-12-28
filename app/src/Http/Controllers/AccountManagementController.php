@@ -65,7 +65,9 @@ final readonly class AccountManagementController extends Controller
             return $viewRenderer->error(status: 403);
         }
 
-        $appUserDeletionService->handle();
+        if (!$appUserDeletionService->handle()) {
+            return $viewRenderer->error(status: 500);
+        }
 
         return Response::noContent();
     }

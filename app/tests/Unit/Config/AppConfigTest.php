@@ -24,7 +24,7 @@ final class AppConfigTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('APP_URL');
 
-        $this->configWithEnv('APP_URL');
+        self::fail('It gave ' . get_debug_type($this->configWithEnv('APP_URL')));
     }
 
     public function test_an_empty_url_counts_as_missing(): void
@@ -32,7 +32,7 @@ final class AppConfigTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('APP_URL');
 
-        $this->configWithEnv('APP_URL= ');
+        self::fail('It gave ' . get_debug_type($this->configWithEnv('APP_URL= ')));
     }
 
     public function test_the_url_is_stored_without_surrounding_whitespace_or_a_trailing_slash(): void
@@ -45,7 +45,7 @@ final class AppConfigTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('SESSION_REDIS_HOST');
 
-        $this->configWithEnv('SESSION_REDIS_HOST');
+        self::fail('It gave ' . get_debug_type($this->configWithEnv('SESSION_REDIS_HOST')));
     }
 
     public function test_the_media_driver_is_required(): void
@@ -53,7 +53,7 @@ final class AppConfigTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('MEDIA_DRIVER');
 
-        $this->configWithEnv('MEDIA_DRIVER');
+        self::fail('It gave ' . get_debug_type($this->configWithEnv('MEDIA_DRIVER')));
     }
 
     public function test_the_media_url_is_required(): void
@@ -61,7 +61,7 @@ final class AppConfigTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('MEDIA_URL');
 
-        $this->configWithEnv('MEDIA_URL');
+        self::fail('It gave ' . get_debug_type($this->configWithEnv('MEDIA_URL')));
     }
 
     public function test_the_media_url_is_stored_without_surrounding_whitespace_or_a_trailing_slash(): void

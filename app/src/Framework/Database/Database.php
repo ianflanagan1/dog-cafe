@@ -165,14 +165,14 @@ final class Database
     public function insert(string $sql, array $values): int
     {
         try {
-            $this->execute($sql, $values);
+            $rows = $this->execute($sql, $values)->rowCount();
             $lastInsertId = $this->connect()->lastInsertId();
 
         } catch (PDOException $pdoException) {
             $this->error($pdoException, $sql);
         }
 
-        if ($lastInsertId === '' || $lastInsertId === false) {
+        if ($rows === 0 || $lastInsertId === '' || $lastInsertId === false) {
             throw new RuntimeException('Insert did not produce an ID');
         }
 

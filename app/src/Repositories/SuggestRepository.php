@@ -6,11 +6,8 @@ namespace App\Repositories;
 
 use App\Framework\Database\Database;
 use App\Framework\Session\Auth;
-use App\Framework\Support\StandardTypes;
+use RuntimeException;
 
-/**
- * @phpstan-import-type PosInt from StandardTypes
- */
 final readonly class SuggestRepository
 {
     public function __construct(
@@ -19,12 +16,9 @@ final readonly class SuggestRepository
     ) {
     }
 
-    /**
-     * @return PosInt
-     */
-    public function add(string $text): int
+    public function add(string $text): void
     {
-        return $this->database->insert(
+        $rows = $this->database->action(
             'INSERT INTO suggest (app_user_id, text)
             VALUES (?, ?)',
             [
@@ -32,5 +26,9 @@ final readonly class SuggestRepository
                 $text
             ],
         );
+
+        if ($rows === 0) {
+            throw new RuntimeException('The suggestion was not saved');
+        }
     }
 }

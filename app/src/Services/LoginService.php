@@ -101,13 +101,15 @@ final readonly class LoginService
     }
 
     /**
+     * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
+     *
      * @param string $code
      * @param non-empty-string $route
      */
-    public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): bool
+    public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): void
     {
         if (!$this->validateCode($code)) {
-            return false;
+            return;
         }
 
         /** @phpstan-var string $code */
@@ -124,7 +126,7 @@ final readonly class LoginService
 
         if (!is_string($accessToken) || $accessToken === '') {
             Log::error('`access_token` invalid');
-            return false;
+            return;
         }
 
         $client->setAccessToken($accessToken);
@@ -142,17 +144,17 @@ final readonly class LoginService
         // The model declares these as string, but fields the API didn't return are left null
         if (!is_string($email) || $email === '') { // @phpstan-ignore function.alreadyNarrowedType
             Log::errorWithValue('`email` invalid', $email);
-            return false;
+            return;
         }
 
         if (!is_string($name)) { // @phpstan-ignore function.alreadyNarrowedType
             Log::errorWithValue('`name` invalid', $name);
-            return false;
+            return;
         }
 
         if (!is_string($pictureUrl)) { // @phpstan-ignore function.alreadyNarrowedType
             Log::errorWithValue('`picture` invalid', $pictureUrl);
-            return false;
+            return;
         }
 
         if ($name === '') {
@@ -168,18 +170,18 @@ final readonly class LoginService
             $name,
             $pictureUrl,
         );
-
-        return true;
     }
 
     /**
+     * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
+     *
      * @param string $code
      * @param non-empty-string $route
      */
-    public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): bool
+    public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): void
     {
         if (!$this->validateCode($code)) {
-            return false;
+            return;
         }
 
         /** @phpstan-var string $code */
@@ -218,14 +220,14 @@ final readonly class LoginService
                 'code'          => $code,
                 'redirect_uri'  => $redirectUrl,
             ]);
-            return false;
+            return;
         }
 
         $result = $tokenResponse->value;
 
         if (!isset($result['access_token']) || !is_string($result['access_token'])) {
             Log::errorWithValue('`access_token` invalid', $result);
-            return false;
+            return;
         }
 
         $userResponse = $this->httpClient->getJson(
@@ -268,19 +270,19 @@ final readonly class LoginService
          */
 
         if ($userResponse instanceof Failure) {
-            return false;
+            return;
         }
 
         $user = $userResponse->value;
 
         if (!isset($user['id']) || !is_string($user['id']) || $user['id'] === '') {
             Log::errorWithValue('`id` invalid', $user);
-            return false;
+            return;
         }
 
         if (!isset($user['email']) || !is_string($user['email']) || $user['email'] === '') {
             Log::errorWithValue('`email` invalid', $user);
-            return false;
+            return;
         }
 
         $email = $user['email'];
@@ -298,8 +300,6 @@ final readonly class LoginService
             $name,
             $pictureUrl
         );
-
-        return true;
     }
 
     /**
@@ -335,9 +335,8 @@ final readonly class LoginService
      * @param non-empty-string $email
      * @param ?non-empty-string $name
      * @param ?non-empty-string $pictureUrl
-     * @return PosInt
      */
-    private function handleLogin(string $email, ?string $name, ?string $pictureUrl): int
+    private function handleLogin(string $email, ?string $name, ?string $pictureUrl): void
     {
         $appUser = $this->appUserRepository->findByEmail($email);
 
@@ -363,8 +362,6 @@ final readonly class LoginService
 
         $this->auth->login($id, $pictureFilename);
         $this->favouriteSessionStore->refresh($id);
-
-        return $id;
     }
 
     /**

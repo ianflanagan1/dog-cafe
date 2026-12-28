@@ -58,7 +58,7 @@ final class DatabaseTest extends TestCase
         $this->pdoMock->method('prepare')->willReturn($this->statementMock);
         $this->statementMock->method('execute')->willReturn(true);
 
-        $this->database->action(sql: 'DELETE FROM test', values: []);
+        $this->assertSame(0, $this->database->action(sql: 'DELETE FROM test', values: []));
 
         $this->assertSame(PDO::ERRMODE_EXCEPTION, $attributes[PDO::ATTR_ERRMODE] ?? null);
         $this->assertSame(PDO::FETCH_ASSOC, $attributes[PDO::ATTR_DEFAULT_FETCH_MODE] ?? null);
@@ -150,6 +150,7 @@ final class DatabaseTest extends TestCase
         $this->pdoMock->method('prepare')->willReturn($this->statementMock);
         $this->pdoMock->method('lastInsertId')->willReturn('42');
         $this->statementMock->method('execute')->willReturn(true);
+        $this->statementMock->method('rowCount')->willReturn(1);
 
         $id = $this->database->insert('INSERT INTO test (name) VALUES (?)', ['foo']);
 
@@ -162,17 +163,30 @@ final class DatabaseTest extends TestCase
 
         $this->expectException(SystemException::class);
 
-        $this->database->action(sql: 'DELETE FROM test', values: []);
+        self::fail('It gave ' . get_debug_type($this->database->action(sql: 'DELETE FROM test', values: [])));
+    }
+
+    public function test_an_insert_that_adds_no_row_is_refused_rather_than_giving_an_earlier_rows_id(): void
+    {
+        $this->pdoMock->method('prepare')->willReturn($this->statementMock);
+        $this->statementMock->method('execute')->willReturn(true);
+        $this->statementMock->method('rowCount')->willReturn(0);
+        $this->pdoMock->method('lastInsertId')->willReturn('42');
+
+        $this->expectException(RuntimeException::class);
+
+        self::fail('It gave ' . $this->database->insert('INSERT INTO test (name) VALUES (?)', ['foo']));
     }
 
     public function test_insert_throws_runtime_exception_on_empty_id(): void
     {
         $this->pdoMock->method('prepare')->willReturn($this->statementMock);
         $this->statementMock->method('execute')->willReturn(true);
+        $this->statementMock->method('rowCount')->willReturn(1);
         $this->pdoMock->method('lastInsertId')->willReturn('');
 
         $this->expectException(RuntimeException::class);
 
-        $this->database->insert('INSERT INTO test (name) VALUES (?)', ['foo']);
+        self::fail('It gave ' . get_debug_type($this->database->insert('INSERT INTO test (name) VALUES (?)', ['foo'])));
     }
 }
