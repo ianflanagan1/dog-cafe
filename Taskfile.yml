@@ -391,10 +391,20 @@ tasks:
     preconditions:
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' status --porcelain)"
         msg: 'php-escaped-html-templates is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client' status --porcelain)"
+        msg: 'php-http-client is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages' status --porcelain)"
+        msg: 'php-http-messages is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages'
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type' status --porcelain)"
         msg: 'php-result-type is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only' status --porcelain)"
+        msg: 'php-test-only is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections' status --porcelain)"
+        msg: 'php-value-collections is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality' status --porcelain)"
+        msg: 'php-value-equality is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality'
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --build-context php-escaped-html-templates={{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates --build-context php-result-type={{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type --build-arg LOCAL_PACKAGES_DIRECTORY={{.LOCAL_PACKAGES_DIRECTORY}} --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --build-context php-escaped-html-templates={{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates --build-context php-http-client={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client --build-context php-http-messages={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages --build-context php-result-type={{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type --build-context php-test-only={{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only --build-context php-value-collections={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections --build-context php-value-equality={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality --build-arg LOCAL_PACKAGES_DIRECTORY={{.LOCAL_PACKAGES_DIRECTORY}} --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:nginx-dev:
     desc: Build the nginx dev image

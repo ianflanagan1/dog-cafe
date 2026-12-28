@@ -70,8 +70,18 @@ COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/compose
 ARG LOCAL_PACKAGES_DIRECTORY
 COPY --from=php-escaped-html-templates composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/
 COPY --from=php-escaped-html-templates src/ ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/src/
+COPY --from=php-http-client composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-http-client/
+COPY --from=php-http-client src/ ${LOCAL_PACKAGES_DIRECTORY}/php-http-client/src/
+COPY --from=php-http-messages composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-http-messages/
+COPY --from=php-http-messages src/ ${LOCAL_PACKAGES_DIRECTORY}/php-http-messages/src/
 COPY --from=php-result-type composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-result-type/
 COPY --from=php-result-type src/ ${LOCAL_PACKAGES_DIRECTORY}/php-result-type/src/
+COPY --from=php-test-only composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-test-only/
+COPY --from=php-test-only src/ ${LOCAL_PACKAGES_DIRECTORY}/php-test-only/src/
+COPY --from=php-value-collections composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-value-collections/
+COPY --from=php-value-collections src/ ${LOCAL_PACKAGES_DIRECTORY}/php-value-collections/src/
+COPY --from=php-value-equality composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-value-equality/
+COPY --from=php-value-equality src/ ${LOCAL_PACKAGES_DIRECTORY}/php-value-equality/src/
 
 COPY composer.json composer.lock ./
 # COMPOSER_MIRROR_PATH_REPOS: copy those packages into vendor/, as a link would lead nowhere in the prod stage

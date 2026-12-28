@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
 use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
+use App\Login\LoginProvider;
+use App\Login\NotGiven;
+use App\Login\ProviderAccount;
 use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
-use Google\Client;
-use Google\Service\Oauth2;
-use Google\Service\Oauth2\Resource\Userinfo;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
@@ -31,31 +30,24 @@ final readonly class LoginService
 
     private const string DISCORD_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
 
-    private const string DISCORD_TOKEN_URL = 'https://discordapp.com/api/oauth2/token';
-
-    private const string DISCORD_USERS_URL = 'https://discordapp.com/api/users/@me';
-
-    private const string DISCORD_AVATAR_URL_BASE = 'https://cdn.discordapp.com/avatars/';
-
     private const string SESSION_KEY_PRE_LOGIN_LOCATION = 'loginLocation';
 
     /**
      * @param array{
      *      googleClientId: non-empty-string,
-     *      googleClientSecret: non-empty-string,
      *      discordClientId: non-empty-string,
-     *      discordClientSecret: non-empty-string,
      * } $config
      * @param non-empty-string $appUrl Base URL without trailing slash, e.g. `https://example.com`
      */
     public function __construct(
-        #[SensitiveParameter] private array $config,
+        private array $config,
         private AppUserRepository $appUserRepository,
         private SessionInterface $session,
         private FavouriteSessionStore $favouriteSessionStore,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,
-        private HttpClientInterface $httpClient,
+        private LoginProvider $google,
+        private LoginProvider $discord,
         private string $appUrl,
     ) {
     }
@@ -109,151 +101,21 @@ final readonly class LoginService
     /**
      * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
      *
-     * @param string $code
      * @param non-empty-string $route
      */
     public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): void
     {
-        if (!$this->validateCode($code)) {
-            return;
-        }
-
-        /** @phpstan-var string $code */
-
-        $redirectUrl = $this->appUrl . $route;
-
-        $client = new Client();
-        $client->setClientId($this->config['googleClientId']);
-        $client->setClientSecret($this->config['googleClientSecret']);
-        $client->setRedirectUri($redirectUrl);
-
-        $token = $client->fetchAccessTokenWithAuthCode($code);
-        $accessToken = $token['access_token'] ?? null;
-
-        if (!is_string($accessToken) || $accessToken === '') {
-            Log::error('`access_token` invalid');
-            return;
-        }
-
-        $client->setAccessToken($accessToken);
-
-        /** @var Userinfo */
-        $userinfoResource = new Oauth2($client)->userinfo;
-        $userinfo = $userinfoResource->get();
-
-        // https://github.com/googleapis/google-api-php-client-services/blob/main/src/Oauth2/Userinfo.php
-
-        $email = $userinfo->email;
-        $name = $userinfo->name;
-        $pictureUrl = $userinfo->picture;
-
-        // The model declares these as string, but fields the API didn't return are left null
-        if (!is_string($email) || $email === '') { // @phpstan-ignore function.alreadyNarrowedType
-            Log::errorWithValue('`email` invalid', $email);
-            return;
-        }
-
-        if (!is_string($name)) { // @phpstan-ignore function.alreadyNarrowedType
-            Log::errorWithValue('`name` invalid', $name);
-            return;
-        }
-
-        if (!is_string($pictureUrl)) { // @phpstan-ignore function.alreadyNarrowedType
-            Log::errorWithValue('`picture` invalid', $pictureUrl);
-            return;
-        }
-
-        if ($name === '') {
-            $name = null;
-        }
-
-        if ($pictureUrl === '') {
-            $pictureUrl = null;
-        }
-
-        $this->handleLogin($email, $name, $pictureUrl);
+        $this->logIn($this->google, $code, $route);
     }
 
     /**
      * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
      *
-     * @param string $code
      * @param non-empty-string $route
      */
     public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): void
     {
-        if (!$this->validateCode($code)) {
-            return;
-        }
-
-        /** @phpstan-var string $code */
-
-        $accessToken = $this->discordAccessToken($code, $route);
-
-        if ($accessToken === null) {
-            return;
-        }
-
-        $userResponse = $this->httpClient->getJson(
-            self::DISCORD_USERS_URL,
-            [
-                'Authorization: Bearer ' . $accessToken,
-                'Content-Type: application/x-www-form-urlencoded',
-            ],
-        );
-
-        // https://discord.com/developers/docs/resources/user#user-object
-
-        // Example response
-        // '{"id":"953560390363676693","username":"ianflanagan1","avatar":"57272cb844c4a89f4923614084e36559","discriminator":"0","public_flags":0,"flags":0,"banner":null,"accent_color":2237480,"global_name":"Ian Flanagan","avatar_decoration_data":null,"banner_color":"#222428","clan":null,"mfa_enabled":true,"locale":"en-US","premium_type":0,"email":"ianflanagan1@gmail.com","verified":true}'
-
-        /**
-         * array{
-         *      id: string,
-         *      username: string,
-         *      discriminator: string,
-         *      global_name: ?string,
-         *      avatar: ?string,
-         *      bot?: bool,
-         *      system?: bool,
-         *      mfa_enabled?: bool,
-         *      banner?: ?string,
-         *      accent_color?: ?int,
-         *      locale?: string,
-         *      verified?: bool,
-         *      email?: ?string,
-         *      flags?: int,
-         *      premium_type?: int,
-         *      public_flags?: int,
-         *      avatar_decoration_data?: mixed,
-         *      collectibles?: mixed,
-         *      primary_guild?: mixed,
-         *      banner_color?: ?string,
-         *      clan?: mixed,
-         * } $user
-         */
-
-        if ($userResponse instanceof Failure) {
-            return;
-        }
-
-        $user = $userResponse->value;
-        $id = self::nonEmptyString($user['id'] ?? null);
-        $email = self::nonEmptyString($user['email'] ?? null);
-        $avatar = self::nonEmptyString($user['avatar'] ?? null);
-
-        if ($id === null || $email === null) {
-            Log::errorWithValue($id === null ? '`id` invalid' : '`email` invalid', $user);
-            return;
-        }
-
-        $this->handleLogin(
-            $email,
-            self::nonEmptyString($user['global_name'] ?? null),
-            $avatar === null
-                ? null
-                : self::DISCORD_AVATAR_URL_BASE . $id . '/' . $avatar . '.jpg',
-        );
+        $this->logIn($this->discord, $code, $route);
     }
 
     /**
@@ -286,80 +148,30 @@ final readonly class LoginService
     }
 
     /**
-     * @return ?non-empty-string
-     */
-    private static function nonEmptyString(mixed $value): ?string
-    {
-        return is_string($value) && $value !== ''
-            ? $value
-            : null;
-    }
-
-    /**
-     * The token that Discord gives for the code, or null, once logged, when it gives none.
-     *
      * @param non-empty-string $route
      */
-    private function discordAccessToken(#[SensitiveParameter] string $code, string $route): ?string
+    private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] mixed $code, string $route): void
     {
-        $redirectUrl = $this->appUrl . $route;
-
-        $tokenResponse = $this->httpClient->postFormForJson(
-            self::DISCORD_TOKEN_URL,
-            [
-                'Content-Type: application/x-www-form-urlencoded',
-            ],
-            [
-                'code'          => $code,
-                'client_id'     => $this->config['discordClientId'],
-                'client_secret' => $this->config['discordClientSecret'],
-                'grant_type'    => 'authorization_code',
-                'redirect_uri'  => $redirectUrl,
-            ],
-        );
-
-        // Example response
-        // '{"token_type": "Bearer", "access_token": "9NMkr6e5xNe1xqX4dMIBr74YK2aApt", "expires_in": 604800, "refresh_token": "DSobFDZggcq9ZsWbOJbeAUthfPSkBj", "scope": "email identify"}'
-
-        /**
-         * array{
-         *      token_type: string,
-         *      access_token: string,
-         *      expires_in: int,
-         *      refresh_token: string,
-         *      scope: string,
-         * } $result
-         */
-
-        if ($tokenResponse instanceof Failure) {
-            Log::errorWithValue(
-                'Failed getting token',
-                [
-                    'code'          => $code,
-                    'redirect_uri'  => $redirectUrl,
-                ],
-            );
-            return null;
+        if (!is_string($code) || $code === '') {
+            Log::errorWithValue('`code` invalid', $code);
+            return;
         }
 
-        $accessToken = $tokenResponse->value['access_token'] ?? null;
+        $account = $loginProvider->account($code, $this->appUrl . $route);
 
-        if (!is_string($accessToken)) {
-            Log::errorWithValue('`access_token` invalid', $tokenResponse->value);
-            return null;
+        if ($account instanceof Failure) {
+            Log::error("Login failed: {$account->error->name}");
+            return;
         }
 
-        return $accessToken;
+        $this->logInAs($account->value);
     }
 
-    /**
-     * @param non-empty-string $email
-     * @param ?non-empty-string $name
-     * @param ?non-empty-string $pictureUrl
-     */
-    private function handleLogin(string $email, ?string $name, ?string $pictureUrl): void
+    private function logInAs(ProviderAccount $providerAccount): void
     {
-        $appUser = $this->appUserRepository->findByEmail($email);
+        $name = $providerAccount->name === NotGiven::ByProvider ? null : $providerAccount->name;
+        $pictureUrl = $providerAccount->pictureUrl === NotGiven::ByProvider ? null : $providerAccount->pictureUrl;
+        $appUser = $this->appUserRepository->findByEmail($providerAccount->email);
 
         // Existing user
         if ($appUser instanceof AppUser) {
@@ -369,16 +181,16 @@ final readonly class LoginService
                 $id,
                 $appUser->picture,
                 $pictureUrl,
-                $email,
+                $providerAccount->email,
             );
 
             // New user
         } else {
             $pictureFilename = $pictureUrl !== null
-                ? $this->appUserPictureService->save($pictureUrl, $email)
+                ? $this->appUserPictureService->save($pictureUrl, $providerAccount->email)
                 : null;
 
-            $id = $this->appUserRepository->save($email, $name, $pictureFilename);
+            $id = $this->appUserRepository->save($providerAccount->email, $name, $pictureFilename);
         }
 
         $this->auth->login($id, $pictureFilename);
@@ -396,16 +208,6 @@ final readonly class LoginService
                 ->withQuery(http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986))
                 ->toString(),
         );
-    }
-
-    private function validateCode(#[SensitiveParameter] mixed $code): bool
-    {
-        if (!is_string($code) || $code === '') {
-            Log::errorWithValue('`code` invalid', $code);
-            return false;
-        }
-
-        return true;
     }
 }
 

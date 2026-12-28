@@ -16,6 +16,10 @@ use App\Framework\Session\Session;
 use App\Framework\Session\SessionInterface;
 use App\Framework\View\Site;
 use App\Framework\View\ViewRenderer;
+use App\JsonApi\JsonApi;
+use App\Login\AccessTokens;
+use App\Login\DiscordLogin;
+use App\Login\GoogleLogin;
 use App\MapPoints\MapPointsService;
 use App\Repositories\AppUserRepository;
 use App\Repositories\VenueRepository;
@@ -24,6 +28,11 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
+use IanFlanagan\PhpHttpClient\HttpClient;
+use IanFlanagan\PhpHttpClient\HttpResponseLimit;
+use IanFlanagan\PhpHttpClient\HttpTimeout;
+use IanFlanagan\PhpHttpMessages\HttpHeader;
+use IanFlanagan\PhpResultType\Success;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
@@ -179,6 +188,58 @@ return [
         $router->start($controllers);
         return $router;
     },
+    JsonApi::class => function (HttpClient $httpClient): JsonApi {
+        $timeout = HttpTimeout::fromMilliseconds(milliseconds: 10_000);
+        $responseLimit = HttpResponseLimit::fromBytes(bytes: 1_000_000);
+        $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
+
+        return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
+            ? new JsonApi(
+                $httpClient,
+                $timeout->value,
+                $responseLimit->value,
+                $userAgent->value,
+            )
+            : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
+    },
+    GoogleLogin::class => function (Config $config, JsonApi $jsonApi): GoogleLogin {
+        /**
+         * @var array{
+         *      googleClientId: non-empty-string,
+         *      googleClientSecret: non-empty-string,
+         * }
+         */
+        $loginProvidersConfig = $config->get('loginProviders');
+
+        return new GoogleLogin(
+            $jsonApi,
+            new AccessTokens(
+                $jsonApi,
+                'https://oauth2.googleapis.com/token',
+                $loginProvidersConfig['googleClientId'],
+                $loginProvidersConfig['googleClientSecret'],
+            ),
+        );
+    },
+    DiscordLogin::class => function (Config $config, JsonApi $jsonApi): DiscordLogin {
+        /**
+         * @var array{
+         *      discordClientId: non-empty-string,
+         *      discordClientSecret: non-empty-string,
+         * }
+         */
+        $loginProvidersConfig = $config->get('loginProviders');
+
+        return new DiscordLogin(
+            $jsonApi,
+            new AccessTokens(
+                $jsonApi,
+                'https://discordapp.com/api/oauth2/token',
+                $loginProvidersConfig['discordClientId'],
+                $loginProvidersConfig['discordClientSecret'],
+            ),
+        );
+    },
     LoginService::class => function (
         Config $config,
         AppUserRepository $appUserRepository,
@@ -186,14 +247,13 @@ return [
         FavouriteSessionStore $favouriteSessionStore,
         AppUserPictureService $appUserPictureService,
         Auth $auth,
-        HttpClientInterface $httpClient,
+        GoogleLogin $googleLogin,
+        DiscordLogin $discordLogin,
     ): LoginService {
         /**
          * @var array{
          *      googleClientId: non-empty-string,
-         *      googleClientSecret: non-empty-string,
          *      discordClientId: non-empty-string,
-         *      discordClientSecret: non-empty-string,
          * }
          */
         $loginProvidersConfig = $config->get('loginProviders');
@@ -212,7 +272,8 @@ return [
             $favouriteSessionStore,
             $appUserPictureService,
             $auth,
-            $httpClient,
+            $googleLogin,
+            $discordLogin,
             $appConfig['url'],
         );
     },

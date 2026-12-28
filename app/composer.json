@@ -5,11 +5,13 @@
         "php": "^8.5",
         "psr/simple-cache": "^3",
         "psr/container": "^2.0",
-        "google/apiclient": "^2",
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
         "ianflanagan1/php-escaped-html-templates": "dev-main",
-        "ianflanagan1/php-result-type": "dev-main"
+        "ianflanagan1/php-http-client": "dev-main",
+        "ianflanagan1/php-http-messages": "dev-main",
+        "ianflanagan1/php-result-type": "dev-main",
+        "ianflanagan1/php-value-collections": "dev-main"
     },
     "require-dev": {
         "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
@@ -29,7 +31,27 @@
         },
         {
             "type": "path",
+            "url": "$HOME/projects/php/php-http-client"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-http-messages"
+        },
+        {
+            "type": "path",
             "url": "$HOME/projects/php/php-result-type"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-test-only"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-value-collections"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-value-equality"
         },
         {
             "type": "path",

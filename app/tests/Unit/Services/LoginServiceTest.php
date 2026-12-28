@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Framework\Database\GenericRepository;
-use App\Framework\HttpClient\HttpClientError;
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
 use App\Framework\Support\File;
 use App\Framework\Support\Image;
+use App\Login\ProviderAccount;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
@@ -18,16 +18,14 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
-use IanFlanagan\PhpResultType\Failure;
-use IanFlanagan\PhpResultType\Success;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
+use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\UnconnectedDatabase;
 use Uri\Rfc3986\Uri;
 
@@ -37,24 +35,19 @@ final class LoginServiceTest extends TestCase
 
     private ArraySession $arraySession;
 
-    private Stub&HttpClientInterface $httpClient;
-
     #[Override]
     protected function setUp(): void
     {
         $this->arraySession = new ArraySession();
         $database = UnconnectedDatabase::create();
-        $this->httpClient = self::createStub(HttpClientInterface::class);
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
-        $file = new File($this->httpClient);
+        $file = new File(self::createStub(HttpClientInterface::class));
 
         $this->loginService = new LoginService(
             [
                 'googleClientId'        => 'google-client',
-                'googleClientSecret'    => 'google-secret',
                 'discordClientId'       => 'discord-client',
-                'discordClientSecret'   => 'discord-secret',
             ],
             $appUserRepository,
             $this->arraySession,
@@ -66,7 +59,16 @@ final class LoginServiceTest extends TestCase
                 $file,
             ),
             $auth,
-            $this->httpClient,
+            new FakeLoginProvider(
+                code: 'google-code',
+                redirectUrl: 'https://example.com/redirect-login',
+                answer: ProviderAccount::fromGoogleUser(['email' => 'me@example.com']),
+            ),
+            new FakeLoginProvider(
+                code: 'discord-code',
+                redirectUrl: 'https://example.com/redirect-login',
+                answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com']),
+            ),
             'https://example.com',
         );
     }
@@ -87,46 +89,37 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{Success<array<mixed>>|Failure<HttpClientError>, Success<array<mixed>>|Failure<HttpClientError>}>
+     * @return Iterator<non-empty-string, array{mixed}>
      */
-    public static function discordAnswersThatNameNobody(): Iterator
+    public static function codesOfNobody(): Iterator
     {
-        $token = Success::of(['access_token' => 'token']);
-
-        yield 'no token' => [Failure::of(HttpClientError::RequestFailed), Success::of(
-            ['id' => '1', 'email' => 'me@example.com'],
-        )];
-        yield 'a token of the wrong type' => [Success::of(['access_token' => 5]), Success::of(
-            ['id' => '1', 'email' => 'me@example.com'],
-        )];
-        yield 'no user' => [$token, Failure::of(HttpClientError::RequestFailed)];
-        yield 'a user without an id' => [$token, Success::of(['email' => 'me@example.com'])];
-        yield 'a user without an email' => [$token, Success::of(['id' => '1', 'email' => ''])];
+        yield 'a code the provider does not know' => ['another-code'];
+        yield 'an empty code' => [''];
+        yield 'a list of codes' => [['google-code', 'discord-code']];
+        yield 'no code' => [null];
     }
 
-    /**
-     * @param Success<array<mixed>>|Failure<HttpClientError> $tokenAnswer
-     * @param Success<array<mixed>>|Failure<HttpClientError> $userAnswer
-     */
-    #[DataProvider('discordAnswersThatNameNobody')]
-    public function test_nobody_is_logged_in_when_discord_names_nobody(Success|Failure $tokenAnswer, Success|Failure $userAnswer): void
+    #[DataProvider('codesOfNobody')]
+    public function test_nobody_is_logged_in_by_a_code_of_nobody(mixed $code): void
     {
-        $this->httpClient->method('postFormForJson')->willReturn($tokenAnswer);
-        $this->httpClient->method('getJson')->willReturn($userAnswer);
-
-        $this->loginService->processLoginDiscord('a-code', '/redirect-login');
+        $this->loginService->processLoginGoogle($code, '/redirect-login');
+        $this->loginService->processLoginDiscord($code, '/redirect-login');
 
         $this->assertSame(LoginState::LoggedOut, new Auth($this->arraySession)->loginState());
     }
 
-    public function test_a_user_discord_names_is_looked_up(): void
+    public function test_a_user_google_names_is_looked_up(): void
     {
-        $this->httpClient->method('postFormForJson')->willReturn(Success::of(['access_token' => 'token']));
-        $this->httpClient->method('getJson')->willReturn(Success::of(['id' => '1', 'email' => 'me@example.com']));
-
         $this->expectException(LogicException::class);
 
-        $this->loginService->processLoginDiscord('a-code', '/redirect-login');
+        $this->loginService->processLoginGoogle('google-code', '/redirect-login');
+    }
+
+    public function test_a_user_discord_names_is_looked_up(): void
+    {
+        $this->expectException(LogicException::class);
+
+        $this->loginService->processLoginDiscord('discord-code', '/redirect-login');
     }
 
     #[DataProvider('providers')]

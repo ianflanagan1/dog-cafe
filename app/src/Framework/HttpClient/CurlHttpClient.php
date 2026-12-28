@@ -13,41 +13,19 @@ use SensitiveParameter;
 
 /**
  * @phpstan-import-type Headers from HttpClientInterface
- * @phpstan-import-type Form from HttpClientInterface
  */
 final class CurlHttpClient implements HttpClientInterface
 {
     #[Override]
     public function getJson(string $url, #[SensitiveParameter] array $headers): Success|Failure
     {
-        return $this->decodeJson($this->send(
-            url: $url,
-            headers: $headers,
-            form: [],
-            fileHandle: null,
-        ));
-    }
-
-    #[Override]
-    public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): Success|Failure
-    {
-        return $this->decodeJson($this->send(
-            url: $url,
-            headers: $headers,
-            form: $form,
-            fileHandle: null,
-        ));
+        return $this->decodeJson($this->send(url: $url, headers: $headers, fileHandle: null));
     }
 
     #[Override]
     public function download(string $url, mixed $fileHandle): bool
     {
-        return $this->send(
-            url: $url,
-            headers: [],
-            form: [],
-            fileHandle: $fileHandle,
-        ) !== false;
+        return $this->send(url: $url, headers: [], fileHandle: $fileHandle) !== false;
     }
 
     /**
@@ -77,11 +55,10 @@ final class CurlHttpClient implements HttpClientInterface
     /**
      * @param non-empty-string $url
      * @param Headers $headers
-     * @param Form $form POSTed when not empty, otherwise the request is a GET
      * @param ?resource $fileHandle
      * @return string|bool The response body, true if it was written to `$fileHandle`, or false on error
      */
-    private function send(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form, mixed $fileHandle): string|bool
+    private function send(string $url, #[SensitiveParameter] array $headers, mixed $fileHandle): string|bool
     {
         $handle = curl_init();
 
@@ -108,11 +85,6 @@ final class CurlHttpClient implements HttpClientInterface
 
         if ($headers !== []) {
             $options[CURLOPT_HTTPHEADER] = $headers;
-        }
-
-        if ($form !== []) {
-            $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = http_build_query($form);
         }
 
         // Response is written to disk (return value is true (success) or false (failure))

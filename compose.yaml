@@ -76,7 +76,12 @@ services:
       # The unpublished packages, which Composer links from app/vendor/ to their checkouts (app/composer.json's
       # repositories), so each is at the path its link names
       - ${HOME}/projects/php/php-escaped-html-templates/:${HOME}/projects/php/php-escaped-html-templates/:ro
+      - ${HOME}/projects/php/php-http-client/:${HOME}/projects/php/php-http-client/:ro
+      - ${HOME}/projects/php/php-http-messages/:${HOME}/projects/php/php-http-messages/:ro
       - ${HOME}/projects/php/php-result-type/:${HOME}/projects/php/php-result-type/:ro
+      - ${HOME}/projects/php/php-test-only/:${HOME}/projects/php/php-test-only/:ro
+      - ${HOME}/projects/php/php-value-collections/:${HOME}/projects/php/php-value-collections/:ro
+      - ${HOME}/projects/php/php-value-equality/:${HOME}/projects/php/php-value-equality/:ro
       - ./deploy/php/php.ini:/usr/local/etc/php/php.ini:ro
       - ./deploy/php/dev/php.dev.ini:/usr/local/etc/php/conf.d/php.dev.ini:ro
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro

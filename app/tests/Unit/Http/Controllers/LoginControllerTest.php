@@ -18,18 +18,21 @@ use App\Framework\View\ViewRenderer;
 use App\Http\Controllers\LoginController;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
+use App\Login\LoginProviderError;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
+use IanFlanagan\PhpResultType\Failure;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
+use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\UnconnectedDatabase;
 
 /**
@@ -63,6 +66,11 @@ final class LoginControllerTest extends TestCase
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
         $file = new File($httpClient);
+        $noLogin = new FakeLoginProvider(
+            code: 'unused',
+            redirectUrl: 'unused',
+            answer: Failure::of(LoginProviderError::NoAnswer),
+        );
 
         $this->viewRenderer = new ViewRenderer(
             $auth,
@@ -73,9 +81,7 @@ final class LoginControllerTest extends TestCase
         $this->loginService = new LoginService(
             [
                 'googleClientId'        => 'google-client',
-                'googleClientSecret'    => 'google-secret',
                 'discordClientId'       => 'discord-client',
-                'discordClientSecret'   => 'discord-secret',
             ],
             $appUserRepository,
             $this->arraySession,
@@ -87,7 +93,8 @@ final class LoginControllerTest extends TestCase
                 $file,
             ),
             $auth,
-            $httpClient,
+            $noLogin,
+            $noLogin,
             'https://example.com',
         );
     }

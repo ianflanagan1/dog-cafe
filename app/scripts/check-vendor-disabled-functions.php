@@ -163,11 +163,15 @@ function installDirectory(array $package): ?string
 function calledFunctions(string $directory, array $functions): array
 {
     $calls = [];
-    // A package that Composer links to its local checkout has its development tools there too, which never ship
+    // A package that Composer links to its local checkout has its development tools and tests there too, which never ship
     $isCheckout = !str_starts_with($directory, realpath(VENDOR_DIR) . '/');
     $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
         new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-        static fn (SplFileInfo $file): bool => !$isCheckout || $file->getPathname() !== $directory . '/vendor',
+        static fn (SplFileInfo $file): bool => !$isCheckout || !in_array(
+            needle: $file->getPathname(),
+            haystack: [$directory . '/vendor', $directory . '/tests'],
+            strict: true,
+        ),
     ));
 
     foreach ($files as $file) {
