@@ -35,13 +35,6 @@ final readonly class Response
     ) {
     }
 
-    public function withHeader(string $name, string $value): self
-    {
-        return clone($this, [
-            'headers' => [...$this->headers, strtolower($name) => $value],
-        ]);
-    }
-
     /**
      * @param PosInt $status
      */
@@ -87,6 +80,13 @@ final readonly class Response
     public static function noContent(): self
     {
         return new self(status: 204, headers: [], body: '');
+    }
+
+    public function withHeader(string $name, string $value): self
+    {
+        return clone($this, [
+            'headers' => [...$this->headers, strtolower($name) => $value],
+        ]);
     }
 
     /**

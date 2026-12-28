@@ -12,10 +12,9 @@ use Override;
  */
 final class ArraySession implements SessionInterface
 {
+    public private(set) int $regenerations = 0;
     /** @var array<string, mixed> */
     private array $values = [];
-
-    public private(set) int $regenerations = 0;
 
     #[Override]
     public function close(): void

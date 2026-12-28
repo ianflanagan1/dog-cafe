@@ -46,14 +46,6 @@ final class MaxIntRuleTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(int $limit, int $value): void
-    {
-        $result = new MaxIntRule($limit)->validate(self::FIELD, $value);
-
-        $this->assertNull($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{limit: int, value: int}>
      */
@@ -71,6 +63,14 @@ final class MaxIntRuleTest extends TestCase
             'limit' => -2,
             'value' => 6,
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(int $limit, int $value): void
+    {
+        $result = new MaxIntRule($limit)->validate(self::FIELD, $value);
+
+        $this->assertNull($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

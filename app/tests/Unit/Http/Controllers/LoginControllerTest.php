@@ -82,14 +82,6 @@ final class LoginControllerTest extends TestCase
         );
     }
 
-    #[DataProvider('pagesOnThisSite')]
-    public function test_a_login_returns_to_the_exact_page_it_was_started_from(string $address): void
-    {
-        $this->visitLogin('location=' . urlencode($address));
-
-        $this->assertBothCallbacksRedirectTo($address);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{non-empty-string}>
      */
@@ -101,24 +93,6 @@ final class LoginControllerTest extends TestCase
         yield 'a path with an address in its query string' => ['/list/Bath?from=https://dog.example'];
     }
 
-    #[DataProvider('queriesWithoutALocation')]
-    public function test_a_login_without_a_location_returns_home(string $queryString): void
-    {
-        $this->visitLogin($queryString);
-
-        $this->assertBothCallbacksRedirectTo('/');
-    }
-
-    #[DataProvider('queriesWithoutALocation')]
-    #[DataProvider('queriesWithAnAddressElsewhere')]
-    public function test_a_login_without_a_usable_location_keeps_the_one_stored_earlier(string $queryString): void
-    {
-        $this->visitLogin('location=%2Fvenue%2Fdog-duck');
-        $this->visitLogin($queryString);
-
-        $this->assertBothCallbacksRedirectTo('/venue/dog-duck');
-    }
-
     /**
      * @return Iterator<non-empty-string, array{string}>
      */
@@ -126,14 +100,6 @@ final class LoginControllerTest extends TestCase
     {
         yield 'no location' => [''];
         yield 'an empty location' => ['location='];
-    }
-
-    #[DataProvider('queriesWithAnAddressElsewhere')]
-    public function test_a_login_never_leaves_this_site(string $queryString): void
-    {
-        $this->visitLogin($queryString);
-
-        $this->assertBothCallbacksRedirectTo('/');
     }
 
     /**
@@ -154,14 +120,6 @@ final class LoginControllerTest extends TestCase
         yield 'a list of locations' => ['location[]=/venue/dog-duck'];
     }
 
-    #[DataProvider('unusableSessionValues')]
-    public function test_an_unusable_location_already_in_the_session_returns_home(mixed $stored): void
-    {
-        $this->arraySession->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $stored);
-
-        $this->assertBothCallbacksRedirectTo('/');
-    }
-
     /**
      * @return Iterator<non-empty-string, array{mixed}>
      */
@@ -170,6 +128,48 @@ final class LoginControllerTest extends TestCase
         yield 'another site' => ['https://evil.example'];
         yield 'another site, without a scheme' => ['//evil.example'];
         yield 'a script' => ['javascript:alert(1)'];
+    }
+
+    #[DataProvider('pagesOnThisSite')]
+    public function test_a_login_returns_to_the_exact_page_it_was_started_from(string $address): void
+    {
+        $this->visitLogin('location=' . urlencode($address));
+
+        $this->assertBothCallbacksRedirectTo($address);
+    }
+
+    #[DataProvider('queriesWithoutALocation')]
+    public function test_a_login_without_a_location_returns_home(string $queryString): void
+    {
+        $this->visitLogin($queryString);
+
+        $this->assertBothCallbacksRedirectTo('/');
+    }
+
+    #[DataProvider('queriesWithoutALocation')]
+    #[DataProvider('queriesWithAnAddressElsewhere')]
+    public function test_a_login_without_a_usable_location_keeps_the_one_stored_earlier(string $queryString): void
+    {
+        $this->visitLogin('location=%2Fvenue%2Fdog-duck');
+        $this->visitLogin($queryString);
+
+        $this->assertBothCallbacksRedirectTo('/venue/dog-duck');
+    }
+
+    #[DataProvider('queriesWithAnAddressElsewhere')]
+    public function test_a_login_never_leaves_this_site(string $queryString): void
+    {
+        $this->visitLogin($queryString);
+
+        $this->assertBothCallbacksRedirectTo('/');
+    }
+
+    #[DataProvider('unusableSessionValues')]
+    public function test_an_unusable_location_already_in_the_session_returns_home(mixed $stored): void
+    {
+        $this->arraySession->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $stored);
+
+        $this->assertBothCallbacksRedirectTo('/');
     }
 
     /**

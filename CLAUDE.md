@@ -10,7 +10,7 @@ Run each as `devbox run -- task <name>`:
 
 | Task | Runs |
 |---|---|
-| `fix` | Rector's refactorings, then PHP-CS-Fixer's fixes (`app/php-cs-fixer.php`, and `app/php-cs-fixer-test.php` for `tests/`) |
+| `fix` | Rector's refactorings, then PHP-CS-Fixer's fixes, both with `php-preset-ianf-strict-2`'s configs |
 | `fix:check` | PHP-CS-Fixer and Rector without changing anything; fails where either would change a file |
 | `lint` | `coupled`, the COUPLED markers |
 | `analyze` | PHPStan |

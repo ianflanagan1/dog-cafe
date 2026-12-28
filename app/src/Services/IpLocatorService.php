@@ -23,6 +23,18 @@ final readonly class IpLocatorService
     }
 
     /**
+     * @param non-empty-string $countryCode
+     */
+    public static function isInServedArea(string $countryCode): bool
+    {
+        return in_array(needle: $countryCode, haystack: ['GB', 'IM', 'JE', 'GG'], strict: true)     // Guernsey
+            // || $countryCode === 'IE'    // Ireland
+        ;
+
+        // NOTE: When expanding the served area, consider if usage of Geo::getDistanceForOrdinalRanking() is still practical
+    }
+
+    /**
      * @param non-empty-string $ip
      * @return ?IpLocation
      */
@@ -52,18 +64,6 @@ final readonly class IpLocatorService
             'lat' => $result['lat'],
             'lng' => $result['lon'], // Note: renaming from lon to lng, for the rest of the application
         ];
-    }
-
-    /**
-     * @param non-empty-string $countryCode
-     */
-    public static function isInServedArea(string $countryCode): bool
-    {
-        return in_array(needle: $countryCode, haystack: ['GB', 'IM', 'JE', 'GG'], strict: true)     // Guernsey
-            // || $countryCode === 'IE'    // Ireland
-        ;
-
-        // NOTE: When expanding the served area, consider if usage of Geo::getDistanceForOrdinalRanking() is still practical
     }
 
     /**

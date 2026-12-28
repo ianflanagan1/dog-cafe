@@ -10,27 +10,6 @@ use PHPUnit\Framework\TestCase;
 #[RunTestsInSeparateProcesses]
 final class SessionConfigTest extends TestCase
 {
-    /**
-     * @return array<string, scalar>
-     */
-    private function config(): array
-    {
-        /** @var array<string, scalar> */
-        $config = require CONFIG_PATH . '/session.php';
-
-        return $config;
-    }
-
-    /**
-     * @return array<string, scalar>
-     */
-    private function configWithEnv(string $setting): array
-    {
-        putenv($setting); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
-
-        return $this->config();
-    }
-
     public function test_every_setting_is_a_session_directive(): void
     {
         foreach (array_keys($this->config()) as $key) {
@@ -73,5 +52,25 @@ final class SessionConfigTest extends TestCase
     public function test_the_cookie_can_be_allowed_over_http(): void
     {
         $this->assertFalse($this->configWithEnv('SESSION_SECURE_COOKIE=false')['cookie_secure']);
+    }
+    /**
+     * @return array<string, scalar>
+     */
+    private function config(): array
+    {
+        /** @var array<string, scalar> */
+        $config = require CONFIG_PATH . '/session.php';
+
+        return $config;
+    }
+
+    /**
+     * @return array<string, scalar>
+     */
+    private function configWithEnv(string $setting): array
+    {
+        putenv($setting); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
+
+        return $this->config();
     }
 }

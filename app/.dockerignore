@@ -21,7 +21,7 @@ README.md
 /coverage/
 phpunit.xml
 .phpunit.result.cache
-.php-cs-fixer.cache
+/cache/
 
 # IDE
 .vscode/
@@ -30,9 +30,6 @@ phpunit.xml
 # Misc
 *.key
 *.neon
-php-cs-fixer.php
-php-cs-fixer-test.php
-.php-cs-fixer*.cache
 *.log
 *.swp
 *.swo

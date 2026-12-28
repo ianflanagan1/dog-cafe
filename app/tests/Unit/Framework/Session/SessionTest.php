@@ -16,22 +16,6 @@ final class SessionTest extends TestCase
 {
     private const array REDIS_CONFIG = ['host' => 'redis', 'port' => 6379, 'password' => 'secret'];
 
-    /**
-     * A session stored in files, so the start/close behaviour can be exercised without Redis
-     */
-    private function fileSession(CookieSenderInterface $cookieSender): Session
-    {
-        return new Session([
-            'cookie_httponly'   => true,
-            'cookie_samesite'   => 'Strict',
-            'cookie_path'       => '/app',
-            'cookie_domain'     => 'example.com',
-            'save_handler'      => 'files',
-            'save_path'         => sys_get_temp_dir(),
-            'use_cookies'       => false,
-        ], $cookieSender);
-    }
-
     public function test_the_session_starts_with_the_app_config(): void
     {
         $options = Session::redisStartOptions(self::REDIS_CONFIG, ['name' => 'APPSESSID', 'cookie_samesite' => 'Strict']);
@@ -178,5 +162,21 @@ final class SessionTest extends TestCase
         $this->expectException(SessionException::class);
 
         $session->put('key', 'value');
+    }
+
+    /**
+     * A session stored in files, so the start/close behaviour can be exercised without Redis
+     */
+    private function fileSession(CookieSenderInterface $cookieSender): Session
+    {
+        return new Session([
+            'cookie_httponly'   => true,
+            'cookie_samesite'   => 'Strict',
+            'cookie_path'       => '/app',
+            'cookie_domain'     => 'example.com',
+            'save_handler'      => 'files',
+            'save_path'         => sys_get_temp_dir(),
+            'use_cookies'       => false,
+        ], $cookieSender);
     }
 }

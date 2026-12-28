@@ -42,14 +42,6 @@ final class IsPresentTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(mixed $value): void
-    {
-        $result = IsPresent::filter($value);
-
-        $this->assertTrue($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{value: mixed}>
      */
@@ -58,6 +50,14 @@ final class IsPresentTest extends TestCase
         yield 'Null' => [
             'value' => null,
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(mixed $value): void
+    {
+        $result = IsPresent::filter($value);
+
+        $this->assertTrue($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

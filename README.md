@@ -112,7 +112,7 @@ task cs-fixer:check
 task cs-fixer
 ```
 
-`cs-fixer:check` shows what PHP-CS-Fixer would change and fails if anything would. `cs-fixer` applies the changes. `app/php-cs-fixer.php` holds the rules; `app/php-cs-fixer-test.php` relaxes a few of them for `tests/`.
+`cs-fixer:check` shows what PHP-CS-Fixer would change and fails if anything would. `cs-fixer` applies the changes. The rules are `php-preset-ianf-strict-2`'s, in its `config/php-cs-fixer.php`.
 
 
 ## Project Structure

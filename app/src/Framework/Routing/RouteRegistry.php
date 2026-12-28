@@ -197,83 +197,6 @@ final class RouteRegistry
     }
 
     /**
-     * @param list<class-string> $controllers
-     */
-    private function registerFromAttributes(array $controllers): void
-    {
-        $routes = [];
-        $actions = [];
-
-        foreach ($controllers as $controller) {
-            $reflectionClass = new ReflectionClass($controller);
-
-            foreach ($reflectionClass->getMethods() as $method) {
-                $routeAttributes = $method->getAttributes(Route::class, ReflectionAttribute::IS_INSTANCEOF);
-
-                if ($routeAttributes !== []) {
-                    $actions[] = [$controller, $method->getName()];
-                    $actionIndex = count($actions) - 1;
-
-                    foreach ($routeAttributes as $routeAttribute) {
-                        $route = $routeAttribute->newInstance();
-
-                        $this->registerRoute(
-                            $route->path,
-                            $route->method,
-                            $actionIndex,
-                            $routes // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
-                        );
-                    }
-                }
-            }
-        }
-
-        $this->routes = $routes; // @phpstan-ignore assign.propertyType (the recursive routes tree is untyped below one level; see class docblock)
-        $this->actions = $actions;
-
-        $this->cache->set(self::CACHE_KEY_ROUTES, json_encode($routes));
-        $this->cache->set(self::CACHE_KEY_ACTIONS, json_encode($actions));
-    }
-
-    /**
-     * @param non-empty-string $route
-     * @param NonNegInt $actionIndex
-     * @param RouteSegment $routes
-     */
-    private function registerRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
-    {
-        $segments = explode('/', $route);
-
-        // Must start with a forward slash
-        if ($segments[0] !== '') {
-            throw new RouteNotValidException();
-        }
-
-        array_shift($segments);
-
-        if ($segments === []) {
-            throw new RouteNotValidException();
-        }
-
-        foreach ($segments as $segment) {
-            if (preg_match('/^(' . self::PARAMETER_ALLOWED . '|' . self::SEGMENT_ALLOWED . ')$/', $segment) !== 1 && $segments !== ['']) {
-                // Empty string fails       -> Can't have double slashes in route; can't end with a slash
-                //                          -> But allow a single empty-string segment
-                // Single colon ":" fails   -> Parameters must have names
-
-                throw new RouteNotValidException();
-            }
-        }
-
-        self::registerRouteRecursive(
-            $segments,
-            $httpMethod,
-            $actionIndex,
-            $routes,
-        );
-    }
-
-    /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
      * @param RouteSegment $routes
@@ -501,5 +424,82 @@ final class RouteRegistry
     private static function isSegmentParameter(string $segment): bool
     {
         return str_starts_with($segment, ':');
+    }
+
+    /**
+     * @param list<class-string> $controllers
+     */
+    private function registerFromAttributes(array $controllers): void
+    {
+        $routes = [];
+        $actions = [];
+
+        foreach ($controllers as $controller) {
+            $reflectionClass = new ReflectionClass($controller);
+
+            foreach ($reflectionClass->getMethods() as $method) {
+                $routeAttributes = $method->getAttributes(Route::class, ReflectionAttribute::IS_INSTANCEOF);
+
+                if ($routeAttributes !== []) {
+                    $actions[] = [$controller, $method->getName()];
+                    $actionIndex = count($actions) - 1;
+
+                    foreach ($routeAttributes as $routeAttribute) {
+                        $route = $routeAttribute->newInstance();
+
+                        $this->registerRoute(
+                            $route->path,
+                            $route->method,
+                            $actionIndex,
+                            $routes // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
+                        );
+                    }
+                }
+            }
+        }
+
+        $this->routes = $routes; // @phpstan-ignore assign.propertyType (the recursive routes tree is untyped below one level; see class docblock)
+        $this->actions = $actions;
+
+        $this->cache->set(self::CACHE_KEY_ROUTES, json_encode($routes));
+        $this->cache->set(self::CACHE_KEY_ACTIONS, json_encode($actions));
+    }
+
+    /**
+     * @param non-empty-string $route
+     * @param NonNegInt $actionIndex
+     * @param RouteSegment $routes
+     */
+    private function registerRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
+    {
+        $segments = explode('/', $route);
+
+        // Must start with a forward slash
+        if ($segments[0] !== '') {
+            throw new RouteNotValidException();
+        }
+
+        array_shift($segments);
+
+        if ($segments === []) {
+            throw new RouteNotValidException();
+        }
+
+        foreach ($segments as $segment) {
+            if (preg_match('/^(' . self::PARAMETER_ALLOWED . '|' . self::SEGMENT_ALLOWED . ')$/', $segment) !== 1 && $segments !== ['']) {
+                // Empty string fails       -> Can't have double slashes in route; can't end with a slash
+                //                          -> But allow a single empty-string segment
+                // Single colon ":" fails   -> Parameters must have names
+
+                throw new RouteNotValidException();
+            }
+        }
+
+        self::registerRouteRecursive(
+            $segments,
+            $httpMethod,
+            $actionIndex,
+            $routes,
+        );
     }
 }

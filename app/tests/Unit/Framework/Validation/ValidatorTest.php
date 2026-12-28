@@ -53,30 +53,6 @@ final class ValidatorTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_filter_integer')]
-    public function test_filter_integer(mixed $input, int $output): void
-    {
-        $expectedInputs = [
-            'a' => [
-                'filter' => [
-                    'type' => FILTER_VALIDATE_INT,
-                    'options' => [
-                        'min_range' => 1,
-                        'max_range' => 9,
-                    ],
-                    'default' => 6,
-                ],
-            ],
-        ];
-
-        $inputs = ['a' => $input];
-        $outputs = ['a' => $output];
-
-        $validated = Validator::handle($inputs, $expectedInputs);
-
-        $this->assertSame($outputs, $validated);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{input: mixed, output: float}>
      */
@@ -110,30 +86,6 @@ final class ValidatorTest extends TestCase
             'input' => ['a', 'b'],
             'output' => 6.2,
         ];
-    }
-
-    #[DataProvider('cases_to_test_filter_float')]
-    public function test_filter_float(mixed $input, float $output): void
-    {
-        $expectedInputs = [
-            'a' => [
-                'filter' => [
-                    'type' => FILTER_VALIDATE_FLOAT,
-                    'options' => [
-                        'min_range' => 1,
-                        'max_range' => 9,
-                    ],
-                    'default' => 6.2,
-                ],
-            ],
-        ];
-
-        $inputs = ['a' => $input];
-        $outputs = ['a' => $output];
-
-        $validated = Validator::handle($inputs, $expectedInputs);
-
-        $this->assertSame($outputs, $validated);
     }
 
     /**
@@ -171,6 +123,54 @@ final class ValidatorTest extends TestCase
             'input' => [['bb'], 'x' => ['y' => 'bb']],
             'output' => CallbackEnum::CASE_CC,
         ];
+    }
+
+    #[DataProvider('cases_to_test_filter_integer')]
+    public function test_filter_integer(mixed $input, int $output): void
+    {
+        $expectedInputs = [
+            'a' => [
+                'filter' => [
+                    'type' => FILTER_VALIDATE_INT,
+                    'options' => [
+                        'min_range' => 1,
+                        'max_range' => 9,
+                    ],
+                    'default' => 6,
+                ],
+            ],
+        ];
+
+        $inputs = ['a' => $input];
+        $outputs = ['a' => $output];
+
+        $validated = Validator::handle($inputs, $expectedInputs);
+
+        $this->assertSame($outputs, $validated);
+    }
+
+    #[DataProvider('cases_to_test_filter_float')]
+    public function test_filter_float(mixed $input, float $output): void
+    {
+        $expectedInputs = [
+            'a' => [
+                'filter' => [
+                    'type' => FILTER_VALIDATE_FLOAT,
+                    'options' => [
+                        'min_range' => 1,
+                        'max_range' => 9,
+                    ],
+                    'default' => 6.2,
+                ],
+            ],
+        ];
+
+        $inputs = ['a' => $input];
+        $outputs = ['a' => $output];
+
+        $validated = Validator::handle($inputs, $expectedInputs);
+
+        $this->assertSame($outputs, $validated);
     }
 
     #[DataProvider('cases_to_test_filter_callback')]

@@ -55,6 +55,30 @@ final class VenuePageTest extends TestCase
         'website'       => null,
     ];
 
+    /**
+     * @return iterable<string, array{int<1, 7>, int<0, 3>}>
+     */
+    public static function imageCounts(): iterable
+    {
+        yield '1 image' => [1, 0];
+        yield '4 images' => [4, 0];
+        yield '5 images' => [5, 1];
+        yield '6 images' => [6, 2];
+        yield '7 images' => [7, 3];
+    }
+
+    /**
+     * @return iterable<string, array{non-empty-string}>
+     */
+    public static function unsafeWebsites(): iterable
+    {
+        yield 'script' => ['javascript:alert(1)'];
+        yield 'script naming a web address' => ['javascript:alert(1)//https://dog.example'];
+        yield 'script on a line above a web address' => ["javascript:alert(1)\nhttps://dog.example"];
+        yield 'data' => ['data:text/html,<script>alert(1)</script>'];
+        yield 'no scheme' => ['dog.example'];
+    }
+
     public function test_the_venue_is_described(): void
     {
         $venuePage = new VenuePage(venue: [...self::VENUE, 'street' => '1 High St', 'area' => 'Oldfield', 'public_phone' => '01225'], loggedIn: false);
@@ -92,18 +116,6 @@ final class VenuePageTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{int<1, 7>, int<0, 3>}>
-     */
-    public static function imageCounts(): iterable
-    {
-        yield '1 image' => [1, 0];
-        yield '4 images' => [4, 0];
-        yield '5 images' => [5, 1];
-        yield '6 images' => [6, 2];
-        yield '7 images' => [7, 3];
-    }
-
-    /**
      * @param int<1, 7> $count
      * @param int<0, 3> $doubleColumns
      */
@@ -129,18 +141,6 @@ final class VenuePageTest extends TestCase
         $body = new VenuePage(venue: [...self::VENUE, 'website' => 'https://dog.example/?a=1&b=2'], loggedIn: false)->body()->markup;
 
         $this->assertStringContainsString('<a href="https://dog.example/?a=1&amp;b=2">Website</a>', $body);
-    }
-
-    /**
-     * @return iterable<string, array{non-empty-string}>
-     */
-    public static function unsafeWebsites(): iterable
-    {
-        yield 'script' => ['javascript:alert(1)'];
-        yield 'script naming a web address' => ['javascript:alert(1)//https://dog.example'];
-        yield 'script on a line above a web address' => ["javascript:alert(1)\nhttps://dog.example"];
-        yield 'data' => ['data:text/html,<script>alert(1)</script>'];
-        yield 'no scheme' => ['dog.example'];
     }
 
     /**

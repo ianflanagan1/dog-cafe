@@ -19,21 +19,6 @@ final class AppConfigTest extends TestCase
         'SESSION_REDIS_HOST=sessions.test',
     ];
 
-    /**
-     * @return array<string, array<string, ?scalar>>
-     */
-    private function configWithEnv(string $setting): array
-    {
-        foreach ([...self::VALID_ENV, $setting] as $assignment) {
-            putenv($assignment); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
-        }
-
-        /** @var array<string, array<string, ?scalar>> */
-        $config = require CONFIG_PATH . '/app.php';
-
-        return $config;
-    }
-
     public function test_the_url_is_required(): void
     {
         $this->expectException(RuntimeException::class);
@@ -82,5 +67,20 @@ final class AppConfigTest extends TestCase
     public function test_the_media_url_is_stored_without_surrounding_whitespace_or_a_trailing_slash(): void
     {
         $this->assertSame('/media', $this->configWithEnv('MEDIA_URL= /media/ ')['media']['url']);
+    }
+
+    /**
+     * @return array<string, array<string, ?scalar>>
+     */
+    private function configWithEnv(string $setting): array
+    {
+        foreach ([...self::VALID_ENV, $setting] as $assignment) {
+            putenv($assignment); // @phpstan-ignore disallowed.function (each test runs in its own process, so the change can't leak)
+        }
+
+        /** @var array<string, array<string, ?scalar>> */
+        $config = require CONFIG_PATH . '/app.php';
+
+        return $config;
     }
 }

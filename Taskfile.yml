@@ -221,22 +221,23 @@ tasks:
       - php ./vendor/bin/rector process --dry-run --no-progress-bar --config={{.PRESET_CONFIG}}/rector.php {{.CLI_ARGS | default .PHP_PATHS}}
 
   cs-fixer:
-    desc: Run PHP-CS-Fixer on src and tests
+    desc: Run PHP-CS-Fixer
     dir: '{{.PHP_DIRECTORY}}'
     vars: *php_ini_vars
     env: *tooling_env
     cmds:
-      - php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer.php
-      - php ./vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer-test.php
+      # The preset's config keeps its cache in cache/, which PHP-CS-Fixer doesn't create
+      - mkdir -p cache
+      - php ./vendor/bin/php-cs-fixer fix -v --show-progress=none --config={{.PRESET_CONFIG}}/php-cs-fixer.php {{.CLI_ARGS | default .PHP_PATHS}}
 
   cs-fixer:check:
-    desc: Show PHP-CS-Fixer's fixes to src and tests without applying them; fails if there are any
+    desc: Show PHP-CS-Fixer's fixes without applying them; fails if there are any
     dir: '{{.PHP_DIRECTORY}}'
     vars: *php_ini_vars
     env: *tooling_env
     cmds:
-      - php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer.php
-      - php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config=php-cs-fixer-test.php
+      - mkdir -p cache
+      - php ./vendor/bin/php-cs-fixer check --diff --show-progress=none --config={{.PRESET_CONFIG}}/php-cs-fixer.php {{.CLI_ARGS | default .PHP_PATHS}}
 
 
   ##### PHP CONTAINER #####

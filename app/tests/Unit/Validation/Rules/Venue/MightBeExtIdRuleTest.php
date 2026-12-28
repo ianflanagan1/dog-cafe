@@ -25,14 +25,6 @@ final class MightBeExtIdRuleTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(string $value): void
-    {
-        $result = new MightBeExtIdRule()->validate(self::FIELD, $value);
-
-        $this->assertNull($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{value: string}>
      */
@@ -47,6 +39,14 @@ final class MightBeExtIdRuleTest extends TestCase
         yield '22-character non-alpha-numeric string' => [
             'value' => 'a-cdefghijklmnopqrstuv',
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(string $value): void
+    {
+        $result = new MightBeExtIdRule()->validate(self::FIELD, $value);
+
+        $this->assertNull($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

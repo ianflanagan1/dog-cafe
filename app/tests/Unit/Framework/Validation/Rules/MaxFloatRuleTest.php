@@ -66,14 +66,6 @@ final class MaxFloatRuleTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(float $limit, float $value): void
-    {
-        $result = new MaxFloatRule($limit)->validate(self::FIELD, $value);
-
-        $this->assertNull($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{limit: float, value: float}>
      */
@@ -99,6 +91,14 @@ final class MaxFloatRuleTest extends TestCase
             'limit' => -2.5,
             'value' => 17,
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(float $limit, float $value): void
+    {
+        $result = new MaxFloatRule($limit)->validate(self::FIELD, $value);
+
+        $this->assertNull($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

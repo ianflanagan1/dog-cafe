@@ -46,14 +46,6 @@ final class RequiredRuleTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(mixed $value): void
-    {
-        $result = new RequiredRule()->validate(self::FIELD, $value);
-
-        $this->assertNull($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{value: mixed}>
      */
@@ -62,6 +54,14 @@ final class RequiredRuleTest extends TestCase
         yield 'Null' => [
             'value' => null,
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(mixed $value): void
+    {
+        $result = new RequiredRule()->validate(self::FIELD, $value);
+
+        $this->assertNull($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

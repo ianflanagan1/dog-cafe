@@ -30,14 +30,6 @@ final class MinStringRuleTest extends TestCase
         ];
     }
 
-    #[DataProvider('cases_to_test_rule_passes')]
-    public function test_rule_passes(int $limit, string $value): void
-    {
-        $result = new MinStringRule($limit)->validate(self::FIELD, $value);
-
-        $this->assertNull($result);
-    }
-
     /**
      * @return Iterator<non-empty-string, array{limit: int, value: string}>
      */
@@ -47,6 +39,14 @@ final class MinStringRuleTest extends TestCase
             'limit' => 5,
             'value' => '1234',
         ];
+    }
+
+    #[DataProvider('cases_to_test_rule_passes')]
+    public function test_rule_passes(int $limit, string $value): void
+    {
+        $result = new MinStringRule($limit)->validate(self::FIELD, $value);
+
+        $this->assertNull($result);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]

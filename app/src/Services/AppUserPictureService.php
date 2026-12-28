@@ -160,6 +160,16 @@ final readonly class AppUserPictureService
     }
 
     /**
+     * @param non-empty-string $url
+     * @param non-empty-string $uniqueSuffix
+     * @return non-empty-string
+     */
+    private static function createFilename(string $url, string $uniqueSuffix): string
+    {
+        return sha1($url . $uniqueSuffix); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
+    }
+
+    /**
      * Delete the file (from media) and the reference (from the database).
      *
      * @param PosInt $appUserId
@@ -205,15 +215,5 @@ final readonly class AppUserPictureService
     private function path(string $filename): string
     {
         return self::FOLDER . '/' . $filename;
-    }
-
-    /**
-     * @param non-empty-string $url
-     * @param non-empty-string $uniqueSuffix
-     * @return non-empty-string
-     */
-    private static function createFilename(string $url, string $uniqueSuffix): string
-    {
-        return sha1($url . $uniqueSuffix); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
     }
 }

@@ -76,17 +76,6 @@ final class RouteRegistryTest extends TestCase
     }
 
     /**
-     * @param  non-empty-string  $route
-     */
-    #[DataProvider('cases_to_test_registering_invalid_route_throws')]
-    public function test_registering_invalid_route_throws(string $route): void
-    {
-        $class = $this->makeDynamicController($route);
-        $this->expectException(RouteNotValidException::class);
-        $this->routeRegistry->start([$class]);
-    }
-
-    /**
      * @return Iterator<non-empty-string, array<non-empty-string>>
      */
     public static function cases_to_test_registering_route_with_invalid_segment_name_throws(): Iterator
@@ -115,21 +104,6 @@ final class RouteRegistryTest extends TestCase
         yield 'Segment with a back slash' => ['foo\bar'];
     }
 
-    #[DataProvider('cases_to_test_registering_route_with_invalid_segment_name_throws')]
-    public function test_registering_route_with_invalid_segment_name_throws(string $segmentName): void
-    {
-        foreach ([
-            "/{$segmentName}",
-            "/abc/{$segmentName}",
-            "/{$segmentName}/def",
-            "/abc/{$segmentName}/def",
-        ] as $route) {
-            $class = $this->makeDynamicController($route);
-            $this->expectException(RouteNotValidException::class);
-            $this->routeRegistry->start([$class]);
-        }
-    }
-
     /**
      * @return Iterator<non-empty-string, array<non-empty-string>>
      */
@@ -140,114 +114,6 @@ final class RouteRegistryTest extends TestCase
         yield 'Conflicting parameter (at end)' => ['/abc/def/:ghi'];
         yield 'Conflicting segment routes (single)' => ['/abc'];
         yield 'Conflicting segment routes (double)' => ['/abc/def'];
-    }
-
-    /**
-     * @param  non-empty-string  $route
-     */
-    #[DataProvider('cases_to_test_registering_conflicting_routes_throws')]
-    public function test_registering_conflicting_routes_throws(string $route): void
-    {
-        $class1 = $this->makeDynamicController($route);
-        $class2 = $this->makeDynamicController($route);
-
-        $this->expectException(RouteConflictException::class);
-        $this->routeRegistry->start([$class1, $class2]);
-    }
-
-    public function test_resolving_non_existent_route_without_cache_throws(): void
-    {
-        // Simulate empty cache to force route registration
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, null],
-            ]);
-
-        // Assert that routes and actions will be cached
-        $routesKey = $this->CACHE_KEY_ROUTES;
-        $actionsKey = $this->CACHE_KEY_ACTIONS;
-
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('set')
-            ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
-                $expected = [
-                    $routesKey => json_encode(value: []),
-                    $actionsKey => json_encode(value: []),
-                ];
-
-                if (! array_key_exists($key, $expected)) {
-                    self::fail("Cache key not expected: {$key}");
-                }
-
-                if ($value !== $expected[$key]) {
-                    self::fail("Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(value: $expected[$key], return: true));
-                }
-
-                return true;
-            });
-
-        $this->routeRegistry->start(controllers: []);
-        $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
-    }
-
-    public function test_resolving_non_existent_route_from_cache_throws(): void
-    {
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode(value: [])],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode(value: [])],
-            ]);
-
-        $this->routeRegistry->start(controllers: []);
-        $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
-    }
-
-    public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
-    {
-        // Simulate empty cache to force route registration
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, null],
-            ]);
-
-        $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
-        $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::PUT, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
-    }
-
-    public function test_resolve_existing_route_with_wrong_method_from_cache_throws(): void
-    {
-        $routes = [
-            'seg' => [
-                'abc' => [
-                    'get' => 0,
-                ],
-            ],
-        ];
-
-        $actions = [[SingleMethodWithMultipleMethodsController::class, 'get']];
-
-        $this->cacheMock->expects($this->atLeast(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode($routes)],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions)],
-            ]);
-
-        $this->routeRegistry->start(controllers: []);
-        $this->expectException(RouteNotFoundException::class);
-        $this->routeRegistry->resolve(new Request(method: HttpMethod::POST, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     /**
@@ -550,6 +416,140 @@ final class RouteRegistryTest extends TestCase
                 ],
             ],
         ];
+    }
+
+    /**
+     * @param  non-empty-string  $route
+     */
+    #[DataProvider('cases_to_test_registering_invalid_route_throws')]
+    public function test_registering_invalid_route_throws(string $route): void
+    {
+        $class = $this->makeDynamicController($route);
+        $this->expectException(RouteNotValidException::class);
+        $this->routeRegistry->start([$class]);
+    }
+
+    #[DataProvider('cases_to_test_registering_route_with_invalid_segment_name_throws')]
+    public function test_registering_route_with_invalid_segment_name_throws(string $segmentName): void
+    {
+        foreach ([
+            "/{$segmentName}",
+            "/abc/{$segmentName}",
+            "/{$segmentName}/def",
+            "/abc/{$segmentName}/def",
+        ] as $route) {
+            $class = $this->makeDynamicController($route);
+            $this->expectException(RouteNotValidException::class);
+            $this->routeRegistry->start([$class]);
+        }
+    }
+
+    /**
+     * @param  non-empty-string  $route
+     */
+    #[DataProvider('cases_to_test_registering_conflicting_routes_throws')]
+    public function test_registering_conflicting_routes_throws(string $route): void
+    {
+        $class1 = $this->makeDynamicController($route);
+        $class2 = $this->makeDynamicController($route);
+
+        $this->expectException(RouteConflictException::class);
+        $this->routeRegistry->start([$class1, $class2]);
+    }
+
+    public function test_resolving_non_existent_route_without_cache_throws(): void
+    {
+        // Simulate empty cache to force route registration
+        $this->cacheMock
+            ->expects($this->exactly(2))
+            ->method('get')
+            ->willReturnMap([
+                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
+                [$this->CACHE_KEY_ACTIONS, null, null],
+            ]);
+
+        // Assert that routes and actions will be cached
+        $routesKey = $this->CACHE_KEY_ROUTES;
+        $actionsKey = $this->CACHE_KEY_ACTIONS;
+
+        $this->cacheMock
+            ->expects($this->exactly(2))
+            ->method('set')
+            ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
+                $expected = [
+                    $routesKey => json_encode(value: []),
+                    $actionsKey => json_encode(value: []),
+                ];
+
+                if (! array_key_exists($key, $expected)) {
+                    self::fail("Cache key not expected: {$key}");
+                }
+
+                if ($value !== $expected[$key]) {
+                    self::fail("Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(value: $expected[$key], return: true));
+                }
+
+                return true;
+            });
+
+        $this->routeRegistry->start(controllers: []);
+        $this->expectException(RouteNotFoundException::class);
+        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
+    }
+
+    public function test_resolving_non_existent_route_from_cache_throws(): void
+    {
+        $this->cacheMock
+            ->expects($this->exactly(2))
+            ->method('get')
+            ->willReturnMap([
+                [$this->CACHE_KEY_ROUTES, null, json_encode(value: [])],
+                [$this->CACHE_KEY_ACTIONS, null, json_encode(value: [])],
+            ]);
+
+        $this->routeRegistry->start(controllers: []);
+        $this->expectException(RouteNotFoundException::class);
+        $this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []));
+    }
+
+    public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
+    {
+        // Simulate empty cache to force route registration
+        $this->cacheMock
+            ->expects($this->exactly(2))
+            ->method('get')
+            ->willReturnMap([
+                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
+                [$this->CACHE_KEY_ACTIONS, null, null],
+            ]);
+
+        $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
+        $this->expectException(RouteNotFoundException::class);
+        $this->routeRegistry->resolve(new Request(method: HttpMethod::PUT, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
+    }
+
+    public function test_resolve_existing_route_with_wrong_method_from_cache_throws(): void
+    {
+        $routes = [
+            'seg' => [
+                'abc' => [
+                    'get' => 0,
+                ],
+            ],
+        ];
+
+        $actions = [[SingleMethodWithMultipleMethodsController::class, 'get']];
+
+        $this->cacheMock->expects($this->atLeast(2))
+            ->method('get')
+            ->willReturnMap([
+                [$this->CACHE_KEY_ROUTES, null, json_encode($routes)],
+                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions)],
+            ]);
+
+        $this->routeRegistry->start(controllers: []);
+        $this->expectException(RouteNotFoundException::class);
+        $this->routeRegistry->resolve(new Request(method: HttpMethod::POST, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []));
     }
 
     /**

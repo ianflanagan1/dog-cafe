@@ -24,40 +24,6 @@ enum VenueType: int implements JsonSerializable
     case Bar        = 3;
 
     /**
-     * Return the CSS class associated with this value
-     *
-     * @return non-empty-string
-     */
-    public function cssClass(): string
-    {
-        return match ($this) {
-            self::Cafe          => 'cafe',
-            self::Restaurant    => 'restaurant',
-            self::Bar           => 'bar',
-        };
-    }
-
-    /**
-     * Return the database column associated with this value
-     *
-     * @return non-empty-string
-     */
-    public function dbColumn(): string
-    {
-        return match ($this) {
-            self::Cafe          => 'is_cafe',
-            self::Restaurant    => 'is_restaurant',
-            self::Bar           => 'is_bar',
-        };
-    }
-
-    #[Override]
-    public function jsonSerialize(): int
-    {
-        return $this->value;
-    }
-
-    /**
      * Return an array of values needed by the View class to rended HTML, or to craft the Json response.
      *
      * Using an array instead of an Object allows caching with `json_decode()` which is more efficient than
@@ -117,5 +83,39 @@ enum VenueType: int implements JsonSerializable
         }
 
         return $output;
+    }
+
+    /**
+     * Return the CSS class associated with this value
+     *
+     * @return non-empty-string
+     */
+    public function cssClass(): string
+    {
+        return match ($this) {
+            self::Cafe          => 'cafe',
+            self::Restaurant    => 'restaurant',
+            self::Bar           => 'bar',
+        };
+    }
+
+    /**
+     * Return the database column associated with this value
+     *
+     * @return non-empty-string
+     */
+    public function dbColumn(): string
+    {
+        return match ($this) {
+            self::Cafe          => 'is_cafe',
+            self::Restaurant    => 'is_restaurant',
+            self::Bar           => 'is_bar',
+        };
+    }
+
+    #[Override]
+    public function jsonSerialize(): int
+    {
+        return $this->value;
     }
 }
