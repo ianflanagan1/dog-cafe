@@ -46,9 +46,14 @@ final readonly class Console
             /** @var CommandInterface */
             $command = $this->container->get($this->commands[$name]);
 
-            return $command->run(array_slice(array: $args, offset: 1), $this->output);
+            return $command->run(
+                array_slice(array: $args, offset: 1),
+                $this->output,
+            );
         } catch (Throwable $throwable) {
-            $this->output->error($throwable::class . ': ' . $throwable->getMessage() . PHP_EOL . $throwable->getTraceAsString());
+            $this->output->error(
+                $throwable::class . ': ' . $throwable->getMessage() . PHP_EOL . $throwable->getTraceAsString(),
+            );
             return CommandInterface::FAILURE;
         }
     }

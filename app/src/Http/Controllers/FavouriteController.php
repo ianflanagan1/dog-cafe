@@ -71,14 +71,20 @@ final readonly class FavouriteController extends Controller
         );
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
-        $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
+        $venues = array_map(
+            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            $venues,
+        );
 
-        return $viewRenderer->render(status: 200, page: new FavouritesPage(
-            page: $validated['page'],
-            totalPages: $totalPages,
-            listPageUrls: $listPageUrls,
-            venues: $venues,
-        ));
+        return $viewRenderer->render(
+            status: 200,
+            page: new FavouritesPage(
+                page: $validated['page'],
+                totalPages: $totalPages,
+                listPageUrls: $listPageUrls,
+                venues: $venues,
+            ),
+        );
     }
 
     #[Get(path: self::API_ROUTE)]
@@ -106,13 +112,19 @@ final readonly class FavouriteController extends Controller
         );
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
-        $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
+        $venues = array_map(
+            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            $venues,
+        );
 
-        return Response::json(status: 200, content: [
-            'items'         => $venues,
-            'totalPages'    => $totalPages,
-            'timestamp'     => $validated['timestamp'],
-        ]);
+        return Response::json(
+            status: 200,
+            content: [
+                'items'         => $venues,
+                'totalPages'    => $totalPages,
+                'timestamp'     => $validated['timestamp'],
+            ],
+        );
     }
 
     #[Post(path: '/api/v1/favs')]

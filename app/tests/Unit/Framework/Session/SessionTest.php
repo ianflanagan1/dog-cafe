@@ -18,7 +18,10 @@ final class SessionTest extends TestCase
 
     public function test_the_session_starts_with_the_app_config(): void
     {
-        $options = Session::redisStartOptions(self::REDIS_CONFIG, ['name' => 'APPSESSID', 'cookie_samesite' => 'Strict']);
+        $options = Session::redisStartOptions(
+            self::REDIS_CONFIG,
+            ['name' => 'APPSESSID', 'cookie_samesite' => 'Strict'],
+        );
 
         $this->assertSame('APPSESSID', $options['name'] ?? null);
         $this->assertSame('Strict', $options['cookie_samesite'] ?? null);
@@ -26,7 +29,10 @@ final class SessionTest extends TestCase
 
     public function test_sessions_are_stored_in_the_configured_redis_whatever_the_app_config_says(): void
     {
-        $options = Session::redisStartOptions(self::REDIS_CONFIG, ['save_handler' => 'files', 'save_path' => '/tmp']);
+        $options = Session::redisStartOptions(
+            self::REDIS_CONFIG,
+            ['save_handler' => 'files', 'save_path' => '/tmp'],
+        );
 
         $this->assertSame('redis', $options['save_handler'] ?? null);
         $this->assertSame('tcp://redis:6379?auth=secret&timeout=2.5', $options['save_path'] ?? null);
@@ -35,7 +41,10 @@ final class SessionTest extends TestCase
     public function test_a_redis_session_is_refused_without_locking_because_concurrent_requests_would_overwrite_each_other(): void
     {
         ini_set('redis.session.locking_enabled', '0');
-        $session = new Session(Session::redisStartOptions(redisConfig: self::REDIS_CONFIG, options: []), new RecordingCookieSender());
+        $session = new Session(
+            Session::redisStartOptions(redisConfig: self::REDIS_CONFIG, options: []),
+            new RecordingCookieSender(),
+        );
 
         $this->expectException(SessionException::class);
         $this->expectExceptionMessage('redis.session.locking_enabled');
@@ -171,14 +180,17 @@ final class SessionTest extends TestCase
      */
     private function fileSession(CookieSenderInterface $cookieSender): Session
     {
-        return new Session([
-            'cookie_httponly'   => true,
-            'cookie_samesite'   => 'Strict',
-            'cookie_path'       => '/app',
-            'cookie_domain'     => 'example.com',
-            'save_handler'      => 'files',
-            'save_path'         => sys_get_temp_dir(),
-            'use_cookies'       => false,
-        ], $cookieSender);
+        return new Session(
+            [
+                'cookie_httponly'   => true,
+                'cookie_samesite'   => 'Strict',
+                'cookie_path'       => '/app',
+                'cookie_domain'     => 'example.com',
+                'save_handler'      => 'files',
+                'save_path'         => sys_get_temp_dir(),
+                'use_cookies'       => false,
+            ],
+            $cookieSender,
+        );
     }
 }

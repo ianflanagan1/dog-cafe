@@ -66,15 +66,18 @@ final readonly class ListController extends Controller
             $town->nameUrl,
         );
 
-        return $viewRenderer->render(status: 200, page: new ListPage(
-            town: $town,
-            page: $validated['page'],
-            totalPages: $totalPages,
-            listPageUrls: $listPageUrls,
-            venues: $venues,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-        ));
+        return $viewRenderer->render(
+            status: 200,
+            page: new ListPage(
+                town: $town,
+                page: $validated['page'],
+                totalPages: $totalPages,
+                listPageUrls: $listPageUrls,
+                venues: $venues,
+                types: $validated['types'],
+                openingFilter: $validated['open_now'],
+            ),
+        );
     }
 
     #[Get(path: self::API_ROUTE . '/:townStr')]
@@ -103,10 +106,13 @@ final readonly class ListController extends Controller
             $validated['order_by'],
         );
 
-        return Response::json(status: 200, content: [
-            'items'         => array_map(ListVenuePageService::processForJson(...), $venues),
-            'totalPages'    => $totalPages,
-            'timestamp'     => $validated['timestamp'],
-        ]);
+        return Response::json(
+            status: 200,
+            content: [
+                'items'         => array_map(ListVenuePageService::processForJson(...), $venues),
+                'totalPages'    => $totalPages,
+                'timestamp'     => $validated['timestamp'],
+            ],
+        );
     }
 }

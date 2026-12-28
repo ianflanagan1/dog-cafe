@@ -14,6 +14,9 @@ final class BasicControllerTest extends TestCase
         $response = new BasicController()->docs();
 
         $this->assertSame(301, $response->status);
-        $this->assertSame(['location' => 'https://guiltless-pheasant-a99.notion.site/URLS-5bb81775fcbd4fbdac1910142f785f9f'], $response->headers);
+        $this->assertSame(
+            ['location' => 'https://guiltless-pheasant-a99.notion.site/URLS-5bb81775fcbd4fbdac1910142f785f9f'],
+            $response->headers,
+        );
     }
 }

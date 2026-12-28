@@ -22,17 +22,30 @@ final class SuggestPageTest extends TestCase
 
     public function test_a_rejected_suggestion_is_kept_with_each_error(): void
     {
-        $body = new SuggestPage('token', '</textarea><script>', [
-            Error::of(code: ErrorCode::ItemNotFound, placeholders: []),
-            Error::of(ErrorCode::ParameterTooLong, ['field' => 'suggest', 'parameter' => 9]),
-        ])->body()->markup;
+        $body = new SuggestPage(
+            'token',
+            '</textarea><script>',
+            [
+                Error::of(code: ErrorCode::ItemNotFound, placeholders: []),
+                Error::of(
+                    ErrorCode::ParameterTooLong,
+                    ['field' => 'suggest', 'parameter' => 9],
+                ),
+            ],
+        )->body()->markup;
 
-        $this->assertStringContainsString('<p class="error">Item not found. `suggest` can&#039;t be longer than 9. </p>', $body);
+        $this->assertStringContainsString(
+            '<p class="error">Item not found. `suggest` can&#039;t be longer than 9. </p>',
+            $body,
+        );
         $this->assertStringContainsString('id="suggest">&lt;/textarea&gt;&lt;script&gt;</textarea>', $body);
     }
 
     public function test_the_page_is_titled(): void
     {
-        $this->assertStringContainsString('<title>Suggest a feature</title>', new SuggestPage(formToken: 'token', suggestion: '', errors: [])->head()->markup);
+        $this->assertStringContainsString(
+            '<title>Suggest a feature</title>',
+            new SuggestPage(formToken: 'token', suggestion: '', errors: [])->head()->markup,
+        );
     }
 }

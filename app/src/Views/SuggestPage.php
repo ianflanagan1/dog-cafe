@@ -47,34 +47,43 @@ final readonly class SuggestPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-                <title>Suggest a feature</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                    <title>Suggest a feature</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <div id="page">
-                <div class="header"></div>
-                <div id=holder>
-                    <p>Suggest a new feature, or report a bug</p>
-                    <p class="error">{errors}</p>        <form action="" method="post">
-                        <input type="hidden" name="form_token" value="{formToken}"/>
-                        <textarea name="suggest" id="suggest">{suggestion}</textarea>
-                        <div id="remaining"></div>
-                        <input type="submit" value="Submit" id="submit" />
-                    </form>
+        return SafeHtml::fill(
+            <<<'HTML'
+                <div id="page">
+                    <div class="header"></div>
+                    <div id=holder>
+                        <p>Suggest a new feature, or report a bug</p>
+                        <p class="error">{errors}</p>        <form action="" method="post">
+                            <input type="hidden" name="form_token" value="{formToken}"/>
+                            <textarea name="suggest" id="suggest">{suggestion}</textarea>
+                            <div id="remaining"></div>
+                            <input type="submit" value="Submit" id="submit" />
+                        </form>
+                    </div>
                 </div>
-            </div>
-            HTML, [
-            'errors'     => implode(separator: '', array: array_map(static fn (Error $error): string => $error->message . '. ', $this->errors)),
-            'formToken'  => $this->formToken,
-            'suggestion' => $this->suggestion,
-        ]);
+                HTML,
+            [
+                'errors'     => implode(
+                    separator: '',
+                    array: array_map(static fn (Error $error): string => $error->message . '. ', $this->errors),
+                ),
+                'formToken'  => $this->formToken,
+                'suggestion' => $this->suggestion,
+            ],
+        );
     }
 }

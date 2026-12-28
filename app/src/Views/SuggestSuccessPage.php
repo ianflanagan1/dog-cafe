@@ -32,24 +32,30 @@ final readonly class SuggestSuccessPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <title>Suggest a feature</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                <title>Suggest a feature</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(template: <<<'HTML'
-            <div id="page">
-                <div id="holder">
-                    <div class="header"></div>
-                    <h1>Thank you!</h1>
+        return SafeHtml::fill(
+            template: <<<'HTML'
+                <div id="page">
+                    <div id="holder">
+                        <div class="header"></div>
+                        <h1>Thank you!</h1>
+                    </div>
                 </div>
-            </div>
-            HTML, values: []);
+                HTML,
+            values: [],
+        );
     }
 }

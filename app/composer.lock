@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4ebc2e68da76068bff4c57e218cc9e98",
+    "content-hash": "8eb3bc6844586f99fe66c79eba7e46d4",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2850,6 +2850,54 @@
             "time": "2026-12-03T17:54:29+00:00"
         },
         {
+            "name": "ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-cs-fixer-rules/make-calls-single-or-multi-line",
+                "reference": "cec64eeaa2567faef12273568441be33fc70cac4"
+            },
+            "require": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpCsFixerRules\\MakeCallsSingleOrMultiLine\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpCsFixerRules\\MakeCallsSingleOrMultiLine\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A PHP-CS-Fixer rule that decides whether each call's arguments go on one line or on a line each, ignoring the line breaks the author wrote.",
+            "keywords": [
+                "coding-standard",
+                "fixer",
+                "php-cs-fixer",
+                "php-cs-fixer-custom-fixer"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-facts-interface-kinds",
             "version": "dev-main",
             "dist": {
@@ -2909,10 +2957,11 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "a3f9bd8f4dfd9e434a867d7bc408893973872663"
+                "reference": "9c3268267f4227bc2bf8846a6071b071055c16b7"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
+                "ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line": "dev-main",
                 "ianflanagan1/phpstan-no-array-casts-of-objects": "^0.1",
                 "ianflanagan1/phpstan-no-array-functions": "dev-main",
                 "ianflanagan1/phpstan-no-array-walks": "dev-main",

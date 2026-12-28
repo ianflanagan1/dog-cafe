@@ -19,7 +19,9 @@ final readonly class BasicController extends Controller
     {
         return Response::redirect(
             status: 301,
-            url: SafeUrl::fromLiteral('https://guiltless-pheasant-a99.notion.site/URLS-5bb81775fcbd4fbdac1910142f785f9f'),
+            url: SafeUrl::fromLiteral(
+                'https://guiltless-pheasant-a99.notion.site/URLS-5bb81775fcbd4fbdac1910142f785f9f',
+            ),
         );
     }
 }

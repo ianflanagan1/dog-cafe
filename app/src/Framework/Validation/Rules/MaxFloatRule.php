@@ -24,7 +24,10 @@ final readonly class MaxFloatRule implements RuleInterface
         }
 
         if (FloatComparator::greaterThan($value, $this->max)) {
-            return Error::of(ErrorCode::ParameterTooLarge, ['field' => $field, 'parameter' => $this->max]);
+            return Error::of(
+                ErrorCode::ParameterTooLarge,
+                ['field' => $field, 'parameter' => $this->max],
+            );
         }
 
         return null;

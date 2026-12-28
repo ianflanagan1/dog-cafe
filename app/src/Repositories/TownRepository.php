@@ -67,10 +67,7 @@ final readonly class TownRepository
     {
         $towns = $this->getAllArrays();
 
-        return array_map(
-            Town::fromArray(...),
-            $towns
-        );
+        return array_map(Town::fromArray(...), $towns);
     }
 
     /**
@@ -165,9 +162,6 @@ final readonly class TownRepository
      */
     private function saveToCache(string $key, array $input): void
     {
-        $this->cache->set(
-            $key,
-            json_encode($input),
-        );
+        $this->cache->set($key, json_encode($input));
     }
 }

@@ -51,29 +51,44 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
     {
-        $this->assertSame(AppUserPictureChange::Unchanged, AppUserPictureService::change(existingFilename: null, newUrl: null, uniqueSuffix: self::SUFFIX));
+        $this->assertSame(
+            AppUserPictureChange::Unchanged,
+            AppUserPictureService::change(existingFilename: null, newUrl: null, uniqueSuffix: self::SUFFIX),
+        );
     }
 
     public function test_a_user_without_a_picture_who_now_has_one_gets_it(): void
     {
-        $this->assertSame(AppUserPictureChange::Replace, AppUserPictureService::change(existingFilename: null, newUrl: self::URL, uniqueSuffix: self::SUFFIX));
+        $this->assertSame(
+            AppUserPictureChange::Replace,
+            AppUserPictureService::change(existingFilename: null, newUrl: self::URL, uniqueSuffix: self::SUFFIX),
+        );
     }
 
     public function test_a_user_whose_provider_no_longer_has_a_picture_loses_theirs(): void
     {
-        $this->assertSame(AppUserPictureChange::Remove, AppUserPictureService::change(existingFilename: 'abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX));
+        $this->assertSame(
+            AppUserPictureChange::Remove,
+            AppUserPictureService::change(existingFilename: 'abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX),
+        );
     }
 
     public function test_a_user_whose_saved_picture_came_from_the_same_url_is_unchanged(): void
     {
         $saved = sha1(self::URL . self::SUFFIX) . '.jpg'; // @phpstan-ignore disallowed.function (mirrors the filename the service derives)
 
-        $this->assertSame(AppUserPictureChange::Unchanged, AppUserPictureService::change($saved, self::URL, self::SUFFIX));
+        $this->assertSame(
+            AppUserPictureChange::Unchanged,
+            AppUserPictureService::change($saved, self::URL, self::SUFFIX),
+        );
     }
 
     public function test_a_user_whose_provider_has_a_different_picture_gets_the_new_one(): void
     {
-        $this->assertSame(AppUserPictureChange::Replace, AppUserPictureService::change('abc.jpg', self::URL, self::SUFFIX));
+        $this->assertSame(
+            AppUserPictureChange::Replace,
+            AppUserPictureService::change('abc.jpg', self::URL, self::SUFFIX),
+        );
     }
 
     public function test_a_stored_picture_is_moved_into_the_user_folder_of_media(): void

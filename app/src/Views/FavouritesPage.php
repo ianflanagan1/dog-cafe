@@ -53,32 +53,38 @@ final readonly class FavouritesPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-                <title>Favourites</title>
-            {links}
-            HTML, [
-            'links' => VenueList::headLinks($this->listPageUrls),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                    <title>Favourites</title>
+                {links}
+                HTML,
+            [
+                'links' => VenueList::headLinks($this->listPageUrls),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <input type="hidden" id="currPageSetter" value="{page}" />
-            <input type="hidden" id="totalPagesSetter" value="{totalPages}" />
-              <div id="pageContent">
-                <div class="header"></div>
-                <div id="header">
-                  <div>Saved favourites</div>
+        return SafeHtml::fill(
+            <<<'HTML'
+                <input type="hidden" id="currPageSetter" value="{page}" />
+                <input type="hidden" id="totalPagesSetter" value="{totalPages}" />
+                  <div id="pageContent">
+                    <div class="header"></div>
+                    <div id="header">
+                      <div>Saved favourites</div>
+                    </div>
+                {list}
+                  </div>
                 </div>
-            {list}
-              </div>
-            </div>
-            HTML, [
-            'page'       => $this->page,
-            'totalPages' => $this->totalPages,
-            'list'       => VenueList::html($this->page, $this->listPageUrls, $this->venues),
-        ]);
+                HTML,
+            [
+                'page'       => $this->page,
+                'totalPages' => $this->totalPages,
+                'list'       => VenueList::html($this->page, $this->listPageUrls, $this->venues),
+            ],
+        );
     }
 }

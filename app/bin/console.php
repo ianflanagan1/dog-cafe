@@ -22,7 +22,11 @@ $instructions = require CONFIG_PATH . '/containerBindings.php';
 /** @var array<non-empty-string, class-string<CommandInterface>> */
 $commands = require CONFIG_PATH . '/consoleCommands.php';
 
-$console = new Console(new Container($instructions), $commands, new Output(STDOUT, STDERR));
+$console = new Console(
+    new Container($instructions),
+    $commands,
+    new Output(STDOUT, STDERR),
+);
 
 // One of the app's two exits (phpstan.neon): the shell sees the command's exit code.
 // The CLI always sets $argv, whatever register_argc_argv says; PHPStan can't know this file only runs there

@@ -59,7 +59,12 @@ final class LoginServiceTest extends TestCase
             $appUserRepository,
             $this->arraySession,
             new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
-            new AppUserPictureService($appUserRepository, self::createStub(FilesystemOperator::class), new Image($file), $file),
+            new AppUserPictureService(
+                $appUserRepository,
+                self::createStub(FilesystemOperator::class),
+                new Image($file),
+                $file,
+            ),
             $auth,
             $this->httpClient,
             'https://example.com',
@@ -71,8 +76,14 @@ final class LoginServiceTest extends TestCase
      */
     public static function providers(): Iterator
     {
-        yield 'Google' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
-        yield 'Discord' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
+        yield 'Google' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlGoogle(
+            '/redirect-login',
+            'a-state-token',
+        ), 'accounts.google.com', 'google-client'];
+        yield 'Discord' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlDiscord(
+            '/redirect-login',
+            'a-state-token',
+        ), 'discord.com', 'discord-client'];
     }
 
     /**
@@ -82,8 +93,12 @@ final class LoginServiceTest extends TestCase
     {
         $token = Success::of(['access_token' => 'token']);
 
-        yield 'no token' => [Failure::of(HttpClientError::RequestFailed), Success::of(['id' => '1', 'email' => 'me@example.com'])];
-        yield 'a token of the wrong type' => [Success::of(['access_token' => 5]), Success::of(['id' => '1', 'email' => 'me@example.com'])];
+        yield 'no token' => [Failure::of(HttpClientError::RequestFailed), Success::of(
+            ['id' => '1', 'email' => 'me@example.com'],
+        )];
+        yield 'a token of the wrong type' => [Success::of(['access_token' => 5]), Success::of(
+            ['id' => '1', 'email' => 'me@example.com'],
+        )];
         yield 'no user' => [$token, Failure::of(HttpClientError::RequestFailed)];
         yield 'a user without an id' => [$token, Success::of(['email' => 'me@example.com'])];
         yield 'a user without an email' => [$token, Success::of(['id' => '1', 'email' => ''])];

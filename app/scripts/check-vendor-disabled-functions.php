@@ -44,7 +44,10 @@ $failures = [];
 foreach ($found as $package => $locationsByFunction) {
     foreach ($locationsByFunction as $function => $locations) {
         if (!isset($allowed[$package][$function])) {
-            $failures[] = "{$package} calls {$function}(), which production disables:\n    " . implode("\n    ", $locations);
+            $failures[] = "{$package} calls {$function}(), which production disables:\n    " . implode(
+                "\n    ",
+                $locations,
+            );
         }
     }
 }
@@ -58,9 +61,12 @@ foreach ($allowed as $package => $functions) {
 }
 
 if ($failures !== []) {
-    fwrite(STDERR, implode("\n", $failures) . "\n\n"
-        . "Each call either needs an entry in scripts/vendor-disabled-function-calls.php saying why it can't run here,\n"
-        . "or the function must be re-enabled in deploy/php/php.ini.\n");
+    fwrite(
+        STDERR,
+        implode("\n", $failures) . "\n\n"
+            . "Each call either needs an entry in scripts/vendor-disabled-function-calls.php saying why it can't run here,\n"
+            . "or the function must be re-enabled in deploy/php/php.ini.\n",
+    );
     exit(1);
 }
 
@@ -71,7 +77,11 @@ echo 'Production vendor code calls no disabled functions beyond the ' . array_su
  */
 function disabledFunctions(string $iniPath): array
 {
-    $ini = parse_ini_string(ini_string: (string) file_get_contents($iniPath), process_sections: false, scanner_mode: INI_SCANNER_RAW);
+    $ini = parse_ini_string(
+        ini_string: (string) file_get_contents($iniPath),
+        process_sections: false,
+        scanner_mode: INI_SCANNER_RAW,
+    );
     $list = is_array($ini) ? ($ini['disable_functions'] ?? '') : '';
 
     if (!is_string($list) || trim($list) === '') {
@@ -79,7 +89,12 @@ function disabledFunctions(string $iniPath): array
         exit(2);
     }
 
-    $names = preg_split(pattern: '/[\s,]+/', subject: strtolower(trim($list)), limit: -1, flags: PREG_SPLIT_NO_EMPTY);
+    $names = preg_split(
+        pattern: '/[\s,]+/',
+        subject: strtolower(trim($list)),
+        limit: -1,
+        flags: PREG_SPLIT_NO_EMPTY,
+    );
 
     return array_fill_keys(
         keys: $names === false
@@ -94,7 +109,10 @@ function disabledFunctions(string $iniPath): array
  */
 function productionPackageDirectories(): array
 {
-    $installed = json_decode(json: (string) file_get_contents(VENDOR_DIR . '/composer/installed.json'), associative: true);
+    $installed = json_decode(
+        json: (string) file_get_contents(VENDOR_DIR . '/composer/installed.json'),
+        associative: true,
+    );
 
     if (!is_array($installed) || !is_array($installed['packages'] ?? null)) {
         fwrite(STDERR, "vendor/composer/installed.json is missing or unreadable\n");
@@ -102,7 +120,10 @@ function productionPackageDirectories(): array
     }
 
     $devPackageNames = is_array($installed['dev-package-names'] ?? null) ? $installed['dev-package-names'] : [];
-    $devPackages = array_fill_keys(keys: array_filter($devPackageNames, is_string(...)), value: true);
+    $devPackages = array_fill_keys(
+        keys: array_filter($devPackageNames, is_string(...)),
+        value: true,
+    );
     $directories = [];
 
     foreach ($installed['packages'] as $package) {
@@ -176,7 +197,10 @@ function callLines(string $code, array $functions): array
     foreach ($tokens as $i => $token) {
         $name = strtolower(ltrim($token->text, '\\'));
 
-        if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && isset($functions[$name]) && isGlobalFunctionCall($tokens, $i)) {
+        if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && isset($functions[$name]) && isGlobalFunctionCall(
+            $tokens,
+            $i,
+        )) {
             $lines[$name][] = $token->line;
         }
     }

@@ -98,14 +98,18 @@ final class Session implements SessionInterface
         $this->sessionStage = SessionStage::Closed;
 
         if ($name !== false) {
-            $this->cookieSender->send(name: $name, value: '', options: [
-                'expires'   => 1,
-                'path'      => $parameters['path'],
-                'domain'    => $parameters['domain'],
-                'secure'    => $parameters['secure'],
-                'httponly'  => $parameters['httponly'],
-                'samesite'  => $parameters['samesite'],
-            ]);
+            $this->cookieSender->send(
+                name: $name,
+                value: '',
+                options: [
+                    'expires'   => 1,
+                    'path'      => $parameters['path'],
+                    'domain'    => $parameters['domain'],
+                    'secure'    => $parameters['secure'],
+                    'httponly'  => $parameters['httponly'],
+                    'samesite'  => $parameters['samesite'],
+                ],
+            );
         }
     }
 
@@ -135,7 +139,10 @@ final class Session implements SessionInterface
         }
 
         // The lock is what stops concurrent requests overwriting each other's changes. session_start() can't enable it, so php.ini must
-        if (($startOptions['save_handler'] ?? null) === 'redis' && !filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL)) {
+        if (($startOptions['save_handler'] ?? null) === 'redis' && !filter_var(
+            ini_get('redis.session.locking_enabled'),
+            FILTER_VALIDATE_BOOL,
+        )) {
             throw new SessionException('redis.session.locking_enabled must be on in php.ini');
         }
 

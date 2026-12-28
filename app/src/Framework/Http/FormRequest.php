@@ -30,10 +30,7 @@ abstract readonly class FormRequest
             return [];
         }
 
-        return Validator::handle(
-            $this->request->inputs(),
-            static::EXPECTED_INPUTS,
-        );
+        return Validator::handle($this->request->inputs(), static::EXPECTED_INPUTS);
     }
 
     /**

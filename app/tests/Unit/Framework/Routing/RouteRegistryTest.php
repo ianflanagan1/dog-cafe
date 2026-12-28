@@ -487,7 +487,12 @@ final class RouteRegistryTest extends TestCase
                 }
 
                 if ($value !== $expected[$key]) {
-                    self::fail("Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(value: $expected[$key], return: true));
+                    self::fail(
+                        "Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(
+                            value: $expected[$key],
+                            return: true,
+                        ),
+                    );
                 }
 
                 return true;
@@ -495,7 +500,16 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []))));
+        self::fail(
+            'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
+                method: HttpMethod::GET,
+                target: '/non-existent',
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ))),
+        );
     }
 
     public function test_resolving_non_existent_route_from_cache_throws(): void
@@ -510,7 +524,16 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::GET, target: '/non-existent', query: [], parsedBody: [], headers: [], serverParams: []))));
+        self::fail(
+            'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
+                method: HttpMethod::GET,
+                target: '/non-existent',
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ))),
+        );
     }
 
     public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
@@ -526,7 +549,16 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
         $this->expectException(RouteNotFoundException::class);
-        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::PUT, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []))));
+        self::fail(
+            'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
+                method: HttpMethod::PUT,
+                target: '/abc',
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ))),
+        );
     }
 
     public function test_resolve_existing_route_with_wrong_method_from_cache_throws(): void
@@ -550,7 +582,16 @@ final class RouteRegistryTest extends TestCase
 
         $this->routeRegistry->start(controllers: []);
         $this->expectException(RouteNotFoundException::class);
-        self::fail('It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(method: HttpMethod::POST, target: '/abc', query: [], parsedBody: [], headers: [], serverParams: []))));
+        self::fail(
+            'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
+                method: HttpMethod::POST,
+                target: '/abc',
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ))),
+        );
     }
 
     /**
@@ -593,7 +634,12 @@ final class RouteRegistryTest extends TestCase
                 }
 
                 if ($value !== $expected[$key]) {
-                    self::fail("Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(value: $expected[$key], return: true));
+                    self::fail(
+                        "Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(
+                            value: $expected[$key],
+                            return: true,
+                        ),
+                    );
                 }
 
                 return true;
@@ -608,7 +654,14 @@ final class RouteRegistryTest extends TestCase
                 $this->expectException($routeToResolve['expected']::class);
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request(method: $routeToResolve['method'], target: $routeToResolve['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
+            $actionable = $this->routeRegistry->resolve(new Request(
+                method: $routeToResolve['method'],
+                target: $routeToResolve['uri'],
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ));
 
             if (! $routeToResolve['expected'] instanceof Exception) {
                 $this->assertSame($routeToResolve['expected'], $actionable);
@@ -648,7 +701,14 @@ final class RouteRegistryTest extends TestCase
                 $this->expectException($routeToResolve['expected']::class);
             }
 
-            $actionable = $this->routeRegistry->resolve(new Request(method: $routeToResolve['method'], target: $routeToResolve['uri'], query: [], parsedBody: [], headers: [], serverParams: []));
+            $actionable = $this->routeRegistry->resolve(new Request(
+                method: $routeToResolve['method'],
+                target: $routeToResolve['uri'],
+                query: [],
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            ));
 
             if (! $routeToResolve['expected'] instanceof Exception) {
                 $this->assertSame($routeToResolve['expected'], $actionable);

@@ -77,13 +77,17 @@ return [
                         $config['driver'],
                         $config['host'],
                         $config['port'],
-                        $config['database']
+                        $config['database'],
                     ),
                     $config['user'],
                     $config['password'],
                 );
             } catch (PDOException $pdoException) {
-                throw new RuntimeException('Failed to connect to database: ' . $pdoException->getMessage(), (int) $pdoException->getCode(), $pdoException);
+                throw new RuntimeException(
+                    'Failed to connect to database: ' . $pdoException->getMessage(),
+                    (int) $pdoException->getCode(),
+                    $pdoException,
+                );
             }
 
             return $pdo;
@@ -103,7 +107,10 @@ return [
         /** @var array<string, scalar> */
         $sessionConfig = $config->get('session');
 
-        return new Session(Session::redisStartOptions($redisConfig, $sessionConfig), $cookieSender);
+        return new Session(
+            Session::redisStartOptions($redisConfig, $sessionConfig),
+            $cookieSender,
+        );
     },
     RedisCache::class => function (Config $config): RedisCache {
         /**
@@ -132,10 +139,13 @@ return [
             'local' => new LocalFilesystemAdapter(MEDIA_PATH),
             's3'    => new AsyncAwsS3Adapter(
                 // Credentials come from the environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the instance's role
-                new S3Client(array_filter([
-                    'region'    => $mediaConfig['s3Region'],
-                    'endpoint'  => $mediaConfig['s3Endpoint'],
-                ], static fn (mixed $value): bool => is_string($value) && $value !== '')),
+                new S3Client(array_filter(
+                    [
+                        'region'    => $mediaConfig['s3Region'],
+                        'endpoint'  => $mediaConfig['s3Endpoint'],
+                    ],
+                    static fn (mixed $value): bool => is_string($value) && $value !== '',
+                )),
                 is_string($mediaConfig['s3Bucket']) && $mediaConfig['s3Bucket'] !== ''
                     ? $mediaConfig['s3Bucket']
                     : throw new RuntimeException('MEDIA_S3_BUCKET is required when MEDIA_DRIVER is s3'),
@@ -197,7 +207,7 @@ return [
 
         return new LoginService(
             $loginProvidersConfig,
-            $appUserRepository,  // TODO: try relying on defaults
+            $appUserRepository, // TODO: try relying on defaults
             $session,
             $favouriteSessionStore,
             $appUserPictureService,
@@ -225,10 +235,6 @@ return [
          */
         $zoomLevelProperties = require CONFIG_PATH . '/mapZoomLevelProperties.php';
 
-        return new MapPointsService(
-            $appConfig,
-            $zoomLevelProperties,
-            $venueRepository,
-        );
+        return new MapPointsService($appConfig, $zoomLevelProperties, $venueRepository);
     }
 ];

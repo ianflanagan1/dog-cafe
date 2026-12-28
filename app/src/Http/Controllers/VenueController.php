@@ -43,9 +43,12 @@ final readonly class VenueController extends Controller
         $venue = VenueHydrator::processTypes($row);
         $venue = VenueHydrator::processOpeningTimes($venue, Locality::UnitedKingdom);
 
-        return Response::json(status: 200, content: [
-            'venue' => $venue,
-        ]);
+        return Response::json(
+            status: 200,
+            content: [
+                'venue' => $venue,
+            ],
+        );
     }
 
     #[Get(path: '/venue/:venueReference')]
@@ -77,11 +80,11 @@ final readonly class VenueController extends Controller
             throw new RouteNotFoundException();
         }
 
-        $venue = VenueHydrator::processFull(
-            $venue,
-            $favouriteSessionStore->getAll(),
-        );
+        $venue = VenueHydrator::processFull($venue, $favouriteSessionStore->getAll());
 
-        return $viewRenderer->render(status: 200, page: new VenuePage($venue, $auth->loginState()));
+        return $viewRenderer->render(
+            status: 200,
+            page: new VenuePage($venue, $auth->loginState()),
+        );
     }
 }

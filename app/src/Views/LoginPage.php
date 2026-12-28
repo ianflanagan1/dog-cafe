@@ -38,37 +38,43 @@ final readonly class LoginPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <title>Login</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                <title>Login</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <div id="page">
-                <div id="thirdParty">
-                    <a id="google" href="{urlGoogle}">
-                        <div>
-                            <img src="/images/core/google.svg" />
-                        </div>
-                        <div>Sign in with Google</div>
-                    </a>
-                    <a id="discord" href="{urlDiscord}">
-                        <div>
-                            <img src="/images/core/discord.svg" />
-                        </div>
-                        <div>Sign in with Discord</div>
-                    </a>
+        return SafeHtml::fill(
+            <<<'HTML'
+                <div id="page">
+                    <div id="thirdParty">
+                        <a id="google" href="{urlGoogle}">
+                            <div>
+                                <img src="/images/core/google.svg" />
+                            </div>
+                            <div>Sign in with Google</div>
+                        </a>
+                        <a id="discord" href="{urlDiscord}">
+                            <div>
+                                <img src="/images/core/discord.svg" />
+                            </div>
+                            <div>Sign in with Discord</div>
+                        </a>
+                    </div>
                 </div>
-            </div>
-            HTML, [
-            'urlGoogle'  => $this->urlGoogle,
-            'urlDiscord' => $this->urlDiscord,
-        ]);
+                HTML,
+            [
+                'urlGoogle'  => $this->urlGoogle,
+                'urlDiscord' => $this->urlDiscord,
+            ],
+        );
     }
 }

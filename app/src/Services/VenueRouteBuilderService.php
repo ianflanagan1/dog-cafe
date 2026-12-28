@@ -42,10 +42,10 @@ final class VenueRouteBuilderService
         }
 
         if ($types !== []) {
-            $args['types'] = implode(',', array_map(
-                static fn (VenueType $type): string => strtolower($type->name),
-                $types,
-            ));
+            $args['types'] = implode(
+                ',',
+                array_map(static fn (VenueType $type): string => strtolower($type->name), $types),
+            );
         }
 
         if ($openingFilter === OpeningFilter::OpenNow) {

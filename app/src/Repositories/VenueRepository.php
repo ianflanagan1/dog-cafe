@@ -58,7 +58,13 @@ final readonly class VenueRepository
             [min($lat1, $lat2), max($lat1, $lat2), min($lng1, $lng2), max($lng1, $lng2)],
         );
 
-        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openingFilter: $openingFilter, locality: Locality::UnitedKingdom, townId: null);
+        return self::commonWhereStatements(
+            sqlWhere: $sqlWhere,
+            types: $types,
+            openingFilter: $openingFilter,
+            locality: Locality::UnitedKingdom,
+            townId: null,
+        );
     }
 
     /**
@@ -68,7 +74,13 @@ final readonly class VenueRepository
     public static function getWhereForList(?int $townId, array $types, OpeningFilter $openingFilter): SqlWhere
     {
         $sqlWhere = new SqlWhere(statements: ['active = true'], parameters: []);
-        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openingFilter: $openingFilter, locality: Locality::UnitedKingdom, townId: $townId);
+        return self::commonWhereStatements(
+            sqlWhere: $sqlWhere,
+            types: $types,
+            openingFilter: $openingFilter,
+            locality: Locality::UnitedKingdom,
+            townId: $townId,
+        );
     }
 
     /**
@@ -85,7 +97,13 @@ final readonly class VenueRepository
             parameters: [],
         );
 
-        return self::commonWhereStatements($sqlWhere, $types, $openingFilter, Locality::UnitedKingdom, $townId);
+        return self::commonWhereStatements(
+            $sqlWhere,
+            $types,
+            $openingFilter,
+            Locality::UnitedKingdom,
+            $townId,
+        );
     }
 
     /**
@@ -228,7 +246,12 @@ final readonly class VenueRepository
             return ['total_pages' => 0, 'venues' => []];
         }
 
-        $sqlWhere = self::getWhereForFavs(favourites: $favourites, townId: null, types: $types, openingFilter: $openingFilter);
+        $sqlWhere = self::getWhereForFavs(
+            favourites: $favourites,
+            townId: null,
+            types: $types,
+            openingFilter: $openingFilter,
+        );
         $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
@@ -258,7 +281,14 @@ final readonly class VenueRepository
         $items = $this->genericRepository->fetchRowsWithSqlWhere(
             columns: self::COLUMNS_MAP,
             table: Venue::TABLE,
-            sqlWhere: self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openingFilter),
+            sqlWhere: self::getWhereForMap(
+                $lat1,
+                $lat2,
+                $lng1,
+                $lng2,
+                $types,
+                $openingFilter,
+            ),
             orderBy: 'lat DESC',
             limit: 0,
             offset: 0,
@@ -294,10 +324,10 @@ final readonly class VenueRepository
 
         // Every type and no type both mean any type
         if ($types !== [] && count($types) < count(VenueType::cases())) {
-            $isOneOfTypes = implode(' OR ', array_map(
-                static fn (VenueType $venueType): string => "{$venueType->dbColumn()} = true",
-                $types,
-            ));
+            $isOneOfTypes = implode(
+                ' OR ',
+                array_map(static fn (VenueType $venueType): string => "{$venueType->dbColumn()} = true", $types),
+            );
             $common = $common->with(statement: "({$isOneOfTypes})", parameters: []);
         }
 

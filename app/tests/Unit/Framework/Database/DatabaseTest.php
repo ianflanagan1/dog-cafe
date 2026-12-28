@@ -59,7 +59,10 @@ final class DatabaseTest extends TestCase
         $this->pdoMock->method('prepare')->willReturn($this->statementMock);
         $this->statementMock->method('execute')->willReturn(true);
 
-        $this->assertSame(0, $this->database->action(sql: 'DELETE FROM test', values: []));
+        $this->assertSame(
+            0,
+            $this->database->action(sql: 'DELETE FROM test', values: []),
+        );
 
         $this->assertSame(PDO::ERRMODE_EXCEPTION, $this->attributes[PDO::ATTR_ERRMODE] ?? null);
         $this->assertSame(PDO::FETCH_ASSOC, $this->attributes[PDO::ATTR_DEFAULT_FETCH_MODE] ?? null);
@@ -96,7 +99,10 @@ final class DatabaseTest extends TestCase
         $result = $this->database->fetch(sql: 'SELECT * FROM test', values: []);
 
         $this->assertIsArray($result);
-        $this->assertSame(['id' => 1, 'name' => 'test'], $result);
+        $this->assertSame(
+            ['id' => 1, 'name' => 'test'],
+            $result,
+        );
     }
 
     public function test_fetch_returns_null_if_no_result(): void
@@ -143,7 +149,10 @@ final class DatabaseTest extends TestCase
 
         $result = $this->database->fetchAllColumn(sql: 'SELECT col FROM test', values: []);
 
-        $this->assertSame(['a', 'b'], $result);
+        $this->assertSame(
+            ['a', 'b'],
+            $result,
+        );
     }
 
     public function test_insert_returns_id(): void

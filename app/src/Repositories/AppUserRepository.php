@@ -55,7 +55,7 @@ final readonly class AppUserRepository
             AppUser::TABLE,
             new SqlWhere(
                 ['active = true', 'id = ?'],
-                [$id]
+                [$id],
             ),
         );
 
@@ -75,7 +75,7 @@ final readonly class AppUserRepository
             AppUser::TABLE,
             new SqlWhere(
                 ['active = true', 'email = ?'],
-                [$email]
+                [$email],
             ),
         );
 

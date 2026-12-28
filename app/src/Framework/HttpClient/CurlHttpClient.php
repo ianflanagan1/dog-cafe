@@ -20,19 +20,34 @@ final class CurlHttpClient implements HttpClientInterface
     #[Override]
     public function getJson(string $url, #[SensitiveParameter] array $headers): Success|Failure
     {
-        return $this->decodeJson($this->send(url: $url, headers: $headers, form: [], fileHandle: null));
+        return $this->decodeJson($this->send(
+            url: $url,
+            headers: $headers,
+            form: [],
+            fileHandle: null,
+        ));
     }
 
     #[Override]
     public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): Success|Failure
     {
-        return $this->decodeJson($this->send(url: $url, headers: $headers, form: $form, fileHandle: null));
+        return $this->decodeJson($this->send(
+            url: $url,
+            headers: $headers,
+            form: $form,
+            fileHandle: null,
+        ));
     }
 
     #[Override]
     public function download(string $url, mixed $fileHandle): bool
     {
-        return $this->send(url: $url, headers: [], form: [], fileHandle: $fileHandle) !== false;
+        return $this->send(
+            url: $url,
+            headers: [],
+            form: [],
+            fileHandle: $fileHandle,
+        ) !== false;
     }
 
     /**

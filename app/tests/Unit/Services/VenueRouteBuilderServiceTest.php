@@ -64,7 +64,14 @@ final class VenueRouteBuilderServiceTest extends TestCase
     #[DataProvider('cases_to_test_query_string')]
     public function test_types_are_written_as_one_comma_separated_value(int $page, array $types, OpeningFilter $openingFilter, string $expected): void
     {
-        $url = VenueRouteBuilderService::build(base: '/list', totalPages: 3, page: $page, types: $types, openingFilter: $openingFilter, town: 'London');
+        $url = VenueRouteBuilderService::build(
+            base: '/list',
+            totalPages: 3,
+            page: $page,
+            types: $types,
+            openingFilter: $openingFilter,
+            town: 'London',
+        );
 
         $this->assertSame($expected, $url);
     }

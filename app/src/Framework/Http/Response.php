@@ -58,7 +58,10 @@ final readonly class Response
      */
     public static function jsonErrors(int $status, array $errors): self
     {
-        return self::jsonBody($status, ['data' => ['errors' => array_map(static fn (Error $error): array => $error->toArray(), $errors)]]);
+        return self::jsonBody(
+            $status,
+            ['data' => ['errors' => array_map(static fn (Error $error): array => $error->toArray(), $errors)]],
+        );
     }
 
     /**
@@ -66,7 +69,10 @@ final readonly class Response
      */
     public static function jsonError(int $status, ErrorCode $errorCode): self
     {
-        return self::jsonErrors($status, [Error::of(code: $errorCode, placeholders: [])]);
+        return self::jsonErrors(
+            $status,
+            [Error::of(code: $errorCode, placeholders: [])],
+        );
     }
 
     /**
@@ -98,7 +104,11 @@ final readonly class Response
         try {
             $body = json_encode($content, JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
-            throw new RuntimeException(message: 'Failed to encode JSON: ' . $jsonException->getMessage(), code: 0, previous: $jsonException);
+            throw new RuntimeException(
+                message: 'Failed to encode JSON: ' . $jsonException->getMessage(),
+                code: 0,
+                previous: $jsonException,
+            );
         }
 
         return new self($status, ['content-type' => 'application/json; charset=utf-8'], $body);

@@ -19,14 +19,33 @@ final class GenericRepositoryTest extends TestCase
 
     public function test_fetch_rows_applies_the_limit_and_offset(): void
     {
-        $sql = $this->sqlOf(static fn (GenericRepository $genericRepository): array => $genericRepository->fetchRows(columns: 'id', table: 'town', where: 'name = ?', parameter: 'Bath', orderBy: 'name', limit: 10, offset: 20));
+        $sql = $this->sqlOf(
+            static fn (GenericRepository $genericRepository): array => $genericRepository->fetchRows(
+                columns: 'id',
+                table: 'town',
+                where: 'name = ?',
+                parameter: 'Bath',
+                orderBy: 'name',
+                limit: 10,
+                offset: 20,
+            ),
+        );
 
         $this->assertMatchesRegularExpression('/LIMIT 10\s+OFFSET 20/', $sql);
     }
 
     public function test_fetch_rows_with_sql_where_applies_the_limit_and_offset(): void
     {
-        $sql = $this->sqlOf(static fn (GenericRepository $genericRepository): array => $genericRepository->fetchRowsWithSqlWhere(columns: 'id', table: 'town', sqlWhere: new SqlWhere(statements: [], parameters: []), orderBy: 'name', limit: 10, offset: 20));
+        $sql = $this->sqlOf(
+            static fn (GenericRepository $genericRepository): array => $genericRepository->fetchRowsWithSqlWhere(
+                columns: 'id',
+                table: 'town',
+                sqlWhere: new SqlWhere(statements: [], parameters: []),
+                orderBy: 'name',
+                limit: 10,
+                offset: 20,
+            ),
+        );
 
         $this->assertMatchesRegularExpression('/LIMIT 10\s+OFFSET 20/', $sql);
     }
@@ -43,19 +62,20 @@ final class GenericRepositoryTest extends TestCase
         $statement->method('fetchAll')->willReturn([]);
 
         $pdo = self::createStub(PDO::class);
-        $pdo->method('prepare')->willReturnCallback(
-            function (string $sql) use ($statement): PDOStatement {
-                $this->prepared = $sql;
-                return $statement;
-            },
-        );
+        $pdo->method('prepare')->willReturnCallback(function (string $sql) use ($statement): PDOStatement {
+            $this->prepared = $sql;
+            return $statement;
+        });
 
         $database = new Database(
             ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
             static fn (): PDO => $pdo,
         );
 
-        $this->assertContains($query(new GenericRepository($database)), [null, []]);
+        $this->assertContains(
+            $query(new GenericRepository($database)),
+            [null, []],
+        );
 
         return $this->prepared;
     }

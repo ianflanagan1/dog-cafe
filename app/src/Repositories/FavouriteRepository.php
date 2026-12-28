@@ -54,7 +54,7 @@ final readonly class FavouriteRepository
             [
                 $appUserId,
                 $venueId,
-            ]
+            ],
         );
 
         return $rows > 0;
@@ -68,10 +68,7 @@ final readonly class FavouriteRepository
     {
         /** @var FavouritesArray */
 
-        $res =  $this->database->fetchAllColumn(
-            'SELECT venue_id FROM favourite WHERE app_user_id = ?',
-            [$appUserId]
-        );
+        $res =  $this->database->fetchAllColumn('SELECT venue_id FROM favourite WHERE app_user_id = ?', [$appUserId]);
 
         return $res;
     }

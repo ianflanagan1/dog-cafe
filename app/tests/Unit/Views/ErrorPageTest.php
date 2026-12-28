@@ -14,7 +14,10 @@ final class ErrorPageTest extends TestCase
         $errorPage = new ErrorPage(status: 404);
 
         $this->assertSame('/404', $errorPage->canonical()->address);
-        $this->assertSame("    <title>404</title>\n    <link rel=\"canonical\" href=\"/404\" />", $errorPage->head()->markup);
+        $this->assertSame(
+            "    <title>404</title>\n    <link rel=\"canonical\" href=\"/404\" />",
+            $errorPage->head()->markup,
+        );
         $this->assertStringContainsString('<div>404</div>', $errorPage->body()->markup);
     }
 }

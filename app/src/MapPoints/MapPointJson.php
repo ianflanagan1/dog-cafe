@@ -60,7 +60,12 @@ final readonly class MapPointJson
         }
 
         if ($type === self::TYPE_CLUSTER && is_int($detail) && $detail > 0) {
-            return ClusterPoint::of($lat, $lng, $detail, self::decodeBounds(self::item(json: $json, index: 4)));
+            return ClusterPoint::of(
+                $lat,
+                $lng,
+                $detail,
+                self::decodeBounds(self::item(json: $json, index: 4)),
+            );
         }
 
         throw new UnexpectedValueException('Not a map point: ' . json_encode($json));

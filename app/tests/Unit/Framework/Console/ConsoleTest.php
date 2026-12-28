@@ -85,7 +85,11 @@ final class ConsoleTest extends TestCase
      */
     private function console(array $commands): Console
     {
-        return new Console(new Container(instructions: []), $commands, new Output($this->stdout, $this->stderr));
+        return new Console(
+            new Container(instructions: []),
+            $commands,
+            new Output($this->stdout, $this->stderr),
+        );
     }
 
     /**

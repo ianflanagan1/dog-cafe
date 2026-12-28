@@ -48,11 +48,14 @@ enum VenueType: int
      */
     public static function getCacheArray(array $types): array
     {
-        return array_map(static fn (self $type): array => [
-            'value' => $type->value,
-            'name' => $type->name,
-            'css_class' => $type->cssClass(),
-        ], $types);
+        return array_map(
+            static fn (self $type): array => [
+                'value' => $type->value,
+                'name' => $type->name,
+                'css_class' => $type->cssClass(),
+            ],
+            $types,
+        );
     }
 
     /**

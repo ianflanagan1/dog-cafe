@@ -11,7 +11,10 @@ final class VenueTypeTest extends TestCase
 {
     public function test_types_are_read_from_comma_separated_names_in_their_order(): void
     {
-        $this->assertSame([VenueType::Bar, VenueType::Cafe], VenueType::fromCommaSeparatedString('bar,Cafe'));
+        $this->assertSame(
+            [VenueType::Bar, VenueType::Cafe],
+            VenueType::fromCommaSeparatedString('bar,Cafe'),
+        );
     }
 
     public function test_a_name_of_no_type_is_left_out(): void
@@ -26,6 +29,9 @@ final class VenueTypeTest extends TestCase
 
     public function test_a_type_is_its_number_in_json(): void
     {
-        $this->assertSame('[1,3]', json_encode([VenueType::Cafe, VenueType::Bar]));
+        $this->assertSame(
+            '[1,3]',
+            json_encode([VenueType::Cafe, VenueType::Bar]),
+        );
     }
 }

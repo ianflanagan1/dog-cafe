@@ -13,7 +13,16 @@ final class FavouritesPageTest extends TestCase
 {
     public function test_the_script_is_told_the_page_it_starts_from(): void
     {
-        $body = new FavouritesPage(page: 2, totalPages: 3, listPageUrls: new ListPageUrls(canonical: SafeUrl::fromLiteral('/favs?page=2'), prevPageUrl: null, nextPageUrl: null), venues: [])->body()->markup;
+        $body = new FavouritesPage(
+            page: 2,
+            totalPages: 3,
+            listPageUrls: new ListPageUrls(
+                canonical: SafeUrl::fromLiteral('/favs?page=2'),
+                prevPageUrl: null,
+                nextPageUrl: null,
+            ),
+            venues: [],
+        )->body()->markup;
 
         $this->assertStringContainsString('id="currPageSetter" value="2"', $body);
         $this->assertStringContainsString('id="totalPagesSetter" value="3"', $body);
@@ -22,7 +31,16 @@ final class FavouritesPageTest extends TestCase
 
     public function test_the_head_links_the_pages_either_side(): void
     {
-        $head = new FavouritesPage(page: 2, totalPages: 3, listPageUrls: new ListPageUrls(SafeUrl::fromLiteral('/favs?page=2'), SafeUrl::fromLiteral('/favs'), SafeUrl::fromLiteral('/favs?page=3')), venues: [])->head()->markup;
+        $head = new FavouritesPage(
+            page: 2,
+            totalPages: 3,
+            listPageUrls: new ListPageUrls(
+                SafeUrl::fromLiteral('/favs?page=2'),
+                SafeUrl::fromLiteral('/favs'),
+                SafeUrl::fromLiteral('/favs?page=3'),
+            ),
+            venues: [],
+        )->head()->markup;
 
         $this->assertStringContainsString('<title>Favourites</title>', $head);
         $this->assertStringContainsString('<link rel="prev" href="/favs"/>', $head);

@@ -49,13 +49,16 @@ final readonly class VenuePage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-                <title>{name} - Dog Cafe</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'name'      => $this->venue['name'],
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                    <title>{name} - Dog Cafe</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'name'      => $this->venue['name'],
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
@@ -63,55 +66,58 @@ final readonly class VenuePage implements Page
     {
         $venue = $this->venue;
 
-        return SafeHtml::fill(<<<'HTML'
-            <input type="hidden" id="latSetter" value="{lat}" />
-            <input type="hidden" id="lngSetter" value="{lng}" />
-            <input type="hidden" id="favSetter" value="{fav}" />
-            <input type="hidden" id="extIdSetter" value="{extId}" />
-            <div id="page">
-                <div class="header"></div>
-                {images}    <div id="content">
-                    <div id="title">
-                        <div>{name}</div>
-                        {favourite}        </div>
-                    {types}        <div id="flexiColumns">
-                        <div>
-                            <div id="street">{street}</div>
-                            <div id="area">
-                                {area}                    <span>{town}</span>
+        return SafeHtml::fill(
+            <<<'HTML'
+                <input type="hidden" id="latSetter" value="{lat}" />
+                <input type="hidden" id="lngSetter" value="{lng}" />
+                <input type="hidden" id="favSetter" value="{fav}" />
+                <input type="hidden" id="extIdSetter" value="{extId}" />
+                <div id="page">
+                    <div class="header"></div>
+                    {images}    <div id="content">
+                        <div id="title">
+                            <div>{name}</div>
+                            {favourite}        </div>
+                        {types}        <div id="flexiColumns">
+                            <div>
+                                <div id="street">{street}</div>
+                                <div id="area">
+                                    {area}                    <span>{town}</span>
+                                </div>
                             </div>
+                            <div>
+                                <div id="phone">{phone}</div>
+                                {website}            </div>
                         </div>
-                        <div>
-                            <div id="phone">{phone}</div>
-                            {website}            </div>
-                    </div>
-                    <div id="strictColumns">
-                        <div>
-                            <table>
-                                {openingTimes}                </table>
+                        <div id="strictColumns">
+                            <div>
+                                <table>
+                                    {openingTimes}                </table>
+                            </div>
+                            <div id="map"></div>
                         </div>
-                        <div id="map"></div>
                     </div>
                 </div>
-            </div>
-            HTML, [
-            'lat'          => $venue['lat'],
-            'lng'          => $venue['lng'],
-            'fav'          => $venue['fav'],
-            'extId'        => $venue['ext_id'],
-            'images'       => $this->images(),
-            'name'         => $venue['name'],
-            'favourite'    => $this->favourite(),
-            'types'        => VenueTypeTags::html($venue['types']),
-            'street'       => $venue['street'],
-            'area'         => $venue['area'] !== null
-                ? SafeHtml::fill('<span>{area}</span>', ['area' => $venue['area']])
-                : null,
-            'town'         => $venue['town'],
-            'phone'        => $venue['public_phone'],
-            'website'      => $this->website(),
-            'openingTimes' => $this->openingTimes(),
-        ]);
+                HTML,
+            [
+                'lat'          => $venue['lat'],
+                'lng'          => $venue['lng'],
+                'fav'          => $venue['fav'],
+                'extId'        => $venue['ext_id'],
+                'images'       => $this->images(),
+                'name'         => $venue['name'],
+                'favourite'    => $this->favourite(),
+                'types'        => VenueTypeTags::html($venue['types']),
+                'street'       => $venue['street'],
+                'area'         => $venue['area'] !== null
+                    ? SafeHtml::fill('<span>{area}</span>', ['area' => $venue['area']])
+                    : null,
+                'town'         => $venue['town'],
+                'phone'        => $venue['public_phone'],
+                'website'      => $this->website(),
+                'openingTimes' => $this->openingTimes(),
+            ],
+        );
     }
 
     private function images(): ?SafeHtml
@@ -141,7 +147,10 @@ final readonly class VenuePage implements Page
             : "\n                    ";
 
         foreach ($columnSizes as $columnSize) {
-            $columns[] = $this->imageColumn(array_slice($images, $offset, $columnSize), $gap);
+            $columns[] = $this->imageColumn(
+                array_slice($images, $offset, $columnSize),
+                $gap,
+            );
             $offset += $columnSize;
         }
 
@@ -153,29 +162,41 @@ final readonly class VenuePage implements Page
      */
     private function imageColumn(array $images, string $gap): SafeHtml
     {
-        $tags = array_map(static fn (string $image): SafeHtml => SafeHtml::fill(
-            "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
-            ['image' => $image],
-        ), $images);
+        $tags = array_map(
+            static fn (string $image): SafeHtml => SafeHtml::fill(
+                "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
+                ['image' => $image],
+            ),
+            $images,
+        );
 
-        return SafeHtml::fill("<div{class}>{images}\n                    </div>{gap}", [
-            'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
-            'images' => SafeHtml::concat($tags),
-            'gap'    => $gap,
-        ]);
+        return SafeHtml::fill(
+            "<div{class}>{images}\n                    </div>{gap}",
+            [
+                'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
+                'images' => SafeHtml::concat($tags),
+                'gap'    => $gap,
+            ],
+        );
     }
 
     private function favourite(): SafeHtml
     {
         if ($this->loginState === LoginState::LoggedOut) {
-            return SafeHtml::fill('<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>', [
-                'location' => urlencode($this->canonical()->address),
-            ]);
+            return SafeHtml::fill(
+                '<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>',
+                [
+                    'location' => urlencode($this->canonical()->address),
+                ],
+            );
         }
 
-        return SafeHtml::fill('<div id="favButton"><img src="/images/core/{icon}.svg" /></div>', [
-            'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
-        ]);
+        return SafeHtml::fill(
+            '<div id="favButton"><img src="/images/core/{icon}.svg" /></div>',
+            [
+                'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
+            ],
+        );
     }
 
     /**
@@ -195,12 +216,15 @@ final readonly class VenuePage implements Page
         $rows = [];
 
         foreach ($this->venue['openClose'] as $openClose) {
-            $rows[] = SafeHtml::fill(<<<'HTML'
-                <tr>
-                                                <td>{day}</td>
-                                                <td>{time}</td>
-                                            </tr>
-                HTML, ['day' => $openClose['day'], 'time' => $openClose['time']]);
+            $rows[] = SafeHtml::fill(
+                <<<'HTML'
+                    <tr>
+                                                    <td>{day}</td>
+                                                    <td>{time}</td>
+                                                </tr>
+                    HTML,
+                ['day' => $openClose['day'], 'time' => $openClose['time']],
+            );
         }
 
         return SafeHtml::concat($rows);

@@ -72,10 +72,22 @@ final readonly class ListVenuePageService
     ): array {
         // "Dynamic" queries depend on variables lke current day/time etc.
         if ($openingFilter === OpeningFilter::OpenNow) {
-            return $this->getForDynamicState($townId, $page, $pageSize, $types, $openingFilter, $venueOrderBy);
+            return $this->getForDynamicState(
+                $townId,
+                $page,
+                $pageSize,
+                $types,
+                $openingFilter,
+                $venueOrderBy,
+            );
         }
 
-        $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openingFilter);
+        $totalPages = $this->getTotalPages(
+            $townId,
+            $pageSize,
+            $types,
+            $openingFilter,
+        );
 
         // If we already know there are no items, return empty
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
@@ -83,7 +95,14 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, retrieve items
-        $items = $this->getItems($townId, $page, $pageSize, $types, $openingFilter, $venueOrderBy);
+        $items = $this->getItems(
+            $townId,
+            $page,
+            $pageSize,
+            $types,
+            $openingFilter,
+            $venueOrderBy,
+        );
 
         return ['total_pages' => $totalPages, 'venues' => $items];
     }
@@ -148,11 +167,14 @@ final readonly class ListVenuePageService
             $pageSize,
             $types,
             $openingFilter,
-            $venueOrderBy
+            $venueOrderBy,
         );
 
         $processed = array_map(VenueHydrator::processTypes(...), $items);
-        $processed = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $processed);
+        $processed = array_map(
+            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            $processed,
+        );
 
         return ['total_pages' => $totalPages, 'venues' => $processed];
     }
@@ -180,11 +202,7 @@ final readonly class ListVenuePageService
         // Otherwise, get from database and save to cache
         $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
 
-        return $this->totalPagesRefreshCache(
-            $cacheKey,
-            $pageSize,
-            $sqlWhere,
-        );
+        return $this->totalPagesRefreshCache($cacheKey, $pageSize, $sqlWhere);
     }
 
     /**
@@ -203,7 +221,13 @@ final readonly class ListVenuePageService
         VenueOrderBy $venueOrderBy,
     ): array {
         // Check cache
-        $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $venueOrderBy);
+        $cacheKey = $this->buildItemsCacheKey(
+            $townId,
+            $page,
+            $pageSize,
+            $types,
+            $venueOrderBy,
+        );
         $items = $this->cache->get($cacheKey);
 
         if (is_string($items) && $items !== '') {
@@ -224,7 +248,10 @@ final readonly class ListVenuePageService
         }
 
         // Determine "open" status and "opening at" or "closing at" message
-        return array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $items);
+        return array_map(
+            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            $items,
+        );
     }
 
     /**

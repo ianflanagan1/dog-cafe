@@ -22,7 +22,10 @@ final class MapPointsBuilderTest extends TestCase
             ['ext_id' => 'b', 'lat' => 52.0, 'lng' => 0.0],
         ];
 
-        $this->assertSame([[1, 51.0, 0.0, 'a'], [1, 52.0, 0.0, 'b']], $this->clustered($venues));
+        $this->assertSame(
+            [[1, 51.0, 0.0, 'a'], [1, 52.0, 0.0, 'b']],
+            $this->clustered($venues),
+        );
     }
 
     public function test_venues_near_each_other_are_a_cluster_centred_between_them_with_a_border_round_it(): void
@@ -32,7 +35,10 @@ final class MapPointsBuilderTest extends TestCase
             ['ext_id' => 'b', 'lat' => 51.05, 'lng' => 0.05],
         ];
 
-        $this->assertSame([[2, 51.025, 0.025, 2, [50.999, -0.001, 51.051, 0.051]]], $this->clustered($venues));
+        $this->assertSame(
+            [[2, 51.025, 0.025, 2, [50.999, -0.001, 51.051, 0.051]]],
+            $this->clustered($venues),
+        );
     }
 
     public function test_venues_exactly_the_limit_apart_are_not_near_each_other(): void
@@ -42,7 +48,10 @@ final class MapPointsBuilderTest extends TestCase
             ['ext_id' => 'b', 'lat' => 0.1, 'lng' => 0.0],
         ];
 
-        $this->assertSame([[1, 0.0, 0.0, 'a'], [1, 0.1, 0.0, 'b']], $this->clustered($venues));
+        $this->assertSame(
+            [[1, 0.0, 0.0, 'a'], [1, 0.1, 0.0, 'b']],
+            $this->clustered($venues),
+        );
     }
 
     public function test_the_venue_with_the_most_others_nearby_takes_them_all_and_leaves_the_rest_single(): void
@@ -58,7 +67,10 @@ final class MapPointsBuilderTest extends TestCase
 
         $points = $this->clustered($venues);
 
-        $this->assertSame([[1, 51.24, 0.0, 'd'], 4], [$points[0] ?? null, $points[1][3] ?? null]);
+        $this->assertSame(
+            [[1, 51.24, 0.0, 'd'], 4],
+            [$points[0] ?? null, $points[1][3] ?? null],
+        );
         $this->assertCount(2, $points);
     }
 
@@ -83,7 +95,11 @@ final class MapPointsBuilderTest extends TestCase
     {
         return array_map(
             MapPointJson::encode(...),
-            MapPointsBuilder::generateSingleAndClusterPoints(venues: $venues, latClusterLimit: 0.1, lngClusterLimit: 0.1),
+            MapPointsBuilder::generateSingleAndClusterPoints(
+                venues: $venues,
+                latClusterLimit: 0.1,
+                lngClusterLimit: 0.1,
+            ),
         );
     }
 }

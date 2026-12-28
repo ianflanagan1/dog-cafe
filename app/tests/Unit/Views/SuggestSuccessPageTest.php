@@ -16,6 +16,9 @@ final class SuggestSuccessPageTest extends TestCase
 
     public function test_the_canonical_page_is_the_suggestion_form(): void
     {
-        $this->assertStringContainsString('<link rel="canonical" href="/suggest" />', new SuggestSuccessPage()->head()->markup);
+        $this->assertStringContainsString(
+            '<link rel="canonical" href="/suggest" />',
+            new SuggestSuccessPage()->head()->markup,
+        );
     }
 }

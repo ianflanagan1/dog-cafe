@@ -27,10 +27,7 @@ final readonly class FormTokenHandler
             return false;
         }
 
-        return $this->sessionListManager->consumeValue(
-            self::SESSION_PREFIX . $key,
-            $token
-        );
+        return $this->sessionListManager->consumeValue(self::SESSION_PREFIX . $key, $token);
     }
 
     /**
@@ -41,11 +38,7 @@ final readonly class FormTokenHandler
     {
         $token = $this->generateToken();
 
-        $this->sessionListManager->addValue(
-            self::SESSION_PREFIX . $key,
-            $token,
-            self::MAX_TOKENS,
-        );
+        $this->sessionListManager->addValue(self::SESSION_PREFIX . $key, $token, self::MAX_TOKENS);
 
         return $token;
     }

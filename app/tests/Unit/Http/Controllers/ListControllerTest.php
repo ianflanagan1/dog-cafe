@@ -36,11 +36,20 @@ final class ListControllerTest extends TestCase
 
         $this->expectException(NotFoundException::class);
 
-        self::fail('It gave ' . get_debug_type(new ListController()->listJson(
-            new ListRequest(new Request(method: HttpMethod::GET, target: '/api/v1/search-list/nowhere', query: [], parsedBody: [], headers: [], serverParams: [])),
-            new TownRepository($genericRepository, $cache),
-            new ListVenuePageService($cache, new VenueRepository($genericRepository)),
-            'nowhere',
-        )));
+        self::fail(
+            'It gave ' . get_debug_type(new ListController()->listJson(
+                new ListRequest(new Request(
+                    method: HttpMethod::GET,
+                    target: '/api/v1/search-list/nowhere',
+                    query: [],
+                    parsedBody: [],
+                    headers: [],
+                    serverParams: [],
+                )),
+                new TownRepository($genericRepository, $cache),
+                new ListVenuePageService($cache, new VenueRepository($genericRepository)),
+                'nowhere',
+            )),
+        );
     }
 }

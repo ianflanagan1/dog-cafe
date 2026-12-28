@@ -34,7 +34,13 @@ final readonly class SuggestController extends Controller
      */
     public function suggestGet(ViewRenderer $viewRenderer, FormTokenHandler $formTokenHandler): Response
     {
-        return $this->renderSuggestPage(viewRenderer: $viewRenderer, formTokenHandler: $formTokenHandler, status: 200, inputs: [], errors: []);
+        return $this->renderSuggestPage(
+            viewRenderer: $viewRenderer,
+            formTokenHandler: $formTokenHandler,
+            status: 200,
+            inputs: [],
+            errors: [],
+        );
     }
 
     #[Post(path: self::SUGGEST_ROUTE)]
@@ -57,7 +63,13 @@ final readonly class SuggestController extends Controller
             $validated = $suggestRequest->validate();
 
         } catch (InputValidationException $inputValidationException) {
-            return $this->renderSuggestPage(viewRenderer: $viewRenderer, formTokenHandler: $formTokenHandler, status: 422, inputs: $inputValidationException->inputs, errors: $inputValidationException->errors);
+            return $this->renderSuggestPage(
+                viewRenderer: $viewRenderer,
+                formTokenHandler: $formTokenHandler,
+                status: 422,
+                inputs: $inputValidationException->inputs,
+                errors: $inputValidationException->errors,
+            );
         }
 
         $suggestRepository->add($validated['suggest']);
@@ -79,10 +91,13 @@ final readonly class SuggestController extends Controller
     ): Response {
         $suggestion = $inputs['suggest'] ?? '';
 
-        return $viewRenderer->render($status, new SuggestPage(
-            formToken: $formTokenHandler->createToken(self::SUGGEST_ROUTE),
-            suggestion: is_string($suggestion) ? $suggestion : '',
-            errors: $errors,
-        ));
+        return $viewRenderer->render(
+            $status,
+            new SuggestPage(
+                formToken: $formTokenHandler->createToken(self::SUGGEST_ROUTE),
+                suggestion: is_string($suggestion) ? $suggestion : '',
+                errors: $errors,
+            ),
+        );
     }
 }

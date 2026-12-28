@@ -16,15 +16,27 @@ final class ListPageTest extends TestCase
 {
     public function test_the_town_is_named_in_the_title_and_the_heading(): void
     {
-        $listPage = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime);
+        $listPage = $this->page(
+            types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        );
 
-        $this->assertStringContainsString('<title>Bath &amp; Wells&#039;s Dog-Friendly Cafes!</title>', $listPage->head()->markup);
-        $this->assertStringContainsString('<div>Dog-friendly places in Bath &amp; Wells</div>', $listPage->body()->markup);
+        $this->assertStringContainsString(
+            '<title>Bath &amp; Wells&#039;s Dog-Friendly Cafes!</title>',
+            $listPage->head()->markup,
+        );
+        $this->assertStringContainsString(
+            '<div>Dog-friendly places in Bath &amp; Wells</div>',
+            $listPage->body()->markup,
+        );
     }
 
     public function test_the_script_is_told_the_town_and_the_page_it_starts_from(): void
     {
-        $body = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
+        $body = $this->page(
+            types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        )->body()->markup;
 
         $this->assertStringContainsString('id="cityUrlSetter" value="Bath_Wells"', $body);
         $this->assertStringContainsString('id="currPageSetter" value="2"', $body);
@@ -34,15 +46,30 @@ final class ListPageTest extends TestCase
     public function test_only_the_chosen_filters_are_ticked(): void
     {
         $cafeAndOpen = $this->page(types: [VenueType::Cafe], openingFilter: OpeningFilter::OpenNow)->body()->markup;
-        $restaurantAndBar = $this->page(types: [VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
+        $restaurantAndBar = $this->page(
+            types: [VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        )->body()->markup;
 
-        $this->assertSame(['typesCafes', 'open_now'], $this->ticked($cafeAndOpen));
-        $this->assertSame(['typesRestaurants', 'typesBars'], $this->ticked($restaurantAndBar));
+        $this->assertSame(
+            ['typesCafes', 'open_now'],
+            $this->ticked($cafeAndOpen),
+        );
+        $this->assertSame(
+            ['typesRestaurants', 'typesBars'],
+            $this->ticked($restaurantAndBar),
+        );
     }
 
     public function test_the_canonical_page_keeps_the_page_number(): void
     {
-        $this->assertSame('/list/Bath_Wells?page=2', $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->canonical()->address);
+        $this->assertSame(
+            '/list/Bath_Wells?page=2',
+            $this->page(
+                types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+                openingFilter: OpeningFilter::AnyTime,
+            )->canonical()->address,
+        );
     }
 
     /**
@@ -51,10 +78,24 @@ final class ListPageTest extends TestCase
     private function page(array $types, OpeningFilter $openingFilter): ListPage
     {
         return new ListPage(
-            town: new Town(id: 1, name: 'Bath & Wells', nameUrl: 'Bath_Wells', nameUrlLower: 'bath_wells', nameSearch: 'bath wells', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5),
+            town: new Town(
+                id: 1,
+                name: 'Bath & Wells',
+                nameUrl: 'Bath_Wells',
+                nameUrlLower: 'bath_wells',
+                nameSearch: 'bath wells',
+                county: 'Somerset',
+                venueCount: 1,
+                lat: 51.25,
+                lng: -2.5,
+            ),
             page: 2,
             totalPages: 3,
-            listPageUrls: new ListPageUrls(canonical: SafeUrl::fromLiteral('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
+            listPageUrls: new ListPageUrls(
+                canonical: SafeUrl::fromLiteral('/list/Bath_Wells?page=2'),
+                prevPageUrl: null,
+                nextPageUrl: null,
+            ),
             venues: [],
             types: $types,
             openingFilter: $openingFilter,

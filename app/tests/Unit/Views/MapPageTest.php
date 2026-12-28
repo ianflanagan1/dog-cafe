@@ -14,7 +14,10 @@ final class MapPageTest extends TestCase
 {
     public function test_the_map_starts_centred_on_the_town(): void
     {
-        $body = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
+        $body = $this->page(
+            types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        )->body()->markup;
 
         $this->assertStringContainsString('id="latSetter" value="51.25"', $body);
         $this->assertStringContainsString('id="lngSetter" value="-2.5"', $body);
@@ -24,15 +27,27 @@ final class MapPageTest extends TestCase
     public function test_only_the_chosen_filters_are_ticked(): void
     {
         $cafeAndOpen = $this->page(types: [VenueType::Cafe], openingFilter: OpeningFilter::OpenNow)->body()->markup;
-        $restaurantAndBar = $this->page(types: [VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
+        $restaurantAndBar = $this->page(
+            types: [VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        )->body()->markup;
 
-        $this->assertSame(['typesCafes', 'open_now'], $this->ticked($cafeAndOpen));
-        $this->assertSame(['typesRestaurants', 'typesBars'], $this->ticked($restaurantAndBar));
+        $this->assertSame(
+            ['typesCafes', 'open_now'],
+            $this->ticked($cafeAndOpen),
+        );
+        $this->assertSame(
+            ['typesRestaurants', 'typesBars'],
+            $this->ticked($restaurantAndBar),
+        );
     }
 
     public function test_the_page_is_titled(): void
     {
-        $head = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->head()->markup;
+        $head = $this->page(
+            types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+            openingFilter: OpeningFilter::AnyTime,
+        )->head()->markup;
 
         $this->assertSame("    <title>Map</title>\n    <link rel=\"canonical\" href=\"/map\" />", $head);
     }
@@ -42,7 +57,21 @@ final class MapPageTest extends TestCase
      */
     private function page(array $types, OpeningFilter $openingFilter): MapPage
     {
-        return new MapPage(new Town(id: 1, name: 'Bath', nameUrl: 'Bath', nameUrlLower: 'bath', nameSearch: 'bath', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5), $types, $openingFilter);
+        return new MapPage(
+            new Town(
+                id: 1,
+                name: 'Bath',
+                nameUrl: 'Bath',
+                nameUrlLower: 'bath',
+                nameSearch: 'bath',
+                county: 'Somerset',
+                venueCount: 1,
+                lat: 51.25,
+                lng: -2.5,
+            ),
+            $types,
+            $openingFilter,
+        );
     }
 
     /**

@@ -21,7 +21,10 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_page_is_an_html_response_with_the_given_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(status: 201, page: $this->page());
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(
+            status: 201,
+            page: $this->page(),
+        );
 
         $this->assertSame(201, $response->status);
         $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
@@ -30,7 +33,10 @@ final class ViewRendererTest extends TestCase
 
     public function test_the_pages_own_stylesheet_and_script_are_loaded(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(status: 200, page: $this->page());
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(
+            status: 200,
+            page: $this->page(),
+        );
 
         $this->assertStringContainsString(
             '<link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n" . '<script type="module" src="/build/assets/login-b2.js"></script>' . "\n",
@@ -82,12 +88,20 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('css/pages/settings.css');
 
-        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: new SettingsPage('a-token', 'another-token'))));
+        self::fail(
+            'It gave ' . get_debug_type($viewRenderer->render(
+                status: 200,
+                page: new SettingsPage('a-token', 'another-token'),
+            )),
+        );
     }
 
     private function page(): LoginPage
     {
-        return new LoginPage(SafeUrl::fromLiteral('https://google.example'), SafeUrl::fromLiteral('https://discord.example'));
+        return new LoginPage(
+            SafeUrl::fromLiteral('https://google.example'),
+            SafeUrl::fromLiteral('https://discord.example'),
+        );
     }
 
     /**
@@ -95,6 +109,11 @@ final class ViewRendererTest extends TestCase
      */
     private function viewRenderer(Auth $auth, string $manifestPath): ViewRenderer
     {
-        return new ViewRenderer($auth, new MediaUrl('/media'), new DogCafeSite(), $manifestPath);
+        return new ViewRenderer(
+            $auth,
+            new MediaUrl('/media'),
+            new DogCafeSite(),
+            $manifestPath,
+        );
     }
 }

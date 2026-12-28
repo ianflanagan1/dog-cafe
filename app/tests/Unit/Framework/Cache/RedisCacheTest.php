@@ -39,12 +39,10 @@ final class RedisCacheTest extends TestCase
     {
         $redis = $this->fakeRedis();
 
-        $this->redisCache = new RedisCache(
-            function () use ($redis): Redis {
-                ++$this->factoryCalls;
-                return $redis;
-            },
-        );
+        $this->redisCache = new RedisCache(function () use ($redis): Redis {
+            ++$this->factoryCalls;
+            return $redis;
+        });
     }
 
     /**
@@ -128,7 +126,10 @@ final class RedisCacheTest extends TestCase
     public function test_a_missing_item_returns_the_default(): void
     {
         $this->assertNull($this->redisCache->get('missing'));
-        $this->assertSame('default', $this->redisCache->get('missing', 'default'));
+        $this->assertSame(
+            'default',
+            $this->redisCache->get('missing', 'default'),
+        );
     }
 
     #[DataProvider('valuesOfEveryType')]
@@ -136,8 +137,14 @@ final class RedisCacheTest extends TestCase
     {
         $this->assertTrue($this->redisCache->set('key', $value));
 
-        $this->assertEquals($value, $this->redisCache->get('key', 'default'));
-        $this->assertSame(get_debug_type($value), get_debug_type($this->redisCache->get('key', 'default')));
+        $this->assertEquals(
+            $value,
+            $this->redisCache->get('key', 'default'),
+        );
+        $this->assertSame(
+            get_debug_type($value),
+            get_debug_type($this->redisCache->get('key', 'default')),
+        );
     }
 
     public function test_an_item_set_without_a_ttl_never_expires(): void
@@ -212,8 +219,20 @@ final class RedisCacheTest extends TestCase
             'key3' => 3,
         ];
 
-        $this->assertSame($expected, $this->redisCache->getMultiple(['key1', 'key2', 'key3'], 'default'));
-        $this->assertSame($expected, $this->redisCache->getMultiple($this->generate(['key1', 'key2', 'key3']), 'default'));
+        $this->assertSame(
+            $expected,
+            $this->redisCache->getMultiple(
+                ['key1', 'key2', 'key3'],
+                'default',
+            ),
+        );
+        $this->assertSame(
+            $expected,
+            $this->redisCache->getMultiple(
+                $this->generate(['key1', 'key2', 'key3']),
+                'default',
+            ),
+        );
     }
 
     public function test_set_multiple_stores_every_value(): void
@@ -237,9 +256,15 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('oneHourTtls')]
     public function test_set_multiple_with_a_ttl_expires_every_item_after_it(int|DateInterval $ttl): void
     {
-        $this->assertTrue($this->redisCache->setMultiple(['key1' => 'value1', 'key2' => 'value2'], $ttl));
+        $this->assertTrue($this->redisCache->setMultiple(
+            ['key1' => 'value1', 'key2' => 'value2'],
+            $ttl,
+        ));
 
-        $this->assertSame(['cache:key1' => 3600, 'cache:key2' => 3600], $this->expiries);
+        $this->assertSame(
+            ['cache:key1' => 3600, 'cache:key2' => 3600],
+            $this->expiries,
+        );
     }
 
     #[DataProvider('expiredTtls')]
@@ -247,7 +272,10 @@ final class RedisCacheTest extends TestCase
     {
         $this->assertTrue($this->redisCache->set('key1', 'old'));
 
-        $this->assertTrue($this->redisCache->setMultiple(['key1' => 'new', 'key2' => 'new'], $ttl));
+        $this->assertTrue($this->redisCache->setMultiple(
+            ['key1' => 'new', 'key2' => 'new'],
+            $ttl,
+        ));
 
         $this->assertSame([], $this->stored);
     }
@@ -260,7 +288,10 @@ final class RedisCacheTest extends TestCase
 
         $this->assertTrue($this->redisCache->deleteMultiple($this->generate(['key1', 'key2', 'missing'])));
 
-        $this->assertSame(['key1' => null, 'key2' => null, 'kept' => 'value'], $this->redisCache->getMultiple(['key1', 'key2', 'kept']));
+        $this->assertSame(
+            ['key1' => null, 'key2' => null, 'kept' => 'value'],
+            $this->redisCache->getMultiple(['key1', 'key2', 'kept']),
+        );
     }
 
     public function test_operations_on_no_keys_succeed(): void
@@ -356,9 +387,7 @@ final class RedisCacheTest extends TestCase
             return true;
         });
 
-        $redis->method('get')->willReturnCallback(
-            fn (string $key): string|false => $this->stored[$key] ?? false,
-        );
+        $redis->method('get')->willReturnCallback(fn (string $key): string|false => $this->stored[$key] ?? false);
 
         $redis->method('set')->willReturnCallback(function (string $key, mixed $value, mixed $options = null): bool {
             $this->assertIsString($value);
@@ -388,13 +417,14 @@ final class RedisCacheTest extends TestCase
         $redis->method('del')->willReturnCallback($this->fakeRemove(...));
         $redis->method('unlink')->willReturnCallback($this->fakeRemove(...));
 
-        $redis->method('exists')->willReturnCallback(
-            fn (string $key): int => (int) isset($this->stored[$key]),
-        );
+        $redis->method('exists')->willReturnCallback(fn (string $key): int => (int) isset($this->stored[$key]));
 
         // Returns every match in one batch, then false once the cache has removed them, as phpredis does at the end
         $redis->method('scan')->willReturnCallback(function (mixed $iterator, string $pattern): array|false {
-            $found = array_values(array_filter(array_keys($this->stored), fn (string $key): bool => fnmatch($pattern, $key)));
+            $found = array_values(array_filter(
+                array_keys($this->stored),
+                fn (string $key): bool => fnmatch($pattern, $key),
+            ));
 
             return $found === []
                 ? false

@@ -30,8 +30,15 @@ final readonly class RouteExceptionHandler
     {
         return match (true) {
             $throwable instanceof RouteNotFoundException,
-            $throwable instanceof NotFoundException => $this->error(request: $request, status: 404, errorCode: ErrorCode::ItemNotFound),
-            $throwable instanceof UnauthenticatedException => $this->visitorResponse($throwable->visitorResponse, $request),
+            $throwable instanceof NotFoundException => $this->error(
+                request: $request,
+                status: 404,
+                errorCode: ErrorCode::ItemNotFound,
+            ),
+            $throwable instanceof UnauthenticatedException => $this->visitorResponse(
+                $throwable->visitorResponse,
+                $request,
+            ),
             $throwable instanceof InputValidationException => $this->invalidInput($throwable, $request),
             default => $this->systemError($throwable, $request),
         };

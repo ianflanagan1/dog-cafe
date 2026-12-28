@@ -42,39 +42,45 @@ final readonly class SettingsPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <title>Settings</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                <title>Settings</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <div id="page">
-              <div class="header"></div>
-              <div id="holder">
-                <a href="/favs">Favourite Venues</a>
-                <div>
-                  <form method="POST" action="/logout">
-                    <input type="hidden" name="logout_form_token" value="{logoutFormToken}"/>
-                    <button type="submit" aria-label="Logout" class="link-style">Logout</button>
-                  </form>
+        return SafeHtml::fill(
+            <<<'HTML'
+                <div id="page">
+                  <div class="header"></div>
+                  <div id="holder">
+                    <a href="/favs">Favourite Venues</a>
+                    <div>
+                      <form method="POST" action="/logout">
+                        <input type="hidden" name="logout_form_token" value="{logoutFormToken}"/>
+                        <button type="submit" aria-label="Logout" class="link-style">Logout</button>
+                      </form>
+                    </div>
+                    <div>
+                      <form id="delete-account-form" method="POST" action="/account">
+                        <input type="hidden" name="delete_form_token" value="{deleteFormToken}"/>
+                        <button type="submit" aria-label="Delete account" class="link-style">Delete Account</button>
+                      </form>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <form id="delete-account-form" method="POST" action="/account">
-                    <input type="hidden" name="delete_form_token" value="{deleteFormToken}"/>
-                    <button type="submit" aria-label="Delete account" class="link-style">Delete Account</button>
-                  </form>
-                </div>
-              </div>
-            </div>
-            HTML, [
-            'logoutFormToken' => $this->logoutFormToken,
-            'deleteFormToken' => $this->deleteFormToken,
-        ]);
+                HTML,
+            [
+                'logoutFormToken' => $this->logoutFormToken,
+                'deleteFormToken' => $this->deleteFormToken,
+            ],
+        );
     }
 }

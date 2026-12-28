@@ -208,8 +208,18 @@ final class RouteRegistry
     private static function withRoute(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
         return self::isSegmentParameter($segments[0])
-            ? self::withParameter($segments, $httpMethod, $actionIndex, $routes)
-            : self::withSegment($segments, $httpMethod, $actionIndex, $routes);
+            ? self::withParameter(
+                $segments,
+                $httpMethod,
+                $actionIndex,
+                $routes,
+            )
+            : self::withSegment(
+                $segments,
+                $httpMethod,
+                $actionIndex,
+                $routes,
+            );
     }
 
     /**
@@ -229,7 +239,12 @@ final class RouteRegistry
         }
 
         $changed = $routes;
-        $changed['par'] = self::withRest(array_slice(array: $segments, offset: 1), $httpMethod, $actionIndex, $par);
+        $changed['par'] = self::withRest(
+            array_slice(array: $segments, offset: 1),
+            $httpMethod,
+            $actionIndex,
+            $par,
+        );
 
         return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
     }
@@ -243,7 +258,12 @@ final class RouteRegistry
     private static function withSegment(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
         $changed = $routes;
-        $changed['seg'][$segments[0]] = self::withRest(array_slice(array: $segments, offset: 1), $httpMethod, $actionIndex, $routes['seg'][$segments[0]] ?? []);
+        $changed['seg'][$segments[0]] = self::withRest(
+            array_slice(array: $segments, offset: 1),
+            $httpMethod,
+            $actionIndex,
+            $routes['seg'][$segments[0]] ?? [],
+        );
 
         return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
     }
@@ -259,7 +279,12 @@ final class RouteRegistry
     private static function withRest(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
         if ($segments !== []) {
-            return self::withRoute($segments, $httpMethod, $actionIndex, $routes); // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
+            return self::withRoute(
+                $segments,
+                $httpMethod,
+                $actionIndex,
+                $routes, // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
+            );
         }
 
         // Don't allow multiple routes to end at the same route and method
@@ -284,7 +309,7 @@ final class RouteRegistry
                 $segments,
                 $routes,
                 $httpMethod,
-                $parameters
+                $parameters,
             );
         }
 
@@ -297,7 +322,7 @@ final class RouteRegistry
                 $segments,
                 $par,
                 $httpMethod,
-                $parameters
+                $parameters,
             );
         }
 
@@ -323,7 +348,7 @@ final class RouteRegistry
                 $rest,
                 $segment,
                 $httpMethod,
-                $parameters
+                $parameters,
             );
         }
 
@@ -358,7 +383,7 @@ final class RouteRegistry
                 $rest,
                 $par,
                 $httpMethod,
-                $withThis
+                $withThis,
             );
         }
 

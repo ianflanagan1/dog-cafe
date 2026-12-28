@@ -51,7 +51,10 @@ final readonly class MapPointsBuilder
         $members = self::largestGroup($links);
 
         while ($members !== []) {
-            $clusters[] = self::createClusterPoint(array_map(static fn (int $index): array => $venues[$index], $members));
+            $clusters[] = self::createClusterPoint(array_map(
+                static fn (int $index): array => $venues[$index],
+                $members,
+            ));
             $links = self::withoutMembers($links, $members);
             $members = self::largestGroup($links);
         }
@@ -127,9 +130,10 @@ final readonly class MapPointsBuilder
         $isMember = array_flip($members);
 
         return array_map(
-            static fn (array $links): array => array_values(
-                array_filter($links, static fn (int $index): bool => !isset($isMember[$index])),
-            ),
+            static fn (array $links): array => array_values(array_filter(
+                $links,
+                static fn (int $index): bool => !isset($isMember[$index]),
+            )),
             array_diff_key($linksByVenue, $isMember),
         );
     }

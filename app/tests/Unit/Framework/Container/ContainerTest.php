@@ -219,9 +219,7 @@ final class ContainerTest extends TestCase
                     new AutowiringD(int: 12, string: 'd-2'),
                 );
             },
-            AutowiringC1::class => fn (): AutowiringC1 => new AutowiringC1(
-                new AutowiringD(int: 13, string: 'd-3'),
-            ),
+            AutowiringC1::class => fn (): AutowiringC1 => new AutowiringC1(new AutowiringD(int: 13, string: 'd-3')),
         ]);
 
         $a = $container->get(AutowiringA::class);

@@ -32,11 +32,10 @@ final readonly class MapController extends Controller
         /** @var MapValidated */
         $validated = $mapRequest->validate();
 
-        return $viewRenderer->render(status: 200, page: new MapPage(
-            town: $town,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-        ));
+        return $viewRenderer->render(
+            status: 200,
+            page: new MapPage(town: $town, types: $validated['types'], openingFilter: $validated['open_now']),
+        );
     }
 
     #[Get(path: '/api/v1/search-map')]
@@ -58,9 +57,12 @@ final readonly class MapController extends Controller
             $validated['zoom'],
         );
 
-        return Response::json(status: 200, content: [
-            'points'    => array_map(MapPointJson::encode(...), $points),
-            'timestamp' => $validated['timestamp'],
-        ]);
+        return Response::json(
+            status: 200,
+            content: [
+                'points'    => array_map(MapPointJson::encode(...), $points),
+                'timestamp' => $validated['timestamp'],
+            ],
+        );
     }
 }

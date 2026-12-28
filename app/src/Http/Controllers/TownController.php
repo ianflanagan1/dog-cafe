@@ -25,12 +25,15 @@ final readonly class TownController extends Controller
         /** @var SearchTownValidated */
         $validated = $searchTownRequest->validate();
 
-        return Response::json(status: 200, content: [
-            // Name in URLs, name, county, venue count
-            'results' => array_map(
-                static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
-                $townSearchService->search($validated['search']),
-            ),
-        ]);
+        return Response::json(
+            status: 200,
+            content: [
+                // Name in URLs, name, county, venue count
+                'results' => array_map(
+                    static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
+                    $townSearchService->search($validated['search']),
+                ),
+            ],
+        );
     }
 }

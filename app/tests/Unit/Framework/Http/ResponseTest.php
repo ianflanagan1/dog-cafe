@@ -23,7 +23,10 @@ final class ResponseTest extends TestCase
 
     public function test_html_sends_the_markup_as_utf_8_html(): void
     {
-        $response = Response::html(status: 200, html: SafeHtml::fill('<b>{name}</b>', ['name' => '&']));
+        $response = Response::html(
+            status: 200,
+            html: SafeHtml::fill('<b>{name}</b>', ['name' => '&']),
+        );
 
         $this->assertSame(200, $response->status);
         $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);

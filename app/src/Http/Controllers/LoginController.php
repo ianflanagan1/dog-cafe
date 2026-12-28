@@ -45,10 +45,13 @@ final readonly class LoginController extends Controller
 
         $state = $formTokenHandler->createToken(self::OAUTH_STATE_KEY);
 
-        return $viewRenderer->render(status: 200, page: new LoginPage(
-            urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
-            urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
-        ));
+        return $viewRenderer->render(
+            status: 200,
+            page: new LoginPage(
+                urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
+                urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
+            ),
+        );
     }
 
     #[Get(path: self::REDIRECT_ROUTE_GOOGLE)]

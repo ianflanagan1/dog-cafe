@@ -68,15 +68,18 @@ final readonly class LoginService
      */
     public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
-        return $this->authorizeUrl(self::GOOGLE_AUTHORIZE_URL, [
-            'response_type'     => 'code',
-            'access_type'       => 'online',
-            'client_id'         => $this->config['googleClientId'],
-            'redirect_uri'      => $this->appUrl . $route,
-            'state'             => $state,
-            'scope'             => 'email profile',
-            'approval_prompt'   => 'auto',
-        ]);
+        return $this->authorizeUrl(
+            self::GOOGLE_AUTHORIZE_URL,
+            [
+                'response_type'     => 'code',
+                'access_type'       => 'online',
+                'client_id'         => $this->config['googleClientId'],
+                'redirect_uri'      => $this->appUrl . $route,
+                'state'             => $state,
+                'scope'             => 'email profile',
+                'approval_prompt'   => 'auto',
+            ],
+        );
 
         // https://console.cloud.google.com
     }
@@ -89,13 +92,16 @@ final readonly class LoginService
      */
     public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
-        return $this->authorizeUrl(self::DISCORD_AUTHORIZE_URL, [
-            'client_id'         => $this->config['discordClientId'],
-            'response_type'     => 'code',
-            'redirect_uri'      => $this->appUrl . $route,
-            'state'             => $state,
-            'scope'             => 'identify email',
-        ]);
+        return $this->authorizeUrl(
+            self::DISCORD_AUTHORIZE_URL,
+            [
+                'client_id'         => $this->config['discordClientId'],
+                'response_type'     => 'code',
+                'redirect_uri'      => $this->appUrl . $route,
+                'state'             => $state,
+                'scope'             => 'identify email',
+            ],
+        );
 
         // https://discord.com/developers/applications
     }
@@ -165,11 +171,7 @@ final readonly class LoginService
             $pictureUrl = null;
         }
 
-        $this->handleLogin(
-            $email,
-            $name,
-            $pictureUrl,
-        );
+        $this->handleLogin($email, $name, $pictureUrl);
     }
 
     /**
@@ -330,10 +332,13 @@ final readonly class LoginService
          */
 
         if ($tokenResponse instanceof Failure) {
-            Log::errorWithValue('Failed getting token', [
-                'code'          => $code,
-                'redirect_uri'  => $redirectUrl,
-            ]);
+            Log::errorWithValue(
+                'Failed getting token',
+                [
+                    'code'          => $code,
+                    'redirect_uri'  => $redirectUrl,
+                ],
+            );
             return null;
         }
 
@@ -364,7 +369,7 @@ final readonly class LoginService
                 $id,
                 $appUser->picture,
                 $pictureUrl,
-                $email
+                $email,
             );
 
             // New user
@@ -386,9 +391,11 @@ final readonly class LoginService
      */
     private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): SafeUrl
     {
-        return BuiltUrl::of(new Uri($authorizeUrl)
-            ->withQuery(http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986))
-            ->toString());
+        return BuiltUrl::of(
+            new Uri($authorizeUrl)
+                ->withQuery(http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986))
+                ->toString(),
+        );
     }
 
     private function validateCode(#[SensitiveParameter] mixed $code): bool

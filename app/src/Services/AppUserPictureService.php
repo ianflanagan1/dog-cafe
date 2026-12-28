@@ -143,7 +143,12 @@ final readonly class AppUserPictureService
         return match (self::change($existingFilename, $newUrl, $uniqueSuffix)) {
             AppUserPictureChange::Unchanged => $existingFilename,
             AppUserPictureChange::Remove,
-            AppUserPictureChange::Replace   => $this->replace($appUserId, $existingFilename, $newUrl, $uniqueSuffix),
+            AppUserPictureChange::Replace   => $this->replace(
+                $appUserId,
+                $existingFilename,
+                $newUrl,
+                $uniqueSuffix,
+            ),
         };
     }
 

@@ -31,7 +31,12 @@ final readonly class Image
     {
         $tempFile = sys_get_temp_dir() . '/' . $filename;
 
-        if (!$this->file->download(url: $url, file: $tempFile, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->file->download(
+            url: $url,
+            file: $tempFile,
+            filePermissions: $filePermissions,
+            mkdirPermissions: $mkdirPermissions,
+        )) {
             return Failure::of(ImageError::DownloadFailed);
         }
 
@@ -53,7 +58,12 @@ final readonly class Image
 
         $savedFilename = "{$filename}.{$ext}";
 
-        if (!$this->file->rename($tempFile, $path . '/' . $savedFilename, ExistingFile::Replace, $mkdirPermissions)) {
+        if (!$this->file->rename(
+            $tempFile,
+            $path . '/' . $savedFilename,
+            ExistingFile::Replace,
+            $mkdirPermissions,
+        )) {
             return Failure::of(ImageError::MoveFailed);
         }
 

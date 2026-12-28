@@ -45,25 +45,31 @@ final readonly class ErrorPage implements Page
     #[Override]
     public function head(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-                <title>{status}</title>
-                <link rel="canonical" href="{canonical}" />
-            HTML, [
-            'status'    => $this->status,
-            'canonical' => $this->canonical(),
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                    <title>{status}</title>
+                    <link rel="canonical" href="{canonical}" />
+                HTML,
+            [
+                'status'    => $this->status,
+                'canonical' => $this->canonical(),
+            ],
+        );
     }
 
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
-            <div class="header"></div>
-            <div id="holder">
-                <div>{status}</div>
-            </div>
-            HTML, [
-            'status' => $this->status,
-        ]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                <div class="header"></div>
+                <div id="holder">
+                    <div>{status}</div>
+                </div>
+                HTML,
+            [
+                'status' => $this->status,
+            ],
+        );
     }
 }

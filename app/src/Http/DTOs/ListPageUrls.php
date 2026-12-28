@@ -49,7 +49,7 @@ final readonly class ListPageUrls
             $page,
             $types,
             $openingFilter,
-            $townNameUrl
+            $townNameUrl,
         );
 
         if ($canonical === null) {
@@ -62,7 +62,7 @@ final readonly class ListPageUrls
             $page - 1,
             $types,
             $openingFilter,
-            $townNameUrl
+            $townNameUrl,
         );
 
         $next = VenueRouteBuilderService::build(
@@ -71,7 +71,7 @@ final readonly class ListPageUrls
             $page + 1,
             $types,
             $openingFilter,
-            $townNameUrl
+            $townNameUrl,
         );
 
         return new self(

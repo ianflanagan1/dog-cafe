@@ -25,15 +25,24 @@ final readonly class VenueTypeTags
             return null;
         }
 
-        $tags = array_map(static fn (array $type): SafeHtml => SafeHtml::fill('<div class="{class}">{name}</div>', [
-            'class' => $type['css_class'],
-            'name'  => $type['name'],
-        ]), $types);
+        $tags = array_map(
+            static fn (array $type): SafeHtml => SafeHtml::fill(
+                '<div class="{class}">{name}</div>',
+                [
+                    'class' => $type['css_class'],
+                    'name'  => $type['name'],
+                ],
+            ),
+            $types,
+        );
 
-        return SafeHtml::fill(<<<'HTML'
-            <div class="types-holder">
-                {tags}
-            </div>
-            HTML, ['tags' => SafeHtml::concat($tags)]);
+        return SafeHtml::fill(
+            <<<'HTML'
+                <div class="types-holder">
+                    {tags}
+                </div>
+                HTML,
+            ['tags' => SafeHtml::concat($tags)],
+        );
     }
 }

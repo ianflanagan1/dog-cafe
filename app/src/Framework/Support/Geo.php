@@ -29,7 +29,9 @@ final class Geo
         float $secondaryLng,
         float $kmPerLng,
     ): float {
-        return sqrt((($mainLat - $secondaryLat) * self::KM_PER_LAT) ** 2 + (($mainLng - $secondaryLng) * $kmPerLng) ** 2);
+        return sqrt(
+            (($mainLat - $secondaryLat) * self::KM_PER_LAT) ** 2 + (($mainLng - $secondaryLng) * $kmPerLng) ** 2,
+        );
     }
 
     /**

@@ -29,7 +29,13 @@ final readonly class TownGeoService
         $kmPerLng = Geo::getKmPerLng($lat);
 
         foreach ($towns as $town) {
-            $dist = Geo::getDistanceForOrdinalRanking($lat, $lng, $town->lat, $town->lng, $kmPerLng);
+            $dist = Geo::getDistanceForOrdinalRanking(
+                $lat,
+                $lng,
+                $town->lat,
+                $town->lng,
+                $kmPerLng,
+            );
             if ($dist < $minDistance) {
                 $minDistance = $dist;
                 $closest = $town;

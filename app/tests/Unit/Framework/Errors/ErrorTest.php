@@ -14,6 +14,9 @@ final class ErrorTest extends TestCase
     {
         $error = Error::of(ErrorCode::RequiredParameterMissing, ['field' => 'town']);
 
-        $this->assertSame(['code' => 1, 'message' => '`town` is required'], $error->toArray());
+        $this->assertSame(
+            ['code' => 1, 'message' => '`town` is required'],
+            $error->toArray(),
+        );
     }
 }

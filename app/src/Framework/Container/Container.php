@@ -51,11 +51,7 @@ final class Container implements ContainerInterface
 
         $reflectionMethod = new ReflectionMethod($instance, $method);
         $parameters = $reflectionMethod->getParameters();
-        $args = $this->buildDependencies(
-            $parameters,
-            [$class],
-            $provided
-        );
+        $args = $this->buildDependencies($parameters, [$class], $provided);
 
         return $reflectionMethod->invokeArgs($instance, $args);
     }
@@ -102,7 +98,11 @@ final class Container implements ContainerInterface
      */
     private function resolveClosure(string $id, Closure $closure, array $loopTracker): object
     {
-        $args = $this->buildDependencies(parameters: new ReflectionFunction($closure)->getParameters(), loopTracker: $loopTracker, provided: []);
+        $args = $this->buildDependencies(
+            parameters: new ReflectionFunction($closure)->getParameters(),
+            loopTracker: $loopTracker,
+            provided: [],
+        );
         $instance = $closure(...$args);
 
         if (!is_object($instance)) {
@@ -145,7 +145,11 @@ final class Container implements ContainerInterface
             return $this->instructions[$id];
         }
 
-        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies(parameters: $parameters, loopTracker: $loopTracker, provided: []));
+        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies(
+            parameters: $parameters,
+            loopTracker: $loopTracker,
+            provided: [],
+        ));
         return $this->instructions[$id];
     }
 
@@ -159,8 +163,15 @@ final class Container implements ContainerInterface
     {
         /** @var list<mixed> */
         return array_map(
-            fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency($reflectionParameter, $loopTracker, $provided),
-            array_values(array_filter($parameters, static fn (ReflectionParameter $reflectionParameter): bool => !$reflectionParameter->isVariadic())),
+            fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency(
+                $reflectionParameter,
+                $loopTracker,
+                $provided,
+            ),
+            array_values(array_filter(
+                $parameters,
+                static fn (ReflectionParameter $reflectionParameter): bool => !$reflectionParameter->isVariadic(),
+            )),
         );
     }
 
@@ -182,7 +193,11 @@ final class Container implements ContainerInterface
             throw new ContainerException('Cannot resolve parameter: no type hint provided');
         }
 
-        if (in_array(needle: (string) $type, haystack: [ContainerInterface::class, Container::class], strict: true)) {
+        if (in_array(
+            needle: (string) $type,
+            haystack: [ContainerInterface::class, Container::class],
+            strict: true,
+        )) {
             return $this;
         }
 

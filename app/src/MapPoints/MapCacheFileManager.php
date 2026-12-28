@@ -121,9 +121,21 @@ final class MapCacheFileManager
     ): array {
         $chunks = [];
 
-        $cacheFileBase = self::determineCacheFileBase($zoom, $types, $openingFilter, Locality::UnitedKingdom);
+        $cacheFileBase = self::determineCacheFileBase(
+            $zoom,
+            $types,
+            $openingFilter,
+            Locality::UnitedKingdom,
+        );
 
-        $mapBounds = self::determineChunkBounds($lat1, $lat2, $lng1, $lng2, $latChunkSize, $lngChunkSize);
+        $mapBounds = self::determineChunkBounds(
+            $lat1,
+            $lat2,
+            $lng1,
+            $lng2,
+            $latChunkSize,
+            $lngChunkSize,
+        );
 
         $runningLat = $mapBounds->latMin;
 
@@ -133,7 +145,12 @@ final class MapCacheFileManager
             $runningLng = $mapBounds->lngMin;
 
             while ($runningLng < $mapBounds->lngMax) {
-                $cacheFile = self::getCacheFile($cacheFileBase, $runningLat, $runningLng, $chunkDecimals);
+                $cacheFile = self::getCacheFile(
+                    $cacheFileBase,
+                    $runningLat,
+                    $runningLng,
+                    $chunkDecimals,
+                );
 
                 $chunks[] = self::readChunk($cacheFile);
                 $runningLng += $lngChunkSize;
@@ -191,7 +208,12 @@ final class MapCacheFileManager
         $chunkLatMax = min(self::COVERAGE['lat_max'], $lat2);
         $chunkLngMax = min(self::COVERAGE['lng_max'], $lng2);
 
-        return MapBounds::of($chunkLatMin, $chunkLatMax, $chunkLngMin, $chunkLngMax);
+        return MapBounds::of(
+            $chunkLatMin,
+            $chunkLatMax,
+            $chunkLngMin,
+            $chunkLngMax,
+        );
     }
 
     /**
@@ -206,7 +228,13 @@ final class MapCacheFileManager
         $typesString = VenueType::typesToString($types);
 
         if ($openingFilter === OpeningFilter::AnyTime) {
-            return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openingFilter: OpeningFilter::AnyTime, day: null, time: null);
+            return self::buildCacheFileBase(
+                zoom: $zoom,
+                typesString: $typesString,
+                openingFilter: OpeningFilter::AnyTime,
+                day: null,
+                time: null,
+            );
         }
 
         $now = $locality->now();
@@ -214,7 +242,13 @@ final class MapCacheFileManager
         $currentTime = $now->format('H:i'); // 09:05
         $cacheFileTime = self::getCacheFileTime($typesString, $day, $currentTime);
 
-        return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openingFilter: OpeningFilter::OpenNow, day: $day, time: $cacheFileTime);
+        return self::buildCacheFileBase(
+            zoom: $zoom,
+            typesString: $typesString,
+            openingFilter: OpeningFilter::OpenNow,
+            day: $day,
+            time: $cacheFileTime,
+        );
     }
 
     /**

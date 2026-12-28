@@ -26,7 +26,10 @@ final readonly class SqlWhere
      */
     public function with(string $statement, array $parameters): self
     {
-        return new self([...$this->statements, $statement], [...$this->parameters, ...$parameters]);
+        return new self(
+            [...$this->statements, $statement],
+            [...$this->parameters, ...$parameters],
+        );
     }
 
     /**

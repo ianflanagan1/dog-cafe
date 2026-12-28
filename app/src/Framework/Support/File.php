@@ -30,7 +30,11 @@ final readonly class File
         $uri = Uri::parse($url);
 
         // Anything else (e.g. file://) would let curl read local files or reach non-HTTP services
-        if (!$uri instanceof Uri || !in_array(needle: $uri->getScheme(), haystack: ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
+        if (!$uri instanceof Uri || !in_array(
+            needle: $uri->getScheme(),
+            haystack: ['http', 'https'],
+            strict: true,
+        ) || ($uri->getHost() ?? '') === '') {
             Log::error("Invalid URL for download: {$url}");
             return false;
         }
@@ -69,7 +73,12 @@ final readonly class File
             return false;
         }
 
-        if (!$this->rename(source: $tempFile, target: $file, existingFile: ExistingFile::Keep, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->rename(
+            source: $tempFile,
+            target: $file,
+            existingFile: ExistingFile::Keep,
+            mkdirPermissions: $mkdirPermissions,
+        )) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
             $this->discard($tempFile);
             return false;

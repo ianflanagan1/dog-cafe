@@ -17,14 +17,26 @@ final class FavouriteSessionStoreTest extends TestCase
 {
     public function test_favourites_are_read_from_the_session(): void
     {
-        $this->assertSame([4, 5], $this->favouritesWithSessionValue([4, 5]));
+        $this->assertSame(
+            [4, 5],
+            $this->favouritesWithSessionValue([4, 5]),
+        );
     }
 
     public function test_favourites_are_read_from_the_database_when_the_session_holds_no_list_of_them(): void
     {
-        $this->assertSame([1, 2], $this->favouritesWithSessionValue(stored: null));
-        $this->assertSame([1, 2], $this->favouritesWithSessionValue('4,5'));
-        $this->assertSame([1, 2], $this->favouritesWithSessionValue([4, '5']));
+        $this->assertSame(
+            [1, 2],
+            $this->favouritesWithSessionValue(stored: null),
+        );
+        $this->assertSame(
+            [1, 2],
+            $this->favouritesWithSessionValue('4,5'),
+        );
+        $this->assertSame(
+            [1, 2],
+            $this->favouritesWithSessionValue([4, '5']),
+        );
     }
 
     /**

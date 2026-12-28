@@ -194,7 +194,7 @@ final readonly class GenericRepository
             "SELECT COUNT(id)
             FROM {$table}
             {$sqlWhere->toSql()}",
-            $sqlWhere->parameters
+            $sqlWhere->parameters,
         );
 
         if (!is_int($res) || $res < 0) {

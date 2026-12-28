@@ -32,10 +32,13 @@ final readonly class AccountManagementController extends Controller
     {
         $auth->guard(VisitorResponse::LoginPage);
 
-        return $viewRenderer->render(status: 200, page: new SettingsPage(
-            logoutFormToken: $formTokenHandler->createToken(self::LOGOUT_KEY),
-            deleteFormToken: $formTokenHandler->createToken(self::DELETE_KEY),
-        ));
+        return $viewRenderer->render(
+            status: 200,
+            page: new SettingsPage(
+                logoutFormToken: $formTokenHandler->createToken(self::LOGOUT_KEY),
+                deleteFormToken: $formTokenHandler->createToken(self::DELETE_KEY),
+            ),
+        );
     }
 
     #[Post(path: '/logout')]

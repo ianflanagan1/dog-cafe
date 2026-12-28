@@ -48,12 +48,15 @@ final readonly class ViewRenderer
     {
         $picture = $this->auth->picture();
 
-        return Response::html($status, $this->site->document(
-            $page,
-            $this->auth->loginState(),
-            $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
-            $this->assetTags($page->assetName()),
-        ));
+        return Response::html(
+            $status,
+            $this->site->document(
+                $page,
+                $this->auth->loginState(),
+                $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
+                $this->assetTags($page->assetName()),
+            ),
+        );
     }
 
     /**
@@ -80,7 +83,9 @@ final readonly class ViewRenderer
         $viteManifest = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $json);
 
         if ($viteManifest instanceof Failure) {
-            throw new RuntimeException('Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $viteManifest->error->name);
+            throw new RuntimeException(
+                'Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $viteManifest->error->name,
+            );
         }
 
         // COUPLED:vite-entries: view-renderer

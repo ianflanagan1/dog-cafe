@@ -64,7 +64,12 @@ final class LoginControllerTest extends TestCase
         $auth = new Auth($this->arraySession);
         $file = new File($httpClient);
 
-        $this->viewRenderer = new ViewRenderer($auth, new MediaUrl('/media'), new DogCafeSite(), self::MANIFEST_PATH);
+        $this->viewRenderer = new ViewRenderer(
+            $auth,
+            new MediaUrl('/media'),
+            new DogCafeSite(),
+            self::MANIFEST_PATH,
+        );
         $this->loginService = new LoginService(
             [
                 'googleClientId'        => 'google-client',
@@ -75,7 +80,12 @@ final class LoginControllerTest extends TestCase
             $appUserRepository,
             $this->arraySession,
             new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
-            new AppUserPictureService($appUserRepository, self::createStub(FilesystemOperator::class), new Image($file), $file),
+            new AppUserPictureService(
+                $appUserRepository,
+                self::createStub(FilesystemOperator::class),
+                new Image($file),
+                $file,
+            ),
             $auth,
             $httpClient,
             'https://example.com',
@@ -180,7 +190,14 @@ final class LoginControllerTest extends TestCase
         parse_str($queryString, $query);
 
         $response = new LoginController()->login(
-            new LoginRequest(new Request(method: HttpMethod::GET, target: '/login?' . $queryString, query: array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY), parsedBody: [], headers: [], serverParams: [])),
+            new LoginRequest(new Request(
+                method: HttpMethod::GET,
+                target: '/login?' . $queryString,
+                query: array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY),
+                parsedBody: [],
+                headers: [],
+                serverParams: [],
+            )),
             $this->viewRenderer,
             $this->loginService,
             $this->formTokenHandler,
@@ -197,7 +214,14 @@ final class LoginControllerTest extends TestCase
             $query = ['state' => $this->formTokenHandler->createToken(self::OAUTH_STATE_KEY)];
 
             $response = $callback(
-                new LoginRedirectRequest(new Request(method: HttpMethod::GET, target: '/', query: $query, parsedBody: [], headers: [], serverParams: [])),
+                new LoginRedirectRequest(new Request(
+                    method: HttpMethod::GET,
+                    target: '/',
+                    query: $query,
+                    parsedBody: [],
+                    headers: [],
+                    serverParams: [],
+                )),
                 $this->viewRenderer,
                 $this->loginService,
                 $this->formTokenHandler,

@@ -71,11 +71,27 @@ final readonly class MapPointsService
 
         // If zoom level is low enough (and not dev environment), read from cache files
         if ($shownZoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
-            return $this->getFromCacheFiles($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $shownZoom);
+            return $this->getFromCacheFiles(
+                $lat1,
+                $lat2,
+                $lng1,
+                $lng2,
+                $types,
+                $openingFilter,
+                $shownZoom,
+            );
         }
 
         // Otherwise, create points from database
-        return $this->getFromDatabase($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $shownZoom);
+        return $this->getFromDatabase(
+            $lat1,
+            $lat2,
+            $lng1,
+            $lng2,
+            $types,
+            $openingFilter,
+            $shownZoom,
+        );
     }
 
     /**
@@ -108,7 +124,14 @@ final readonly class MapPointsService
      */
     private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
-        $venues = $this->venueRepository->fetchForMap($lat1, $lat2, $lng1, $lng2, $types, $openingFilter);
+        $venues = $this->venueRepository->fetchForMap(
+            $lat1,
+            $lat2,
+            $lng1,
+            $lng2,
+            $types,
+            $openingFilter,
+        );
 
         if ($venues === []) {
             return [];
