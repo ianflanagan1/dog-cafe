@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use JsonSerializable;
-use Override;
-
 /**
  * @phpstan-type VenueTypeCacheArray list<array{
  *      value: int,
@@ -14,7 +11,7 @@ use Override;
  *      css_class: non-empty-string,
  * }>
  */
-enum VenueType: int implements JsonSerializable
+enum VenueType: int
 {
     case Cafe       = 1;
     case Restaurant = 2;
@@ -128,11 +125,5 @@ enum VenueType: int implements JsonSerializable
             self::Restaurant    => 'is_restaurant',
             self::Bar           => 'is_bar',
         };
-    }
-
-    #[Override]
-    public function jsonSerialize(): int
-    {
-        return $this->value;
     }
 }

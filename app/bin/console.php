@@ -16,7 +16,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../vendor/autoload.php';
 
-/** @var array<string, (callable(): mixed)|object|string> */
+/** @var array<string, object|string> */
 $instructions = require CONFIG_PATH . '/containerBindings.php';
 
 /** @var array<non-empty-string, class-string<CommandInterface>> */

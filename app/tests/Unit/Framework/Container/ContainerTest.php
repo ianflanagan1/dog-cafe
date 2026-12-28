@@ -28,7 +28,7 @@ use Tests\Fixtures\Container\TestClass;
 final class ContainerTest extends TestCase
 {
     /**
-     * @return Iterator<non-empty-string, array{instructions: array<non-empty-string, (callable | object | string)>, idToTest: non-empty-string, expectedClass: class-string}>
+     * @return Iterator<non-empty-string, array{instructions: array<non-empty-string, (object | string)>, idToTest: non-empty-string, expectedClass: class-string}>
      */
     public static function cases_to_test_set_and_get(): Iterator
     {
@@ -60,41 +60,15 @@ final class ContainerTest extends TestCase
             'idToTest' => 'id',
             'expectedClass' => stdClass::class,
         ];
-        yield 'callable_array_static' => [
+        yield 'closure_of_a_static_method' => [
             'instructions' => [
                 'id' => TestClass::createInstance(...),
             ],
             'idToTest' => 'id',
             'expectedClass' => stdClass::class,
         ];
-        yield 'callable_array_instance' => [
-            'instructions' => [
-                'id' => [
-                    new class () {
-                        public function make(): stdClass
-                        {
-                            return new stdClass();
-                        }
-                    },
-                    'make',
-                ],
-            ],
-            'idToTest' => 'id',
-            'expectedClass' => stdClass::class,
-        ];
-        yield 'callable_invokable_object' => [
-            'instructions' => [
-                'id' => new class () {
-                    public function __invoke(): stdClass
-                    {
-                        return new stdClass();
-                    }
-                },
-            ],
-            'idToTest' => 'id',
-            'expectedClass' => stdClass::class,
-        ];
     }
+
     public function test_container_injects_itself(): void
     {
         $container = new Container([
@@ -345,7 +319,7 @@ final class ContainerTest extends TestCase
     /**
      * @param array<
      *      non-empty-string,
-     *      callable|string|object,
+     *      string|object,
      * > $instructions
      * @param  non-empty-string  $idToTest
      * @param  class-string  $expectedClass

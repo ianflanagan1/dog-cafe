@@ -7,6 +7,7 @@ namespace Tests\Unit\Framework\Database;
 use App\Framework\Database\Database;
 use App\Framework\Database\GenericRepository;
 use App\Framework\Database\SqlWhere;
+use Closure;
 use PDO;
 use PDOStatement;
 use PHPUnit\Framework\TestCase;
@@ -30,9 +31,9 @@ final class GenericRepositoryTest extends TestCase
     /**
      * The SQL the repository prepares when $query runs
      *
-     * @param callable(GenericRepository): mixed $query
+     * @param Closure(GenericRepository): mixed $query
      */
-    private function sqlOf(callable $query): string
+    private function sqlOf(Closure $query): string
     {
         $statement = self::createStub(PDOStatement::class);
         $statement->method('execute')->willReturn(true);

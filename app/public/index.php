@@ -7,7 +7,7 @@ use App\Framework\Container\Container;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-/** @var array<string, (callable(): mixed)|object|string> */
+/** @var array<string, object|string> */
 $instructions = require CONFIG_PATH . '/containerBindings.php';
 
 $container = new Container($instructions);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Framework\Container;
 
+use Closure;
 use Override;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -17,7 +18,7 @@ use ReflectionUnionType;
 final class Container implements ContainerInterface
 {
     /**
-     * @param array<string, callable|string|object> $instructions
+     * @param array<string, string|object> $instructions For each id, the class to build, a Closure that builds the object, or the object
      */
     public function __construct(private array $instructions)
     {
@@ -29,7 +30,7 @@ final class Container implements ContainerInterface
         return $this->resolve(id: $id, loopTracker: []);
     }
 
-    public function set(string $id, callable|string|object $instruction): void
+    public function set(string $id, string|object $instruction): void
     {
         $this->instructions[$id] = $instruction;
     }
@@ -84,8 +85,8 @@ final class Container implements ContainerInterface
 
         $instruction = $this->instructions[$id];
 
-        if (is_callable($instruction)) {
-            return $this->resolveCallable($id, $loopTracker);
+        if ($instruction instanceof Closure) {
+            return $this->resolveClosure($id, $instruction, $loopTracker);
         }
 
         if (is_object($instruction)) {
@@ -99,17 +100,10 @@ final class Container implements ContainerInterface
     /**
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
      */
-    private function resolveCallable(string $id, array $loopTracker): object
+    private function resolveClosure(string $id, Closure $closure, array $loopTracker): object
     {
-        /** @var callable */
-        $instruction = $this->instructions[$id];
-
-        $reflection = is_array($instruction)
-                ? new ReflectionMethod($instruction[0], $instruction[1])
-                : new ReflectionFunction($instruction(...));
-
-        $args = $this->buildDependencies(parameters: $reflection->getParameters(), loopTracker: $loopTracker, provided: []);
-        $instance = $instruction(...$args);
+        $args = $this->buildDependencies(parameters: new ReflectionFunction($closure)->getParameters(), loopTracker: $loopTracker, provided: []);
+        $instance = $closure(...$args);
 
         if (!is_object($instance)) {
             throw new ContainerException("Cannot resolve: the closure for `$id` did not return an object");
