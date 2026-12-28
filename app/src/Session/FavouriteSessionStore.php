@@ -35,16 +35,7 @@ final readonly class FavouriteSessionStore
             return [];
         }
 
-        $res = $this->session->get(self::SESSION_KEY);
-
-        assert(
-            $res === null || is_array($res),
-            'Favourites must be null or array'
-        );
-
-        /** @phpstan-var ?FavouritesArray $res */
-
-        return $res ?? $this->load($appUserId);
+        return self::parse($this->session->get(self::SESSION_KEY)) ?? $this->load($appUserId);
     }
 
     /**
@@ -92,6 +83,24 @@ final readonly class FavouriteSessionStore
     public function refresh(int $appUserId): void
     {
         $this->session->put(self::SESSION_KEY, $this->favouriteRepository->fetchForUser($appUserId));
+    }
+
+    /**
+     * The venue IDs a session holds, or null when what it holds is no list of them.
+     *
+     * @return ?FavouritesArray
+     */
+    private static function parse(mixed $stored): ?array
+    {
+        if (!is_array($stored)) {
+            return null;
+        }
+
+        $ids = array_values(array_filter($stored, static fn (mixed $id): bool => is_int($id) && $id > 0));
+
+        return count($ids) === count($stored)
+            ? $ids
+            : null;
     }
 
     /**

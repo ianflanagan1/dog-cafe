@@ -18,6 +18,7 @@ includes:
     # Once it follows them all, the preset's own config/phpstan.neon replaces this file
     - vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
     - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    - vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
     - vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
@@ -54,9 +55,8 @@ parameters:
     checkTooWideParameterOutInProtectedAndPublicMethods: true
 
     # Exceptions are never checked. Expected failures, the ones some caller should decide on, are
-    # returned as sentinels (?T) or Result objects, which level 10 forces callers to handle;
-    # Result-returning functions carry #[\NoDiscard]. Every throw is meant to reach
-    # RouteExceptionHandler (or the vendor-boundary catch that translates it), so @throws tags
+    # returned as sentinels (?T) or Result objects, which level 10 forces callers to handle.
+    # Every throw is meant to reach RouteExceptionHandler (or the vendor-boundary catch that translates it), so @throws tags
     # would only say "this can fail" everywhere. Hence:
     # exceptions:
     #     check:

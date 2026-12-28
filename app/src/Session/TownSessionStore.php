@@ -53,11 +53,8 @@ final readonly class TownSessionStore
     {
         $town = $this->session->get($key);
 
-        assert(
-            $town === null || $town instanceof Town,
-            '$town must be null or an instance of Town'
-        );
-
-        return $town;
+        return $town instanceof Town
+            ? $town
+            : null;
     }
 }

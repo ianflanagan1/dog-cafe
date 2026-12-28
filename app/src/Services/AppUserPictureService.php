@@ -63,7 +63,11 @@ final readonly class AppUserPictureService
     public function save(string $url, string $uniqueSuffix): ?string
     {
         $tempDir = sys_get_temp_dir();
-        assert($tempDir !== '', 'The temp directory is always set');
+
+        if ($tempDir === '') {
+            Log::error('No temp directory to download a picture to');
+            return null;
+        }
 
         $download = $this->image->download(
             url: $url,
@@ -139,7 +143,7 @@ final readonly class AppUserPictureService
     {
         return match (self::change($existingFilename, $newUrl, $uniqueSuffix)) {
             AppUserPictureChange::Unchanged => $existingFilename,
-            AppUserPictureChange::Remove    => $this->remove($appUserId, $existingFilename),
+            AppUserPictureChange::Remove,
             AppUserPictureChange::Replace   => $this->replace($appUserId, $existingFilename, $newUrl, $uniqueSuffix),
         };
     }
@@ -172,23 +176,7 @@ final readonly class AppUserPictureService
     }
 
     /**
-     * Delete the file (from media) and the reference (from the database).
-     *
-     * @param PosInt $appUserId
-     * @param ?non-empty-string $filename
-     */
-    private function remove(int $appUserId, ?string $filename): null
-    {
-        assert($filename !== null, 'Only a saved picture can be removed');
-
-        $this->appUserRepository->updatePicture(id: $appUserId, picture: null);
-        $this->delete($filename);
-
-        return null;
-    }
-
-    /**
-     * Save a new picture to media, update the user's record, and delete the old picture if there is one.
+     * Save the new picture, if there is one, to media, update the user's record, and delete the old picture if there is one.
      *
      * @param PosInt $appUserId
      * @param ?non-empty-string $existingFilename
@@ -198,9 +186,10 @@ final readonly class AppUserPictureService
      */
     private function replace(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
     {
-        assert($newUrl !== null, 'A picture is only replaced by a new one');
+        $filename = $newUrl === null
+            ? null
+            : $this->save($newUrl, $uniqueSuffix);
 
-        $filename = $this->save($newUrl, $uniqueSuffix);
         $this->appUserRepository->updatePicture($appUserId, $filename);
 
         if ($existingFilename !== null) {

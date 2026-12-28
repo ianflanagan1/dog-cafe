@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Framework\Database;
 
 use App\Framework\Support\StandardTypes;
+use UnexpectedValueException;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -196,7 +197,9 @@ final readonly class GenericRepository
             $sqlWhere->parameters
         );
 
-        assert(is_int($res) && $res >= 0, 'Total must be non-negative integer');
+        if (!is_int($res) || $res < 0) {
+            throw new UnexpectedValueException("Counting the rows of {$table} gave no count");
+        }
 
         return $res;
     }

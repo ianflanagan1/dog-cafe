@@ -329,9 +329,12 @@ final class RouteRegistry
 
         // Otherwise, if there is a parameter, set it and resolve it
         if (isset($routes['par'])) {
+            /** @var RouteParameter */
+            $par = $routes['par'];
+
             return self::resolveParameter(
                 $segments,
-                $routes,
+                $par,
                 $httpMethod,
                 $parameters
             );
@@ -387,18 +390,13 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param RouteSegment $routes
+     * @param RouteParameter $par
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */
-    private static function resolveParameter(array $segments, array $routes, HttpMethod $httpMethod, array &$parameters): ?int
+    private static function resolveParameter(array $segments, array $par, HttpMethod $httpMethod, array &$parameters): ?int
     {
         $segment = $segments[0];
-
-        assert(isset($routes['par']));
-
-        /** @var RouteParameter */
-        $par = $routes['par'];
 
         $parameterName = $par['name'];
         $parameters[$parameterName] = $segment;

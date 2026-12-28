@@ -101,24 +101,20 @@ final readonly class TownRepository
     private function getAllArrays(): array
     {
         // Check cache first
-        $towns = $this->findFromCache(self::CACHE_KEY_TOWNS_LIST);
+        $cached = $this->findFromCache(self::CACHE_KEY_TOWNS_LIST);
+        $towns = $cached === null
+            ? null
+            : json_decode(json: $cached, associative: true);
 
-        // If found, decode
-        if ($towns !== null) {
-            $towns = json_decode(json: $towns, associative: true);
-
-            // Otherwise, get from database and refresh cache
-        } else {
-            $towns = $this->getAllArraysFromDatabase();
-            $this->saveToCache(self::CACHE_KEY_TOWNS_LIST, $towns);
+        if (is_array($towns) && $towns !== [] && array_is_list($towns)) {
+            /** @phpstan-var non-empty-list<TownFromDatabase> */
+            return $towns;
         }
 
-        assert(
-            is_array($towns) && $towns !== [] && array_is_list($towns),
-            '$towns (all towns) must be non-empty list'
-        );
+        // Otherwise, get from database and refresh cache
+        $towns = $this->getAllArraysFromDatabase();
+        $this->saveToCache(self::CACHE_KEY_TOWNS_LIST, $towns);
 
-        /** @phpstan-var non-empty-list<TownFromDatabase> */
         return $towns;
     }
 
@@ -137,10 +133,9 @@ final readonly class TownRepository
             offset: 0,
         );
 
-        assert(
-            $rows !== [],
-            '$rows (all towns, from database) must be non-empty'
-        );
+        if ($rows === []) {
+            throw new RuntimeException('The database has no town with a venue');
+        }
 
         /** @var non-empty-list<TownFromDatabase> */
         $towns = array_map(
@@ -159,13 +154,9 @@ final readonly class TownRepository
     {
         $res = $this->cache->get($key);
 
-        assert(
-            $res === null
-            || (is_string($res) && $res !== ''),
-            '$town (from cache) must be null or a string'
-        );
-
-        return $res;
+        return is_string($res) && $res !== ''
+            ? $res
+            : null;
     }
 
     /**

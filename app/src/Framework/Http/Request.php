@@ -8,6 +8,7 @@ use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Str;
 use RequestParseBodyException;
+use UnexpectedValueException;
 
 /**
  * Immutable snapshot of the current HTTP request.
@@ -49,8 +50,9 @@ final readonly class Request
         $requestMethod = $_SERVER['REQUEST_METHOD'];
         $requestUri = $_SERVER['REQUEST_URI'];
 
-        assert(is_string($requestMethod), 'REQUEST_METHOD must be a string');
-        assert(is_string($requestUri), 'REQUEST_URI must be a string');
+        if (!is_string($requestMethod) || !is_string($requestUri)) {
+            throw new UnexpectedValueException('The web server gave no request method or no target');
+        }
 
         $httpMethod = HttpMethod::from(strtolower($requestMethod));
 

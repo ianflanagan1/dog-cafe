@@ -173,12 +173,7 @@ final readonly class ListVenuePageService
         $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
         $totalPages = $this->cache->get($cacheKey);
 
-        assert(
-            $totalPages === null || (is_int($totalPages) && $totalPages >= 0),
-            '$totalPages (from cache) must be null or a non-negative int'
-        );
-
-        if ($totalPages !== null) {
+        if (is_int($totalPages) && $totalPages >= 0) {
             return $totalPages;
         }
 
@@ -211,13 +206,7 @@ final readonly class ListVenuePageService
         $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $venueOrderBy);
         $items = $this->cache->get($cacheKey);
 
-        assert(
-            $items === null
-            || (is_string($items) && $items !== ''),
-            '$items (from cache) must be null or a string'
-        );
-
-        if ($items !== null) {
+        if (is_string($items) && $items !== '') {
             /** @var list<VenueMinimalForCache> */
             $items = json_decode(json: $items, associative: true);
 

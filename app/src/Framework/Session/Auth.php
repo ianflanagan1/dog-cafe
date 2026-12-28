@@ -38,15 +38,7 @@ final class Auth
      */
     public function id(): ?int
     {
-        $res = $this->findValue('id');
-
-        assert(
-            $res === null
-            || (is_int($res) && $res > 0),
-            'ID must be positive integer',
-        );
-
-        return $res;
+        return $this->user()['id'] ?? null;
     }
 
     /**
@@ -54,15 +46,7 @@ final class Auth
      */
     public function picture(): ?string
     {
-        $res = $this->findValue('picture');
-
-        assert(
-            $res === null
-            || (is_string($res) && $res !== ''),
-            'Picture must be null or non-empty string',
-        );
-
-        return $res;
+        return $this->user()['picture'] ?? null;
     }
 
     /**
@@ -102,30 +86,41 @@ final class Auth
     }
 
     /**
-     * @param non-empty-string $key
+     * The user a session holds, or null when what it holds is no user, so that nobody is logged in.
+     *
+     * @return ?UserArray
      */
-    private function findValue(string $key): mixed
+    private static function parse(mixed $stored): ?array
     {
-        if (!$this->resolved) {
-            $this->resolveFromSession();
+        if (!is_array($stored)) {
+            return null;
         }
 
-        return $this->user[$key] ?? null;
+        $id = $stored['id'] ?? null;
+        $picture = $stored['picture'] ?? null;
+
+        if (!is_int($id) || $id < 1) {
+            return null;
+        }
+
+        return [
+            'id' => $id,
+            'picture' => is_string($picture) && $picture !== ''
+                ? $picture
+                : null,
+        ];
     }
 
-    private function resolveFromSession(): void
+    /**
+     * @return ?UserArray
+     */
+    private function user(): ?array
     {
-        $res = $this->session->get(self::SESSION_KEY);
-        $this->resolved = true;
+        if (!$this->resolved) {
+            $this->user = self::parse($this->session->get(self::SESSION_KEY));
+            $this->resolved = true;
+        }
 
-        assert(
-            $res === null
-            || (is_array($res) && $res !== []),
-            'Use profile must be null or non-empty array'
-        );
-
-        /** @phpstan-var ?UserArray $res */
-
-        $this->user = $res;
+        return $this->user;
     }
 }

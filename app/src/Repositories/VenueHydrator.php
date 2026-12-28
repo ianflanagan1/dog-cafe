@@ -9,6 +9,7 @@ use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Time;
 use App\Models\Venue;
+use UnexpectedValueException;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -110,10 +111,9 @@ final class VenueHydrator
         if ($venue['images'] !== null) {
             $images = json_decode(json: $venue['images'], associative: true);
 
-            assert(
-                is_array($images) && array_is_list($images),
-                'Decoded images must be a list'
-            );
+            if (!is_array($images) || !array_is_list($images)) {
+                throw new UnexpectedValueException("The images of venue {$venue['id']} are not a list");
+            }
 
             /** @phpstan-var list<non-empty-string> */
             $images = array_slice(array: $images, offset: 0, length: 7);
@@ -175,10 +175,9 @@ final class VenueHydrator
 
         $closeTime = $venue[Venue::COLUMN_PREFIX_CLOSE_TIME . $day];
 
-        assert(
-            $closeTime !== null,
-            '$closeTime must be non-null if $openTime is non-null'
-        );
+        if ($closeTime === null) {
+            throw new UnexpectedValueException("Venue {$venue['id']} opens on day {$day} but never closes");
+        }
 
         return [
             'day'   => Time::dayIntToString($day),

@@ -11,6 +11,7 @@ use App\Framework\Database\GenericRepository;
 use App\Framework\Database\SqlWhere;
 use App\Framework\Support\StandardTypes;
 use App\Models\Venue;
+use UnexpectedValueException;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -137,11 +138,13 @@ final readonly class VenueRepository
             $extId,
         );
 
-        assert(
-            $res === null
-            || (is_int($res) && $res > 0),
-            'ID must be null  or positive int'
-        );
+        if ($res === null) {
+            return null;
+        }
+
+        if (!is_int($res) || $res < 1) {
+            throw new UnexpectedValueException("The ID of venue {$extId} is not a positive integer");
+        }
 
         return $res;
     }

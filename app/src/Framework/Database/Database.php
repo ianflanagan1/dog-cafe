@@ -150,9 +150,7 @@ final class Database
             $this->error($pdoException, $sql);
         }
 
-        assert(array_is_list($res), 'FETCH_COLUMN must return a list');
-
-        return $res;
+        return array_values($res);
     }
 
     /**
@@ -172,15 +170,11 @@ final class Database
             $this->error($pdoException, $sql);
         }
 
-        if ($rows === 0 || $lastInsertId === '' || $lastInsertId === false) {
-            throw new RuntimeException('Insert did not produce an ID');
-        }
-
-        assert(ctype_digit($lastInsertId), 'ID must be an integer');
-
         $id = (int) $lastInsertId;
 
-        assert($id > 0, 'ID must be positive');
+        if ($rows === 0 || $id < 1) {
+            throw new RuntimeException('Insert did not produce an ID');
+        }
 
         return $id;
     }
