@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Framework\Support\File;
-use App\Framework\Support\Image;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
+use App\Pictures\PictureDownloads;
 use App\Repositories\AppUserRepository;
 use IanFlanagan\PhpResultType\Failure;
 use League\Flysystem\FilesystemException;
@@ -26,8 +25,7 @@ final readonly class AppUserPictureService
     public function __construct(
         private AppUserRepository $appUserRepository,
         private FilesystemOperator $filesystemOperator,
-        private Image $image,
-        private File $file,
+        private PictureDownloads $pictureDownloads,
     ) {
     }
 
@@ -62,59 +60,22 @@ final readonly class AppUserPictureService
      */
     public function save(string $url, string $uniqueSuffix): ?string
     {
-        $tempDir = sys_get_temp_dir();
+        $picture = $this->pictureDownloads->download($url);
 
-        if ($tempDir === '') {
-            Log::error('No temp directory to download a picture to');
+        if ($picture instanceof Failure) {
             return null;
         }
 
-        $download = $this->image->download(
-            url: $url,
-            path: $tempDir,
-            filename: self::createFilename($url, $uniqueSuffix),
-            filePermissions: 0600,
-            mkdirPermissions: 0700,
-        );
-
-        if ($download instanceof Failure) {
-            return null;
-        }
-
-        $filename = $download->value;
-
-        return $this->store($tempDir . '/' . $filename, $filename)
-            ? $filename
-            : null;
-    }
-
-    /**
-     * Move a local file into media storage as the picture `$filename`.
-     *
-     * @param non-empty-string $file
-     * @param non-empty-string $filename
-     */
-    public function store(string $file, string $filename): bool
-    {
-        $stream = fopen($file, 'rb');
-
-        if ($stream === false) {
-            Log::error("fopen failed: {$file}");
-            $this->file->discard($file);
-            return false;
-        }
+        $filename = self::createFilename($url, $uniqueSuffix) . '.' . $picture->value->pictureType->value;
 
         try {
-            $this->filesystemOperator->writeStream($this->path($filename), $stream);
+            $this->filesystemOperator->write($this->path($filename), $picture->value->bytes);
         } catch (FilesystemException $filesystemException) {
             Log::error("Failed to store picture {$filename}: {$filesystemException->getMessage()}");
-            return false;
-        } finally {
-            fclose($stream);
-            $this->file->discard($file);
+            return null;
         }
 
-        return true;
+        return $filename;
     }
 
     /**

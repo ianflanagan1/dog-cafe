@@ -11,7 +11,6 @@ namespace App\Framework\Support;
  * @phpstan-type Inputs array<string, mixed>
  * @phpstan-type Validated array<string, mixed>
  * @phpstan-type DayOfWeek int<0,6>
- * @phpstan-type Permissions int<0, 0777>
  */
 final class StandardTypes
 {

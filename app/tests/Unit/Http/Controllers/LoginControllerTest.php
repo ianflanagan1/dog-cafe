@@ -7,13 +7,10 @@ namespace Tests\Unit\Http\Controllers;
 use App\Framework\Database\GenericRepository;
 use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
-use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\Session\SessionListManager;
-use App\Framework\Support\File;
-use App\Framework\Support\Image;
 use App\Framework\View\ViewRenderer;
 use App\Http\Controllers\LoginController;
 use App\Http\FormRequests\LoginRedirectRequest;
@@ -33,6 +30,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
 use Tests\Fakes\FakeLoginProvider;
+use Tests\Fakes\FakePictureDownloads;
 use Tests\Fakes\UnconnectedDatabase;
 
 /**
@@ -62,10 +60,8 @@ final class LoginControllerTest extends TestCase
         $this->formTokenHandler = new FormTokenHandler(new SessionListManager($this->arraySession));
 
         $database = UnconnectedDatabase::create();
-        $httpClient = self::createStub(HttpClientInterface::class);
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
-        $file = new File($httpClient);
         $noLogin = new FakeLoginProvider(
             code: 'unused',
             redirectUrl: 'unused',
@@ -89,8 +85,7 @@ final class LoginControllerTest extends TestCase
             new AppUserPictureService(
                 $appUserRepository,
                 self::createStub(FilesystemOperator::class),
-                new Image($file),
-                $file,
+                new FakePictureDownloads(bytesByUrl: []),
             ),
             $auth,
             $noLogin,

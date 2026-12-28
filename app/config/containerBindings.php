@@ -5,8 +5,6 @@ declare(strict_types=1);
 use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
 use App\Framework\Database\Database;
-use App\Framework\HttpClient\CurlHttpClient;
-use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
@@ -23,6 +21,8 @@ use App\Login\AccessTokens;
 use App\Login\DiscordLogin;
 use App\Login\GoogleLogin;
 use App\MapPoints\MapPointsService;
+use App\Pictures\HttpPictureDownloads;
+use App\Pictures\PictureDownloads;
 use App\Repositories\AppUserRepository;
 use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
@@ -60,8 +60,8 @@ return [
     // assign concrete class to calls for interfaces
     CacheInterface::class => RedisCache::class,
     SessionInterface::class => Session::class,
-    HttpClientInterface::class => CurlHttpClient::class,
     IpLocations::class => IpApiLocations::class,
+    PictureDownloads::class => HttpPictureDownloads::class,
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
 
@@ -205,6 +205,20 @@ return [
         $router = new RouteRegistry($cache);
         $router->start($controllers);
         return $router;
+    },
+    HttpPictureDownloads::class => static function (HttpClient $httpClient): HttpPictureDownloads {
+        $timeout = HttpTimeout::fromMilliseconds(milliseconds: 30_000);
+        $responseLimit = HttpResponseLimit::fromBytes(bytes: 5_000_000); // Held in memory, within php.ini's memory_limit
+        $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
+
+        return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
+            ? new HttpPictureDownloads(
+                $httpClient,
+                $timeout->value,
+                $responseLimit->value,
+                $userAgent->value,
+            )
+            : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
     },
     IpApiLocations::class => static fn (HttpClient $httpClient): IpApiLocations => new IpApiLocations(
         $jsonApi($httpClient, 5_000), // A page waits for the answer

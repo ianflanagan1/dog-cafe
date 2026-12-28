@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Framework\Database\GenericRepository;
-use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
-use App\Framework\Support\File;
-use App\Framework\Support\Image;
 use App\Login\ProviderAccount;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
@@ -26,6 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
 use Tests\Fakes\FakeLoginProvider;
+use Tests\Fakes\FakePictureDownloads;
 use Tests\Fakes\UnconnectedDatabase;
 use Uri\Rfc3986\Uri;
 
@@ -42,7 +40,6 @@ final class LoginServiceTest extends TestCase
         $database = UnconnectedDatabase::create();
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
-        $file = new File(self::createStub(HttpClientInterface::class));
 
         $this->loginService = new LoginService(
             [
@@ -55,8 +52,7 @@ final class LoginServiceTest extends TestCase
             new AppUserPictureService(
                 $appUserRepository,
                 self::createStub(FilesystemOperator::class),
-                new Image($file),
-                $file,
+                new FakePictureDownloads(bytesByUrl: []),
             ),
             $auth,
             new FakeLoginProvider(

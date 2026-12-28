@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Framework\Database\GenericRepository;
-use App\Framework\HttpClient\HttpClientInterface;
-use App\Framework\Support\File;
-use App\Framework\Support\Image;
 use App\Framework\Support\StringGenerator;
 use App\Repositories\AppUserRepository;
 use App\Services\AppUserPictureChange;
@@ -16,6 +13,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\FakePictureDownloads;
 use Tests\Fakes\UnconnectedDatabase;
 
 final class AppUserPictureServiceTest extends TestCase
@@ -23,6 +21,8 @@ final class AppUserPictureServiceTest extends TestCase
     private const string URL = 'https://example.test/a.jpg';
 
     private const string SUFFIX = 'someone@example.test';
+
+    private const string GIF = "GIF89a\x01\x00\x01\x00\x00\x00\x00;";
 
     private Filesystem $filesystem;
 
@@ -33,13 +33,14 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(bytes: 8);
         $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
-        $file = new File(self::createStub(HttpClientInterface::class));
         $database = UnconnectedDatabase::create();
         $this->appUserPictureService = new AppUserPictureService(
             new AppUserRepository($database, new GenericRepository($database)),
             $this->filesystem,
-            new Image($file),
-            $file,
+            new FakePictureDownloads([
+                self::URL => self::GIF,
+                'https://example.test/page' => '<html></html>',
+            ]),
         );
     }
 
@@ -91,15 +92,32 @@ final class AppUserPictureServiceTest extends TestCase
         );
     }
 
-    public function test_a_stored_picture_is_moved_into_the_user_folder_of_media(): void
+    public function test_a_saved_picture_is_in_the_user_folder_of_media_with_the_extension_of_its_type(): void
     {
-        $file = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(bytes: 8);
-        file_put_contents($file, 'image bytes');
+        $filename = $this->appUserPictureService->save(self::URL, self::SUFFIX);
 
-        $this->assertTrue($this->appUserPictureService->store($file, 'abc.jpg'));
+        $this->assertNotNull($filename);
+        $this->assertStringEndsWith('.gif', $filename);
+        $this->assertSame(self::GIF, $this->filesystem->read('user/' . $filename));
+    }
 
-        $this->assertSame('image bytes', $this->filesystem->read('user/abc.jpg'));
-        $this->assertFileDoesNotExist($file);
+    public function test_a_saved_picture_is_recognised_as_the_one_from_its_url(): void
+    {
+        $this->assertSame(
+            AppUserPictureChange::Unchanged,
+            AppUserPictureService::change(
+                $this->appUserPictureService->save(self::URL, self::SUFFIX),
+                self::URL,
+                self::SUFFIX,
+            ),
+        );
+    }
+
+    public function test_nothing_is_saved_from_a_url_without_a_picture(): void
+    {
+        $this->assertNull($this->appUserPictureService->save('https://example.test/page', self::SUFFIX));
+        $this->assertNull($this->appUserPictureService->save('https://example.test/missing', self::SUFFIX));
+        $this->assertFalse($this->filesystem->directoryExists('user'));
     }
 
     public function test_a_deleted_picture_is_removed_from_media(): void
