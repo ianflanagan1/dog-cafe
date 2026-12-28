@@ -9,12 +9,10 @@ use App\Framework\Session\SessionListManager;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
-use Tests\Traits\ConstantAccessTrait;
+use Tests\PrivateConstant;
 
 final class FormTokenHandlerTest extends TestCase
 {
-    use ConstantAccessTrait;
-
     private FormTokenHandler $formTokenHandler;
 
     #[Override]
@@ -57,8 +55,8 @@ final class FormTokenHandlerTest extends TestCase
 
     public function test_only_the_newest_tokens_for_a_key_stay_valid(): void
     {
-        /** @var int */
-        $maxTokens = self::getConstantValue(FormTokenHandler::class, 'MAX_TOKENS');
+        $maxTokens = PrivateConstant::value(FormTokenHandler::class, 'MAX_TOKENS');
+        $this->assertIsInt($maxTokens);
 
         $oldest = $this->formTokenHandler->createToken('a-key');
         $newer = [];

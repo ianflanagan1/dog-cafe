@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use App\Framework\Support\QueryStringConversionsTrait;
 use JsonSerializable;
 use Override;
 
@@ -17,11 +16,29 @@ use Override;
  */
 enum VenueType: int implements JsonSerializable
 {
-    use QueryStringConversionsTrait;
-
     case Cafe       = 1;
     case Restaurant = 2;
     case Bar        = 3;
+
+    /**
+     * The types that a comma-separated list names, whatever its case. A name of no type is left out.
+     *
+     * @return list<self>
+     */
+    public static function fromCommaSeparatedString(string $names): array
+    {
+        $types = [];
+
+        foreach (explode(',', strtolower($names)) as $name) {
+            foreach (self::cases() as $case) {
+                if (strtolower($case->name) === $name) {
+                    $types[] = $case;
+                }
+            }
+        }
+
+        return $types;
+    }
 
     /**
      * Return an array of values needed by the View class to rended HTML, or to craft the Json response.

@@ -24,7 +24,7 @@ use Tests\Fixtures\Routing\LongRouteController;
 use Tests\Fixtures\Routing\ParameterRouteMethodWithMultipleRoutesController;
 use Tests\Fixtures\Routing\SegmentRouteMethodWithMultipleRoutesController;
 use Tests\Fixtures\Routing\SingleMethodWithMultipleMethodsController;
-use Tests\Traits\ConstantAccessTrait;
+use Tests\PrivateConstant;
 
 /**
  * @phpstan-import-type Actionable from ActionExecutor
@@ -33,8 +33,6 @@ use Tests\Traits\ConstantAccessTrait;
 #[AllowMockObjectsWithoutExpectations]
 final class RouteRegistryTest extends TestCase
 {
-    use ConstantAccessTrait;
-
     private RouteRegistry $routeRegistry;
 
     private MockObject&CacheInterface $cacheMock;
@@ -49,11 +47,13 @@ final class RouteRegistryTest extends TestCase
         $this->cacheMock = $this->createMock(CacheInterface::class);
         $this->routeRegistry = new RouteRegistry($this->cacheMock);
 
-        // Get private class constants
-        /** @var array{0: non-empty-string, 1: non-empty-string} */
-        $result = self::getConstantValue(RouteRegistry::class, ['CACHE_KEY_ROUTES', 'CACHE_KEY_ACTIONS']);
+        $routesKey = PrivateConstant::value(RouteRegistry::class, 'CACHE_KEY_ROUTES');
+        $actionsKey = PrivateConstant::value(RouteRegistry::class, 'CACHE_KEY_ACTIONS');
+        $this->assertIsString($routesKey);
+        $this->assertIsString($actionsKey);
 
-        [$this->CACHE_KEY_ROUTES, $this->CACHE_KEY_ACTIONS] = $result;
+        $this->CACHE_KEY_ROUTES = $routesKey;
+        $this->CACHE_KEY_ACTIONS = $actionsKey;
     }
 
     /**
