@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c2e2ef3e9b1305e739c8018481b65be7",
+    "content-hash": "1c416c16534595f34e342c51cdb372a1",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2590,7 +2590,7 @@
         },
         {
             "name": "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods",
-            "version": "dev-main",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods.git",
@@ -2610,7 +2610,6 @@
                 "laravel/pint": "^1.32",
                 "phpunit/phpunit": "^12.5"
             },
-            "default-branch": true,
             "type": "phpstan-extension",
             "extra": {
                 "phpstan": {
@@ -2642,13 +2641,13 @@
             ],
             "support": {
                 "issues": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/issues",
-                "source": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/tree/main"
+                "source": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/tree/v0.2.0"
             },
             "time": "2026-12-27T13:04:22+00:00"
         },
         {
             "name": "ianflanagan1/phpstan-no-inferable-var-tag-names",
-            "version": "dev-main",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names.git",
@@ -2668,7 +2667,6 @@
                 "laravel/pint": "^1.32",
                 "phpunit/phpunit": "^12.5"
             },
-            "default-branch": true,
             "type": "phpstan-extension",
             "extra": {
                 "phpstan": {
@@ -2701,7 +2699,7 @@
             ],
             "support": {
                 "issues": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names/issues",
-                "source": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names/tree/main"
+                "source": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names/tree/v0.2.0"
             },
             "time": "2026-12-27T13:04:14+00:00"
         },
@@ -6855,10 +6853,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": 20,
-        "ianflanagan1/phpstan-no-inferable-var-tag-names": 20
-    },
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
