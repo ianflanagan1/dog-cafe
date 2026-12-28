@@ -11,6 +11,7 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\MapRequest;
 use App\Http\FormRequests\SearchMapRequest;
+use App\MapPoints\MapPointJson;
 use App\MapPoints\MapPointsService;
 use App\Services\TownResolver;
 use App\Views\MapPage;
@@ -63,7 +64,7 @@ final readonly class MapController extends Controller
         );
 
         return Response::json(status: 200, content: [
-            'points'    => $points,
+            'points'    => array_map(MapPointJson::encode(...), $points),
             'timestamp' => $validated['timestamp'],
         ]);
     }

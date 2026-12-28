@@ -26,8 +26,6 @@ use App\Repositories\VenueRepository;
  * @phpstan-import-type MapZoom from StandardTypes
  * @phpstan-import-type DayOfWeek from StandardTypes
  * @phpstan-import-type VenueMapRaw from Venue
- * @phpstan-import-type SinglePoint from MapPointsBuilder
- * @phpstan-import-type ClusterPoint from MapPointsBuilder
  */
 final readonly class MapPointsService
 {
@@ -64,7 +62,7 @@ final readonly class MapPointsService
     /**
      * @param MapZoom $zoom
      * @param list<VenueType> $types
-     * @return list<SinglePoint|ClusterPoint>
+     * @return list<MapPoint>
      */
     public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
     {
@@ -85,7 +83,7 @@ final readonly class MapPointsService
     /**
      * @param list<VenueType> $types
      * @param MapZoom $zoom
-     * @return list<SinglePoint|ClusterPoint>
+     * @return list<MapPoint>
      */
     private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
     {
@@ -108,7 +106,7 @@ final readonly class MapPointsService
     /**
      * @param MapZoom $zoom
      * @param list<VenueType> $types
-     * @return list<SinglePoint|ClusterPoint>
+     * @return list<MapPoint>
      */
     private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
     {
@@ -132,11 +130,4 @@ final readonly class MapPointsService
             $properties['lngClusterLimit'],
         );
     }
-
-
-
-
-
-
-
 }

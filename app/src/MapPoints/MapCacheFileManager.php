@@ -8,6 +8,7 @@ use App\Enums\Locality;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use RuntimeException;
+use UnexpectedValueException;
 
 /**
  * A class to retrieve cache files of `Chunks` of map points.
@@ -25,10 +26,6 @@ use RuntimeException;
  * @phpstan-import-type NonNegInt from StandardTypes
  * @phpstan-import-type MapZoom from StandardTypes
  * @phpstan-import-type DayOfWeek from StandardTypes
- * @phpstan-import-type SinglePoint from MapPointsBuilder
- * @phpstan-import-type ClusterPoint from MapPointsBuilder
- *
- * @phpstan-type Chunk list<SinglePoint|ClusterPoint>
  */
 final class MapCacheFileManager
 {
@@ -41,12 +38,6 @@ final class MapCacheFileManager
 
     private const string CACHE_FILE_NAMESPACE = 'map';
 
-    private const int POINT_INDEX_TYPE = 0; // @phpstan-ignore classConstant.unused, shipmonk.deadConstant (documents the point tuple layout alongside LAT and LNG)
-
-    private const int POINT_INDEX_LAT = 1;
-
-    private const int POINT_INDEX_LNG = 2;
-
     /**
      * Get an array points from cache files for the specified geographical "rectangle", the specified zoom level, and
      * the specified filters.
@@ -54,7 +45,7 @@ final class MapCacheFileManager
      * @param list<VenueType> $types
      * @param MapZoom $zoom
      * @param NonNegInt $chunkDecimals
-     * @return list<SinglePoint|ClusterPoint>
+     * @return list<MapPoint>
      */
     public static function getPoints(
         float $lat1,
@@ -93,41 +84,18 @@ final class MapCacheFileManager
     /**
      * From an array of `Chunks`, return only the point that are within the specified geographical "rectangle".
      *
-     * @param list<list<SinglePoint|ClusterPoint>> $chunks
-     * @return list<SinglePoint|ClusterPoint>
+     * @param list<list<MapPoint>> $chunks
+     * @return list<MapPoint>
      */
     private static function getPointsFromChunks(float $lat1, float $lat2, float $lng1, float $lng2, array $chunks): array
     {
-        $points = [];
-
-        foreach ($chunks as $chunk) {
-            $index = 0;
-
-            // Skip points with lat too high
-            while (
-                $index < count($chunk)
-                && $chunk[$index][self::POINT_INDEX_LAT] > $lat2
-            ) {
-                ++$index;
-            }
-
-            // Iterate through points with lat in correct range
-            while (
-                $index < count($chunk)
-                && $chunk[$index][self::POINT_INDEX_LAT] > $lat1
-            ) {
-                if (
-                    $chunk[$index][self::POINT_INDEX_LNG] > $lng1
-                    && $chunk[$index][self::POINT_INDEX_LNG] < $lng2
-                ) {
-                    $points[] = $chunk[$index];
-                }
-
-                ++$index;
-            }
-        }
-
-        return $points;
+        return array_values(array_filter(
+            array_merge(...$chunks),
+            static fn (MapPoint $mapPoint): bool => $mapPoint->lat > $lat1
+                && $mapPoint->lat <= $lat2
+                && $mapPoint->lng > $lng1
+                && $mapPoint->lng < $lng2,
+        ));
     }
 
     /**
@@ -136,7 +104,7 @@ final class MapCacheFileManager
      * @param list<VenueType> $types
      * @param MapZoom $zoom
      * @param NonNegInt $chunkDecimals
-     * @return list<Chunk>
+     * @return list<list<MapPoint>>
      */
     private static function getChunks(
         float $lat1,
@@ -154,16 +122,16 @@ final class MapCacheFileManager
 
         $cacheFileBase = self::determineCacheFileBase($zoom, $types, $openNow, Locality::UnitedKingdom);
 
-        [$chunkLatMin, $chunkLatMax, $chunkLngMin, $chunkLngMax] = self::determineChunkBounds($lat1, $lat2, $lng1, $lng2, $latChunkSize, $lngChunkSize);
+        $mapBounds = self::determineChunkBounds($lat1, $lat2, $lng1, $lng2, $latChunkSize, $lngChunkSize);
 
-        $runningLat = $chunkLatMin;
+        $runningLat = $mapBounds->latMin;
 
         // From the Northern-most, Western-most `Chunk` that overlaps with the given rectangle, loop Southwards and Eastwards
         // until the whole rectangle is covered
-        while ($runningLat < $chunkLatMax) {
-            $runningLng = $chunkLngMin;
+        while ($runningLat < $mapBounds->latMax) {
+            $runningLng = $mapBounds->lngMin;
 
-            while ($runningLng < $chunkLngMax) {
+            while ($runningLng < $mapBounds->lngMax) {
                 $cacheFile = self::getCacheFile($cacheFileBase, $runningLat, $runningLng, $chunkDecimals);
 
                 if (file_exists($cacheFile)) {
@@ -173,10 +141,13 @@ final class MapCacheFileManager
                         throw new RuntimeException();
                     }
 
-                    /** @var Chunk */
                     $chunk = json_decode(json: $content, associative: true);
 
-                    $chunks[] = $chunk;
+                    if (!is_array($chunk)) {
+                        throw new UnexpectedValueException("Not a list of map points: {$cacheFile}");
+                    }
+
+                    $chunks[] = array_map(MapPointJson::decode(...), array_values($chunk));
                 }
 
                 $runningLng += $lngChunkSize;
@@ -190,15 +161,8 @@ final class MapCacheFileManager
 
     /**
      * Determine the appropriate minimum and maximum Latitude and Longitude of `Chunks` that overlap with the pass rectangle.
-     *
-     * @return list{
-     *      0: float,
-     *      1: float,
-     *      2: float,
-     *      3: float,
-     * }
      */
-    private static function determineChunkBounds(float $lat1, float $lat2, float $lng1, float $lng2, float $latChunkSize, float $lngChunkSize): array
+    private static function determineChunkBounds(float $lat1, float $lat2, float $lng1, float $lng2, float $latChunkSize, float $lngChunkSize): MapBounds
     {
         if ($lat1 < self::COVERAGE['lat_min']) {
             $chunkLatMin = self::COVERAGE['lat_min'];
@@ -215,7 +179,7 @@ final class MapCacheFileManager
         $chunkLatMax = min(self::COVERAGE['lat_max'], $lat2);
         $chunkLngMax = min(self::COVERAGE['lng_max'], $lng2);
 
-        return [$chunkLatMin, $chunkLatMax, $chunkLngMin, $chunkLngMax];
+        return MapBounds::of($chunkLatMin, $chunkLatMax, $chunkLngMin, $chunkLngMax);
     }
 
     /**
