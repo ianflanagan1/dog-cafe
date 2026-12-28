@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Enums\Locality;
+use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
 use App\Framework\Database\GenericRepository;
@@ -50,39 +51,41 @@ final readonly class VenueRepository
     /**
      * @param list<VenueType> $types
      */
-    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
+    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter): SqlWhere
     {
         $sqlWhere = new SqlWhere(
-            ['lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
+            ['active = true', 'lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
             [min($lat1, $lat2), max($lat1, $lat2), min($lng1, $lng2), max($lng1, $lng2)],
         );
 
-        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openNow: $openNow, locality: Locality::UnitedKingdom, townId: null, filterActive: true);
+        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openingFilter: $openingFilter, locality: Locality::UnitedKingdom, townId: null);
     }
 
     /**
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
+    public static function getWhereForList(?int $townId, array $types, OpeningFilter $openingFilter): SqlWhere
     {
-        $sqlWhere = new SqlWhere(statements: [], parameters: []);
-        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openNow: $openNow, locality: Locality::UnitedKingdom, townId: $townId, filterActive: true);
+        $sqlWhere = new SqlWhere(statements: ['active = true'], parameters: []);
+        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openingFilter: $openingFilter, locality: Locality::UnitedKingdom, townId: $townId);
     }
 
     /**
+     * Unlike the others, this includes venues that have closed for good.
+     *
      * @param list<PosInt> $favourites
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
+    public static function getWhereForFavs(array $favourites, ?int $townId, array $types, OpeningFilter $openingFilter): SqlWhere
     {
         $sqlWhere = new SqlWhere(
             statements: $favourites === [] ? [] : ['(id = ' . implode(' OR id = ', $favourites) . ')'],
             parameters: [],
         );
 
-        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, $townId, $filterActive);
+        return self::commonWhereStatements($sqlWhere, $types, $openingFilter, Locality::UnitedKingdom, $townId);
     }
 
     /**
@@ -182,10 +185,10 @@ final readonly class VenueRepository
         int $page,
         int $pageSize,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): array {
-        $sqlWhere = self::getWhereForList($townId, $types, $openNow);
+        $sqlWhere = self::getWhereForList($townId, $types, $openingFilter);
         $totalPages = $this->getTotalPages($pageSize, $sqlWhere);
 
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
@@ -219,13 +222,13 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @return VenuePageRaw
      */
-    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, bool $openNow, VenueOrderBy $venueOrderBy): array
+    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, OpeningFilter $openingFilter, VenueOrderBy $venueOrderBy): array
     {
         if ($favourites === []) {
             return [0, []];
         }
 
-        $sqlWhere = self::getWhereForFavs(favourites: $favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
+        $sqlWhere = self::getWhereForFavs(favourites: $favourites, townId: null, types: $types, openingFilter: $openingFilter);
         $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
@@ -242,7 +245,7 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @return list<VenueMapRaw>
      */
-    public function fetchForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): array
+    public function fetchForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter): array
     {
         /**
          * @phpstan-var list<array{
@@ -255,7 +258,7 @@ final readonly class VenueRepository
         $items = $this->genericRepository->fetchRowsWithSqlWhere(
             columns: self::COLUMNS_MAP,
             table: Venue::TABLE,
-            sqlWhere: self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openNow),
+            sqlWhere: self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openingFilter),
             orderBy: 'lat DESC',
             limit: 0,
             offset: 0,
@@ -281,14 +284,9 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
+    private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, OpeningFilter $openingFilter, Locality $locality, ?int $townId): SqlWhere
     {
         $common = $sqlWhere;
-
-        // Don't return venues that are permanently closed
-        if ($filterActive) {
-            $common = $common->with(statement: 'active = true', parameters: []);
-        }
 
         if ($townId !== null) {
             $common = $common->with(statement: "town_id = {$townId}", parameters: []);
@@ -303,7 +301,7 @@ final readonly class VenueRepository
             $common = $common->with(statement: "({$isOneOfTypes})", parameters: []);
         }
 
-        if ($openNow) {
+        if ($openingFilter === OpeningFilter::OpenNow) {
             $now    = $locality->now();
             $day    = (int) $now->format('w');
             $open   = Venue::COLUMN_PREFIX_OPEN_TIME . $day;

@@ -12,6 +12,7 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
+use App\Framework\Session\VisitorResponse;
 use App\Framework\View\ViewRenderer;
 use App\Services\AppUserDeletionService;
 use App\Views\SettingsPage;
@@ -29,7 +30,7 @@ final readonly class AccountManagementController extends Controller
      */
     public function settings(ViewRenderer $viewRenderer, Auth $auth, FormTokenHandler $formTokenHandler): Response
     {
-        $auth->guard(redirect: true);
+        $auth->guard(VisitorResponse::LoginPage);
 
         return $viewRenderer->render(status: 200, page: new SettingsPage(
             logoutFormToken: $formTokenHandler->createToken(self::LOGOUT_KEY),
@@ -40,7 +41,7 @@ final readonly class AccountManagementController extends Controller
     #[Post(path: '/logout')]
     public function logout(Request $request, ViewRenderer $viewRenderer, Auth $auth, FormTokenHandler $formTokenHandler): Response
     {
-        $auth->guard(redirect: true);
+        $auth->guard(VisitorResponse::LoginPage);
 
         if (!$formTokenHandler->isValidToken(self::LOGOUT_KEY, $request->formToken('logout_form_token'))) {
             return $viewRenderer->error(status: 403);
@@ -59,7 +60,7 @@ final readonly class AccountManagementController extends Controller
         FormTokenHandler $formTokenHandler,
         AppUserDeletionService $appUserDeletionService,
     ): Response {
-        $auth->guard(redirect: true);
+        $auth->guard(VisitorResponse::LoginPage);
 
         if (!$formTokenHandler->isValidToken(self::DELETE_KEY, $request->formToken('delete_form_token'))) {
             return $viewRenderer->error(status: 403);

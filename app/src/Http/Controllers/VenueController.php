@@ -82,6 +82,6 @@ final readonly class VenueController extends Controller
             $favouriteSessionStore->getAll(),
         );
 
-        return $viewRenderer->render(status: 200, page: new VenuePage($venue, $auth->isLoggedIn()));
+        return $viewRenderer->render(status: 200, page: new VenuePage($venue, $auth->loginState()));
     }
 }

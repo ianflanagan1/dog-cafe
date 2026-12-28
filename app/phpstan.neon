@@ -19,6 +19,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
     - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
     - vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
+    - vendor/ianflanagan1/phpstan-no-boolean-parameters-or-properties/rules.neon
     - vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon

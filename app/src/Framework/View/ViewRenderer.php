@@ -46,12 +46,11 @@ final readonly class ViewRenderer
      */
     public function render(int $status, Page $page): Response
     {
-        $loggedIn = $this->auth->isLoggedIn();
-        $picture = $loggedIn ? $this->auth->picture() : null;
+        $picture = $this->auth->picture();
 
         return Response::html($status, $this->site->document(
             $page,
-            $loggedIn,
+            $this->auth->loginState(),
             $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
             $this->assetTags($page->assetName()),
         ));

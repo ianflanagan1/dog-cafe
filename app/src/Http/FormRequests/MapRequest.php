@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\FormRequests;
 
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Http\FormRequest;
-use App\Framework\Validation\Filters\IsPresent;
 
 /**
  * @phpstan-type MapValidated array{
  *      types: list<VenueType>,
- *      open_now: bool,
+ *      open_now: OpeningFilter,
  * }
  */
 final readonly class MapRequest extends FormRequest
@@ -27,8 +27,8 @@ final readonly class MapRequest extends FormRequest
         'open_now' => [
             'filter' => [
                 'type' => FILTER_CALLBACK,
-                'options'   => [IsPresent::class, 'filter'],
-                'default'   => false,
+                'options'   => [OpeningFilter::class, 'whenPresent'],
+                'default'   => OpeningFilter::AnyTime,
             ],
         ],
     ];

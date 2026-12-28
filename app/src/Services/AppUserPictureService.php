@@ -73,7 +73,6 @@ final readonly class AppUserPictureService
             url: $url,
             path: $tempDir,
             filename: self::createFilename($url, $uniqueSuffix),
-            overwrite: true,
             filePermissions: 0600,
             mkdirPermissions: 0700,
         );

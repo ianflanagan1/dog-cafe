@@ -10,6 +10,7 @@ use App\Framework\Errors\SystemException;
 use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Session\UnauthenticatedException;
+use App\Framework\Session\VisitorResponse;
 use App\Framework\Support\Log;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
@@ -35,9 +36,10 @@ final readonly class RouteExceptionHandler
                 return Response::jsonError(status: 401, errorCode: ErrorCode::NotLoggedIn);
             }
 
-            return $throwable->redirect
-                ? Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login'))
-                : $this->viewRenderer->error(status: 401);
+            return match ($throwable->visitorResponse) {
+                VisitorResponse::LoginPage => Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login')),
+                VisitorResponse::Unauthorized => $this->viewRenderer->error(status: 401),
+            };
         }
 
         if ($throwable instanceof InputValidationException) {

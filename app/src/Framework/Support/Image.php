@@ -18,7 +18,7 @@ final readonly class Image
 
     /**
      * Download an image from a URL to the temp directory to determine it's mime type, then move it to the passed
-     * path/filename with the correct extension added.
+     * path/filename with the correct extension added, replacing any file that is there.
      *
      * @param non-empty-string $url
      * @param non-empty-string $path
@@ -27,11 +27,11 @@ final readonly class Image
      * @param Permissions $mkdirPermissions
      * @return Success<non-empty-string>|Failure<ImageError> The filename with extension
      */
-    public function download(string $url, string $path, string $filename, bool $overwrite, int $filePermissions, int $mkdirPermissions): Success|Failure
+    public function download(string $url, string $path, string $filename, int $filePermissions, int $mkdirPermissions): Success|Failure
     {
         $tempFile = sys_get_temp_dir() . '/' . $filename;
 
-        if (!$this->file->download(url: $url, file: $tempFile, overwrite: true, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->file->download(url: $url, file: $tempFile, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
             return Failure::of(ImageError::DownloadFailed);
         }
 
@@ -53,7 +53,7 @@ final readonly class Image
 
         $savedFilename = "{$filename}.{$ext}";
 
-        if (!$this->file->rename($tempFile, $path . '/' . $savedFilename, $overwrite, $mkdirPermissions)) {
+        if (!$this->file->rename($tempFile, $path . '/' . $savedFilename, ExistingFile::Replace, $mkdirPermissions)) {
             return Failure::of(ImageError::MoveFailed);
         }
 

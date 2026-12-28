@@ -30,7 +30,7 @@ final class VenueHydrator
      */
     public static function processTypes(array $venue): array
     {
-        $venue['types'] = VenueType::getCacheArray($venue['is_cafe'], $venue['is_restaurant'], $venue['is_bar']);
+        $venue['types'] = VenueType::getCacheArray(self::types($venue));
         unset($venue['is_cafe'], $venue['is_restaurant'], $venue['is_bar']);
 
         return $venue;
@@ -134,9 +134,21 @@ final class VenueHydrator
         $venue['images'] = $images;
         $venue['fav'] = $fav;
         $venue['openClose'] = $openClose;
-        $venue['types'] = VenueType::getCacheArray($venue['is_cafe'], $venue['is_restaurant'], $venue['is_bar']);
+        $venue['types'] = VenueType::getCacheArray(self::types($venue));
 
         return $venue;
+    }
+
+    /**
+     * @param array{is_cafe: bool, is_restaurant: bool, is_bar: bool, ...} $venue
+     * @return list<VenueType>
+     */
+    private static function types(array $venue): array
+    {
+        return array_values(array_filter(
+            VenueType::cases(),
+            static fn (VenueType $venueType): bool => $venue[$venueType->dbColumn()],
+        ));
     }
 
     /**

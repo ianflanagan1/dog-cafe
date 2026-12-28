@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\DTOs;
 
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Support\BuiltUrl;
@@ -39,7 +40,7 @@ final readonly class ListPageUrls
         int $totalPages,
         int $page,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         ?string $townNameUrl,
     ): self {
         $canonical = VenueRouteBuilderService::build(
@@ -47,7 +48,7 @@ final readonly class ListPageUrls
             $totalPages,
             $page,
             $types,
-            $openNow,
+            $openingFilter,
             $townNameUrl
         );
 
@@ -60,7 +61,7 @@ final readonly class ListPageUrls
             $totalPages,
             $page - 1,
             $types,
-            $openNow,
+            $openingFilter,
             $townNameUrl
         );
 
@@ -69,7 +70,7 @@ final readonly class ListPageUrls
             $totalPages,
             $page + 1,
             $types,
-            $openNow,
+            $openingFilter,
             $townNameUrl
         );
 

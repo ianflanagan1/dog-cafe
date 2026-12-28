@@ -13,6 +13,7 @@ use App\Framework\Routing\Attributes\Delete;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
+use App\Framework\Session\VisitorResponse;
 use App\Framework\View\ViewRenderer;
 use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\FavRequest;
@@ -46,7 +47,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
     ): Response {
-        $auth->guard(redirect: true);
+        $auth->guard(VisitorResponse::LoginPage);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
@@ -65,7 +66,7 @@ final readonly class FavouriteController extends Controller
             totalPages: $totalPages,
             page: $validated['page'],
             types: $validated['types'],
-            openNow: $validated['open_now'],
+            openingFilter: $validated['open_now'],
             townNameUrl: null,
         );
 
@@ -90,7 +91,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
     ): Response {
-        $auth->guard(redirect: false);
+        $auth->guard(VisitorResponse::Unauthorized);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
@@ -124,7 +125,7 @@ final readonly class FavouriteController extends Controller
         FavouriteSessionStore $favouriteSessionStore,
         VenueRepository $venueRepository,
     ): Response {
-        $auth->guard(redirect: false);
+        $auth->guard(VisitorResponse::Unauthorized);
 
         /** @var FavValidated */
         $validated = $favRequest->validate();
@@ -151,7 +152,7 @@ final readonly class FavouriteController extends Controller
         VenueRepository $venueRepository,
         string $extId,
     ): Response {
-        $auth->guard(redirect: false);
+        $auth->guard(VisitorResponse::Unauthorized);
 
         if (!Venue::stringMightBeExtId($extId)) {
             throw new NotFoundException();

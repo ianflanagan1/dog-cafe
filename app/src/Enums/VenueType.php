@@ -38,42 +38,21 @@ enum VenueType: int
     }
 
     /**
-     * Return an array of values needed by the View class to rended HTML, or to craft the Json response.
+     * The types as the views and the JSON responses need them.
      *
      * Using an array instead of an Object allows caching with `json_decode()` which is more efficient than
      * `unserialize()`
      *
+     * @param list<self> $types
      * @return VenueTypeCacheArray
      */
-    public static function getCacheArray(bool $isCafe, bool $isRestaurant, bool $isBar): array
+    public static function getCacheArray(array $types): array
     {
-        $array = [];
-
-        if ($isCafe) {
-            $array[] = [
-                'value' => self::Cafe->value,
-                'name' => self::Cafe->name,
-                'css_class' => self::Cafe->cssClass(),
-            ];
-        }
-
-        if ($isRestaurant) {
-            $array[] = [
-                'value' => self::Restaurant->value,
-                'name' => self::Restaurant->name,
-                'css_class' => self::Restaurant->cssClass(),
-            ];
-        }
-
-        if ($isBar) {
-            $array[] = [
-                'value' => self::Bar->value,
-                'name' => self::Bar->name,
-                'css_class' => self::Bar->cssClass(),
-            ];
-        }
-
-        return $array;
+        return array_map(static fn (self $type): array => [
+            'value' => $type->value,
+            'name' => $type->name,
+            'css_class' => $type->cssClass(),
+        ], $types);
     }
 
     /**
@@ -116,7 +95,7 @@ enum VenueType: int
     /**
      * Return the database column associated with this value
      *
-     * @return non-empty-string
+     * @return 'is_cafe'|'is_restaurant'|'is_bar'
      */
     public function dbColumn(): string
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Session\LoginState;
 use App\Framework\View\Page;
 use App\Framework\View\Site;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
@@ -13,7 +14,7 @@ use Override;
 final readonly class DogCafeSite implements Site
 {
     #[Override]
-    public function document(Page $page, bool $loggedIn, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml
+    public function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml
     {
         $loginLink = SafeHtml::fill('<a href="/login?location={location}">Login</a>', ['location' => urlencode($page->canonical()->address)]);
 
@@ -60,9 +61,9 @@ final readonly class DogCafeSite implements Site
             'head'                => $page->head(),
             'assetTags'           => $html,
             'searchButtonDesktop' => $page->hasSearch() ? $this->searchButtonDesktop() : null,
-            'accountLinkDesktop'  => $loggedIn ? $this->accountLinkWithPicture($userPictureUrl) : $loginLink,
+            'accountLinkDesktop'  => $loginState === LoginState::LoggedIn ? $this->accountLinkWithPicture($userPictureUrl) : $loginLink,
             'searchButtonMobile'  => $page->hasSearch() ? $this->searchButtonMobile() : SafeHtml::fill(template: '<div class="stretch"></div>', values: []),
-            'accountLinkDropdown' => $loggedIn ? SafeHtml::fill(template: '<a href="/settings">Account</a>', values: []) : $loginLink,
+            'accountLinkDropdown' => $loginState === LoginState::LoggedIn ? SafeHtml::fill(template: '<a href="/settings">Account</a>', values: []) : $loginLink,
             'searchPanel'         => $page->hasSearch() ? $this->searchPanel() : null,
             'body'                => $page->body(),
         ]);

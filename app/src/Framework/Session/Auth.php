@@ -14,23 +14,20 @@ use App\Framework\Support\StandardTypes;
  *      picture: ?non-empty-string,
  * }
  */
-final class Auth
+final readonly class Auth
 {
     private const string SESSION_KEY = 'appUserId';
 
-    private bool $resolved = false;
-
-    /** @var ?UserArray The current user profile. Null means not logged in */
-    private ?array $user = null;
-
     public function __construct(
-        private readonly SessionInterface $session,
+        private SessionInterface $session,
     ) {
     }
 
-    public function isLoggedIn(): bool
+    public function loginState(): LoginState
     {
-        return $this->id() !== null;
+        return $this->id() === null
+            ? LoginState::LoggedOut
+            : LoginState::LoggedIn;
     }
 
     /**
@@ -52,10 +49,10 @@ final class Auth
     /**
      * Throws UnauthenticatedException when nobody is logged in.
      */
-    public function guard(bool $redirect): void
+    public function guard(VisitorResponse $visitorResponse): void
     {
-        if (!$this->isLoggedIn()) {
-            throw new UnauthenticatedException($redirect);
+        if ($this->loginState() === LoginState::LoggedOut) {
+            throw new UnauthenticatedException($visitorResponse);
         }
     }
 
@@ -72,17 +69,11 @@ final class Auth
 
         $this->session->regenerate();
         $this->session->put(self::SESSION_KEY, $userArray);
-
-        $this->user = $userArray;
-        $this->resolved = true;
     }
 
     public function logout(): void
     {
         $this->session->destroy();
-
-        $this->user = null;
-        $this->resolved = true;
     }
 
     /**
@@ -116,11 +107,6 @@ final class Auth
      */
     private function user(): ?array
     {
-        if (!$this->resolved) {
-            $this->user = self::parse($this->session->get(self::SESSION_KEY));
-            $this->resolved = true;
-        }
-
-        return $this->user;
+        return self::parse($this->session->get(self::SESSION_KEY));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MapPoints;
 
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Models\Venue;
@@ -64,7 +65,7 @@ final readonly class MapPointsService
      * @param list<VenueType> $types
      * @return list<MapPoint>
      */
-    public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
+    public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
         // Enforce minimum zoom level
         if ($zoom < self::ZOOM_MIN) {
@@ -73,11 +74,11 @@ final readonly class MapPointsService
 
         // If zoom level is low enough (and not dev environment), read from cache files
         if ($zoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
-            return $this->getFromCacheFiles($lat1, $lat2, $lng1, $lng2, $types, $openNow, $zoom);
+            return $this->getFromCacheFiles($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $zoom);
         }
 
         // Otherwise, create points from database
-        return $this->getFromDatabase($lat1, $lat2, $lng1, $lng2, $types, $openNow, $zoom);
+        return $this->getFromDatabase($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $zoom);
     }
 
     /**
@@ -85,7 +86,7 @@ final readonly class MapPointsService
      * @param MapZoom $zoom
      * @return list<MapPoint>
      */
-    private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
+    private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
         $properties = $this->zoomLevelProperties[$zoom];
 
@@ -95,7 +96,7 @@ final readonly class MapPointsService
             $lng1,
             $lng2,
             $types,
-            $openNow,
+            $openingFilter,
             $zoom,
             $properties['latChunkSize'],
             $properties['lngChunkSize'],
@@ -108,9 +109,9 @@ final readonly class MapPointsService
      * @param list<VenueType> $types
      * @return list<MapPoint>
      */
-    private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow, int $zoom): array
+    private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
-        $venues = $this->venueRepository->fetchForMap($lat1, $lat2, $lng1, $lng2, $types, $openNow);
+        $venues = $this->venueRepository->fetchForMap($lat1, $lat2, $lng1, $lng2, $types, $openingFilter);
 
         if ($venues === []) {
             return [];

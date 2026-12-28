@@ -9,9 +9,7 @@ use SensitiveParameter;
 
 final class Session implements SessionInterface
 {
-    private bool $started = false;
-
-    private bool $closed = false;
+    private SessionStage $sessionStage = SessionStage::Unused;
 
     /**
      * Lightweight wrapper around PHP sessions with Redis as the backend.
@@ -71,7 +69,10 @@ final class Session implements SessionInterface
             session_write_close();
         }
 
-        $this->closed = true;
+        $this->sessionStage = match ($this->sessionStage) {
+            SessionStage::Unused, SessionStage::ClosedUnread => SessionStage::ClosedUnread,
+            SessionStage::Open, SessionStage::Closed => SessionStage::Closed,
+        };
     }
 
     #[Override]
@@ -94,7 +95,7 @@ final class Session implements SessionInterface
 
         $_SESSION = [];
         session_destroy();
-        $this->closed = true;
+        $this->sessionStage = SessionStage::Closed;
 
         if ($name !== false) {
             $this->cookieSender->send(name: $name, value: '', options: [
@@ -120,7 +121,10 @@ final class Session implements SessionInterface
         return array_key_exists($key, $_SESSION);
     }
 
-    private function start(bool $readAndClose): void
+    /**
+     * @param array<string, mixed> $startOptions
+     */
+    private function start(array $startOptions): void
     {
         if ($this->isActive()) {
             throw new SessionException('Session has already been started');
@@ -130,20 +134,14 @@ final class Session implements SessionInterface
             throw new SessionException('Headers have already sent by ' . $fileName . ':' . $line);
         }
 
-        $options = $readAndClose
-            ? [...$this->startOptions, 'read_and_close' => true]
-            : $this->startOptions;
-
         // The lock is what stops concurrent requests overwriting each other's changes. session_start() can't enable it, so php.ini must
-        if (($options['save_handler'] ?? null) === 'redis' && !filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL)) {
+        if (($startOptions['save_handler'] ?? null) === 'redis' && !filter_var(ini_get('redis.session.locking_enabled'), FILTER_VALIDATE_BOOL)) {
             throw new SessionException('redis.session.locking_enabled must be on in php.ini');
         }
 
-        if (!session_start($options)) {
+        if (!session_start($startOptions)) {
             throw new SessionException('Unable to start the session');
         }
-
-        $this->started = true;
     }
 
     /**
@@ -151,19 +149,23 @@ final class Session implements SessionInterface
      */
     private function startForReading(): void
     {
-        if (!$this->started) {
-            $this->start(readAndClose: $this->closed);
+        if ($this->sessionStage === SessionStage::Unused) {
+            $this->start($this->startOptions);
+            $this->sessionStage = SessionStage::Open;
+        }
+
+        if ($this->sessionStage === SessionStage::ClosedUnread) {
+            $this->start([...$this->startOptions, 'read_and_close' => true]);
+            $this->sessionStage = SessionStage::Closed;
         }
     }
 
     private function startForWriting(): void
     {
-        if ($this->closed) {
+        if ($this->sessionStage === SessionStage::ClosedUnread || $this->sessionStage === SessionStage::Closed) {
             throw new SessionException('The session has been closed, so changes would not be saved');
         }
 
-        if (!$this->started) {
-            $this->start(readAndClose: false);
-        }
+        $this->startForReading();
     }
 }

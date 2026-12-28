@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Framework\View;
 
+use App\Framework\Session\LoginState;
 use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
@@ -20,7 +21,7 @@ interface Site
      *
      * @param ?SafeUrl $userPictureUrl Null when nobody is logged in, or the user has no picture
      */
-    public function document(Page $page, bool $loggedIn, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml;
+    public function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml;
 
     /**
      * @param PosInt $status

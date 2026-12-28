@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use App\Enums\OpeningFilter;
+use App\Enums\VenueType;
 use App\Models\Town;
 use App\Views\MapPage;
 use PHPUnit\Framework\TestCase;
@@ -12,7 +14,7 @@ final class MapPageTest extends TestCase
 {
     public function test_the_map_starts_centred_on_the_town(): void
     {
-        $body = $this->page(cafe: true, restaurant: true, bar: true, openNow: false)->body()->markup;
+        $body = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
 
         $this->assertStringContainsString('id="latSetter" value="51.25"', $body);
         $this->assertStringContainsString('id="lngSetter" value="-2.5"', $body);
@@ -21,8 +23,8 @@ final class MapPageTest extends TestCase
 
     public function test_only_the_chosen_filters_are_ticked(): void
     {
-        $cafeAndOpen = $this->page(cafe: true, restaurant: false, bar: false, openNow: true)->body()->markup;
-        $restaurantAndBar = $this->page(cafe: false, restaurant: true, bar: true, openNow: false)->body()->markup;
+        $cafeAndOpen = $this->page(types: [VenueType::Cafe], openingFilter: OpeningFilter::OpenNow)->body()->markup;
+        $restaurantAndBar = $this->page(types: [VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->body()->markup;
 
         $this->assertSame(['typesCafes', 'open_now'], $this->ticked($cafeAndOpen));
         $this->assertSame(['typesRestaurants', 'typesBars'], $this->ticked($restaurantAndBar));
@@ -30,14 +32,17 @@ final class MapPageTest extends TestCase
 
     public function test_the_page_is_titled(): void
     {
-        $head = $this->page(cafe: true, restaurant: true, bar: true, openNow: false)->head()->markup;
+        $head = $this->page(types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime)->head()->markup;
 
         $this->assertSame("    <title>Map</title>\n    <link rel=\"canonical\" href=\"/map\" />", $head);
     }
 
-    private function page(bool $cafe, bool $restaurant, bool $bar, bool $openNow): MapPage
+    /**
+     * @param list<VenueType> $types
+     */
+    private function page(array $types, OpeningFilter $openingFilter): MapPage
     {
-        return new MapPage(new Town(id: 1, name: 'Bath', nameUrl: 'Bath', nameUrlLower: 'bath', nameSearch: 'bath', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5), $cafe, $restaurant, $bar, $openNow);
+        return new MapPage(new Town(id: 1, name: 'Bath', nameUrl: 'Bath', nameUrlLower: 'bath', nameSearch: 'bath', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5), $types, $openingFilter);
     }
 
     /**

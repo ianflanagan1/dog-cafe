@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Enums\VenueType;
 use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
@@ -33,14 +32,10 @@ final readonly class MapController extends Controller
         /** @var MapValidated */
         $validated = $mapRequest->validate();
 
-        $isType = fn (VenueType $venueType): bool => in_array(needle: $venueType, haystack: $validated['types'], strict: true);
-
         return $viewRenderer->render(status: 200, page: new MapPage(
             town: $town,
-            cafe: $isType(VenueType::Cafe),
-            restaurant: $isType(VenueType::Restaurant),
-            bar: $isType(VenueType::Bar),
-            openNow: $validated['open_now'],
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
         ));
     }
 

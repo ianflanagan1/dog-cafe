@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Framework\Session;
 
 use App\Framework\Session\Auth;
+use App\Framework\Session\LoginState;
 use App\Framework\Session\UnauthenticatedException;
+use App\Framework\Session\VisitorResponse;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,13 +52,13 @@ final class AuthTest extends TestCase
         $session = new ArraySession();
         $session->put('appUserId', $stored);
 
-        $this->assertFalse(new Auth($session)->isLoggedIn());
+        $this->assertSame(LoginState::LoggedOut, new Auth($session)->loginState());
     }
 
     public function test_a_page_for_users_is_refused_to_a_visitor(): void
     {
         $this->expectException(UnauthenticatedException::class);
 
-        new Auth(new ArraySession())->guard(redirect: true);
+        new Auth(new ArraySession())->guard(VisitorResponse::LoginPage);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 
@@ -22,7 +23,7 @@ final class VenueRouteBuilderService
      * @param ?non-empty-string $town
      * @return ?non-empty-string
      */
-    public static function build(string $base, int $totalPages, int $page, array $types, bool $openNow, ?string $town): ?string
+    public static function build(string $base, int $totalPages, int $page, array $types, OpeningFilter $openingFilter, ?string $town): ?string
     {
         $args = [];
 
@@ -47,7 +48,7 @@ final class VenueRouteBuilderService
             ));
         }
 
-        if ($openNow) {
+        if ($openingFilter === OpeningFilter::OpenNow) {
             $args['open_now'] = '';
         }
 

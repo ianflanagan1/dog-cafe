@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use App\Enums\OpeningFilter;
+use App\Enums\VenueType;
+use App\Framework\Session\LoginState;
 use App\Framework\View\Page;
 use App\Models\Town;
 use App\Views\DogCafeSite;
@@ -18,7 +21,7 @@ final class DogCafeSiteTest extends TestCase
     public function test_the_pages_head_and_body_are_inside_the_document(): void
     {
         $errorPage = new ErrorPage(status: 404);
-        $markup = $this->document(page: $errorPage, loggedIn: false, userPictureUrl: null);
+        $markup = $this->document(page: $errorPage, loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         $this->assertStringStartsWith('<!DOCTYPE html>', $markup);
         $this->assertStringContainsString($errorPage->head()->markup . "\n<script></script>", $markup);
@@ -27,7 +30,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_visitor_can_log_in_and_return_to_the_page(): void
     {
-        $markup = $this->document(page: new ErrorPage(status: 404), loggedIn: false, userPictureUrl: null);
+        $markup = $this->document(page: new ErrorPage(status: 404), loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         $this->assertSame(2, substr_count($markup, '<a href="/login?location=%2F404">Login</a>'));
         $this->assertStringNotContainsString('/settings', $markup);
@@ -35,7 +38,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_user_can_reach_their_account_under_their_picture(): void
     {
-        $markup = $this->document(page: new ErrorPage(status: 404), loggedIn: true, userPictureUrl: SafeUrl::fromLiteral('/media/user/a&b.jpg'));
+        $markup = $this->document(page: new ErrorPage(status: 404), loginState: LoginState::LoggedIn, userPictureUrl: SafeUrl::fromLiteral('/media/user/a&b.jpg'));
 
         $this->assertStringContainsString('<a href="/settings"><img id="profile" src="/media/user/a&amp;b.jpg" />Account</a>', $markup);
         $this->assertStringContainsString('<a href="/settings">Account</a>', $markup);
@@ -44,7 +47,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_user_without_a_picture_gets_the_default_one(): void
     {
-        $markup = $this->document(page: new ErrorPage(status: 404), loggedIn: true, userPictureUrl: null);
+        $markup = $this->document(page: new ErrorPage(status: 404), loginState: LoginState::LoggedIn, userPictureUrl: null);
 
         $this->assertStringContainsString('<img id="profile" src="/images/core/user.svg" />', $markup);
     }
@@ -52,8 +55,8 @@ final class DogCafeSiteTest extends TestCase
     public function test_only_a_page_with_search_offers_the_town_search(): void
     {
         $town = new Town(id: 1, name: 'Bath', nameUrl: 'Bath', nameUrlLower: 'bath', nameSearch: 'bath', county: 'Somerset', venueCount: 1, lat: 51.5, lng: -2.5);
-        $with = $this->document(page: new MapPage(town: $town, cafe: true, restaurant: true, bar: true, openNow: false), loggedIn: false, userPictureUrl: null);
-        $without = $this->document(page: new ErrorPage(status: 404), loggedIn: false, userPictureUrl: null);
+        $with = $this->document(page: new MapPage(town: $town, types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar], openingFilter: OpeningFilter::AnyTime), loginState: LoginState::LoggedOut, userPictureUrl: null);
+        $without = $this->document(page: new ErrorPage(status: 404), loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         foreach (['id="searchButtonDesktop"', 'id="searchButtonMobile"', 'id="searchInput"'] as $element) {
             $this->assertStringContainsString($element, $with);
@@ -66,10 +69,8 @@ final class DogCafeSiteTest extends TestCase
         $this->assertStringContainsString('<div>503</div>', new DogCafeSite()->errorPage(status: 503)->body()->markup);
     }
 
-    /**
-     */
-    private function document(Page $page, bool $loggedIn, ?SafeUrl $userPictureUrl): string
+    private function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl): string
     {
-        return new DogCafeSite()->document($page, $loggedIn, $userPictureUrl, SafeHtml::fill(template: "<script></script>\n", values: []))->markup;
+        return new DogCafeSite()->document($page, $loginState, $userPictureUrl, SafeHtml::fill(template: "<script></script>\n", values: []))->markup;
     }
 }

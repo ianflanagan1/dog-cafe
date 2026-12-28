@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MapPoints;
 
 use App\Enums\Locality;
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use RuntimeException;
@@ -53,7 +54,7 @@ final class MapCacheFileManager
         float $lng1,
         float $lng2,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
@@ -65,7 +66,7 @@ final class MapCacheFileManager
             $lng1,
             $lng2,
             $types,
-            $openNow,
+            $openingFilter,
             $zoom,
             $latChunkSize,
             $lngChunkSize,
@@ -112,7 +113,7 @@ final class MapCacheFileManager
         float $lng1,
         float $lng2,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
@@ -120,7 +121,7 @@ final class MapCacheFileManager
     ): array {
         $chunks = [];
 
-        $cacheFileBase = self::determineCacheFileBase($zoom, $types, $openNow, Locality::UnitedKingdom);
+        $cacheFileBase = self::determineCacheFileBase($zoom, $types, $openingFilter, Locality::UnitedKingdom);
 
         $mapBounds = self::determineChunkBounds($lat1, $lat2, $lng1, $lng2, $latChunkSize, $lngChunkSize);
 
@@ -189,12 +190,12 @@ final class MapCacheFileManager
      * @param MapZoom $zoom
      * @return non-empty-string
      */
-    private static function determineCacheFileBase(int $zoom, array $types, bool $openNow, Locality $locality): string
+    private static function determineCacheFileBase(int $zoom, array $types, OpeningFilter $openingFilter, Locality $locality): string
     {
         $typesString = VenueType::typesToString($types);
 
-        if (!$openNow) {
-            return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openNow: false, day: null, time: null);
+        if ($openingFilter === OpeningFilter::AnyTime) {
+            return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openingFilter: OpeningFilter::AnyTime, day: null, time: null);
         }
 
         $now = $locality->now();
@@ -202,7 +203,7 @@ final class MapCacheFileManager
         $currentTime = $now->format('H:i'); // 09:05
         $cacheFileTime = self::getCacheFileTime($typesString, $day, $currentTime);
 
-        return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openNow: true, day: $day, time: $cacheFileTime);
+        return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openingFilter: OpeningFilter::OpenNow, day: $day, time: $cacheFileTime);
     }
 
     /**
@@ -212,11 +213,11 @@ final class MapCacheFileManager
      * @param ?non-empty-string $time
      * @return non-empty-string
      */
-    private static function buildCacheFileBase(int $zoom, string $typesString, bool $openNow, ?int $day, ?string $time): string
+    private static function buildCacheFileBase(int $zoom, string $typesString, OpeningFilter $openingFilter, ?int $day, ?string $time): string
     {
         $typesString = "/types={$typesString}";
 
-        $openNowString = $openNow
+        $openNowString = $openingFilter === OpeningFilter::OpenNow
             ? 'opennow=' . ($day ?? '') . '_' . ($time ?? '')
             : '';
 

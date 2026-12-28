@@ -8,7 +8,7 @@ use RuntimeException;
 
 final class UnauthenticatedException extends RuntimeException
 {
-    public function __construct(public readonly bool $redirect)
+    public function __construct(public readonly VisitorResponse $visitorResponse)
     {
         parent::__construct();
     }

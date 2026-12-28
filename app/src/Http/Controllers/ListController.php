@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Enums\VenueType;
 use App\Framework\Errors\NotFoundException;
 use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
@@ -67,18 +66,14 @@ final readonly class ListController extends Controller
             $town->nameUrl,
         );
 
-        $isType = fn (VenueType $venueType): bool => in_array(needle: $venueType, haystack: $validated['types'], strict: true);
-
         return $viewRenderer->render(status: 200, page: new ListPage(
             town: $town,
             page: $validated['page'],
             totalPages: $totalPages,
             listPageUrls: $listPageUrls,
             venues: $venues,
-            cafe: $isType(VenueType::Cafe),
-            restaurant: $isType(VenueType::Restaurant),
-            bar: $isType(VenueType::Bar),
-            openNow: $validated['open_now'],
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
         ));
     }
 

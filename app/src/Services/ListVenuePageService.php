@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\Locality;
+use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
 use App\Framework\Database\GenericRepository;
@@ -67,15 +68,15 @@ final readonly class ListVenuePageService
         int $page,
         int $pageSize,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): array {
         // "Dynamic" queries depend on variables lke current day/time etc.
-        if ($openNow) {
-            return $this->getForDynamicState($townId, $page, $pageSize, $types, $openNow, $venueOrderBy);
+        if ($openingFilter === OpeningFilter::OpenNow) {
+            return $this->getForDynamicState($townId, $page, $pageSize, $types, $openingFilter, $venueOrderBy);
         }
 
-        $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openNow);
+        $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openingFilter);
 
         // If we already know there are no items, return empty
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
@@ -83,7 +84,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, retrieve items
-        $items = $this->getItems($townId, $page, $pageSize, $types, $openNow, $venueOrderBy);
+        $items = $this->getItems($townId, $page, $pageSize, $types, $openingFilter, $venueOrderBy);
 
         return [$totalPages, $items];
     }
@@ -122,7 +123,7 @@ final readonly class ListVenuePageService
     /**
      * Handles dynamic queries (e.g. affected by current day/time).
      *
-     * TODO: Currently this bypasses cache because `$openNow` depends on current time vs the Venue opening/closing
+     * TODO: Currently this bypasses cache because the result depends on current time vs the Venue opening/closing
      * times, but this can be improved. We already record the "steps" of opening times for each map zone in the
      * `relevantTimes_` cache files used by`MapPointsService` class `getOpenTimesCacheLocation()` method. We can do the
      * same for each city
@@ -138,7 +139,7 @@ final readonly class ListVenuePageService
         int $page,
         int $pageSize,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): array {
 
@@ -147,7 +148,7 @@ final readonly class ListVenuePageService
             $page,
             $pageSize,
             $types,
-            $openNow,
+            $openingFilter,
             $venueOrderBy
         );
 
@@ -167,7 +168,7 @@ final readonly class ListVenuePageService
         int $townId,
         int $pageSize,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
     ): int {
         // Check cache
         $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
@@ -178,7 +179,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, get from database and save to cache
-        $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openNow);
+        $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
 
         return $this->totalPagesRefreshCache(
             $cacheKey,
@@ -199,7 +200,7 @@ final readonly class ListVenuePageService
         int $page,
         int $pageSize,
         array $types,
-        bool $openNow,
+        OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): array {
         // Check cache
@@ -212,7 +213,7 @@ final readonly class ListVenuePageService
 
             // Otherwise, get from database and save to cache
         } else {
-            $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openNow);
+            $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
 
             $items = $this->itemsRefreshCache(
                 $cacheKey,

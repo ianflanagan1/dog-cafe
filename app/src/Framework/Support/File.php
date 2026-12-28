@@ -18,12 +18,14 @@ final readonly class File
     }
 
     /**
+     * Downloads to a file, replacing any that is there.
+     *
      * @param non-empty-string $url
      * @param non-empty-string $file
      * @param Permissions $filePermissions
      * @param Permissions $mkdirPermissions
      */
-    public function download(string $url, string $file, bool $overwrite, int $filePermissions, int $mkdirPermissions): bool
+    public function download(string $url, string $file, int $filePermissions, int $mkdirPermissions): bool
     {
         $uri = Uri::parse($url);
 
@@ -35,11 +37,11 @@ final readonly class File
 
         $tempFile = $file . '.part';
 
-        if (!$this->ensureTargetWritable($file, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($file, ExistingFile::Replace, $mkdirPermissions)) {
             return false;
         }
 
-        if (!$this->ensureTargetWritable($tempFile, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($tempFile, ExistingFile::Replace, $mkdirPermissions)) {
             return false;
         }
 
@@ -67,7 +69,7 @@ final readonly class File
             return false;
         }
 
-        if (!$this->rename(source: $tempFile, target: $file, overwrite: false, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->rename(source: $tempFile, target: $file, existingFile: ExistingFile::Keep, mkdirPermissions: $mkdirPermissions)) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
             $this->discard($tempFile);
             return false;
@@ -124,13 +126,13 @@ final readonly class File
      * @param non-empty-string $target
      * @param Permissions $mkdirPermissions
      */
-    public function rename(string $source, string $target, bool $overwrite, int $mkdirPermissions): bool
+    public function rename(string $source, string $target, ExistingFile $existingFile, int $mkdirPermissions): bool
     {
         if (!$this->ensureReadable($source)) {
             return false;
         }
 
-        if (!$this->ensureTargetWritable($target, $overwrite, $mkdirPermissions)) {
+        if (!$this->ensureTargetWritable($target, $existingFile, $mkdirPermissions)) {
             return false;
         }
 
@@ -244,7 +246,7 @@ final readonly class File
      * @param non-empty-string $file
      * @param Permissions $mkdirPermissions
      */
-    private function ensureTargetWritable(string $file, bool $overwrite, int $mkdirPermissions): bool
+    private function ensureTargetWritable(string $file, ExistingFile $existingFile, int $mkdirPermissions): bool
     {
         $path = dirname($file);
 
@@ -260,7 +262,7 @@ final readonly class File
 
         // Otherwise, check if target file already exist
         if (file_exists($file)) {
-            if (!$overwrite) {
+            if ($existingFile === ExistingFile::Keep) {
                 Log::error("Target file already exists: {$file}");
                 return false;
             }

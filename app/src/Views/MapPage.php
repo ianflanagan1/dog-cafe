@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Enums\OpeningFilter;
+use App\Enums\VenueType;
 use App\Framework\View\Page;
 use App\Models\Town;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
@@ -12,12 +14,13 @@ use Override;
 
 final readonly class MapPage implements Page
 {
+    /**
+     * @param list<VenueType> $types
+     */
     public function __construct(
         private Town $town,
-        private bool $cafe,
-        private bool $restaurant,
-        private bool $bar,
-        private bool $openNow,
+        private array $types,
+        private OpeningFilter $openingFilter,
     ) {
     }
 
@@ -110,10 +113,10 @@ final readonly class MapPage implements Page
             'lat'               => $this->town->lat,
             'lng'               => $this->town->lng,
             'zoom'              => $this->town->zoomLevel(),
-            'cafeChecked'       => CheckedAttribute::html($this->cafe),
-            'restaurantChecked' => CheckedAttribute::html($this->restaurant),
-            'barChecked'        => CheckedAttribute::html($this->bar),
-            'openNowChecked'    => CheckedAttribute::html($this->openNow),
+            'cafeChecked'       => CheckedAttribute::ofType(VenueType::Cafe, $this->types),
+            'restaurantChecked' => CheckedAttribute::ofType(VenueType::Restaurant, $this->types),
+            'barChecked'        => CheckedAttribute::ofType(VenueType::Bar, $this->types),
+            'openNowChecked'    => CheckedAttribute::ofOpenNow($this->openingFilter),
         ]);
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\FormRequests;
 
+use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Http\FormRequest;
 use App\Framework\Support\StandardTypes;
-use App\Framework\Validation\Filters\IsPresent;
 
 /**
  * @phpstan-import-type MapZoom from StandardTypes
@@ -19,7 +19,7 @@ use App\Framework\Validation\Filters\IsPresent;
  *      lng2: float,
  *      zoom: MapZoom,
  *      types: list<VenueType>,
- *      open_now: bool,
+ *      open_now: OpeningFilter,
  *      timestamp: ?int
  * }
  */
@@ -66,8 +66,8 @@ final readonly class SearchMapRequest extends FormRequest
         'open_now' => [
             'filter' => [
                 'type' => FILTER_CALLBACK,
-                'options'   => [IsPresent::class, 'filter'],
-                'default'   => false,
+                'options'   => [OpeningFilter::class, 'whenPresent'],
+                'default'   => OpeningFilter::AnyTime,
             ],
         ],
         'timestamp' => [

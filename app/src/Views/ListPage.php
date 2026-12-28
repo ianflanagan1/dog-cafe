@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Enums\OpeningFilter;
+use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
@@ -24,6 +26,7 @@ final readonly class ListPage implements Page
      * @param PosInt $page
      * @param NonNegInt $totalPages
      * @param list<VenueMinimalForHtml> $venues
+     * @param list<VenueType> $types
      */
     public function __construct(
         private Town $town,
@@ -31,10 +34,8 @@ final readonly class ListPage implements Page
         private int $totalPages,
         private ListPageUrls $listPageUrls,
         private array $venues,
-        private bool $cafe,
-        private bool $restaurant,
-        private bool $bar,
-        private bool $openNow,
+        private array $types,
+        private OpeningFilter $openingFilter,
     ) {
     }
 
@@ -134,10 +135,10 @@ final readonly class ListPage implements Page
             'totalPages'        => $this->totalPages,
             'town'              => $this->town->name,
             'list'              => VenueList::html($this->page, $this->listPageUrls, $this->venues),
-            'cafeChecked'       => CheckedAttribute::html($this->cafe),
-            'restaurantChecked' => CheckedAttribute::html($this->restaurant),
-            'barChecked'        => CheckedAttribute::html($this->bar),
-            'openNowChecked'    => CheckedAttribute::html($this->openNow),
+            'cafeChecked'       => CheckedAttribute::ofType(VenueType::Cafe, $this->types),
+            'restaurantChecked' => CheckedAttribute::ofType(VenueType::Restaurant, $this->types),
+            'barChecked'        => CheckedAttribute::ofType(VenueType::Bar, $this->types),
+            'openNowChecked'    => CheckedAttribute::ofOpenNow($this->openingFilter),
         ]);
     }
 }

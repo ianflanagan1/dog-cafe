@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Framework\Session\LoginState;
 use App\Framework\Support\BuiltUrl;
 use App\Framework\View\Page;
 use App\Models\Venue;
@@ -23,7 +24,7 @@ final readonly class VenuePage implements Page
      */
     public function __construct(
         private array $venue,
-        private bool $loggedIn,
+        private LoginState $loginState,
     ) {
     }
 
@@ -135,9 +136,12 @@ final readonly class VenuePage implements Page
 
         $columns = [];
         $offset = 0;
+        $gap = count($columnSizes) === 1
+            ? ''
+            : "\n                    ";
 
         foreach ($columnSizes as $columnSize) {
-            $columns[] = $this->imageColumn(images: array_slice($images, $offset, $columnSize), isOnly: count($columnSizes) === 1);
+            $columns[] = $this->imageColumn(array_slice($images, $offset, $columnSize), $gap);
             $offset += $columnSize;
         }
 
@@ -147,7 +151,7 @@ final readonly class VenuePage implements Page
     /**
      * @param list<non-empty-string> $images
      */
-    private function imageColumn(array $images, bool $isOnly): SafeHtml
+    private function imageColumn(array $images, string $gap): SafeHtml
     {
         $tags = array_map(static fn (string $image): SafeHtml => SafeHtml::fill(
             "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
@@ -157,13 +161,13 @@ final readonly class VenuePage implements Page
         return SafeHtml::fill("<div{class}>{images}\n                    </div>{gap}", [
             'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
             'images' => SafeHtml::concat($tags),
-            'gap'    => $isOnly ? null : "\n                    ",
+            'gap'    => $gap,
         ]);
     }
 
     private function favourite(): SafeHtml
     {
-        if (!$this->loggedIn) {
+        if ($this->loginState === LoginState::LoggedOut) {
             return SafeHtml::fill('<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>', [
                 'location' => urlencode($this->canonical()->address),
             ]);
