@@ -6,6 +6,7 @@ namespace Tests\Unit\Framework\Http;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Http\Response;
+use App\Framework\View\Html;
 use PHPUnit\Framework\TestCase;
 
 final class ResponseTest extends TestCase
@@ -17,6 +18,15 @@ final class ResponseTest extends TestCase
         $this->assertSame('{"data":{"a":1}}', $response->body);
         $this->assertSame(201, $response->status);
         $this->assertSame('application/json; charset=utf-8', $response->headers['content-type']);
+    }
+
+    public function test_html_sends_the_markup_as_utf_8_html(): void
+    {
+        $response = Response::html(200, Html::fill('<b>{name}</b>', ['name' => '&']));
+
+        $this->assertSame(200, $response->status);
+        $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
+        $this->assertSame('<b>&amp;</b>', $response->body);
     }
 
     public function test_json_error_wraps_errors_in_data(): void
@@ -49,11 +59,11 @@ final class ResponseTest extends TestCase
 
     public function test_with_header_returns_new_instance_with_lowercase_name(): void
     {
-        $response = new Response(200, [], 'body');
+        $response = Response::noContent();
         $modified = $response->withHeader('Cache-Control', 'no-store');
 
         $this->assertSame([], $response->headers);
         $this->assertSame(['cache-control' => 'no-store'], $modified->headers);
-        $this->assertSame('body', $modified->body);
+        $this->assertSame(204, $modified->status);
     }
 }

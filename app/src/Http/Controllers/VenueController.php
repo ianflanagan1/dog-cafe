@@ -17,6 +17,7 @@ use App\Models\Venue;
 use App\Repositories\VenueHydrator;
 use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
+use App\Views\VenuePage;
 
 /**
  * @phpstan-import-type VenueShortValidated from VenueShortRequest
@@ -81,23 +82,6 @@ final readonly class VenueController extends Controller
             $favouriteSessionStore->getAll(),
         );
 
-        $canonical = '/venue/' . $venue['human_url'];
-
-        return $viewRenderer->render(
-            status: 200,
-            page: 'venue',
-            layoutParameters: [
-                'search'    => true,
-                'canonical' => $canonical,
-            ],
-            headParameters: [
-                'canonical' => $canonical,
-                'name'      => $venue['name'],
-            ],
-            bodyParameters: [
-                'venue'             => $venue,
-                'loginRedirectUrl'  => $auth->isLoggedIn() ? null : urlencode($canonical),
-            ],
-        );
+        return $viewRenderer->render(200, new VenuePage($venue, $auth->isLoggedIn()));
     }
 }

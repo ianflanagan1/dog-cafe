@@ -14,12 +14,15 @@ use App\Framework\Session\CookieSenderInterface;
 use App\Framework\Session\PhpCookieSender;
 use App\Framework\Session\Session;
 use App\Framework\Session\SessionInterface;
+use App\Framework\View\Site;
+use App\Framework\View\ViewRenderer;
 use App\MapPoints\MapPointsService;
 use App\Repositories\AppUserRepository;
 use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
+use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
@@ -33,6 +36,7 @@ return [
     SessionInterface::class => Session::class,
     HttpClientInterface::class => CurlHttpClient::class,
     CookieSenderInterface::class => PhpCookieSender::class,
+    Site::class => DogCafeSite::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -151,6 +155,12 @@ return [
 
         return new MediaUrl($mediaConfig['url']);
     },
+    ViewRenderer::class => fn (Auth $auth, MediaUrl $mediaUrl, Site $site): ViewRenderer => new ViewRenderer(
+        $auth,
+        $mediaUrl,
+        $site,
+        ASSET_MANIFEST_PATH,
+    ),
     RouteRegistry::class => function (CacheInterface $cache): RouteRegistry {
         /** @var list<class-string> */
         $controllers = require CONFIG_PATH . '/routerRegisterFromAttributes.php';

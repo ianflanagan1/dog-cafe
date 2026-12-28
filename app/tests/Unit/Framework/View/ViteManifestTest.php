@@ -18,7 +18,7 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             '    <script type="module" src="/build/assets/login-a1.js"></script>' . "\n",
-            $viteManifest->tags('js/pages/login.js'),
+            $viteManifest->tags('js/pages/login.js')->markup,
         );
     }
 
@@ -30,7 +30,7 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             '    <link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n",
-            $viteManifest->tags('css/pages/login.css'),
+            $viteManifest->tags('css/pages/login.css')->markup,
         );
     }
 
@@ -58,7 +58,7 @@ final class ViteManifestTest extends TestCase
                 '/build/assets/search-c3.css',
                 '/build/assets/map-a1.css',
             ],
-            $this->hrefs('stylesheet', $viteManifest->tags('js/pages/map.js')),
+            $this->hrefs('stylesheet', $viteManifest->tags('js/pages/map.js')->markup),
         );
     }
 
@@ -72,7 +72,7 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             ['/build/assets/ajax-c3.js', '/build/assets/paginate-b2.js'],
-            $this->hrefs('modulepreload', $viteManifest->tags('js/pages/list.js')),
+            $this->hrefs('modulepreload', $viteManifest->tags('js/pages/list.js')->markup),
         );
     }
 
@@ -85,7 +85,7 @@ final class ViteManifestTest extends TestCase
             '_ajax-d4.js' => ['file' => 'assets/ajax-d4.js', 'css' => ['assets/ajax-d4.css']],
         ]), '/build/');
 
-        $tags = $viteManifest->tags('js/pages/list.js');
+        $tags = $viteManifest->tags('js/pages/list.js')->markup;
 
         $this->assertSame(
             ['/build/assets/ajax-d4.js', '/build/assets/search-b2.js', '/build/assets/paginate-c3.js'],
@@ -103,7 +103,7 @@ final class ViteManifestTest extends TestCase
 
         $this->assertSame(
             '    <script type="module" src="/build/assets/map-a1.js"></script>' . "\n",
-            $viteManifest->tags('js/pages/map.js'),
+            $viteManifest->tags('js/pages/map.js')->markup,
         );
     }
 

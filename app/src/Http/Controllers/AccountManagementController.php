@@ -14,6 +14,7 @@ use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\View\ViewRenderer;
 use App\Services\AppUserDeletionService;
+use App\Views\SettingsPage;
 
 final readonly class AccountManagementController extends Controller
 {
@@ -29,21 +30,10 @@ final readonly class AccountManagementController extends Controller
     {
         $auth->guard(redirect: true);
 
-        return $viewRenderer->render(
-            status: 200,
-            page: 'settings',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => '/settings',
-            ],
-            headParameters: [
-                'canonical' => '/settings',
-            ],
-            bodyParameters: [
-              'logoutFormToken' => $formTokenHandler->createToken(self::LOGOUT_KEY),
-              'deleteFormToken' => $formTokenHandler->createToken(self::DELETE_KEY),
-            ],
-        );
+        return $viewRenderer->render(200, new SettingsPage(
+            logoutFormToken: $formTokenHandler->createToken(self::LOGOUT_KEY),
+            deleteFormToken: $formTokenHandler->createToken(self::DELETE_KEY),
+        ));
     }
 
     #[Post(path: '/logout')]

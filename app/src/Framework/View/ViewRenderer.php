@@ -11,48 +11,46 @@ use App\Framework\Support\StandardTypes;
 use RuntimeException;
 
 /**
- * Renders a page's head and body templates inside the layout, into an HTML Response.
+ * Renders a page inside the site's layout, into an HTML Response.
  *
- * Adds the layout parameters every page needs: `loggedIn` and `appUserPictureUrl` from the current request's auth state, and
- * `assetTags`, which load the page's stylesheet and script from the frontend build.
+ * Gives the layout what every page needs: whether the current request is logged in, the user's picture, and the tags that
+ * load the page's stylesheet and script from the frontend build.
  *
  * @phpstan-import-type PosInt from StandardTypes
  */
 final readonly class ViewRenderer
 {
-    private const string LAYOUT = 'main';
-
     // COUPLED:vite-base: view-renderer
     private const string ASSET_BASE = '/build/';
 
     // COUPLED:user-picture-folder: view-renderer
     private const string USER_PICTURE_FOLDER = 'user';
 
+    /**
+     * @param non-empty-string $assetManifestPath The manifest Vite writes when it builds the frontend
+     */
     public function __construct(
         private Auth $auth,
         private MediaUrl $mediaUrl,
+        private Site $site,
+        private string $assetManifestPath,
     ) {
     }
 
     /**
      * @param PosInt $status
-     * @param non-empty-string $page Directory under `pages/` holding the page's `head.php` and `body.php`
-     * @param array<string, mixed> $layoutParameters
-     * @param array<string, mixed> $headParameters
-     * @param array<string, mixed> $bodyParameters
      */
-    public function render(
-        int $status,
-        string $page,
-        array $layoutParameters,
-        array $headParameters,
-        array $bodyParameters,
-    ): Response {
-        return new Response(
-            $status,
-            ['content-type' => 'text/html; charset=utf-8'],
-            $this->renderHtml($page, $layoutParameters, $headParameters, $bodyParameters),
-        );
+    public function render(int $status, Page $page): Response
+    {
+        $loggedIn = $this->auth->isLoggedIn();
+        $picture = $loggedIn ? $this->auth->picture() : null;
+
+        return Response::html($status, $this->site->document(
+            $page,
+            $loggedIn,
+            $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
+            $this->assetTags($page->assetName()),
+        ));
     }
 
     /**
@@ -60,117 +58,25 @@ final readonly class ViewRenderer
      */
     public function error(int $status): Response
     {
-        $canonical = '/' . $status;
-
-        return $this->render(
-            status: $status,
-            page: 'error',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => $canonical,
-            ],
-            headParameters: [
-                'canonical' => $canonical,
-                'status'    => $status,
-            ],
-            bodyParameters: [
-                'status' => $status,
-            ],
-        );
+        return $this->render($status, $this->site->errorPage($status));
     }
 
     /**
-     * @param non-empty-string $page
-     * @param array<string, mixed> $layoutParameters
-     * @param array<string, mixed> $headParameters
-     * @param array<string, mixed> $bodyParameters
+     * @param non-empty-string $assetName
      */
-    private function renderHtml(string $page, array $layoutParameters, array $headParameters, array $bodyParameters): string
+    private function assetTags(string $assetName): Html
     {
-        $appUserId = $this->auth->id();
-
-        $appUserPicture = $appUserId !== null
-            ? $this->auth->picture()
-            : null;
-
-        $layoutParameters = [
-            ...$layoutParameters,
-            'loggedIn'          => $appUserId !== null,
-            'appUserPictureUrl' => $appUserPicture !== null
-                ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $appUserPicture)
-                : null,
-            'assetTags'         => $this->assetTags($page),
-        ];
-
-        $output = $this->renderComponent($this->getAndCheckFilePath('layout', self::LAYOUT), $layoutParameters);
-
-        $output = $this->insertComponent($output, 'head', $this->getAndCheckFilePath('head', $page), $headParameters);
-
-        return $this->insertComponent($output, 'body', $this->getAndCheckFilePath('body', $page), $bodyParameters);
-    }
-
-    /**
-     * @param array<string, mixed> $parameters
-     */
-    private function insertComponent(string $output, string $type, string $filePath, array $parameters): string
-    {
-        $tag = '{{' . $type . '}}';
-        $pos = strpos($output, $tag);
-
-        if ($pos === false) {
-            return $output;
-        }
-
-        return substr_replace(
-            $output,
-            $this->renderComponent($filePath, $parameters),
-            $pos,
-            strlen($tag),
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $p Parameters to manage inserts into the HTML template
-     */
-    private function renderComponent(string $filePath, array $p): string
-    {
-        ob_start();
-
-        include $filePath;
-
-        return (string) ob_get_clean();
-    }
-
-    /**
-     * @param non-empty-string $page
-     */
-    private function assetTags(string $page): string
-    {
-        $json = is_file(ASSET_MANIFEST_PATH)
-            ? file_get_contents(ASSET_MANIFEST_PATH)
+        $json = is_file($this->assetManifestPath)
+            ? file_get_contents($this->assetManifestPath)
             : false;
 
         if ($json === false) {
-            throw new RuntimeException('No Vite manifest at ' . ASSET_MANIFEST_PATH . ': build the frontend');
+            throw new RuntimeException('No Vite manifest at ' . $this->assetManifestPath . ': build the frontend');
         }
 
         $viteManifest = ViteManifest::fromJson($json, self::ASSET_BASE);
 
         // COUPLED:vite-entries: view-renderer
-        return $viteManifest->tags('css/pages/' . $page . '.css') . $viteManifest->tags('js/pages/' . $page . '.js');
-    }
-
-    private function getAndCheckFilePath(string $type, string $name): string
-    {
-        // layouts/{name}.php, pages/{name}/{head|body}.php
-        $filePath = $type === 'layout'
-            ? VIEW_PATH . '/layouts/' . $name . '.php'
-            : VIEW_PATH . '/pages/' . $name . '/' . $type . '.php';
-
-        if (!file_exists($filePath)) {
-            throw new ViewNotFoundException();
-        }
-
-        return $filePath;
+        return Html::concat([$viteManifest->tags('css/pages/' . $assetName . '.css'), $viteManifest->tags('js/pages/' . $assetName . '.js')]);
     }
 }

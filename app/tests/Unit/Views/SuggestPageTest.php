@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Views;
+
+use App\Framework\Errors\Error;
+use App\Framework\Errors\ErrorCode;
+use App\Views\SuggestPage;
+use PHPUnit\Framework\TestCase;
+
+final class SuggestPageTest extends TestCase
+{
+    public function test_a_fresh_form_is_empty_and_shows_no_error(): void
+    {
+        $body = new SuggestPage('token', '', [])->body()->markup;
+
+        $this->assertStringContainsString('<p class="error"></p>', $body);
+        $this->assertStringContainsString('<textarea name="suggest" id="suggest"></textarea>', $body);
+        $this->assertStringContainsString('name="form_token" value="token"/>', $body);
+    }
+
+    public function test_a_rejected_suggestion_is_kept_with_each_error(): void
+    {
+        $body = new SuggestPage('token', '</textarea><script>', [
+            new Error(ErrorCode::ItemNotFound, []),
+            new Error(ErrorCode::ParameterTooLong, ['field' => 'suggest', 'parameter' => 9]),
+        ])->body()->markup;
+
+        $this->assertStringContainsString('<p class="error">Item not found. `suggest` can&#039;t be longer than 9. </p>', $body);
+        $this->assertStringContainsString('id="suggest">&lt;/textarea&gt;&lt;script&gt;</textarea>', $body);
+    }
+
+    public function test_the_page_is_titled(): void
+    {
+        $this->assertStringContainsString('<title>Suggest a feature</title>', new SuggestPage('token', '', [])->head()->markup);
+    }
+}

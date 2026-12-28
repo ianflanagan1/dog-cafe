@@ -17,6 +17,7 @@ use App\Models\Venue;
 use App\Repositories\TownRepository;
 use App\Services\ListVenuePageService;
 use App\Services\TownResolver;
+use App\Views\ListPage;
 
 /**
  * @phpstan-import-type ListValidated from ListRequest
@@ -68,29 +69,17 @@ final readonly class ListController extends Controller
 
         $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
 
-        return $viewRenderer->render(
-            status: 200,
-            page: 'list',
-            layoutParameters: [
-                'search'    => true,
-                'canonical' => $listPageUrls->canonical,
-            ],
-            headParameters: [
-                'urls'      => $listPageUrls,
-                'pageTitle' => "{$town->name}'s Dog-Friendly Cafes!",
-            ],
-            bodyParameters: [
-                'page'          => $validated['page'],
-                'totalPages'    => $totalPages,
-                'town'          => $town,
-                'cafe'          => $isType(VenueType::Cafe),
-                'restaurant'    => $isType(VenueType::Restaurant),
-                'bar'           => $isType(VenueType::Bar),
-                'open_now'      => $validated['open_now'],
-                'urls'          => $listPageUrls,
-                'venues'        => $venues,
-            ],
-        );
+        return $viewRenderer->render(200, new ListPage(
+            town: $town,
+            page: $validated['page'],
+            totalPages: $totalPages,
+            listPageUrls: $listPageUrls,
+            venues: $venues,
+            cafe: $isType(VenueType::Cafe),
+            restaurant: $isType(VenueType::Restaurant),
+            bar: $isType(VenueType::Bar),
+            openNow: $validated['open_now'],
+        ));
     }
 
     #[Get(path: self::API_ROUTE . '/:townStr')]

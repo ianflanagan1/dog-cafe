@@ -15,6 +15,8 @@ use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\SuggestRequest;
 use App\Repositories\SuggestRepository;
+use App\Views\SuggestPage;
+use App\Views\SuggestSuccessPage;
 
 /**
  * @phpstan-import-type Inputs from StandardTypes
@@ -23,7 +25,7 @@ use App\Repositories\SuggestRepository;
  */
 final readonly class SuggestController extends Controller
 {
-    private const string SUGGEST_ROUTE = '/suggest';
+    private const string SUGGEST_ROUTE = SuggestPage::PATH;
 
     #[Get(path: self::SUGGEST_ROUTE)]
     /**
@@ -59,18 +61,7 @@ final readonly class SuggestController extends Controller
 
         $suggestRepository->add($validated['suggest']);
 
-        return $viewRenderer->render(
-            status: 201,
-            page: 'suggestSuccess',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => self::SUGGEST_ROUTE,
-            ],
-            headParameters: [
-                'canonical' => self::SUGGEST_ROUTE,
-            ],
-            bodyParameters: [],
-        );
+        return $viewRenderer->render(201, new SuggestSuccessPage());
     }
 
     /**
@@ -85,21 +76,12 @@ final readonly class SuggestController extends Controller
         array $inputs,
         array $errors,
     ): Response {
-        return $viewRenderer->render(
-            status: $status,
-            page: 'suggest',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => self::SUGGEST_ROUTE,
-            ],
-            headParameters: [
-                'canonical' => self::SUGGEST_ROUTE,
-            ],
-            bodyParameters: [
-                'formToken' => $formTokenHandler->createToken(self::SUGGEST_ROUTE),
-                'prefilled' => $inputs,
-                'errors'    => $errors,
-            ],
-        );
+        $suggestion = $inputs['suggest'] ?? '';
+
+        return $viewRenderer->render($status, new SuggestPage(
+            formToken: $formTokenHandler->createToken(self::SUGGEST_ROUTE),
+            suggestion: is_string($suggestion) ? $suggestion : '',
+            errors: $errors,
+        ));
     }
 }

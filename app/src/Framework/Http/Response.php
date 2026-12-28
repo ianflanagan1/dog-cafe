@@ -7,6 +7,7 @@ namespace App\Framework\Http;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Support\StandardTypes;
+use App\Framework\View\Html;
 use JsonException;
 use NoDiscard;
 use RuntimeException;
@@ -16,7 +17,8 @@ use RuntimeException;
  *
  * Building one has no side effects; App::run() is the only place that sends status, headers and body. Property names
  * follow PSR-7's ResponseInterface, so an adapter can be added later if PSR-15 middleware is ever needed.
- * HTML responses are built by ViewRenderer, which needs the request's auth state.
+ * The constructor is private so that HTML is only ever sent from an Html, whose values are escaped. ViewRenderer builds the
+ * pages, as it knows the request's auth state.
  *
  * @phpstan-import-type PosInt from StandardTypes
  */
@@ -26,7 +28,7 @@ final readonly class Response
      * @param PosInt $status
      * @param array<string, string> $headers Lowercase, hyphenated names, e.g. `content-type`
      */
-    public function __construct(
+    private function __construct(
         public int $status,
         public array $headers,
         public string $body,
@@ -39,6 +41,14 @@ final readonly class Response
         return clone($this, [
             'headers' => [...$this->headers, strtolower($name) => $value],
         ]);
+    }
+
+    /**
+     * @param PosInt $status
+     */
+    public static function html(int $status, Html $html): self
+    {
+        return new self($status, ['content-type' => 'text/html; charset=utf-8'], $html->markup);
     }
 
     /**

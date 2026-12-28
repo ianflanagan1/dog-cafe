@@ -7,7 +7,7 @@ A personal challenge to build framework components from scratch:
 - Dependency injection container with autowiring
 - CSRF tokens
 - Input validator and rules
-- View generation from templates
+- Views as classes, whose values are escaped and type-checked
 
 Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
@@ -115,12 +115,10 @@ task cs-fixer
 app/            PHP application (Docker build context for the PHP image)
   src/
     Framework/  Hand-built framework: container, routing, HTTP, views, validation, sessions, database
+    Views/      The site's layout, and one class per page
     ...         Dog Cafe domain: controllers, models, repositories, services
   config/       Application config (routes, container bindings)
   database/     01-schema.sql (tables), 02-seed.sql (dev data); run in order on first Postgres start
-  resources/views/
-    layouts/    Page layouts
-    pages/      One folder per page: head.php, body.php
   public/       PHP entry point
   storage/      Logs, and media in dev (profile pictures)
 frontend/       CSS and JS sources, built by Vite into static/build/
@@ -131,9 +129,27 @@ deploy/         Dockerfiles and runtime config, one folder per tool
                 (base config plus *.dev.* overrides for local development)
 ```
 
+## Views
+
+Each page is a class in `app/src/Views/` that implements `Page`: its constructor takes the page's data, and `head()` and `body()` return its HTML. A controller passes one to `ViewRenderer::render()`, which puts it inside the layout, `DogCafeSite`. No view is loaded with `include`, so PHPStan checks every value a page is given.
+
+HTML is an `Html` object, not a string, and is built by filling a template:
+
+```php
+Html::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name]);
+```
+
+- Every value is escaped, unless it is already `Html`. `Html::concat()` joins several.
+- The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from an `Html`, so a forgotten escape fails `task analyze`.
+- A placeholder with no value, or a value with no placeholder, throws when the template is filled, so each template needs a test that renders it.
+- Put placeholders only in text and in quoted attributes. Escaping doesn't make a value safe in a script, a style or an unquoted attribute, or as the start of a link's address.
+
+PHP drops the newline after `?>`, and the pages keep the exact HTML of the PHP templates they came from, which is why some placeholders share a line with the next element.
+
+
 ## Frontend
 
-Each page in `app/resources/views/pages/<page>/` has a stylesheet entry, `frontend/css/pages/<page>.css`, and a script entry, `frontend/js/pages/<page>.js`. Vite builds them into `static/build/` with a content hash in each file name, and writes a manifest that maps each entry to its files. `ViewRenderer` reads the manifest to link the page's files, so nginx can serve `/build/` with a one-year `immutable` cache: a changed file gets a new URL.
+Each page has a stylesheet entry, `frontend/css/pages/<page>.css`, and a script entry, `frontend/js/pages/<page>.js`, where `<page>` is what the page class's `assetName()` returns. Vite builds them into `static/build/` with a content hash in each file name, and writes a manifest that maps each entry to its files. `ViewRenderer` reads the manifest to link the page's files, so nginx can serve `/build/` with a one-year `immutable` cache: a changed file gets a new URL.
 
 In the dev stack, the `assets` service runs `npm install` and then `vite build --watch`, so a saved change is rebuilt for the next page load. There's no hot reload. Node runs only in containers:
 

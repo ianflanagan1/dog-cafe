@@ -56,13 +56,13 @@ final readonly class ViteManifest
      *
      * @param string $entry Source path relative to Vite's root, e.g. `js/pages/map.js`
      */
-    public function tags(string $entry): string
+    public function tags(string $entry): Html
     {
         $chunk = $this->chunks[$entry]
             ?? throw new UnexpectedValueException("No Vite entry for {$entry}: is the frontend built?");
 
         if (str_ends_with($chunk['file'], '.css')) {
-            return '    <link rel="stylesheet" href="' . HtmlEscaper::html($this->base . $chunk['file']) . '">' . "\n";
+            return $this->stylesheetTag($chunk['file']);
         }
 
         $imported = $this->importedChunks($chunk, []);
@@ -74,19 +74,24 @@ final readonly class ViteManifest
             }
         }
 
-        $tags = '';
+        $tags = [];
 
         foreach (array_keys($stylesheets) as $css) {
-            $tags .= '    <link rel="stylesheet" href="' . HtmlEscaper::html($this->base . $css) . '">' . "\n";
+            $tags[] = $this->stylesheetTag($css);
         }
 
-        $tags .= '    <script type="module" src="' . HtmlEscaper::html($this->base . $chunk['file']) . '"></script>' . "\n";
+        $tags[] = Html::fill('    <script type="module" src="{url}"></script>' . "\n", ['url' => $this->base . $chunk['file']]);
 
         foreach ($imported as $each) {
-            $tags .= '    <link rel="modulepreload" href="' . HtmlEscaper::html($this->base . $each['file']) . '">' . "\n";
+            $tags[] = Html::fill('    <link rel="modulepreload" href="{url}">' . "\n", ['url' => $this->base . $each['file']]);
         }
 
-        return $tags;
+        return Html::concat($tags);
+    }
+
+    private function stylesheetTag(string $file): Html
+    {
+        return Html::fill('    <link rel="stylesheet" href="{url}">' . "\n", ['url' => $this->base . $file]);
     }
 
     /**

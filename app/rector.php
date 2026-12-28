@@ -7,7 +7,6 @@ use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstCl
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
@@ -18,7 +17,6 @@ return RectorConfig::configure()
         __DIR__ . '/bin',
         __DIR__ . '/config',
         __DIR__ . '/public',
-        __DIR__ . '/resources/views',
         __DIR__ . '/scripts',
         __DIR__ . '/src',
         __DIR__ . '/tests',
@@ -63,6 +61,4 @@ return RectorConfig::configure()
         RemoveUnusedPrivateClassConstantRector::class => [__DIR__ . '/src/MapPoints/MapCacheFileManager.php'],
         // ValidatorTest's arrow-function cases test that form of callback, which this rule would make first-class callables
         ArrowFunctionDelegatingCallToFirstClassCallableRector::class => [__DIR__ . '/tests/Unit/Framework/Validation/ValidatorTest.php'],
-        // renderComponent()'s $p looks unused, but the template it includes reads it
-        RemoveUnusedPrivateMethodParameterRector::class => [__DIR__ . '/src/Framework/View/ViewRenderer.php'],
     ]);

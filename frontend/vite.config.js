@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 // Each page has a script entry, js/pages/<page>.js, and a stylesheet entry, css/pages/<page>.css,
-// named for its directory in app/resources/views/pages/. COUPLED:vite-entries: vite-config
+// named by its class's assetName() in app/src/Views/. COUPLED:vite-entries: vite-config
 //
 // Stylesheets stay out of the scripts' imports: Rollup would split them into shared chunks whose order
 // needn't match the source, where an @import list keeps each page's cascade exactly as written

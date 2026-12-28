@@ -13,6 +13,7 @@ use App\Http\FormRequests\MapRequest;
 use App\Http\FormRequests\SearchMapRequest;
 use App\MapPoints\MapPointsService;
 use App\Services\TownResolver;
+use App\Views\MapPage;
 
 /**
  * @phpstan-import-type MapValidated from MapRequest
@@ -33,24 +34,13 @@ final readonly class MapController extends Controller
 
         $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
 
-        return $viewRenderer->render(
-            status: 200,
-            page: 'map',
-            layoutParameters: [
-                'search'    => true,
-                'canonical' => '/map',
-            ],
-            headParameters: [
-                'canonical' => '/map',
-            ],
-            bodyParameters: [
-                'town'          => $town,
-                'cafe'          => $isType(VenueType::Cafe),
-                'restaurant'    => $isType(VenueType::Restaurant),
-                'bar'           => $isType(VenueType::Bar),
-                'open_now'      => $validated['open_now'],
-            ],
-        );
+        return $viewRenderer->render(200, new MapPage(
+            town: $town,
+            cafe: $isType(VenueType::Cafe),
+            restaurant: $isType(VenueType::Restaurant),
+            bar: $isType(VenueType::Bar),
+            openNow: $validated['open_now'],
+        ));
     }
 
     #[Get(path: '/api/v1/search-map')]

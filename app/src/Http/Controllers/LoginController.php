@@ -12,6 +12,7 @@ use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
 use App\Services\LoginService;
+use App\Views\LoginPage;
 
 /**
  * @phpstan-import-type LoginValidated from LoginRequest
@@ -44,21 +45,10 @@ final readonly class LoginController extends Controller
 
         $state = $formTokenHandler->createToken(self::OAUTH_STATE_KEY);
 
-        return $viewRenderer->render(
-            status: 200,
-            page: 'login',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => '/login',
-            ],
-            headParameters: [
-                'canonical' => '/login',
-            ],
-            bodyParameters: [
-                'urlGoogle'     => $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
-                'urlDiscord'    => $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
-            ],
-        );
+        return $viewRenderer->render(200, new LoginPage(
+            urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
+            urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
+        ));
     }
 
     #[Get(path: self::REDIRECT_ROUTE_GOOGLE)]

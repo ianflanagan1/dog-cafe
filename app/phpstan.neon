@@ -61,7 +61,6 @@ parameters:
         - src
         - config
         - public
-        - resources/views
         - scripts
         - tests
     # COUPLED:static-analysis-paths:END

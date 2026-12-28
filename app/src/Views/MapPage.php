@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Views;
+
+use App\Framework\View\Html;
+use App\Framework\View\Page;
+use App\Models\Town;
+use Override;
+
+final readonly class MapPage implements Page
+{
+    public function __construct(
+        private Town $town,
+        private bool $cafe,
+        private bool $restaurant,
+        private bool $bar,
+        private bool $openNow,
+    ) {
+    }
+
+    #[Override]
+    public function assetName(): string
+    {
+        return 'map';
+    }
+
+    #[Override]
+    public function canonical(): string
+    {
+        return '/map';
+    }
+
+    #[Override]
+    public function hasSearch(): bool
+    {
+        return true;
+    }
+
+    #[Override]
+    public function head(): Html
+    {
+        return Html::fill(<<<'HTML'
+                <title>Map</title>
+                <link rel="canonical" href="{canonical}" />
+            HTML, [
+            'canonical' => $this->canonical(),
+        ]);
+    }
+
+    #[Override]
+    public function body(): Html
+    {
+        return Html::fill(<<<'HTML'
+            <input type="hidden" id="latSetter" value="{lat}" />
+            <input type="hidden" id="lngSetter" value="{lng}" />
+            <input type="hidden" id="zoomSetter" value="{zoom}" />
+            <div id="page">
+                <div class="header"></div>
+                <div id="main">
+                    <div id="panel" class="mobile-hide">
+                        <div class="mobile-only">
+                            <div id="closePanelButton" class="close">✕</div>
+                        </div>
+                        <div class="section">
+                            <div class="title">Filters</div>
+                            <label class="check" for="typesCafes">
+                                <input type="checkbox" id="typesCafes" name="typesCafes" {cafeChecked}/>
+                                <span>Cafes</span>
+                            </label>
+                            <label class="check" for="typesRestaurants">
+                                <input type="checkbox" id="typesRestaurants" name="typesRestaurants" {restaurantChecked}/>
+                                <span>Restaurants</span>
+                            </label>
+                            <label class="check" for="typesBars">
+                                <input type="checkbox" id="typesBars" name="typesBars" {barChecked}/>
+                                <span>Bars/Pubs</span>
+                            </label>
+                        </div>
+                        <div class="section">
+                            <label class="check" for="openNow">
+                                <input type="checkbox" id="openNow" name="open_now" {openNowChecked}/>
+                                <span>Open now</span>
+                            </label>
+                        </div>
+                        <div class="section">
+                            <div id="getLocation">
+                                <img src="/images/core/nearby.svg" />
+                                <span>Nearby</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="map"></div>
+                </div>
+            </div>
+
+            <div id="venueBox">
+                <div class="desktop-only">
+                    <span id="closeVenueBox" class="close">✕</span>
+                </div>
+                <div id="venueBoxContent"></div>
+                <a id="seeVenue" class="desktop-only">See details</a>
+            </div>
+            <a id="filterButton">
+                <div>Filters</div>
+            </a>
+            HTML, [
+            'lat'               => $this->town->lat,
+            'lng'               => $this->town->lng,
+            'zoom'              => $this->town->zoomLevel(),
+            'cafeChecked'       => CheckedAttribute::html($this->cafe),
+            'restaurantChecked' => CheckedAttribute::html($this->restaurant),
+            'barChecked'        => CheckedAttribute::html($this->bar),
+            'openNowChecked'    => CheckedAttribute::html($this->openNow),
+        ]);
+    }
+}

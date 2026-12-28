@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-const VIEW_PATH             = __DIR__ . '/../resources/views';
 // The local media driver's root (MEDIA_DRIVER=local)
 // COUPLED:media-mount: path-constants
 const MEDIA_PATH            = __DIR__ . '/../storage/media';

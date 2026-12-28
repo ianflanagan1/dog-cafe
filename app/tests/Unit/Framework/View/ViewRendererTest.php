@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Framework\View;
+
+use App\Framework\Media\MediaUrl;
+use App\Framework\Session\Auth;
+use App\Framework\View\ViewRenderer;
+use App\Views\DogCafeSite;
+use App\Views\LoginPage;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Tests\Fakes\ArraySession;
+
+final class ViewRendererTest extends TestCase
+{
+    private const string MANIFEST_PATH = __DIR__ . '/../../../Fixtures/View/manifest.json';
+
+    public function test_a_page_is_an_html_response_with_the_given_status(): void
+    {
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(201, $this->page());
+
+        $this->assertSame(201, $response->status);
+        $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
+        $this->assertStringContainsString('<title>Login</title>', $response->body);
+    }
+
+    public function test_the_pages_own_stylesheet_and_script_are_loaded(): void
+    {
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(200, $this->page());
+
+        $this->assertStringContainsString(
+            '    <link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n" . '    <script type="module" src="/build/assets/login-b2.js"></script>' . "\n",
+            $response->body,
+        );
+    }
+
+    public function test_a_logged_in_users_picture_is_linked_from_media_storage(): void
+    {
+        $auth = new Auth(new ArraySession());
+        $auth->login(1, 'me.jpg');
+
+        $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(200, $this->page());
+
+        $this->assertStringContainsString('src="/media/user/me.jpg"', $response->body);
+    }
+
+    public function test_an_error_is_the_sites_error_page_with_the_errors_status(): void
+    {
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(404);
+
+        $this->assertSame(404, $response->status);
+        $this->assertStringContainsString('<title>404</title>', $response->body);
+    }
+
+    public function test_a_missing_manifest_is_refused(): void
+    {
+        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), __DIR__ . '/missing.json');
+
+        $this->expectException(RuntimeException::class);
+
+        $viewRenderer->render(200, $this->page());
+    }
+
+    private function page(): LoginPage
+    {
+        return new LoginPage('https://google.example', 'https://discord.example');
+    }
+
+    /**
+     * @param non-empty-string $manifestPath
+     */
+    private function viewRenderer(Auth $auth, string $manifestPath): ViewRenderer
+    {
+        return new ViewRenderer($auth, new MediaUrl('/media'), new DogCafeSite(), $manifestPath);
+    }
+}

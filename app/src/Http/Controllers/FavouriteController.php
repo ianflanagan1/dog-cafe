@@ -21,6 +21,7 @@ use App\Models\Venue;
 use App\Repositories\VenueHydrator;
 use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
+use App\Views\FavouritesPage;
 
 /**
  * @phpstan-import-type ListValidated from ListRequest
@@ -71,23 +72,12 @@ final readonly class FavouriteController extends Controller
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
 
-        return $viewRenderer->render(
-            status: 200,
-            page: 'favs',
-            layoutParameters: [
-                'search'    => false,
-                'canonical' => $listPageUrls->canonical,
-            ],
-            headParameters: [
-                'urls'      => $listPageUrls,
-            ],
-            bodyParameters: [
-                'page'          => $validated['page'],
-                'totalPages'    => $totalPages,
-                'urls'          => $listPageUrls,
-                'venues'        => $venues,
-            ],
-        );
+        return $viewRenderer->render(200, new FavouritesPage(
+            page: $validated['page'],
+            totalPages: $totalPages,
+            listPageUrls: $listPageUrls,
+            venues: $venues,
+        ));
     }
 
     #[Get(path: self::API_ROUTE)]
