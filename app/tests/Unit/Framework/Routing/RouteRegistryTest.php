@@ -102,6 +102,7 @@ final class RouteRegistryTest extends TestCase
         yield 'Segment with a at sign' => ['foo@bar'];
         yield 'Segment with a equals sign' => ['foo=bar'];
         yield 'Segment with a back slash' => ['foo\bar'];
+        yield 'Segment with a newline (at end)' => ["foo\n"];
     }
 
     /**

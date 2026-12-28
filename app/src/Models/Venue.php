@@ -185,11 +185,11 @@ final class Venue extends Model
 
     public static function stringMightBeHumanUrl(string $value): bool
     {
-        return (bool) preg_match('/^[a-zA-Z0-9-]+$/', $value);
+        return (bool) preg_match('/^[a-zA-Z0-9-]+\z/', $value);
         //  ^           Start of string
         //  a-zA-Z0-9   Alpha-numeric character
         //  -           Literal (hyphen)
         //  +           One or more such characters
-        //  $           End of string
+        //  \z          End of string
     }
 }

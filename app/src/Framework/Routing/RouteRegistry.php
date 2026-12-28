@@ -486,7 +486,7 @@ final class RouteRegistry
         }
 
         foreach ($segments as $segment) {
-            if (preg_match('/^(' . self::PARAMETER_ALLOWED . '|' . self::SEGMENT_ALLOWED . ')$/', $segment) !== 1 && $segments !== ['']) {
+            if (preg_match('/^(' . self::PARAMETER_ALLOWED . '|' . self::SEGMENT_ALLOWED . ')\z/', $segment) !== 1 && $segments !== ['']) {
                 // Empty string fails       -> Can't have double slashes in route; can't end with a slash
                 //                          -> But allow a single empty-string segment
                 // Single colon ":" fails   -> Parameters must have names

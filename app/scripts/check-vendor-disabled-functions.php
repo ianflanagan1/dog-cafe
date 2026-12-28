@@ -41,8 +41,8 @@ foreach (productionPackageDirectories() as $package => $directory) {
 
 $failures = [];
 
-foreach ($found as $package => $functions) {
-    foreach ($functions as $function => $locations) {
+foreach ($found as $package => $locationsByFunction) {
+    foreach ($locationsByFunction as $function => $locations) {
         if (!isset($allowed[$package][$function])) {
             $failures[] = "{$package} calls {$function}(), which production disables:\n    " . implode("\n    ", $locations);
         }
