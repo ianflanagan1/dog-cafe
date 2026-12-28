@@ -254,15 +254,6 @@ final class RouteRegistryTest extends TestCase
         yield 'Parameter route with multiple routes' => [
             'controllers' => [ParameterRouteMethodWithMultipleRoutesController::class],
             'routes' => [
-                'par' => [
-                    'name' => 'para1',
-                    'get' => 0,
-                    'seg' => [
-                        'def' => [
-                            'get' => 0,
-                        ],
-                    ],
-                ],
                 'seg' => [
                     'abc' => [
                         'par' => [
@@ -278,6 +269,15 @@ final class RouteRegistryTest extends TestCase
                                     'get' => 0,
                                 ],
                             ],
+                        ],
+                    ],
+                ],
+                'par' => [
+                    'name' => 'para1',
+                    'get' => 0,
+                    'seg' => [
+                        'def' => [
+                            'get' => 0,
                         ],
                     ],
                 ],
@@ -478,7 +478,7 @@ final class RouteRegistryTest extends TestCase
             ->method('set')
             ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
                 $expected = [
-                    $routesKey => json_encode(value: []),
+                    $routesKey => json_encode(['seg' => []]),
                     $actionsKey => json_encode(value: []),
                 ];
 

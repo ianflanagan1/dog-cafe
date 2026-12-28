@@ -56,10 +56,10 @@ final class VenueRouteBuilderService
             ? '?' . urldecode(http_build_query($args))
             : '';
 
-        if ($town !== null) {
-            $base .= '/' . $town;
-        }
+        $path = $town === null
+            ? $base
+            : $base . '/' . $town;
 
-        return $base . $query;
+        return $path . $query;
     }
 }

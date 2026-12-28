@@ -12,19 +12,23 @@ use App\Framework\Session\SessionInterface;
 
 final readonly class App
 {
-    public function run(Container $container): void
+    public function __construct(private Container $container)
+    {
+    }
+
+    public function run(): void
     {
         $request = Request::fromGlobals();
-        $container->set(Request::class, $request);
+        $this->container->set(Request::class, $request);
 
         /** @var Router */
-        $router = $container->get(Router::class);
+        $router = $this->container->get(Router::class);
 
         $response = $router->resolve($request);
 
         // Release the session lock before sending. Closing is a no-op if a controller already closed it, or nothing used it
         /** @var SessionInterface */
-        $session = $container->get(SessionInterface::class);
+        $session = $this->container->get(SessionInterface::class);
         $session->close();
 
         $this->send($response);

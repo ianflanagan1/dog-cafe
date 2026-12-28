@@ -50,8 +50,7 @@ final readonly class ListVenuePageService
      */
     public static function processForJson(array $venue): array
     {
-        $venue['types'] = array_column($venue['types'], 'value');
-        return $venue;
+        return [...$venue, 'types' => array_column($venue['types'], 'value')];
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Framework\Cache;
 
 use App\Framework\Cache\RedisCache;
-use Closure;
 use DateInterval;
 use Generator;
 use Iterator;
@@ -104,22 +103,6 @@ final class RedisCacheTest extends TestCase
         yield 'hyphen' => ['a-b'];
         yield 'trailing newline' => ["a\n"];
         yield 'non-ASCII letter' => ['café'];
-    }
-
-    /**
-     * @return Iterator<string, array{Closure(RedisCache): mixed}>
-     */
-    public static function callsWithAnIllegalKey(): Iterator
-    {
-        yield 'get' => [static fn (RedisCache $redisCache): mixed => $redisCache->get('a:b')];
-        yield 'set' => [static fn (RedisCache $redisCache): bool => $redisCache->set('a:b', 'value')];
-        yield 'delete' => [static fn (RedisCache $redisCache): bool => $redisCache->delete('a:b')];
-        yield 'has' => [static fn (RedisCache $redisCache): bool => $redisCache->has('a:b')];
-        yield 'getMultiple' => [static fn (RedisCache $redisCache): iterable => $redisCache->getMultiple(['key1', 'a:b'])];
-        // @phpstan-ignore argument.type (the int key is the illegal input)
-        yield 'getMultiple with a non-string key' => [static fn (RedisCache $redisCache): iterable => $redisCache->getMultiple([1])];
-        yield 'setMultiple' => [static fn (RedisCache $redisCache): bool => $redisCache->setMultiple(['key1' => 'value', 'a:b' => 'value'])];
-        yield 'deleteMultiple' => [static fn (RedisCache $redisCache): bool => $redisCache->deleteMultiple(['key1', 'a:b'])];
     }
 
     public function test_constructing_the_cache_does_not_connect(): void
@@ -304,15 +287,61 @@ final class RedisCacheTest extends TestCase
         self::fail('It gave ' . get_debug_type($this->redisCache->get($key)));
     }
 
-    /**
-     * @param Closure(RedisCache): mixed $call
-     */
-    #[DataProvider('callsWithAnIllegalKey')]
-    public function test_every_operation_rejects_an_illegal_key(Closure $call): void
+    public function test_get_with_an_illegal_key_is_refused(): void
     {
         $this->expectException(SimpleCacheInvalidArgumentException::class);
 
-        self::fail('It gave ' . get_debug_type($call($this->redisCache)));
+        self::fail('It gave ' . get_debug_type($this->redisCache->get('a:b')));
+    }
+
+    public function test_set_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->set('a:b', 'value')));
+    }
+
+    public function test_delete_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->delete('a:b')));
+    }
+
+    public function test_has_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->has('a:b')));
+    }
+
+    public function test_get_multiple_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->getMultiple(['key1', 'a:b'])));
+    }
+
+    public function test_get_multiple_with_a_key_that_is_no_string_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        // @phpstan-ignore argument.type (the int key is the illegal input)
+        self::fail('It gave ' . get_debug_type($this->redisCache->getMultiple([1])));
+    }
+
+    public function test_set_multiple_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->setMultiple(['key1' => 'value', 'a:b' => 'value'])));
+    }
+
+    public function test_delete_multiple_with_an_illegal_key_is_refused(): void
+    {
+        $this->expectException(SimpleCacheInvalidArgumentException::class);
+
+        self::fail('It gave ' . get_debug_type($this->redisCache->deleteMultiple(['key1', 'a:b'])));
     }
 
     /**

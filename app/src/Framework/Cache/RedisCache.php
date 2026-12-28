@@ -94,13 +94,13 @@ final class RedisCache implements CacheInterface
     #[Override]
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
-        $keys = $this->validKeys($keys);
+        $validKeys = $this->validKeys($keys);
 
-        if ($keys === []) {
+        if ($validKeys === []) {
             return [];
         }
 
-        $values = $this->connection()->mget(array_map(fn (string $key): string => self::PREFIX . $key, $keys));
+        $values = $this->connection()->mget(array_map(fn (string $key): string => self::PREFIX . $key, $validKeys));
 
         if (!is_array($values)) {
             throw new RuntimeException('Redis MGET failed');
@@ -109,7 +109,7 @@ final class RedisCache implements CacheInterface
         $results = [];
 
         // mget() returns values in the same order as the keys
-        foreach (array_combine($keys, $values) as $key => $value) {
+        foreach (array_combine($validKeys, $values) as $key => $value) {
             $results[$key] = $this->unserialize($value, $default);
         }
 

@@ -30,10 +30,10 @@ final class VenueHydrator
      */
     public static function processTypes(array $venue): array
     {
-        $venue['types'] = VenueType::getCacheArray(self::types($venue));
-        unset($venue['is_cafe'], $venue['is_restaurant'], $venue['is_bar']);
+        $processed = [...$venue, 'types' => VenueType::getCacheArray(self::types($venue))];
+        unset($processed['is_cafe'], $processed['is_restaurant'], $processed['is_bar']);
 
-        return $venue;
+        return $processed;
     }
 
     /**
@@ -107,12 +107,13 @@ final class VenueHydrator
             ? 1
             : 0;
 
-        $venue['images'] = $images;
-        $venue['fav'] = $fav;
-        $venue['openClose'] = $openClose;
-        $venue['types'] = VenueType::getCacheArray(self::types($venue));
-
-        return $venue;
+        return [
+            ...$venue,
+            'images' => $images,
+            'fav' => $fav,
+            'openClose' => $openClose,
+            'types' => VenueType::getCacheArray(self::types($venue)),
+        ];
     }
 
     /**

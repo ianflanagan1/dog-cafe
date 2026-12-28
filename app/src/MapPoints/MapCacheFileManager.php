@@ -226,13 +226,11 @@ final class MapCacheFileManager
      */
     private static function buildCacheFileBase(int $zoom, string $typesString, OpeningFilter $openingFilter, ?int $day, ?string $time): string
     {
-        $typesString = "/types={$typesString}";
-
         $openNowString = $openingFilter === OpeningFilter::OpenNow
             ? 'opennow=' . ($day ?? '') . '_' . ($time ?? '')
             : '';
 
-        return CACHE_FILE_PATH . '/' . self::CACHE_FILE_NAMESPACE . "/zoom={$zoom}/{$typesString}/{$openNowString}";
+        return CACHE_FILE_PATH . '/' . self::CACHE_FILE_NAMESPACE . "/zoom={$zoom}//types={$typesString}/{$openNowString}";
     }
 
     /**

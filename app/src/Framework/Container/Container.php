@@ -77,16 +77,16 @@ final class Container implements ContainerInterface
             throw new ContainerException('Circular dependency: ' . implode(' -> ', $loopTracker) . ' -> ' . $id);
         }
 
-        $loopTracker[] = $id;
+        $resolving = [...$loopTracker, $id];
 
         if (! $this->has($id)) {
-            return $this->resolveClassName($id, $loopTracker);
+            return $this->resolveClassName($id, $resolving);
         }
 
         $instruction = $this->instructions[$id];
 
         if ($instruction instanceof Closure) {
-            return $this->resolveClosure($id, $instruction, $loopTracker);
+            return $this->resolveClosure($id, $instruction, $resolving);
         }
 
         if (is_object($instruction)) {
@@ -94,7 +94,7 @@ final class Container implements ContainerInterface
         }
 
         // It's a string, so resolve it
-        return $this->resolve($instruction, $loopTracker);
+        return $this->resolve($instruction, $resolving);
     }
 
     /**
@@ -157,18 +157,10 @@ final class Container implements ContainerInterface
      */
     private function buildDependencies(array $parameters, array $loopTracker, array $provided): array
     {
-        if ($parameters === []) {
-            return [];
-        }
-
-        if (array_last($parameters)->isVariadic()) {
-            array_pop($parameters);
-        }
-
         /** @var list<mixed> */
         return array_map(
             fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency($reflectionParameter, $loopTracker, $provided),
-            $parameters,
+            array_values(array_filter($parameters, static fn (ReflectionParameter $reflectionParameter): bool => !$reflectionParameter->isVariadic())),
         );
     }
 

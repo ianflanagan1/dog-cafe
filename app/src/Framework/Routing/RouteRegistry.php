@@ -94,6 +94,11 @@ use ReflectionClass;
  *      head?: NonNegInt,
  * }
  *
+ * @phpstan-type RouteMatch array{
+ *      action: NonNegInt,
+ *      parameters: array<string, string>
+ * }
+ *
  * @phpstan-type ControllerAction array{
  *      class: class-string,
  *      method: non-empty-string
@@ -152,20 +157,18 @@ final class RouteRegistry
             throw new RouteNotFoundException();
         }
 
-        $parameters = [];
-
-        $actionIndex = self::resolveRecursive(
-            $segments,
-            $this->routes,
-            $request->method,
-            $parameters
+        $match = self::resolveRecursive(
+            segments: $segments,
+            routes: $this->routes,
+            httpMethod: $request->method,
+            parameters: [],
         );
 
-        if ($actionIndex === null) {
+        if ($match === null) {
             throw new RouteNotFoundException();
         }
 
-        return [...$this->actions[$actionIndex], 'parameters' => $parameters]; // @phpstan-ignore return.type (parameter names are non-empty by PARAMETER_ALLOWED; PHPStan loses this through the recursive routes tree)
+        return [...$this->actions[$match['action']], 'parameters' => $match['parameters']]; // @phpstan-ignore return.type (parameter names are non-empty by PARAMETER_ALLOWED; PHPStan loses this through the recursive routes tree)
     }
 
     /**
@@ -195,128 +198,88 @@ final class RouteRegistry
     }
 
     /**
+     * The routes with one more.
+     *
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
      * @param RouteSegment $routes
+     * @return RouteSegment
      */
-    private static function registerRouteRecursive(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
+    private static function withRoute(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
-        $segment = $segments[0];
-
-        if (self::isSegmentParameter($segment)) {
-            self::registerParameter(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes,
-            );
-            return;
-        }
-
-        self::registerSegment(
-            $segments,
-            $httpMethod,
-            $actionIndex,
-            $routes,
-        );
+        return self::isSegmentParameter($segments[0])
+            ? self::withParameter($segments, $httpMethod, $actionIndex, $routes)
+            : self::withSegment($segments, $httpMethod, $actionIndex, $routes);
     }
 
     /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
      * @param RouteSegment $routes
+     * @return RouteSegment
      */
-    private static function registerParameter(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
+    private static function withParameter(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
-        $segment = $segments[0];
-        $parameterName = substr(string: $segment, offset: 1);
-
-        // If there are more segments, continue processing recursively
-        if (count($segments) > 1) {
-
-            // If multiple routes reference the same parameter, they must must use the same parameter name
-            if (isset($routes['par']) && $routes['par']['name'] !== $parameterName) {
-                throw new RouteConflictException();
-            }
-
-            $routes['par']['name'] = $parameterName;
-
-            array_shift($segments);
-
-            /** @var non-empty-list<string> $segments */
-
-            self::registerRouteRecursive(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes['par'] // @phpstan-ignore argument.type, parameterByRef.type (the recursive routes tree is untyped below one level; see class docblock)
-            );
-
-            return;
-        }
-
-        // Otherwise, this is the last segment/parameter, so link to the action
+        $parameterName = substr(string: $segments[0], offset: 1);
+        $par = $routes['par'] ?? ['name' => $parameterName];
 
         // If multiple routes reference the same parameter, they must must use the same parameter name
-        // And don't allow multiple routes to end at the same route and method
-        if (
-            isset($routes['par'])
-            && ($routes['par']['name'] !== $parameterName || isset($routes['par'][$httpMethod->value]))
-        ) {
+        if ($par['name'] !== $parameterName) {
             throw new RouteConflictException();
         }
 
-        $routes['par']['name'] = $parameterName;
-        $routes['par'][$httpMethod->value] = $actionIndex;
+        $changed = $routes;
+        $changed['par'] = self::withRest(array_slice(array: $segments, offset: 1), $httpMethod, $actionIndex, $par);
+
+        return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
     }
 
     /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
      * @param RouteSegment $routes
+     * @return RouteSegment
      */
-    private static function registerSegment(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
+    private static function withSegment(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
-        $segment = $segments[0];
+        $changed = $routes;
+        $changed['seg'][$segments[0]] = self::withRest(array_slice(array: $segments, offset: 1), $httpMethod, $actionIndex, $routes['seg'][$segments[0]] ?? []);
 
-        // If there are more segments, continue processing recursively
-        if (count($segments) > 1) {
-            $routes['seg'][$segment] ??= [];
+        return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
+    }
 
-            array_shift($segments);
-
-            /** @var non-empty-list<string> $segments */
-
-            self::registerRouteRecursive(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes['seg'][$segment], // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
-            );
-            return;
+    /**
+     * A segment or parameter with the rest of a route below it, or, where the route ends there, linked to its action.
+     *
+     * @param list<string> $segments
+     * @param NonNegInt $actionIndex
+     * @param array<string, mixed> $routes
+     * @return array<string, mixed>
+     */
+    private static function withRest(array $segments, HttpMethod $httpMethod, int $actionIndex, array $routes): array
+    {
+        if ($segments !== []) {
+            return self::withRoute($segments, $httpMethod, $actionIndex, $routes); // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
         }
 
-        // Otherwise, this is the last segment/parameter, so link to the action
-
-        if (isset($routes['seg'][$segment][$httpMethod->value])) {
+        // Don't allow multiple routes to end at the same route and method
+        if (isset($routes[$httpMethod->value])) {
             throw new RouteConflictException();
         }
 
-        $routes['seg'][$segment][$httpMethod->value] = $actionIndex;
+        return [...$routes, $httpMethod->value => $actionIndex];
     }
 
     /**
      * @param non-empty-list<string> $segments
      * @param RouteSegment $routes
-     * @param array<string, ?string> $parameters
-     * @return ?NonNegInt
+     * @param array<string, string> $parameters
+     * @return ?RouteMatch
      */
-    private static function resolveRecursive(array $segments, array $routes, HttpMethod $httpMethod, array &$parameters): ?int
+    private static function resolveRecursive(array $segments, array $routes, HttpMethod $httpMethod, array $parameters): ?array
     {
-        $segment = $segments[0];
-
         // If it's a valid segment name, resolve it
-        if (isset($routes['seg'][$segment])) {
+        if (isset($routes['seg'][$segments[0]])) {
             return self::resolveSegment(
                 $segments,
                 $routes,
@@ -345,41 +308,33 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param RouteSegment $routes
-     * @param array<string, ?string> $parameters
-     * @return ?NonNegInt
+     * @param array<string, string> $parameters
+     * @return ?RouteMatch
      */
-    private static function resolveSegment(array $segments, array $routes, HttpMethod $httpMethod, array &$parameters): ?int
+    private static function resolveSegment(array $segments, array $routes, HttpMethod $httpMethod, array $parameters): ?array
     {
-        $segment = $segments[0];
-
         /** @var RouteSegment */
-        $routes = $routes['seg'][$segment];
+        $segment = $routes['seg'][$segments[0]];
+        $rest = array_slice(array: $segments, offset: 1);
 
         // If there are more segments, continue processing recursively
-        if (count($segments) > 1) {
-            array_shift($segments);
-
-            /** @var non-empty-list<string> $segments */
-
+        if ($rest !== []) {
             return self::resolveRecursive(
-                $segments,
-                $routes,
+                $rest,
+                $segment,
                 $httpMethod,
                 $parameters
             );
         }
 
         // Otherwise, if the method maps to an action, return it
-        if (isset($routes[$httpMethod->value])) {
-            return $routes[$httpMethod->value];
+        if (isset($segment[$httpMethod->value])) {
+            return ['action' => $segment[$httpMethod->value], 'parameters' => $parameters];
         }
 
         // Otherwise, if there is a parameter and the method maps to an action, treat it as though the user left the parameter blank
-        if (isset($routes['par'][$httpMethod->value])) {
-            $key = $routes['par']['name'];
-            $parameters[$key] = '';
-
-            return $routes['par'][$httpMethod->value];
+        if (isset($segment['par'][$httpMethod->value])) {
+            return ['action' => $segment['par'][$httpMethod->value], 'parameters' => [...$parameters, $segment['par']['name'] => '']];
         }
 
         // Failed to find a matching action, so respond 404
@@ -389,32 +344,28 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param RouteParameter $par
-     * @param array<string, ?string> $parameters
-     * @return ?NonNegInt
+     * @param array<string, string> $parameters
+     * @return ?RouteMatch
      */
-    private static function resolveParameter(array $segments, array $par, HttpMethod $httpMethod, array &$parameters): ?int
+    private static function resolveParameter(array $segments, array $par, HttpMethod $httpMethod, array $parameters): ?array
     {
-        $segment = $segments[0];
-
-        $parameterName = $par['name'];
-        $parameters[$parameterName] = $segment;
+        $withThis = [...$parameters, $par['name'] => $segments[0]];
+        $rest = array_slice(array: $segments, offset: 1);
 
         // If there are more segments, continue processing recursively
-        if (count($segments) > 1) {
-            array_shift($segments);
-
-            /** @var non-empty-list<string> $segments */
-
+        if ($rest !== []) {
             return self::resolveRecursive(
-                $segments,
+                $rest,
                 $par,
                 $httpMethod,
-                $parameters
+                $withThis
             );
         }
 
         // Failed to find a matching action, so respond 404
-        return $par[$httpMethod->value] ?? null;
+        return isset($par[$httpMethod->value])
+            ? ['action' => $par[$httpMethod->value], 'parameters' => $withThis]
+            : null;
     }
 
     private static function isSegmentParameter(string $segment): bool
@@ -427,7 +378,7 @@ final class RouteRegistry
      */
     private function registerFromAttributes(array $controllers): void
     {
-        $routes = [];
+        $routes = ['seg' => []];
         $actions = [];
 
         foreach ($controllers as $controller) {
@@ -443,18 +394,18 @@ final class RouteRegistry
                     foreach ($routeAttributes as $routeAttribute) {
                         $route = $routeAttribute->newInstance();
 
-                        $this->registerRoute(
+                        $routes = $this->withNewRoute(
                             $route->path,
                             $route->method,
                             $actionIndex,
-                            $routes // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
+                            $routes,
                         );
                     }
                 }
             }
         }
 
-        $this->routes = $routes; // @phpstan-ignore assign.propertyType (the recursive routes tree is untyped below one level; see class docblock)
+        $this->routes = $routes;
         $this->actions = $actions;
 
         $this->cache->set(self::CACHE_KEY_ROUTES, json_encode($routes));
@@ -465,8 +416,9 @@ final class RouteRegistry
      * @param non-empty-string $route
      * @param NonNegInt $actionIndex
      * @param RouteSegment $routes
+     * @return RouteSegment
      */
-    private function registerRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
+    private function withNewRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array $routes): array
     {
         $segments = explode('/', $route);
 
@@ -491,7 +443,7 @@ final class RouteRegistry
             }
         }
 
-        self::registerRouteRecursive(
+        return self::withRoute(
             $segments,
             $httpMethod,
             $actionIndex,

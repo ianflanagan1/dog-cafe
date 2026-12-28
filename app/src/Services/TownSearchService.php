@@ -24,24 +24,25 @@ final readonly class TownSearchService
      */
     public function search(string $query): array
     {
-        $query = preg_replace(pattern: '/[^a-zA-Z]+/', replacement: '', subject: $query);
+        $letters = preg_replace(pattern: '/[^a-zA-Z]+/', replacement: '', subject: $query);
         //  ^       Not
         //  a-zA-Z  Letter
         //  +       One or more such characters
 
-        if ($query === null) {
+        if ($letters === null) {
             throw new RuntimeException();
         }
 
-        $query = strtolower($query);
-        if ($query === '') {
+        $prefix = strtolower($letters);
+
+        if ($prefix === '') {
             return [];
         }
 
         $results = [];
 
         foreach ($this->townRepository->getAll() as $town) {
-            if (str_starts_with($town->nameSearch, $query)) {
+            if (str_starts_with($town->nameSearch, $prefix)) {
                 $results[] = $town;
                 if (count($results) >= self::SEARCH_MAX_RESULTS) {
                     break;

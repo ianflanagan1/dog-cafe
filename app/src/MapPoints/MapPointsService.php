@@ -67,18 +67,15 @@ final readonly class MapPointsService
      */
     public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
-        // Enforce minimum zoom level
-        if ($zoom < self::ZOOM_MIN) {
-            $zoom = self::ZOOM_MIN;
-        }
+        $shownZoom = max($zoom, self::ZOOM_MIN);
 
         // If zoom level is low enough (and not dev environment), read from cache files
-        if ($zoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
-            return $this->getFromCacheFiles($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $zoom);
+        if ($shownZoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
+            return $this->getFromCacheFiles($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $shownZoom);
         }
 
         // Otherwise, create points from database
-        return $this->getFromDatabase($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $zoom);
+        return $this->getFromDatabase($lat1, $lat2, $lng1, $lng2, $types, $openingFilter, $shownZoom);
     }
 
     /**

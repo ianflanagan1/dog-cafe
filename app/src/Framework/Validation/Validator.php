@@ -51,19 +51,13 @@ final class Validator
         $validated = [];
 
         foreach ($expectedInputs as $key => $expectedInput) {
-
-            // If indexed/non-associative, the value is the field name and there no properties
-            if (is_int($key) && is_string($expectedInput)) {
-                $field = $expectedInput;
-                $properties = [];
-
-                // Otherwise, if properties is not an array, convert to empty array
-            } else {
-                $field = $key;
-                $properties = is_array($expectedInput)
-                    ? $expectedInput
-                    : [];
-            }
+            // If indexed/non-associative, the value is the field name and there are no properties
+            $field = is_int($key) && is_string($expectedInput)
+                ? $expectedInput
+                : $key;
+            $properties = is_array($expectedInput)
+                ? $expectedInput
+                : [];
 
             /** @phpstan-var non-empty-string $field */
 
@@ -77,13 +71,16 @@ final class Validator
 
             $type = get_debug_type($value);
 
-            self::validate(
-                $errors,
+            $error = self::validate(
                 $field,
                 $value,
-                $properties['rules'] ?? null,
+                $properties['rules'] ?? [],
                 $type,
             );
+
+            if ($error instanceof Error) {
+                $errors[] = $error;
+            }
 
             $validated[$field] = $value;
         }
@@ -123,24 +120,21 @@ final class Validator
     }
 
     /**
-     * @param list<Error> $errors
+     * The error of the first rule the value breaks.
+     *
      * @param non-empty-string $field
-     * @param ?list<non-empty-string> $rules
+     * @param list<non-empty-string> $rules
      */
-    private static function validate(array &$errors, string $field, mixed $value, ?array $rules, string $type): void
+    private static function validate(string $field, mixed $value, array $rules, string $type): ?Error
     {
-        if ($rules === null) {
-            return;
-        }
-
         foreach ($rules as $rule) {
-            $object = RuleFactory::fromString($rule, $type);
-            $error = $object->validate($field, $value);
+            $error = RuleFactory::fromString($rule, $type)->validate($field, $value);
 
             if ($error instanceof Error) {
-                $errors[] = $error;
-                break; // stop on first failure per field
+                return $error;
             }
         }
+
+        return null;
     }
 }
