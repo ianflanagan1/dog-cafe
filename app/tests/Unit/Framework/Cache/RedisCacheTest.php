@@ -392,16 +392,13 @@ final class RedisCacheTest extends TestCase
             fn (string $key): int => (int) isset($this->stored[$key]),
         );
 
-        // Returns every match in one batch, then false to end the iteration as phpredis does
-        $scanned = false;
-        $redis->method('scan')->willReturnCallback(function (mixed $iterator, string $pattern) use (&$scanned): array|false {
-            if ($scanned) {
-                return false;
-            }
+        // Returns every match in one batch, then false once the cache has removed them, as phpredis does at the end
+        $redis->method('scan')->willReturnCallback(function (mixed $iterator, string $pattern): array|false {
+            $found = array_values(array_filter(array_keys($this->stored), fn (string $key): bool => fnmatch($pattern, $key)));
 
-            $scanned = true;
-
-            return array_values(array_filter(array_keys($this->stored), fn (string $key): bool => fnmatch($pattern, $key)));
+            return $found === []
+                ? false
+                : $found;
         });
 
         return $redis;

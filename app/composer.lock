@@ -711,7 +711,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "76701f5eb8da82bdf24d0e928bbd07ded5aae4e6"
+                "reference": "3890eb9e0f3ebd3e3e4c59f165c87c06e1b9e380"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -761,7 +761,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "5967a9d00341d8eeed19104ebb8215204e01f8e7"
+                "reference": "326ee446fd0f6752a184ae677853d646e29da3ae"
             },
             "require": {
                 "php": "^8.5"
@@ -2909,7 +2909,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "b45821e4d1c8417597bb2c868dce3195f4ae9539"
+                "reference": "a3f9bd8f4dfd9e434a867d7bc408893973872663"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2921,6 +2921,8 @@
                 "ianflanagan1/phpstan-no-callable-type": "^0.1",
                 "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "^0.1",
                 "ianflanagan1/phpstan-no-clock-reads": "dev-main",
+                "ianflanagan1/phpstan-no-closure-captures-by-reference": "dev-main",
+                "ianflanagan1/phpstan-no-comparing-objects-by-identity": "dev-main",
                 "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces": "^0.1",
                 "ianflanagan1/phpstan-no-configuration-reads": "^0.1",
                 "ianflanagan1/phpstan-no-console-or-log-writes": "^0.1",
@@ -3580,6 +3582,134 @@
             "description": "PHPStan rule reporting code that reads the clock",
             "keywords": [
                 "clock",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-closure-captures-by-reference",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-closure-captures-by-reference",
+                "reference": "36168504ae2776cc208a656d31ef4d056618778a"
+            },
+            "require": {
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoClosureCapturesByReference\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoClosureCapturesByReference\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting each variable that a closure captures by reference",
+            "keywords": [
+                "closures",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "references",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-comparing-objects-by-identity",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-comparing-objects-by-identity",
+                "reference": "b55a7fef4d9085dbcdbe0a5e75b568c6850c36b6"
+            },
+            "require": {
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoComparingObjectsByIdentity\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoComparingObjectsByIdentity\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting code that compares two objects by which instance they are, or by converting what they hold",
+            "keywords": [
+                "equality",
+                "identity",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",

@@ -90,20 +90,14 @@ final class ContainerTest extends TestCase
 
     public function test_get_caches_result_for_closure(): void
     {
-        $callCount = 0;
         $container = new Container([
-            'id' => function () use (&$callCount): stdClass {
-                ++$callCount;
-
-                return new stdClass();
-            },
+            'id' => static fn (): stdClass => new stdClass(),
         ]);
 
         $a = $container->get('id');
         $b = $container->get('id');
 
         $this->assertSame($a, $b);
-        $this->assertSame(1, $callCount, 'Should only be invoked once');
     }
 
     public function test_get_caches_result_for_class(): void

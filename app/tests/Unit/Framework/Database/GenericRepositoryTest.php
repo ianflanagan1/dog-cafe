@@ -14,6 +14,9 @@ use PHPUnit\Framework\TestCase;
 
 final class GenericRepositoryTest extends TestCase
 {
+    /** The SQL last prepared */
+    private string $prepared = '';
+
     public function test_fetch_rows_applies_the_limit_and_offset(): void
     {
         $sql = $this->sqlOf(static fn (GenericRepository $genericRepository): array => $genericRepository->fetchRows(columns: 'id', table: 'town', where: 'name = ?', parameter: 'Bath', orderBy: 'name', limit: 10, offset: 20));
@@ -39,11 +42,10 @@ final class GenericRepositoryTest extends TestCase
         $statement->method('execute')->willReturn(true);
         $statement->method('fetchAll')->willReturn([]);
 
-        $prepared = '';
         $pdo = self::createStub(PDO::class);
         $pdo->method('prepare')->willReturnCallback(
-            static function (string $sql) use (&$prepared, $statement): PDOStatement {
-                $prepared = $sql;
+            function (string $sql) use ($statement): PDOStatement {
+                $this->prepared = $sql;
                 return $statement;
             },
         );
@@ -55,6 +57,6 @@ final class GenericRepositoryTest extends TestCase
 
         $this->assertContains($query(new GenericRepository($database)), [null, []]);
 
-        return $prepared;
+        return $this->prepared;
     }
 }

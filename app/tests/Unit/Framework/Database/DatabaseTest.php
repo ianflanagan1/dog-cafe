@@ -18,6 +18,9 @@ use RuntimeException;
 #[AllowMockObjectsWithoutExpectations]
 final class DatabaseTest extends TestCase
 {
+    /** @var array<int, mixed> The attributes set on the PDO connection */
+    private array $attributes = [];
+
     private Database $database;
 
     /** @var MockObject&PDO */
@@ -47,11 +50,9 @@ final class DatabaseTest extends TestCase
 
     public function test_the_connection_is_given_the_attributes_the_class_relies_on(): void
     {
-        $attributes = [];
-
         $this->pdoMock->method('setAttribute')
-            ->willReturnCallback(function (int $attribute, mixed $value) use (&$attributes): bool {
-                $attributes[$attribute] = $value;
+            ->willReturnCallback(function (int $attribute, mixed $value): bool {
+                $this->attributes[$attribute] = $value;
                 return true;
             });
 
@@ -60,9 +61,9 @@ final class DatabaseTest extends TestCase
 
         $this->assertSame(0, $this->database->action(sql: 'DELETE FROM test', values: []));
 
-        $this->assertSame(PDO::ERRMODE_EXCEPTION, $attributes[PDO::ATTR_ERRMODE] ?? null);
-        $this->assertSame(PDO::FETCH_ASSOC, $attributes[PDO::ATTR_DEFAULT_FETCH_MODE] ?? null);
-        $this->assertFalse($attributes[PDO::ATTR_EMULATE_PREPARES] ?? null);
+        $this->assertSame(PDO::ERRMODE_EXCEPTION, $this->attributes[PDO::ATTR_ERRMODE] ?? null);
+        $this->assertSame(PDO::FETCH_ASSOC, $this->attributes[PDO::ATTR_DEFAULT_FETCH_MODE] ?? null);
+        $this->assertFalse($this->attributes[PDO::ATTR_EMULATE_PREPARES] ?? null);
     }
 
     public function test_action_returns_row_count(): void
