@@ -41,11 +41,10 @@ final class VenueRouteBuilderService
         }
 
         if ($types !== []) {
-            $args['types'] = [];
-
-            foreach ($types as $type) {
-                $args['types'][] = strtolower($type->name);
-            }
+            $args['types'] = implode(',', array_map(
+                static fn (VenueType $type): string => strtolower($type->name),
+                $types,
+            ));
         }
 
         if ($openNow) {
