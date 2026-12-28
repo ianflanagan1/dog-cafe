@@ -6,17 +6,20 @@ namespace App\Framework\Routing;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Errors\NotFoundException;
-use App\Framework\Errors\SystemException;
 use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Session\UnauthenticatedException;
 use App\Framework\Session\VisitorResponse;
 use App\Framework\Support\Log;
+use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Throwable;
 
+/**
+ * @phpstan-import-type PosInt from StandardTypes
+ */
 final readonly class RouteExceptionHandler
 {
     public function __construct(private ViewRenderer $viewRenderer)
@@ -25,42 +28,45 @@ final readonly class RouteExceptionHandler
 
     public function handle(Throwable $throwable, Request $request): Response
     {
-        if ($throwable instanceof RouteNotFoundException || $throwable instanceof NotFoundException) {
-            return $request->wantsJson()
-                ? Response::jsonError(status: 404, errorCode: ErrorCode::ItemNotFound)
-                : $this->viewRenderer->error(status: 404);
+        return match (true) {
+            $throwable instanceof RouteNotFoundException,
+            $throwable instanceof NotFoundException => $this->error(request: $request, status: 404, errorCode: ErrorCode::ItemNotFound),
+            $throwable instanceof UnauthenticatedException => $this->visitorResponse($throwable->visitorResponse, $request),
+            $throwable instanceof InputValidationException => $this->invalidInput($throwable, $request),
+            default => $this->systemError($throwable, $request),
+        };
+    }
+
+    private function visitorResponse(VisitorResponse $visitorResponse, Request $request): Response
+    {
+        if ($visitorResponse === VisitorResponse::LoginPage && !$request->wantsJson()) {
+            return Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login'));
         }
 
-        if ($throwable instanceof UnauthenticatedException) {
-            if ($request->wantsJson()) {
-                return Response::jsonError(status: 401, errorCode: ErrorCode::NotLoggedIn);
-            }
+        return $this->error(request: $request, status: 401, errorCode: ErrorCode::NotLoggedIn);
+    }
 
-            return match ($throwable->visitorResponse) {
-                VisitorResponse::LoginPage => Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login')),
-                VisitorResponse::Unauthorized => $this->viewRenderer->error(status: 401),
-            };
-        }
+    private function invalidInput(InputValidationException $inputValidationException, Request $request): Response
+    {
+        return $request->wantsJson()
+            ? Response::jsonErrors(status: 422, errors: $inputValidationException->errors)
+            : $this->viewRenderer->error(status: 422);
+    }
 
-        if ($throwable instanceof InputValidationException) {
-            return $request->wantsJson()
-                ? Response::jsonErrors(status: 422, errors: $throwable->errors)
-                : $this->viewRenderer->error(status: 422);
-        }
-
-        if ($throwable instanceof SystemException) {
-            Log::exception($throwable);
-
-            return $request->wantsJson()
-                ? Response::jsonError(status: 500, errorCode: ErrorCode::SystemError)
-                : $this->viewRenderer->error(status: 500);
-        }
-
-        // Fallback: unhandled exception
+    private function systemError(Throwable $throwable, Request $request): Response
+    {
         Log::exception($throwable);
 
+        return $this->error(request: $request, status: 500, errorCode: ErrorCode::SystemError);
+    }
+
+    /**
+     * @param PosInt $status
+     */
+    private function error(Request $request, int $status, ErrorCode $errorCode): Response
+    {
         return $request->wantsJson()
-            ? Response::jsonError(status: 500, errorCode: ErrorCode::SystemError)
-            : $this->viewRenderer->error(status: 500);
+            ? Response::jsonError($status, $errorCode)
+            : $this->viewRenderer->error($status);
     }
 }

@@ -261,24 +261,28 @@ final readonly class File
         }
 
         // Otherwise, check if target file already exist
-        if (file_exists($file)) {
-            if ($existingFile === ExistingFile::Keep) {
-                Log::error("Target file already exists: {$file}");
-                return false;
-            }
+        return !file_exists($file) || $this->makeWay($file, $existingFile);
+    }
 
-            if (!is_writable($file)) {
-                Log::error("Target file exists but is not writable: {$file}");
-                return false;
-            }
-
-            Log::warning("Overwriting file: {$file}");
-
-            if (!$this->delete($file)) {
-                return false;
-            }
+    /**
+     * Whether a file that was at the target is gone.
+     *
+     * @param non-empty-string $file
+     */
+    private function makeWay(string $file, ExistingFile $existingFile): bool
+    {
+        if ($existingFile === ExistingFile::Keep) {
+            Log::error("Target file already exists: {$file}");
+            return false;
         }
 
-        return true;
+        if (!is_writable($file)) {
+            Log::error("Target file exists but is not writable: {$file}");
+            return false;
+        }
+
+        Log::warning("Overwriting file: {$file}");
+
+        return $this->delete($file);
     }
 }

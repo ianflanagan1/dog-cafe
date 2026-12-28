@@ -25,6 +25,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
     - vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
+    - vendor/ianflanagan1/phpstan-no-functions-over-a-complexity-limit/rules.neon
     - vendor/ianflanagan1/phpstan-no-getters/rules.neon
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
@@ -222,6 +223,10 @@ parameters:
         # COUPLED:disabled-functions:END
 
     # php-preset-ianf-strict-2's settings for its rules
+    noFunctionsOverAComplexityLimit:
+        limit: 10
+        excludePaths:
+            - tests/*
     noDroppedReturnValues:
         ownNamespaces:
             - IanFlanagan

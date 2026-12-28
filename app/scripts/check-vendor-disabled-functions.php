@@ -106,22 +106,33 @@ function productionPackageDirectories(): array
     $directories = [];
 
     foreach ($installed['packages'] as $package) {
-        if (!is_array($package) || !is_string($package['name'] ?? null) || !is_string($package['install-path'] ?? null)) {
-            continue;
-        }
+        $name = is_array($package) ? $package['name'] ?? null : null;
 
-        if (!isset($devPackages[$package['name']])) {
-            $directory = realpath(VENDOR_DIR . '/composer/' . $package['install-path']);
-
-            if ($directory !== false) {
-                $directories[$package['name']] = $directory;
-            }
+        if (is_string($name) && !isset($devPackages[$name])) {
+            $directories[$name] = installDirectory($package);
         }
     }
 
     ksort($directories);
 
-    return $directories;
+    return array_filter($directories, is_string(...));
+}
+
+/**
+ * Null for a package with no files of its own.
+ *
+ * @param array<mixed> $package
+ */
+function installDirectory(array $package): ?string
+{
+    $path = $package['install-path'] ?? null;
+    $directory = is_string($path)
+        ? realpath(VENDOR_DIR . '/composer/' . $path)
+        : false;
+
+    return $directory === false
+        ? null
+        : $directory;
 }
 
 /**
@@ -143,20 +154,10 @@ function calledFunctions(string $directory, array $functions): array
             continue;
         }
 
-        $tokens = token_get_all((string) file_get_contents($file->getPathname()));
-
-        foreach ($tokens as $i => $token) {
-            if (!is_array($token) || ($token[0] !== T_STRING && $token[0] !== T_NAME_FULLY_QUALIFIED)) {
-                continue;
+        foreach (callLines((string) file_get_contents($file->getPathname()), $functions) as $function => $lines) {
+            foreach ($lines as $line) {
+                $calls[$function][] = substr($file->getPathname(), strlen($directory) + 1) . ':' . $line;
             }
-
-            $name = strtolower(ltrim($token[1], '\\'));
-
-            if (!isset($functions[$name]) || !isGlobalFunctionCall($tokens, $i)) {
-                continue;
-            }
-
-            $calls[$name][] = substr($file->getPathname(), strlen($directory) + 1) . ':' . $token[2];
         }
     }
 
@@ -164,28 +165,48 @@ function calledFunctions(string $directory, array $functions): array
 }
 
 /**
+ * @param array<string, true> $functions
+ * @return array<string, list<int>> Function => line of each call
+ */
+function callLines(string $code, array $functions): array
+{
+    $lines = [];
+    $tokens = array_values(PhpToken::tokenize($code));
+
+    foreach ($tokens as $i => $token) {
+        $name = strtolower(ltrim($token->text, '\\'));
+
+        if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && isset($functions[$name]) && isGlobalFunctionCall($tokens, $i)) {
+            $lines[$name][] = $token->line;
+        }
+    }
+
+    return $lines;
+}
+
+/**
  * True for `name(` and `\name(`, false for methods, declarations, `new name(` and constants.
  *
- * @param array<int, array{0: int, 1: string, 2: int}|string> $tokens
+ * @param array<int, PhpToken> $tokens
  */
 function isGlobalFunctionCall(array $tokens, int $index): bool
 {
     $next = $index + 1;
-    while (is_array($tokens[$next] ?? null) && in_array(needle: $tokens[$next][0], haystack: [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
+    while (($tokens[$next] ?? null)?->isIgnorable() === true) {
         ++$next;
     }
 
-    if (($tokens[$next] ?? null) !== '(') {
+    if (($tokens[$next] ?? null)?->text !== '(') {
         return false;
     }
 
     $previous = $index - 1;
-    while (is_array($tokens[$previous] ?? null) && in_array(needle: $tokens[$previous][0], haystack: [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], strict: true)) {
+    while (($tokens[$previous] ?? null)?->isIgnorable() === true) {
         --$previous;
     }
 
     $before = $tokens[$previous] ?? null;
 
-    return !is_array($before)
-        || !in_array(needle: $before[0], haystack: [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW, T_CONST], strict: true);
+    return $before === null
+        || !$before->is([T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW, T_CONST]);
 }

@@ -129,7 +129,7 @@ use App\Framework\Support\StandardTypes;
  *      is_bar: bool,
  *      fav: 0|1,
  *      types: VenueTypeCacheArray,
- *      openClose: OpenCloseArray,
+ *      openClose: list<OpenClose>,
  *      open_0: ?non-empty-string,
  *      close_0: ?non-empty-string,
  *      open_1: ?non-empty-string,
@@ -151,16 +151,6 @@ use App\Framework\Support\StandardTypes;
  *      postcode: ?non-empty-string,
  *      public_phone: ?non-empty-string,
  *      website: ?non-empty-string,
- * }
- *
- * @phpstan-type OpenCloseArray list{
- *      0: OpenClose,
- *      1: OpenClose,
- *      2: OpenClose,
- *      3: OpenClose,
- *      4: OpenClose,
- *      5: OpenClose,
- *      6: OpenClose,
  * }
  *
  * @phpstan-type OpenClose array{

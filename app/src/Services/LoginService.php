@@ -186,54 +186,16 @@ final readonly class LoginService
 
         /** @phpstan-var string $code */
 
-        $redirectUrl = $this->appUrl . $route;
+        $accessToken = $this->discordAccessToken($code, $route);
 
-        $tokenResponse = $this->httpClient->postFormForJson(
-            self::DISCORD_TOKEN_URL,
-            [
-                'Content-Type: application/x-www-form-urlencoded',
-            ],
-            [
-                'code'          => $code,
-                'client_id'     => $this->config['discordClientId'],
-                'client_secret' => $this->config['discordClientSecret'],
-                'grant_type'    => 'authorization_code',
-                'redirect_uri'  => $redirectUrl,
-            ],
-        );
-
-        // Example response
-        // '{"token_type": "Bearer", "access_token": "9NMkr6e5xNe1xqX4dMIBr74YK2aApt", "expires_in": 604800, "refresh_token": "DSobFDZggcq9ZsWbOJbeAUthfPSkBj", "scope": "email identify"}'
-
-        /**
-         * array{
-         *      token_type: string,
-         *      access_token: string,
-         *      expires_in: int,
-         *      refresh_token: string,
-         *      scope: string,
-         * } $result
-         */
-
-        if ($tokenResponse instanceof Failure) {
-            Log::errorWithValue('Failed getting token', [
-                'code'          => $code,
-                'redirect_uri'  => $redirectUrl,
-            ]);
-            return;
-        }
-
-        $result = $tokenResponse->value;
-
-        if (!isset($result['access_token']) || !is_string($result['access_token'])) {
-            Log::errorWithValue('`access_token` invalid', $result);
+        if ($accessToken === null) {
             return;
         }
 
         $userResponse = $this->httpClient->getJson(
             self::DISCORD_USERS_URL,
             [
-                'Authorization: Bearer ' . $result['access_token'],
+                'Authorization: Bearer ' . $accessToken,
                 'Content-Type: application/x-www-form-urlencoded',
             ],
         );
@@ -274,31 +236,21 @@ final readonly class LoginService
         }
 
         $user = $userResponse->value;
+        $id = self::nonEmptyString($user['id'] ?? null);
+        $email = self::nonEmptyString($user['email'] ?? null);
+        $avatar = self::nonEmptyString($user['avatar'] ?? null);
 
-        if (!isset($user['id']) || !is_string($user['id']) || $user['id'] === '') {
-            Log::errorWithValue('`id` invalid', $user);
+        if ($id === null || $email === null) {
+            Log::errorWithValue($id === null ? '`id` invalid' : '`email` invalid', $user);
             return;
         }
-
-        if (!isset($user['email']) || !is_string($user['email']) || $user['email'] === '') {
-            Log::errorWithValue('`email` invalid', $user);
-            return;
-        }
-
-        $email = $user['email'];
-
-        $name = isset($user['global_name']) && is_string($user['global_name']) && $user['global_name'] !== ''
-            ? $user['global_name']
-            : null;
-
-        $pictureUrl = isset($user['avatar']) && is_string($user['avatar']) && $user['avatar'] !== ''
-            ? self::DISCORD_AVATAR_URL_BASE . $user['id'] . '/' . $user['avatar'] . '.jpg'
-            : null;
 
         $this->handleLogin(
             $email,
-            $name,
-            $pictureUrl
+            self::nonEmptyString($user['global_name'] ?? null),
+            $avatar === null
+                ? null
+                : self::DISCORD_AVATAR_URL_BASE . $id . '/' . $avatar . '.jpg',
         );
     }
 
@@ -329,6 +281,70 @@ final readonly class LoginService
         $url = SafeUrl::parseLocalPath(is_string($location) ? $location : '');
 
         return $url instanceof Success ? $url->value : SafeUrl::fromLiteral('/');
+    }
+
+    /**
+     * @return ?non-empty-string
+     */
+    private static function nonEmptyString(mixed $value): ?string
+    {
+        return is_string($value) && $value !== ''
+            ? $value
+            : null;
+    }
+
+    /**
+     * The token that Discord gives for the code, or null, once logged, when it gives none.
+     *
+     * @param non-empty-string $route
+     */
+    private function discordAccessToken(#[SensitiveParameter] string $code, string $route): ?string
+    {
+        $redirectUrl = $this->appUrl . $route;
+
+        $tokenResponse = $this->httpClient->postFormForJson(
+            self::DISCORD_TOKEN_URL,
+            [
+                'Content-Type: application/x-www-form-urlencoded',
+            ],
+            [
+                'code'          => $code,
+                'client_id'     => $this->config['discordClientId'],
+                'client_secret' => $this->config['discordClientSecret'],
+                'grant_type'    => 'authorization_code',
+                'redirect_uri'  => $redirectUrl,
+            ],
+        );
+
+        // Example response
+        // '{"token_type": "Bearer", "access_token": "9NMkr6e5xNe1xqX4dMIBr74YK2aApt", "expires_in": 604800, "refresh_token": "DSobFDZggcq9ZsWbOJbeAUthfPSkBj", "scope": "email identify"}'
+
+        /**
+         * array{
+         *      token_type: string,
+         *      access_token: string,
+         *      expires_in: int,
+         *      refresh_token: string,
+         *      scope: string,
+         * } $result
+         */
+
+        if ($tokenResponse instanceof Failure) {
+            Log::errorWithValue('Failed getting token', [
+                'code'          => $code,
+                'redirect_uri'  => $redirectUrl,
+            ]);
+            return null;
+        }
+
+        $accessToken = $tokenResponse->value['access_token'] ?? null;
+
+        if (!is_string($accessToken)) {
+            Log::errorWithValue('`access_token` invalid', $tokenResponse->value);
+            return null;
+        }
+
+        return $accessToken;
     }
 
     /**

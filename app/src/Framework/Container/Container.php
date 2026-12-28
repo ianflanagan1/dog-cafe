@@ -167,38 +167,45 @@ final class Container implements ContainerInterface
 
         /** @var list<mixed> */
         return array_map(
-            function (ReflectionParameter $reflectionParameter) use ($loopTracker, $provided): mixed {
-                $name = $reflectionParameter->getName();
-
-                if (array_key_exists($name, $provided)) {
-                    return $provided[$name];
-                }
-
-                $type = $reflectionParameter->getType();
-
-                if (!$type instanceof ReflectionType) {
-                    throw new ContainerException('Cannot resolve parameter: no type hint provided');
-                }
-
-                if (in_array(needle: (string) $type, haystack: [ContainerInterface::class, Container::class], strict: true)) {
-                    return $this;
-                }
-
-                if ($type instanceof ReflectionUnionType) {
-                    throw new ContainerException('Cannot resolve parameter: union types are not supported yet');
-                }
-
-                if ($type instanceof ReflectionNamedType && ! $type->isBuiltin()) {
-                    return $this->resolve($type->getName(), $loopTracker);
-                }
-
-                if ($reflectionParameter->isDefaultValueAvailable()) {
-                    return $reflectionParameter->getDefaultValue();
-                }
-
-                throw new ContainerException('Cannot resolve parameter: ' . $name);
-            },
+            fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency($reflectionParameter, $loopTracker, $provided),
             $parameters,
         );
+    }
+
+    /**
+     * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
+     * @param array<string, mixed> $provided
+     */
+    private function buildDependency(ReflectionParameter $reflectionParameter, array $loopTracker, array $provided): mixed
+    {
+        $name = $reflectionParameter->getName();
+
+        if (array_key_exists($name, $provided)) {
+            return $provided[$name];
+        }
+
+        $type = $reflectionParameter->getType();
+
+        if (!$type instanceof ReflectionType) {
+            throw new ContainerException('Cannot resolve parameter: no type hint provided');
+        }
+
+        if (in_array(needle: (string) $type, haystack: [ContainerInterface::class, Container::class], strict: true)) {
+            return $this;
+        }
+
+        if ($type instanceof ReflectionUnionType) {
+            throw new ContainerException('Cannot resolve parameter: union types are not supported yet');
+        }
+
+        if ($type instanceof ReflectionNamedType && ! $type->isBuiltin()) {
+            return $this->resolve($type->getName(), $loopTracker);
+        }
+
+        if ($reflectionParameter->isDefaultValueAvailable()) {
+            return $reflectionParameter->getDefaultValue();
+        }
+
+        throw new ContainerException('Cannot resolve parameter: ' . $name);
     }
 }

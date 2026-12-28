@@ -135,22 +135,7 @@ final class MapCacheFileManager
             while ($runningLng < $mapBounds->lngMax) {
                 $cacheFile = self::getCacheFile($cacheFileBase, $runningLat, $runningLng, $chunkDecimals);
 
-                if (file_exists($cacheFile)) {
-                    $content = file_get_contents($cacheFile);
-
-                    if ($content === false) {
-                        throw new RuntimeException();
-                    }
-
-                    $chunk = json_decode(json: $content, associative: true);
-
-                    if (!is_array($chunk)) {
-                        throw new UnexpectedValueException("Not a list of map points: {$cacheFile}");
-                    }
-
-                    $chunks[] = array_map(MapPointJson::decode(...), array_values($chunk));
-                }
-
+                $chunks[] = self::readChunk($cacheFile);
                 $runningLng += $lngChunkSize;
             }
 
@@ -158,6 +143,32 @@ final class MapCacheFileManager
         }
 
         return $chunks;
+    }
+
+    /**
+     * The points in a cache file. None when there is no such file, as a rectangle without venues has none.
+     *
+     * @return list<MapPoint>
+     */
+    private static function readChunk(string $cacheFile): array
+    {
+        if (!file_exists($cacheFile)) {
+            return [];
+        }
+
+        $content = file_get_contents($cacheFile);
+
+        if ($content === false) {
+            throw new RuntimeException("Can't read {$cacheFile}");
+        }
+
+        $chunk = json_decode(json: $content, associative: true);
+
+        if (!is_array($chunk)) {
+            throw new UnexpectedValueException("Not a list of map points: {$cacheFile}");
+        }
+
+        return array_map(MapPointJson::decode(...), array_values($chunk));
     }
 
     /**

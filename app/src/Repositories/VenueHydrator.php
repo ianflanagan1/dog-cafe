@@ -9,6 +9,7 @@ use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Time;
 use App\Models\Venue;
+use DateTimeInterface;
 use UnexpectedValueException;
 
 /**
@@ -20,7 +21,6 @@ use UnexpectedValueException;
  * @phpstan-import-type VenueFull from Venue
  * @phpstan-import-type VenueFullFromDatabase from Venue
  * @phpstan-import-type OpenClose from Venue
- * @phpstan-import-type OpenCloseArray from Venue
  */
 final class VenueHydrator
 {
@@ -42,60 +42,41 @@ final class VenueHydrator
      */
     public static function processOpeningTimes(array $venue, Locality $locality): array
     {
-        $now   = $locality->now();
-        $time  = $now->format('H:i');       // Hour with zero, minute with zero             format('H:i:s') => '09:09:33'
-        $today = (int) $now->format('w');   // Day of week: 0 (Sunday) to 6 (Saturday)
-
-        // Get the opening/closing times for today
-        $openTime = $venue[Venue::COLUMN_PREFIX_OPEN_TIME . $today];
-        $closeTime = $venue[Venue::COLUMN_PREFIX_CLOSE_TIME . $today];
-
-        // Venue is currently closed and will open today
-        if ($openTime !== null && $time < $openTime) {
-            $isOpen = false;
-            $changeTime = 'at ' . Time::militaryToCivilianTime($openTime);
-
-            // Venue is currently open
-        } elseif ($closeTime !== null && $time < $closeTime) {
-            $isOpen = true;
-            $changeTime = Time::militaryToCivilianTime($closeTime);
-
-            // Venue is currently closed and won't open today, so loop through day of the week to find next opening time
-        } else {
-            $isOpen = false;
-            $changeTime = '-';
-
-            $day = $today + 1;
-
-            for ($i = 0; $i < 7; ++$i) {
-                if ($day === 7) {
-                    $day = 0;
-                }
-
-                $nextOpen = $venue[Venue::COLUMN_PREFIX_OPEN_TIME . $day];
-
-                if ($nextOpen !== null) {
-                    if ($day === $today + 1) {
-                        $changeTime = 'tomorrow ' . Time::militaryToCivilianTime($nextOpen);
-                        break;
-                    }
-
-                    $changeTime = Time::dayIntToString($day) . ' ' . Time::militaryToCivilianTime($nextOpen);
-                    break;
-                }
-
-                ++$day;
-            }
-        }
-
         return [
             'ext_id'      => $venue['ext_id'],
             'name'        => $venue['name'],
             'image'       => $venue['image'],
             'types'       => $venue['types'],
-            'open'        => $isOpen,
-            'change_time' => $changeTime,
+            ...self::openingAt($venue, $locality->now()),
         ];
+    }
+
+    /**
+     * Whether the venue is open at a time, and when that next changes: "5:00 pm" when it closes, "at 9:00 am",
+     * "tomorrow 9:00 am" or "Monday 9:00 am" when it opens, or "-" when it never does.
+     *
+     * @param VenueMinimalForCache $venue
+     * @return array{open: bool, change_time: non-empty-string}
+     */
+    public static function openingAt(array $venue, DateTimeInterface $dateTime): array
+    {
+        $time  = $dateTime->format('H:i');      // Hour with zero, minute with zero
+        $today = (int) $dateTime->format('w');  // Day of week: 0 (Sunday) to 6 (Saturday)
+
+        $openTime = $venue[Venue::COLUMN_PREFIX_OPEN_TIME . $today];
+        $closeTime = $venue[Venue::COLUMN_PREFIX_CLOSE_TIME . $today];
+
+        // Venue is currently closed and will open today
+        if ($openTime !== null && $time < $openTime) {
+            return ['open' => false, 'change_time' => 'at ' . Time::militaryToCivilianTime($openTime)];
+        }
+
+        // Venue is currently open
+        if ($closeTime !== null && $time < $closeTime) {
+            return ['open' => true, 'change_time' => Time::militaryToCivilianTime($closeTime)];
+        }
+
+        return ['open' => false, 'change_time' => self::nextOpening($venue, $today)];
     }
 
     /**
@@ -122,14 +103,9 @@ final class VenueHydrator
             $images = [];
         }
 
-        $fav = 0;
-
-        foreach ($favourites as $favourite) {
-            if ($favourite === $venue['id']) {
-                $fav = 1;
-                break;
-            }
-        }
+        $fav = in_array(needle: $venue['id'], haystack: $favourites, strict: true)
+            ? 1
+            : 0;
 
         $venue['images'] = $images;
         $venue['fav'] = $fav;
@@ -137,6 +113,29 @@ final class VenueHydrator
         $venue['types'] = VenueType::getCacheArray(self::types($venue));
 
         return $venue;
+    }
+
+    /**
+     * @param VenueMinimalForCache $venue
+     * @param int<0, 6> $today
+     * @return non-empty-string
+     */
+    private static function nextOpening(array $venue, int $today): string
+    {
+        for ($daysAhead = 1; $daysAhead <= 7; ++$daysAhead) {
+            $day = ($today + $daysAhead) % 7;
+            $openTime = $venue[Venue::COLUMN_PREFIX_OPEN_TIME . $day];
+
+            if ($openTime !== null) {
+                $dayName = $daysAhead === 1
+                    ? 'tomorrow'
+                    : Time::dayIntToString($day);
+
+                return $dayName . ' ' . Time::militaryToCivilianTime($openTime);
+            }
+        }
+
+        return '-';
     }
 
     /**
@@ -153,7 +152,7 @@ final class VenueHydrator
 
     /**
      * @param VenueFullFromDatabase $venue
-     * @return OpenCloseArray
+     * @return list<OpenClose>
      */
     private static function getOpenClose(array $venue): array
     {
@@ -162,8 +161,6 @@ final class VenueHydrator
         for ($day = 0; $day < 7; ++$day) {
             $output[] = self::getOpenCloseByDay($venue, $day);
         }
-
-        /** @phpstan-var OpenCloseArray */
 
         return $output;
     }
