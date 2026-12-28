@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Framework\View;
 
 use App\Framework\Support\Url;
-use InvalidArgumentException;
 
 /**
  * Markup that is safe to send to a browser.
@@ -14,14 +13,15 @@ use InvalidArgumentException;
  * PHPStan refuses a template with data already in it, as that is no `literal-string`.
  *
  * Escaping makes a value safe in text and in a quoted attribute, and nowhere else: not in an unquoted attribute, a script
- * or a style. A whole address in an attribute such as `href` is a Url, as escaping doesn't stop `javascript:`.
+ * or a style. A whole address in an attribute such as `href` is a Url, as escaping doesn't stop `javascript:`. PHPStan checks
+ * both, and that the values' names match the placeholders (phpstan/HtmlTemplates).
  */
 final readonly class Html
 {
     /**
-     * A placeholder in a template, whose first group is its name.
+     * A placeholder in a template, whose first group is its name, for the PHPStan rule that checks templates.
      */
-    private const string PLACEHOLDER = '/\{([a-zA-Z]+)\}/';
+    public const string PLACEHOLDER = '/\{([a-zA-Z]+)\}/';
 
     private function __construct(public string $markup)
     {
@@ -30,22 +30,11 @@ final readonly class Html
     /**
      * The template with each `{name}` replaced by its value, escaped unless it is already Html. Null leaves nothing.
      *
-     * Throws InvalidArgumentException when the template's placeholders and the values' names differ.
-     *
      * @param literal-string $template
      * @param array<non-empty-string, string|int|float|Url|self|null> $values
      */
     public static function fill(string $template, array $values): self
     {
-        preg_match_all(self::PLACEHOLDER, $template, $matches);
-
-        $names = array_keys($values);
-        $mismatched = [...array_diff($matches[1], $names), ...array_diff($names, $matches[1])];
-
-        if ($mismatched !== []) {
-            throw new InvalidArgumentException('Placeholders without a value, or values without a placeholder: ' . implode(', ', $mismatched));
-        }
-
         $replacements = [];
 
         foreach ($values as $name => $value) {

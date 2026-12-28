@@ -6,7 +6,6 @@ namespace Tests\Unit\Framework\View;
 
 use App\Framework\Support\Url;
 use App\Framework\View\Html;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class HtmlTest extends TestCase
@@ -48,20 +47,6 @@ final class HtmlTest extends TestCase
     public function test_a_placeholder_inside_a_value_is_left_as_text(): void
     {
         $this->assertSame('{second} b', Html::fill('{first} {second}', ['first' => '{second}', 'second' => 'b'])->markup);
-    }
-
-    public function test_a_placeholder_without_a_value_is_refused(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        Html::fill('<b>{name}</b>', []);
-    }
-
-    public function test_a_value_without_a_placeholder_is_refused(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        Html::fill('<b></b>', ['name' => 'x']);
     }
 
     public function test_parts_are_joined_in_order(): void

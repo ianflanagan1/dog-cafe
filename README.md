@@ -118,6 +118,7 @@ app/            PHP application (Docker build context for the PHP image)
     Views/      The site's layout, and one class per page
     ...         Dog Cafe domain: controllers, models, repositories, services
   config/       Application config (routes, container bindings)
+  phpstan/      The project's own PHPStan rules (not in the production image)
   database/     01-schema.sql (tables), 02-seed.sql (dev data); run in order on first Postgres start
   public/       PHP entry point
   storage/      Logs, and media in dev (profile pictures)
@@ -140,10 +141,13 @@ Html::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name]);
 ```
 
 - Every value is escaped, unless it is already `Html`. `Html::concat()` joins several.
-- The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from an `Html`, so a forgotten escape fails `task analyze`.
-- A placeholder with no value, or a value with no placeholder, throws when the template is filled, so each template needs a test that renders it.
-- Put placeholders only in text and in quoted attributes. Escaping doesn't make a value safe in a script, a style or an unquoted attribute.
+- The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from an `Html`, so a forgotten escape fails `task analyze`. So does a template or an array of values that PHPStan can't read from the call.
+- A placeholder with no value, or a value with no placeholder, also fails `task analyze`. Nothing checks them when a page renders.
+- Put a text value only in text or in a quoted attribute. Escaping doesn't make it safe in a script, a style, an event handler, an unquoted attribute or elsewhere in a tag. A number is safe anywhere, and `Html` or null can stand for a whole attribute, as in `<input {checked}/>`.
 - Give a whole address, such as `href="{url}"`, as a `Url`, which holds only an http(s) address or a path on this site: escaping doesn't stop a `javascript:` one. `Url::webAddress()` parses one from outside, and is null when the text isn't one.
+- End a template where it begins, not inside a tag, a comment or a script.
+
+PHPStan's own `literal-string` type refuses a template with a variable in it. The rules in `app/phpstan/HtmlTemplates/` check the rest.
 
 PHP drops the newline after `?>`, and the pages keep the exact HTML of the PHP templates they came from, which is why some placeholders share a line with the next element.
 

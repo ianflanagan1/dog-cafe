@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Venue;
@@ -27,10 +28,10 @@ final readonly class VenueList
     public static function headLinks(ListPageUrls $listPageUrls): Html
     {
         return Html::fill('  {prev}  {next}    <link rel="canonical" href="{canonical}" />', [
-            'prev'      => $listPageUrls->prevPageUrl !== null
+            'prev'      => $listPageUrls->prevPageUrl instanceof Url
                 ? Html::fill('<link rel="prev" href="{url}"/>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                 : null,
-            'next'      => $listPageUrls->nextPageUrl !== null
+            'next'      => $listPageUrls->nextPageUrl instanceof Url
                 ? Html::fill('<link rel="next" href="{url}"/>' . "\n", ['url' => $listPageUrls->nextPageUrl])
                 : null,
             'canonical' => $listPageUrls->canonical,
@@ -53,13 +54,13 @@ final readonly class VenueList
             'title'  => $page > 1
                 ? Html::fill('<div class="page-title">Page {page}</div>', ['page' => $page])
                 : null,
-            'prev'   => $listPageUrls->prevPageUrl !== null
+            'prev'   => $listPageUrls->prevPageUrl instanceof Url
                 ? Html::fill('<noscript><a href="{url}">Previous page</a></noscript>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                 : null,
             'venues' => $venues === []
                 ? Html::fill('<div id="paginateNoResults">No results</div>', [])
                 : Html::concat(array_map(self::venue(...), $venues)),
-            'next'   => $listPageUrls->nextPageUrl !== null
+            'next'   => $listPageUrls->nextPageUrl instanceof Url
                 ? Html::fill('<noscript><a href="{url}">Next page</a></noscript>' . "\n", ['url' => $listPageUrls->nextPageUrl])
                 : null,
         ]);
