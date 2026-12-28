@@ -16,7 +16,7 @@ final class AboutCommandTest extends TestCase
     {
         [$output, $stdout] = $this->streamOutput();
 
-        $exitCode = $this->command()->run([], $output);
+        $exitCode = $this->command()->run(args: [], output: $output);
 
         $this->assertSame(CommandInterface::SUCCESS, $exitCode);
         $this->assertStringContainsString('Environment:  testing', $this->read($stdout));

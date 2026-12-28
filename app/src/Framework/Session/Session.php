@@ -97,7 +97,7 @@ final class Session implements SessionInterface
         $this->closed = true;
 
         if ($name !== false) {
-            $this->cookieSender->send($name, '', [
+            $this->cookieSender->send(name: $name, value: '', options: [
                 'expires'   => 1,
                 'path'      => $parameters['path'],
                 'domain'    => $parameters['domain'],

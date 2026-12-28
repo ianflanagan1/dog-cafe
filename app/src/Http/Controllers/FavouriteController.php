@@ -61,18 +61,18 @@ final readonly class FavouriteController extends Controller
         );
 
         $listPageUrls = ListPageUrls::from(
-            self::HTML_ROUTE,
-            $totalPages,
-            $validated['page'],
-            $validated['types'],
-            $validated['open_now'],
+            base: self::HTML_ROUTE,
+            totalPages: $totalPages,
+            page: $validated['page'],
+            types: $validated['types'],
+            openNow: $validated['open_now'],
             townNameUrl: null,
         );
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
 
-        return $viewRenderer->render(200, new FavouritesPage(
+        return $viewRenderer->render(status: 200, page: new FavouritesPage(
             page: $validated['page'],
             totalPages: $totalPages,
             listPageUrls: $listPageUrls,
@@ -107,7 +107,7 @@ final readonly class FavouriteController extends Controller
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom), $venues);
 
-        return Response::json(200, [
+        return Response::json(status: 200, content: [
             'items'         => $venues,
             'totalPages'    => $totalPages,
             'timestamp'     => $validated['timestamp'],
@@ -138,7 +138,7 @@ final readonly class FavouriteController extends Controller
             throw new SystemException();
         }
 
-        return Response::json(201, ['success' => true]);
+        return Response::json(status: 201, content: ['success' => true]);
     }
 
     #[Delete(path: '/api/v1/favs/:extId')]

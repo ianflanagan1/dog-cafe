@@ -34,7 +34,7 @@ final readonly class SuggestController extends Controller
      */
     public function suggestGet(ViewRenderer $viewRenderer, FormTokenHandler $formTokenHandler): Response
     {
-        return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 200, [], []);
+        return $this->renderSuggestPage(viewRenderer: $viewRenderer, formTokenHandler: $formTokenHandler, status: 200, inputs: [], errors: []);
     }
 
     #[Post(path: self::SUGGEST_ROUTE)]
@@ -49,7 +49,7 @@ final readonly class SuggestController extends Controller
         SuggestRepository $suggestRepository,
     ): Response {
         if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $suggestRequest->formToken('form_token'))) {
-            return Response::redirect(303, SafeUrl::fromLiteral(self::SUGGEST_ROUTE));
+            return Response::redirect(status: 303, url: SafeUrl::fromLiteral(self::SUGGEST_ROUTE));
         }
 
         try {
@@ -57,12 +57,12 @@ final readonly class SuggestController extends Controller
             $validated = $suggestRequest->validate();
 
         } catch (InputValidationException $inputValidationException) {
-            return $this->renderSuggestPage($viewRenderer, $formTokenHandler, 422, $inputValidationException->inputs, $inputValidationException->errors);
+            return $this->renderSuggestPage(viewRenderer: $viewRenderer, formTokenHandler: $formTokenHandler, status: 422, inputs: $inputValidationException->inputs, errors: $inputValidationException->errors);
         }
 
         $suggestRepository->add($validated['suggest']);
 
-        return $viewRenderer->render(201, new SuggestSuccessPage());
+        return $viewRenderer->render(status: 201, page: new SuggestSuccessPage());
     }
 
     /**

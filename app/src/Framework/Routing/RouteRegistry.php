@@ -179,8 +179,8 @@ final class RouteRegistry
         $actionsCache = $this->cache->get(self::CACHE_KEY_ACTIONS);
 
         if (is_string($routesCache) && is_string($actionsCache)) {
-            $routesCache = json_decode($routesCache, associative: true);
-            $actionsCache = json_decode($actionsCache, associative: true);
+            $routesCache = json_decode(json: $routesCache, associative: true);
+            $actionsCache = json_decode(json: $actionsCache, associative: true);
 
             if (is_array($routesCache) && is_array($actionsCache)) {
                 /** @var RouteSegment $routesCache */
@@ -308,7 +308,7 @@ final class RouteRegistry
     private static function registerParameter(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
         $segment = $segments[0];
-        $parameterName = substr($segment, 1);
+        $parameterName = substr(string: $segment, offset: 1);
 
         // If there are more segments, continue processing recursively
         if (count($segments) > 1) {

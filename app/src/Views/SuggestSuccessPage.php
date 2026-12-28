@@ -43,13 +43,13 @@ final readonly class SuggestSuccessPage implements Page
     #[Override]
     public function body(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
+        return SafeHtml::fill(template: <<<'HTML'
             <div id="page">
                 <div id="holder">
                     <div class="header"></div>
                     <h1>Thank you!</h1>
                 </div>
             </div>
-            HTML, []);
+            HTML, values: []);
     }
 }

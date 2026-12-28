@@ -51,7 +51,7 @@ final class SessionTest extends TestCase
     public function test_a_redis_session_is_refused_without_locking_because_concurrent_requests_would_overwrite_each_other(): void
     {
         ini_set('redis.session.locking_enabled', '0');
-        $session = new Session(Session::redisStartOptions(self::REDIS_CONFIG, []), new RecordingCookieSender());
+        $session = new Session(Session::redisStartOptions(redisConfig: self::REDIS_CONFIG, options: []), new RecordingCookieSender());
 
         $this->expectException(SessionException::class);
         $this->expectExceptionMessage('redis.session.locking_enabled');

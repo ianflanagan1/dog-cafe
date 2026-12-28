@@ -14,7 +14,7 @@ final class AuthTest extends TestCase
     {
         $arraySession = new ArraySession();
 
-        new Auth($arraySession)->login(7, picture: null);
+        new Auth($arraySession)->login(id: 7, picture: null);
 
         $this->assertSame(1, $arraySession->regenerations);
     }

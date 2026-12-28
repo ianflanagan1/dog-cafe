@@ -51,7 +51,7 @@ final readonly class VenueRepository
      */
     public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
     {
-        $sqlWhere = new SqlWhere([], []);
+        $sqlWhere = new SqlWhere(statements: [], parameters: []);
 
         $sqlWhere->addParameter(min($lat1, $lat2));
         $sqlWhere->addParameter(max($lat1, $lat2));
@@ -61,7 +61,7 @@ final readonly class VenueRepository
         $sqlWhere->addStatement('lat BETWEEN ? AND ?');
         $sqlWhere->addStatement('lng BETWEEN ? AND ?');
 
-        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, townId: null, filterActive: true);
+        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openNow: $openNow, locality: Locality::UnitedKingdom, townId: null, filterActive: true);
     }
 
     /**
@@ -70,8 +70,8 @@ final readonly class VenueRepository
      */
     public static function getWhereForList(?int $townId, array $types, bool $openNow): SqlWhere
     {
-        $sqlWhere = new SqlWhere([], []);
-        return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, $townId, filterActive: true);
+        $sqlWhere = new SqlWhere(statements: [], parameters: []);
+        return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openNow: $openNow, locality: Locality::UnitedKingdom, townId: $townId, filterActive: true);
     }
 
     /**
@@ -81,7 +81,7 @@ final readonly class VenueRepository
      */
     public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
     {
-        $sqlWhere = new SqlWhere([], []);
+        $sqlWhere = new SqlWhere(statements: [], parameters: []);
 
         if ($favourites !== []) {
             $sqlWhere->addStatement('(id = ' . implode(' OR id = ', $favourites) . ')');
@@ -228,7 +228,7 @@ final readonly class VenueRepository
             return [0, []];
         }
 
-        $sqlWhere = self::getWhereForFavs($favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
+        $sqlWhere = self::getWhereForFavs(favourites: $favourites, townId: null, types: $types, openNow: $openNow, filterActive: false);
         $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
@@ -256,12 +256,12 @@ final readonly class VenueRepository
          */
 
         $items = $this->genericRepository->fetchRowsWithSqlWhere(
-            self::COLUMNS_MAP,
-            Venue::TABLE,
-            self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openNow),
-            'lat DESC',
-            0,
-            0,
+            columns: self::COLUMNS_MAP,
+            table: Venue::TABLE,
+            sqlWhere: self::getWhereForMap($lat1, $lat2, $lng1, $lng2, $types, $openNow),
+            orderBy: 'lat DESC',
+            limit: 0,
+            offset: 0,
         );
 
         foreach ($items as &$item) {

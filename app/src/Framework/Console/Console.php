@@ -46,7 +46,7 @@ final readonly class Console
             /** @var CommandInterface */
             $command = $this->container->get($this->commands[$name]);
 
-            return $command->run(array_slice($args, 1), $this->output);
+            return $command->run(array_slice(array: $args, offset: 1), $this->output);
         } catch (Throwable $throwable) {
             $this->output->error($throwable::class . ': ' . $throwable->getMessage() . PHP_EOL . $throwable->getTraceAsString());
             return CommandInterface::FAILURE;
@@ -57,15 +57,15 @@ final readonly class Console
     {
         $descriptions = ['list' => 'List the commands'];
 
-        foreach ($this->commands as $name => $class) {
-            $descriptions[$name] = $class::description();
+        foreach ($this->commands as $name => $command) {
+            $descriptions[$name] = $command::description();
         }
 
         ksort($descriptions);
         $width = max(array_map(strlen(...), array_keys($descriptions)));
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
-        $this->output->line('');
+        $this->output->line(text: '');
         $this->output->line('Commands:');
 
         foreach ($descriptions as $name => $description) {

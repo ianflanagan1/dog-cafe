@@ -31,7 +31,7 @@ final readonly class AccountManagementController extends Controller
     {
         $auth->guard(redirect: true);
 
-        return $viewRenderer->render(200, new SettingsPage(
+        return $viewRenderer->render(status: 200, page: new SettingsPage(
             logoutFormToken: $formTokenHandler->createToken(self::LOGOUT_KEY),
             deleteFormToken: $formTokenHandler->createToken(self::DELETE_KEY),
         ));
@@ -43,12 +43,12 @@ final readonly class AccountManagementController extends Controller
         $auth->guard(redirect: true);
 
         if (!$formTokenHandler->isValidToken(self::LOGOUT_KEY, $request->formToken('logout_form_token'))) {
-            return $viewRenderer->error(403);
+            return $viewRenderer->error(status: 403);
         }
 
         $auth->logout();
 
-        return Response::redirect(303, SafeUrl::fromLiteral('/'));
+        return Response::redirect(status: 303, url: SafeUrl::fromLiteral('/'));
     }
 
     #[Delete(path: '/account')]
@@ -62,7 +62,7 @@ final readonly class AccountManagementController extends Controller
         $auth->guard(redirect: true);
 
         if (!$formTokenHandler->isValidToken(self::DELETE_KEY, $request->formToken('delete_form_token'))) {
-            return $viewRenderer->error(403);
+            return $viewRenderer->error(status: 403);
         }
 
         $appUserDeletionService->handle();

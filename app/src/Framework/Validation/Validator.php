@@ -50,18 +50,18 @@ final class Validator
         $errors = [];
         $validated = [];
 
-        foreach ($expectedInputs as $key => $definition) {
+        foreach ($expectedInputs as $key => $expectedInput) {
 
             // If indexed/non-associative, the value is the field name and there no properties
-            if (is_int($key) && is_string($definition)) {
-                $field = $definition;
+            if (is_int($key) && is_string($expectedInput)) {
+                $field = $expectedInput;
                 $properties = [];
 
                 // Otherwise, if properties is not an array, convert to empty array
             } else {
                 $field = $key;
-                $properties = is_array($definition)
-                    ? $definition
+                $properties = is_array($expectedInput)
+                    ? $expectedInput
                     : [];
             }
 

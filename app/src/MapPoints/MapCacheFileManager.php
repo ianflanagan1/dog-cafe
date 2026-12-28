@@ -174,7 +174,7 @@ final class MapCacheFileManager
                     }
 
                     /** @var Chunk */
-                    $chunk = json_decode($content, associative: true);
+                    $chunk = json_decode(json: $content, associative: true);
 
                     $chunks[] = $chunk;
                 }
@@ -230,7 +230,7 @@ final class MapCacheFileManager
         $typesString = VenueType::typesToString($types);
 
         if (!$openNow) {
-            return self::buildCacheFileBase($zoom, $typesString, openNow: false, day: null, time: null);
+            return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openNow: false, day: null, time: null);
         }
 
         $now = $locality->now();
@@ -238,7 +238,7 @@ final class MapCacheFileManager
         $currentTime = $now->format('H:i'); // 09:05
         $cacheFileTime = self::getCacheFileTime($typesString, $day, $currentTime);
 
-        return self::buildCacheFileBase($zoom, $typesString, openNow: true, day: $day, time: $cacheFileTime);
+        return self::buildCacheFileBase(zoom: $zoom, typesString: $typesString, openNow: true, day: $day, time: $cacheFileTime);
     }
 
     /**
@@ -278,7 +278,7 @@ final class MapCacheFileManager
         }
 
         /** @var list<non-empty-string> */
-        $openTimes = json_decode($content, associative: true);
+        $openTimes = json_decode(json: $content, associative: true);
 
         // Progress through the list of opening times until current time is reached
         $index = 0;

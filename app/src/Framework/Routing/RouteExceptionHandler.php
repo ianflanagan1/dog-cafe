@@ -26,39 +26,39 @@ final readonly class RouteExceptionHandler
     {
         if ($throwable instanceof RouteNotFoundException || $throwable instanceof NotFoundException) {
             return $request->wantsJson()
-                ? Response::jsonError(404, ErrorCode::ItemNotFound)
-                : $this->viewRenderer->error(404);
+                ? Response::jsonError(status: 404, errorCode: ErrorCode::ItemNotFound)
+                : $this->viewRenderer->error(status: 404);
         }
 
         if ($throwable instanceof UnauthenticatedException) {
             if ($request->wantsJson()) {
-                return Response::jsonError(401, ErrorCode::NotLoggedIn);
+                return Response::jsonError(status: 401, errorCode: ErrorCode::NotLoggedIn);
             }
 
             return $throwable->redirect
-                ? Response::redirect(302, SafeUrl::fromLiteral('/login'))
-                : $this->viewRenderer->error(401);
+                ? Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login'))
+                : $this->viewRenderer->error(status: 401);
         }
 
         if ($throwable instanceof InputValidationException) {
             return $request->wantsJson()
-                ? Response::jsonErrors(422, $throwable->errors)
-                : $this->viewRenderer->error(422);
+                ? Response::jsonErrors(status: 422, errors: $throwable->errors)
+                : $this->viewRenderer->error(status: 422);
         }
 
         if ($throwable instanceof SystemException) {
             Log::exception($throwable);
 
             return $request->wantsJson()
-                ? Response::jsonError(500, ErrorCode::SystemError)
-                : $this->viewRenderer->error(500);
+                ? Response::jsonError(status: 500, errorCode: ErrorCode::SystemError)
+                : $this->viewRenderer->error(status: 500);
         }
 
         // Fallback: unhandled exception
         Log::exception($throwable);
 
         return $request->wantsJson()
-            ? Response::jsonError(500, ErrorCode::SystemError)
-            : $this->viewRenderer->error(500);
+            ? Response::jsonError(status: 500, errorCode: ErrorCode::SystemError)
+            : $this->viewRenderer->error(status: 500);
     }
 }

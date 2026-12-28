@@ -13,7 +13,7 @@ final class SuggestPageTest extends TestCase
 {
     public function test_a_fresh_form_is_empty_and_shows_no_error(): void
     {
-        $body = new SuggestPage('token', '', [])->body()->markup;
+        $body = new SuggestPage(formToken: 'token', suggestion: '', errors: [])->body()->markup;
 
         $this->assertStringContainsString('<p class="error"></p>', $body);
         $this->assertStringContainsString('<textarea name="suggest" id="suggest"></textarea>', $body);
@@ -23,7 +23,7 @@ final class SuggestPageTest extends TestCase
     public function test_a_rejected_suggestion_is_kept_with_each_error(): void
     {
         $body = new SuggestPage('token', '</textarea><script>', [
-            new Error(ErrorCode::ItemNotFound, []),
+            new Error(code: ErrorCode::ItemNotFound, placeholders: []),
             new Error(ErrorCode::ParameterTooLong, ['field' => 'suggest', 'parameter' => 9]),
         ])->body()->markup;
 
@@ -33,6 +33,6 @@ final class SuggestPageTest extends TestCase
 
     public function test_the_page_is_titled(): void
     {
-        $this->assertStringContainsString('<title>Suggest a feature</title>', new SuggestPage('token', '', [])->head()->markup);
+        $this->assertStringContainsString('<title>Suggest a feature</title>', new SuggestPage(formToken: 'token', suggestion: '', errors: [])->head()->markup);
     }
 }

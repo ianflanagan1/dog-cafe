@@ -108,7 +108,7 @@ final class VenueHydrator
 
         // Limit to 7 images
         if ($venue['images'] !== null) {
-            $images = json_decode($venue['images'], associative: true);
+            $images = json_decode(json: $venue['images'], associative: true);
 
             assert(
                 is_array($images) && array_is_list($images),
@@ -116,7 +116,7 @@ final class VenueHydrator
             );
 
             /** @phpstan-var list<non-empty-string> */
-            $images = array_slice($images, 0, 7);
+            $images = array_slice(array: $images, offset: 0, length: 7);
 
         } else {
             $images = [];

@@ -17,6 +17,6 @@ final readonly class CheckedAttribute
      */
     public static function html(bool $isChecked): ?SafeHtmlAttributes
     {
-        return $isChecked ? SafeHtmlAttributes::fill('checked ', []) : null;
+        return $isChecked ? SafeHtmlAttributes::fill(template: 'checked ', values: []) : null;
     }
 }

@@ -21,7 +21,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_page_is_an_html_response_with_the_given_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(201, $this->page());
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(status: 201, page: $this->page());
 
         $this->assertSame(201, $response->status);
         $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
@@ -30,7 +30,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_the_pages_own_stylesheet_and_script_are_loaded(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(200, $this->page());
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(status: 200, page: $this->page());
 
         $this->assertStringContainsString(
             '<link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n" . '<script type="module" src="/build/assets/login-b2.js"></script>' . "\n",
@@ -41,16 +41,16 @@ final class ViewRendererTest extends TestCase
     public function test_a_logged_in_users_picture_is_linked_from_media_storage(): void
     {
         $auth = new Auth(new ArraySession());
-        $auth->login(1, 'me.jpg');
+        $auth->login(id: 1, picture: 'me.jpg');
 
-        $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(200, $this->page());
+        $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(status: 200, page: $this->page());
 
         $this->assertStringContainsString('src="/media/user/me.jpg"', $response->body);
     }
 
     public function test_an_error_is_the_sites_error_page_with_the_errors_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(404);
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(status: 404);
 
         $this->assertSame(404, $response->status);
         $this->assertStringContainsString('<title>404</title>', $response->body);
@@ -62,7 +62,7 @@ final class ViewRendererTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        $viewRenderer->render(200, $this->page());
+        $viewRenderer->render(status: 200, page: $this->page());
     }
 
     public function test_a_manifest_that_is_not_vites_is_refused(): void
@@ -72,7 +72,7 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('NotAJsonObject');
 
-        $viewRenderer->render(200, $this->page());
+        $viewRenderer->render(status: 200, page: $this->page());
     }
 
     public function test_a_page_the_frontend_build_has_no_files_for_is_refused(): void
@@ -82,7 +82,7 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('css/pages/settings.css');
 
-        $viewRenderer->render(200, new SettingsPage('a-token', 'another-token'));
+        $viewRenderer->render(status: 200, page: new SettingsPage('a-token', 'another-token'));
     }
 
     private function page(): LoginPage

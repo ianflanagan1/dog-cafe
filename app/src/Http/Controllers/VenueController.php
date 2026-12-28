@@ -43,7 +43,7 @@ final readonly class VenueController extends Controller
         $venue = VenueHydrator::processTypes($row);
         $venue = VenueHydrator::processOpeningTimes($venue, Locality::UnitedKingdom);
 
-        return Response::json(200, [
+        return Response::json(status: 200, content: [
             'venue' => $venue,
         ]);
     }
@@ -82,6 +82,6 @@ final readonly class VenueController extends Controller
             $favouriteSessionStore->getAll(),
         );
 
-        return $viewRenderer->render(200, new VenuePage($venue, $auth->isLoggedIn()));
+        return $viewRenderer->render(status: 200, page: new VenuePage($venue, $auth->isLoggedIn()));
     }
 }

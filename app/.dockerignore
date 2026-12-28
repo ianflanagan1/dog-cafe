@@ -33,7 +33,6 @@ phpunit.xml
 php-cs-fixer.php
 php-cs-fixer-test.php
 .php-cs-fixer*.cache
-rector.php
 *.log
 *.swp
 *.swo

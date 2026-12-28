@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Framework\Session;
 
 use App\Framework\Support\StringGenerator;
-use NoDiscard;
 use SensitiveParameter;
 
 final readonly class FormTokenHandler
@@ -22,7 +21,6 @@ final readonly class FormTokenHandler
      * @param non-empty-string $key
      * @param ?non-empty-string $token
      */
-    #[NoDiscard]
     public function isValidToken(string $key, #[SensitiveParameter] ?string $token): bool
     {
         if ($token === null) {
@@ -57,6 +55,6 @@ final readonly class FormTokenHandler
      */
     private function generateToken(): string
     {
-        return StringGenerator::hex(32);
+        return StringGenerator::hex(bytes: 32);
     }
 }

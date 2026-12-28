@@ -369,7 +369,7 @@ final readonly class LoginService
     private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): SafeUrl
     {
         return BuiltUrl::of(new Uri($authorizeUrl)
-            ->withQuery(http_build_query($query, encoding_type: PHP_QUERY_RFC3986))
+            ->withQuery(http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986))
             ->toString());
     }
 

@@ -42,7 +42,7 @@ final readonly class Request
 
         foreach ($_SERVER as $key => $value) {
             if (is_string($key) && is_string($value) && str_starts_with($key, 'HTTP_')) {
-                $headers[strtolower(str_replace('_', '-', substr($key, 5)))] = $value;
+                $headers[strtolower(str_replace('_', '-', substr(string: $key, offset: 5)))] = $value;
             }
         }
 
@@ -77,7 +77,7 @@ final readonly class Request
      */
     public function path(): string
     {
-        return explode('?', $this->target, 2)[0];
+        return explode(separator: '?', string: $this->target, limit: 2)[0];
     }
 
     public function header(string $name): ?string
@@ -142,7 +142,7 @@ final readonly class Request
             return $_POST;
         }
 
-        if (!in_array($httpMethod, [HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true)) {
+        if (!in_array(needle: $httpMethod, haystack: [HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true)) {
             return [];
         }
 
@@ -159,6 +159,6 @@ final readonly class Request
 
     private function hasBody(): bool
     {
-        return in_array($this->method, [HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true);
+        return in_array(needle: $this->method, haystack: [HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], strict: true);
     }
 }

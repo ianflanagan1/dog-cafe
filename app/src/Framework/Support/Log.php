@@ -77,10 +77,10 @@ final class Log
      */
     private static function prettify(mixed $dump): string
     {
-        $output = self::describeValue($dump, 0);
+        $output = self::describeValue(value: $dump, depth: 0);
 
         return strlen($output) > self::PRETTIFY_SIZE_LIMIT
-            ? substr($output, 0, self::PRETTIFY_SIZE_LIMIT) . '... [truncated]'
+            ? substr(string: $output, offset: 0, length: self::PRETTIFY_SIZE_LIMIT) . '... [truncated]'
             : $output;
     }
 
@@ -103,14 +103,14 @@ final class Log
         }
 
         if (is_scalar($value)) {
-            return $indent . gettype($value) . ': ' . var_export($value, return: true);
+            return $indent . gettype($value) . ': ' . var_export(value: $value, return: true);
         }
 
         if ($value instanceof Throwable) {
             return $indent . $value::class . ': ' . $value->getMessage();
         }
 
-        return $indent . gettype($value) . ': ' . print_r($value, return: true);
+        return $indent . gettype($value) . ': ' . print_r(value: $value, return: true);
     }
 
     /**
@@ -137,7 +137,7 @@ final class Log
                 // Don't print "array" here — recursive call prints it
                 $output .= self::describeArray($val, $depth + 2);
             } else {
-                $output .= self::describeValue($val, 0) . PHP_EOL;
+                $output .= self::describeValue(value: $val, depth: 0) . PHP_EOL;
             }
         }
 

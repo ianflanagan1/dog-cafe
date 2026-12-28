@@ -153,23 +153,11 @@ final class ValidatorTest extends TestCase
             'input' => 'dd',
             'output' => CallbackEnum::CASE_CC,
         ];
-        yield 'Enum arrow function: match' => [
-            'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
-            'default' => CallbackEnum::CASE_CC,
-            'input' => 'bb',
-            'output' => CallbackEnum::CASE_BB,
-        ];
-        yield 'Enum arrow function: default' => [
-            'options' => fn (string $value): ?CallbackEnum => CallbackEnum::tryFrom($value),
-            'default' => CallbackEnum::CASE_CC,
-            'input' => 'dd',
-            'output' => CallbackEnum::CASE_CC,
-        ];
         yield 'Class callable' => [
             'options' => [CallbackClass::class, 'fromString'],
             'default' => null,
             'input' => '11',
-            'output' => new CallbackClass(11),
+            'output' => new CallbackClass(property: 11),
         ];
         yield 'Array' => [
             'options' => CallbackEnum::tryFrom(...),

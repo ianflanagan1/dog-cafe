@@ -24,7 +24,7 @@ final readonly class TownController extends Controller
         /** @var SearchTownValidated */
         $validated = $searchTownRequest->validate();
 
-        return Response::json(200, [
+        return Response::json(status: 200, content: [
             'results' => $townSearchService->search($validated['search']),
         ]);
     }

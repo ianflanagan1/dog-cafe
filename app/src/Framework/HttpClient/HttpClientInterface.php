@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Framework\HttpClient;
 
-use NoDiscard;
 use SensitiveParameter;
 
 /**
@@ -22,7 +21,6 @@ interface HttpClientInterface
      * @param Headers $headers
      * @return array<mixed>|false
      */
-    #[NoDiscard]
     public function getJson(string $url, #[SensitiveParameter] array $headers): array|false;
 
     /**
@@ -33,7 +31,6 @@ interface HttpClientInterface
      * @param Form $form
      * @return array<mixed>|false
      */
-    #[NoDiscard]
     public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false;
 
     /**
@@ -42,6 +39,5 @@ interface HttpClientInterface
      * @param non-empty-string $url
      * @param resource $fileHandle
      */
-    #[NoDiscard]
     public function download(string $url, mixed $fileHandle): bool;
 }

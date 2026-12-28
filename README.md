@@ -20,7 +20,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
 ## Unpublished packages
 
-`app/composer.json` takes two of my packages from their local checkouts, as neither is published yet: `php-escaped-html-templates` and `php-result-type`, each in `~/projects/php/`. Without them, `composer install` fails. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts both in the php container, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
+`app/composer.json` takes two of my packages from their local checkouts, as neither is published yet: `php-escaped-html-templates` and `php-result-type`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts the first two in the php container, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
 
 `task build:php-prod` copies both into the image as they are on disk, and refuses while either has uncommitted changes. The image therefore holds the commits checked out when it was built, not ones that `composer.lock` pins.
 
@@ -96,7 +96,7 @@ task rector:check
 task rector
 ```
 
-`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task cs-fixer` afterwards, because PHP-CS-Fixer owns the formatting.
+`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task cs-fixer` afterwards, because PHP-CS-Fixer owns the formatting. The rules are `php-preset-ianf-strict-2`'s, in its `config/rector.php`.
 
 ## Unit Tests
 

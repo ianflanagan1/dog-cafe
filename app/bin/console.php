@@ -10,7 +10,7 @@ use App\Framework\Container\Container;
 
 // No web server serves bin/, only public/. In case one is ever misconfigured to
 if (PHP_SAPI !== 'cli') {
-    http_response_code(404);
+    http_response_code(response_code: 404);
     return;
 }
 
@@ -26,4 +26,4 @@ $console = new Console(new Container($instructions), $commands, new Output(STDOU
 
 // One of the app's two exits (phpstan.neon): the shell sees the command's exit code.
 // The CLI always sets $argv, whatever register_argc_argv says; PHPStan can't know this file only runs there
-exit($console->run(array_slice($argv ?? [], 1)));
+exit($console->run(array_slice(array: $argv ?? [], offset: 1)));

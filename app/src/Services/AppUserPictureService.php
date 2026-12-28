@@ -65,9 +65,9 @@ final readonly class AppUserPictureService
         assert($tempDir !== '', 'The temp directory is always set');
 
         $filename = $this->image->download(
-            $url,
-            $tempDir,
-            self::createFilename($url, $uniqueSuffix),
+            url: $url,
+            path: $tempDir,
+            filename: self::createFilename($url, $uniqueSuffix),
             overwrite: true,
             filePermissions: 0600,
             mkdirPermissions: 0700,
@@ -169,7 +169,7 @@ final readonly class AppUserPictureService
     {
         assert($filename !== null, 'Only a saved picture can be removed');
 
-        $this->appUserRepository->updatePicture($appUserId, picture: null);
+        $this->appUserRepository->updatePicture(id: $appUserId, picture: null);
         $this->delete($filename);
 
         return null;

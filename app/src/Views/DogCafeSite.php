@@ -61,8 +61,8 @@ final readonly class DogCafeSite implements Site
             'assetTags'           => $html,
             'searchButtonDesktop' => $page->hasSearch() ? $this->searchButtonDesktop() : null,
             'accountLinkDesktop'  => $loggedIn ? $this->accountLinkWithPicture($userPictureUrl) : $loginLink,
-            'searchButtonMobile'  => $page->hasSearch() ? $this->searchButtonMobile() : SafeHtml::fill('<div class="stretch"></div>', []),
-            'accountLinkDropdown' => $loggedIn ? SafeHtml::fill('<a href="/settings">Account</a>', []) : $loginLink,
+            'searchButtonMobile'  => $page->hasSearch() ? $this->searchButtonMobile() : SafeHtml::fill(template: '<div class="stretch"></div>', values: []),
+            'accountLinkDropdown' => $loggedIn ? SafeHtml::fill(template: '<a href="/settings">Account</a>', values: []) : $loginLink,
             'searchPanel'         => $page->hasSearch() ? $this->searchPanel() : null,
             'body'                => $page->body(),
         ]);
@@ -83,25 +83,25 @@ final readonly class DogCafeSite implements Site
 
     private function searchButtonDesktop(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
+        return SafeHtml::fill(template: <<<'HTML'
             <div id="searchButtonDesktop">
                         <input type="text" placeholder="Search town" />
                       </div>
-            HTML, []);
+            HTML, values: []);
     }
 
     private function searchButtonMobile(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
+        return SafeHtml::fill(template: <<<'HTML'
             <div id="searchButtonMobile">
                         <input type="text" placeholder="Search town" />
                       </div>
-            HTML, []);
+            HTML, values: []);
     }
 
     private function searchPanel(): SafeHtml
     {
-        return SafeHtml::fill(<<<'HTML'
+        return SafeHtml::fill(template: <<<'HTML'
             <div id="search">
                     <div>
                       <div id="closeSearchButton" class="mobile-only">
@@ -113,6 +113,6 @@ final readonly class DogCafeSite implements Site
                     <div id="searchResults"></div>
                   </div>
                   <div id="searchCover"></div>
-            HTML, []);
+            HTML, values: []);
     }
 }

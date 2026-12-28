@@ -14,7 +14,7 @@ final class ResponseTest extends TestCase
 {
     public function test_json_wraps_content_in_data(): void
     {
-        $response = Response::json(201, ['a' => 1]);
+        $response = Response::json(status: 201, content: ['a' => 1]);
 
         $this->assertSame('{"data":{"a":1}}', $response->body);
         $this->assertSame(201, $response->status);
@@ -23,7 +23,7 @@ final class ResponseTest extends TestCase
 
     public function test_html_sends_the_markup_as_utf_8_html(): void
     {
-        $response = Response::html(200, SafeHtml::fill('<b>{name}</b>', ['name' => '&']));
+        $response = Response::html(status: 200, html: SafeHtml::fill('<b>{name}</b>', ['name' => '&']));
 
         $this->assertSame(200, $response->status);
         $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
@@ -32,10 +32,10 @@ final class ResponseTest extends TestCase
 
     public function test_json_error_wraps_errors_in_data(): void
     {
-        $response = Response::jsonError(404, ErrorCode::ItemNotFound);
+        $response = Response::jsonError(status: 404, errorCode: ErrorCode::ItemNotFound);
 
         /** @var array{data: array{errors: list<array{code: int}>}} */
-        $decoded = json_decode($response->body, associative: true);
+        $decoded = json_decode(json: $response->body, associative: true);
 
         $this->assertSame(404, $response->status);
         $this->assertSame(ErrorCode::ItemNotFound->value, $decoded['data']['errors'][0]['code']);
@@ -43,7 +43,7 @@ final class ResponseTest extends TestCase
 
     public function test_redirect_sets_location(): void
     {
-        $response = Response::redirect(303, SafeUrl::fromLiteral('/login'));
+        $response = Response::redirect(status: 303, url: SafeUrl::fromLiteral('/login'));
 
         $this->assertSame(303, $response->status);
         $this->assertSame(['location' => '/login'], $response->headers);

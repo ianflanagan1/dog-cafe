@@ -83,7 +83,7 @@ final readonly class TownRepository
 
         // If found, decode and hydrate
         if ($town !== null) {
-            $town = json_decode($town, associative: true);
+            $town = json_decode(json: $town, associative: true);
             /** @phpstan-var TownFromDatabase $town */
             return Town::fromArray($town);
         }
@@ -105,7 +105,7 @@ final readonly class TownRepository
 
         // If found, decode
         if ($towns !== null) {
-            $towns = json_decode($towns, associative: true);
+            $towns = json_decode(json: $towns, associative: true);
 
             // Otherwise, get from database and refresh cache
         } else {
@@ -128,13 +128,13 @@ final readonly class TownRepository
     private function getAllArraysFromDatabase(): array
     {
         $rows = $this->genericRepository->fetchRows(
-            'id, name, name_url, name_url_lower, name_search, county, venue_count, lat, lng',
-            Town::TABLE,
-            'venue_count > ?',
-            0,
-            'venue_count DESC',
-            0,
-            0,
+            columns: 'id, name, name_url, name_url_lower, name_search, county, venue_count, lat, lng',
+            table: Town::TABLE,
+            where: 'venue_count > ?',
+            parameter: 0,
+            orderBy: 'venue_count DESC',
+            limit: 0,
+            offset: 0,
         );
 
         assert(

@@ -164,7 +164,7 @@ final class RedisCacheTest extends TestCase
 
     public function test_has_reports_whether_an_item_is_stored(): void
     {
-        $this->redisCache->set('key', value: null);
+        $this->redisCache->set(key: 'key', value: null);
 
         $this->assertTrue($this->redisCache->has('key'));
         $this->assertFalse($this->redisCache->has('missing'));
@@ -186,7 +186,7 @@ final class RedisCacheTest extends TestCase
     public function test_get_multiple_returns_each_value_or_the_default(): void
     {
         $this->redisCache->set('key1', 'value1');
-        $this->redisCache->set('key3', 3);
+        $this->redisCache->set(key: 'key3', value: 3);
 
         $expected = [
             'key1' => 'value1',
@@ -247,14 +247,14 @@ final class RedisCacheTest extends TestCase
 
     public function test_operations_on_no_keys_succeed(): void
     {
-        $this->assertSame([], $this->redisCache->getMultiple([]));
-        $this->assertTrue($this->redisCache->setMultiple([]));
-        $this->assertTrue($this->redisCache->deleteMultiple([]));
+        $this->assertSame([], $this->redisCache->getMultiple(keys: []));
+        $this->assertTrue($this->redisCache->setMultiple(values: []));
+        $this->assertTrue($this->redisCache->deleteMultiple(keys: []));
     }
 
     public function test_keys_made_of_letters_digits_underscores_and_dots_are_accepted(): void
     {
-        $key = 'AZaz09_.' . str_repeat('x', 100);
+        $key = 'AZaz09_.' . str_repeat(string: 'x', times: 100);
 
         $this->redisCache->set($key, 'value');
 
@@ -392,8 +392,8 @@ final class RedisCacheTest extends TestCase
      */
     private function fakeMset(array $pairs): bool
     {
-        foreach ($pairs as $key => $value) {
-            $this->stored[$key] = $value;
+        foreach ($pairs as $key => $pair) {
+            $this->stored[$key] = $pair;
             unset($this->expiries[$key]);
         }
 

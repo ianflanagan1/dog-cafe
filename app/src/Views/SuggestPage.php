@@ -72,7 +72,7 @@ final readonly class SuggestPage implements Page
                 </div>
             </div>
             HTML, [
-            'errors'     => implode('', array_map(static fn (Error $error): string => $error->message . '. ', $this->errors)),
+            'errors'     => implode(separator: '', array: array_map(static fn (Error $error): string => $error->message . '. ', $this->errors)),
             'formToken'  => $this->formToken,
             'suggestion' => $this->suggestion,
         ]);

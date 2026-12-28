@@ -12,8 +12,7 @@
         "ianflanagan1/php-result-type": "dev-main"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.5",
-        "phpstan/phpstan": "^2.3",
+        "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
         "spaze/phpstan-disallowed-calls": "^4.14",
         "ianflanagan1/phpstan-no-inferable-var-tag-names": "^0.2",
         "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "^0.2",
@@ -21,9 +20,7 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
         "shipmonk/phpstan-rules": "^4.4",
-        "shipmonk/dead-code-detector": "^1.4",
-        "rector/rector": "^2.7",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "shipmonk/dead-code-detector": "^1.4"
     },
     "repositories": [
         {
@@ -33,8 +30,38 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-result-type"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/ianflanagan1/name-all-arguments"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/facts/interface-kinds"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-rule-exemptions"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/phpstan-name-bans"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/phpstan-rules/*"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/rector-rules/*"
         }
     ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "App\\": "src/"
@@ -55,5 +82,10 @@
         "post-update-cmd": [
             "@php scripts/check-vendor-disabled-functions.php ../deploy/php/php.ini"
         ]
+    },
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": false
+        }
     }
 }

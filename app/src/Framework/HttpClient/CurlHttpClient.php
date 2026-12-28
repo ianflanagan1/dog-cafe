@@ -6,7 +6,6 @@ namespace App\Framework\HttpClient;
 
 use App\Framework\Support\Log;
 use CurlSharePersistentHandle;
-use NoDiscard;
 use Override;
 use SensitiveParameter;
 
@@ -17,24 +16,21 @@ use SensitiveParameter;
 final class CurlHttpClient implements HttpClientInterface
 {
     #[Override]
-    #[NoDiscard]
     public function getJson(string $url, #[SensitiveParameter] array $headers): array|false
     {
-        return $this->decodeJson($this->send($url, $headers, [], fileHandle: null));
+        return $this->decodeJson($this->send(url: $url, headers: $headers, form: [], fileHandle: null));
     }
 
     #[Override]
-    #[NoDiscard]
     public function postFormForJson(string $url, #[SensitiveParameter] array $headers, #[SensitiveParameter] array $form): array|false
     {
-        return $this->decodeJson($this->send($url, $headers, $form, fileHandle: null));
+        return $this->decodeJson($this->send(url: $url, headers: $headers, form: $form, fileHandle: null));
     }
 
     #[Override]
-    #[NoDiscard]
     public function download(string $url, mixed $fileHandle): bool
     {
-        return $this->send($url, [], [], $fileHandle) !== false;
+        return $this->send(url: $url, headers: [], form: [], fileHandle: $fileHandle) !== false;
     }
 
     /**
@@ -51,7 +47,7 @@ final class CurlHttpClient implements HttpClientInterface
             return false;
         }
 
-        $decoded = json_decode($body, associative: true);
+        $decoded = json_decode(json: $body, associative: true);
 
         if (!is_array($decoded)) {
             Log::errorWithValue('Response is not array', $decoded);

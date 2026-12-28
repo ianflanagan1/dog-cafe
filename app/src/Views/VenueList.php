@@ -58,7 +58,7 @@ final readonly class VenueList
                 ? SafeHtml::fill('<noscript><a href="{url}">Previous page</a></noscript>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                 : null,
             'venues' => $venues === []
-                ? SafeHtml::fill('<div id="paginateNoResults">No results</div>', [])
+                ? SafeHtml::fill(template: '<div id="paginateNoResults">No results</div>', values: [])
                 : SafeHtml::concat(array_map(self::venue(...), $venues)),
             'next'   => $listPageUrls->nextPageUrl instanceof SafeUrl
                 ? SafeHtml::fill('<noscript><a href="{url}">Next page</a></noscript>' . "\n", ['url' => $listPageUrls->nextPageUrl])
@@ -84,7 +84,7 @@ final readonly class VenueList
             'extId' => $venue['ext_id'],
             'image' => $venue['image'] !== null
                 ? SafeHtml::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue['image']])
-                : SafeHtml::fill('<img src="/images/core/no-image.svg" />', []),
+                : SafeHtml::fill(template: '<img src="/images/core/no-image.svg" />', values: []),
             'name'  => $venue['name'],
             'types' => VenueTypeTags::html($venue['types']),
             'time'  => SafeHtml::fill(

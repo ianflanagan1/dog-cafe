@@ -67,9 +67,9 @@ final readonly class ListController extends Controller
             $town->nameUrl,
         );
 
-        $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
+        $isType = fn (VenueType $venueType): bool => in_array(needle: $venueType, haystack: $validated['types'], strict: true);
 
-        return $viewRenderer->render(200, new ListPage(
+        return $viewRenderer->render(status: 200, page: new ListPage(
             town: $town,
             page: $validated['page'],
             totalPages: $totalPages,
@@ -108,7 +108,7 @@ final readonly class ListController extends Controller
             $validated['order_by'],
         );
 
-        return Response::json(200, [
+        return Response::json(status: 200, content: [
             'items'         => array_map(ListVenuePageService::processForJson(...), $venues),
             'totalPages'    => $totalPages,
             'timestamp'     => $validated['timestamp'],

@@ -45,7 +45,7 @@ final readonly class LoginController extends Controller
 
         $state = $formTokenHandler->createToken(self::OAUTH_STATE_KEY);
 
-        return $viewRenderer->render(200, new LoginPage(
+        return $viewRenderer->render(status: 200, page: new LoginPage(
             urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
             urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
         ));
@@ -58,14 +58,14 @@ final readonly class LoginController extends Controller
     public function redirectGoogleLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
         if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
-            return $viewRenderer->error(403);
+            return $viewRenderer->error(status: 403);
         }
 
         /** @var LoginRedirectValidated */
         $validated = $loginRedirectRequest->validate();
 
         $loginService->processLoginGoogle($validated['code'], self::REDIRECT_ROUTE_GOOGLE);
-        return Response::redirect(303, $loginService->getPreLoginLocation());
+        return Response::redirect(status: 303, url: $loginService->getPreLoginLocation());
     }
 
     #[Get(path: self::REDIRECT_ROUTE_DISCORD)]
@@ -75,13 +75,13 @@ final readonly class LoginController extends Controller
     public function redirectDiscordLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
         if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
-            return $viewRenderer->error(403);
+            return $viewRenderer->error(status: 403);
         }
 
         /** @var LoginRedirectValidated */
         $validated = $loginRedirectRequest->validate();
 
         $loginService->processLoginDiscord($validated['code'], self::REDIRECT_ROUTE_DISCORD);
-        return Response::redirect(303, $loginService->getPreLoginLocation());
+        return Response::redirect(status: 303, url: $loginService->getPreLoginLocation());
     }
 }

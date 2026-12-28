@@ -37,7 +37,7 @@ final class MapPageTest extends TestCase
 
     private function page(bool $cafe, bool $restaurant, bool $bar, bool $openNow): MapPage
     {
-        return new MapPage(new Town(1, 'Bath', 'Bath', 'bath', 'bath', 'Somerset', 1, 51.25, -2.5), $cafe, $restaurant, $bar, $openNow);
+        return new MapPage(new Town(id: 1, name: 'Bath', nameUrl: 'Bath', nameUrlLower: 'bath', nameSearch: 'bath', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5), $cafe, $restaurant, $bar, $openNow);
     }
 
     /**

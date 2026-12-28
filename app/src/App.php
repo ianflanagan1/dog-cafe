@@ -37,8 +37,8 @@ final readonly class App
     {
         http_response_code($response->status);
 
-        foreach ($response->headers as $name => $value) {
-            header($name . ': ' . $value, replace: true);
+        foreach ($response->headers as $name => $header) {
+            header(header: $name . ': ' . $header, replace: true);
         }
 
         echo $response->body;

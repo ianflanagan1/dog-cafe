@@ -65,9 +65,9 @@ select = { phpstan = "'(\\w+)\\(\\)'", php-ini = '(?:= |,)(\w+)', phpunit-ini = 
 why = "PHPStan must flag every function production's php.ini disables, listed in the same order so the two diff cleanly, and PHPUnit's php.ini disables the same ones, less those the suite needs"
 
 ["COUPLED:static-analysis-paths:"]
-relations = ["phpstan same-set rector"]
-select = { phpstan = '^\s*- ([a-z]+)', rector = "__DIR__ \\. '/([a-z]+)" }
-why = "PHPStan and Rector check the same directories of app/"
+relations = ["phpstan same-set taskfile"]
+select = { phpstan = '^\s*- ([a-z]+)', taskfile = '(?:PHP_PATHS:)? ([a-z]+)' }
+why = "PHPStan and the fixers check the same directories of app/"
 
 ["COUPLED:frontend-build:"]
 relations = ["same-as"]
@@ -197,9 +197,9 @@ definition = "a9ef15eaffcfacf9"
 "COUPLED:public-domain: google-oauth" = { block = "8fdd351c3413f755" }
 
 [reviewed."COUPLED:static-analysis-paths:"]
-definition = "943ceada00b12607"
+definition = "5ac3f18454bdaa90"
 "COUPLED:static-analysis-paths: phpstan" = {}
-"COUPLED:static-analysis-paths: rector" = {}
+"COUPLED:static-analysis-paths: taskfile" = {}
 
 [reviewed."COUPLED:user-picture-folder:"]
 definition = "a6fbfa7abd4e1ae3"

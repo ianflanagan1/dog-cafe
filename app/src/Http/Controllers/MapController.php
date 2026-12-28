@@ -32,9 +32,9 @@ final readonly class MapController extends Controller
         /** @var MapValidated */
         $validated = $mapRequest->validate();
 
-        $isType = fn (VenueType $venueType): bool => in_array($venueType, $validated['types'], strict: true);
+        $isType = fn (VenueType $venueType): bool => in_array(needle: $venueType, haystack: $validated['types'], strict: true);
 
-        return $viewRenderer->render(200, new MapPage(
+        return $viewRenderer->render(status: 200, page: new MapPage(
             town: $town,
             cafe: $isType(VenueType::Cafe),
             restaurant: $isType(VenueType::Restaurant),
@@ -62,7 +62,7 @@ final readonly class MapController extends Controller
             $validated['zoom'],
         );
 
-        return Response::json(200, [
+        return Response::json(status: 200, content: [
             'points'    => $points,
             'timestamp' => $validated['timestamp'],
         ]);

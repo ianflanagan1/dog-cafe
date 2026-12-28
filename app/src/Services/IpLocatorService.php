@@ -28,7 +28,7 @@ final readonly class IpLocatorService
      */
     public function find(string $ip): ?array
     {
-        $result = $this->httpClient->getJson('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS, []);
+        $result = $this->httpClient->getJson(url: 'http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS, headers: []);
 
         if ($result === false) {
             return null;
@@ -59,7 +59,7 @@ final readonly class IpLocatorService
      */
     public static function isInServedArea(string $countryCode): bool
     {
-        return in_array($countryCode, ['GB', 'IM', 'JE', 'GG'], strict: true)     // Guernsey
+        return in_array(needle: $countryCode, haystack: ['GB', 'IM', 'JE', 'GG'], strict: true)     // Guernsey
             // || $countryCode === 'IE'    // Ireland
         ;
 
@@ -71,7 +71,7 @@ final readonly class IpLocatorService
      */
     private function isDevRequestIp(string $ip): bool
     {
-        return in_array($ip, ['127.0.0.1', '::1'], strict: true) ||         // Localhost
+        return in_array(needle: $ip, haystack: ['127.0.0.1', '::1'], strict: true) ||         // Localhost
             preg_match('/^172\.(1[6-9]|2[0-9]|3[0-1])\./', $ip) === 1 ||  // Docker bridge
             preg_match('/^192\.168\./', $ip) === 1 ||                     // Home router network
             preg_match('/^10\./', $ip) === 1;                             // Private class A

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Framework\Support;
 
 use App\Framework\HttpClient\HttpClientInterface;
-use NoDiscard;
 use Uri\Rfc3986\Uri;
 
 /**
@@ -24,13 +23,12 @@ final readonly class File
      * @param Permissions $filePermissions
      * @param Permissions $mkdirPermissions
      */
-    #[NoDiscard]
     public function download(string $url, string $file, bool $overwrite, int $filePermissions, int $mkdirPermissions): bool
     {
         $uri = Uri::parse($url);
 
         // Anything else (e.g. file://) would let curl read local files or reach non-HTTP services
-        if (!$uri instanceof Uri || !in_array($uri->getScheme(), ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
+        if (!$uri instanceof Uri || !in_array(needle: $uri->getScheme(), haystack: ['http', 'https'], strict: true) || ($uri->getHost() ?? '') === '') {
             Log::error("Invalid URL for download: {$url}");
             return false;
         }
@@ -69,7 +67,7 @@ final readonly class File
             return false;
         }
 
-        if (!$this->rename($tempFile, $file, overwrite: false, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->rename(source: $tempFile, target: $file, overwrite: false, mkdirPermissions: $mkdirPermissions)) {
             Log::error("Failed to rename temp file {$tempFile} to {$file}");
             $this->delete($tempFile);
             return false;
@@ -114,7 +112,6 @@ final readonly class File
      * @param non-empty-string $target
      * @param Permissions $mkdirPermissions
      */
-    #[NoDiscard]
     public function rename(string $source, string $target, bool $overwrite, int $mkdirPermissions): bool
     {
         if (!$this->ensureReadable($source)) {
@@ -238,7 +235,7 @@ final readonly class File
 
         // If directory doesn't exist, create it
         if (!is_dir($path)) {
-            if (!mkdir($path, $mkdirPermissions, recursive: true) && !is_dir($path)) {
+            if (!mkdir(directory: $path, permissions: $mkdirPermissions, recursive: true) && !is_dir($path)) {
                 Log::error("Failed to create directory: {$path}");
                 return false;
             }

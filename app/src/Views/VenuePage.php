@@ -137,7 +137,7 @@ final readonly class VenuePage implements Page
         $offset = 0;
 
         foreach ($columnSizes as $columnSize) {
-            $columns[] = $this->imageColumn(array_slice($images, $offset, $columnSize), isOnly: count($columnSizes) === 1);
+            $columns[] = $this->imageColumn(images: array_slice($images, $offset, $columnSize), isOnly: count($columnSizes) === 1);
             $offset += $columnSize;
         }
 
@@ -155,7 +155,7 @@ final readonly class VenuePage implements Page
         ), $images);
 
         return SafeHtml::fill("<div{class}>{images}\n                    </div>{gap}", [
-            'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(' class="double"', []) : null,
+            'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
             'images' => SafeHtml::concat($tags),
             'gap'    => $isOnly ? null : "\n                    ",
         ]);

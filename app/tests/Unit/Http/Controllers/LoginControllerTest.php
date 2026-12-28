@@ -180,7 +180,7 @@ final class LoginControllerTest extends TestCase
         parse_str($queryString, $query);
 
         $response = new LoginController()->login(
-            new LoginRequest(new Request(HttpMethod::GET, '/login?' . $queryString, array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY), parsedBody: [], headers: [], serverParams: [])),
+            new LoginRequest(new Request(method: HttpMethod::GET, target: '/login?' . $queryString, query: array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY), parsedBody: [], headers: [], serverParams: [])),
             $this->viewRenderer,
             $this->loginService,
             $this->formTokenHandler,
@@ -197,7 +197,7 @@ final class LoginControllerTest extends TestCase
             $query = ['state' => $this->formTokenHandler->createToken(self::OAUTH_STATE_KEY)];
 
             $response = $callback(
-                new LoginRedirectRequest(new Request(HttpMethod::GET, '/', $query, parsedBody: [], headers: [], serverParams: [])),
+                new LoginRedirectRequest(new Request(method: HttpMethod::GET, target: '/', query: $query, parsedBody: [], headers: [], serverParams: [])),
                 $this->viewRenderer,
                 $this->loginService,
                 $this->formTokenHandler,

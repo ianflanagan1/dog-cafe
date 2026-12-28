@@ -36,8 +36,8 @@ enum ErrorCode: int
             self::SystemError => 'System error',
         };
 
-        foreach ($placeholders as $key => $value) {
-            $message = str_replace(":$key", (string) $value, $message);
+        foreach ($placeholders as $key => $placeholder) {
+            $message = str_replace(":$key", (string) $placeholder, $message);
         }
 
         // Check for missing placeholders

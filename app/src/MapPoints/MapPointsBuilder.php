@@ -128,7 +128,7 @@ final class MapPointsBuilder
      */
     private static function createClusteringMetadata(array $venues, float $latClusterLimit, float $lngClusterLimit): array
     {
-        $links = array_fill(0, count($venues), []);
+        $links = array_fill(start_index: 0, count: count($venues), value: []);
         $counter = count($venues);
 
         for ($i = 0; $i < $counter; ++$i) {
@@ -249,7 +249,7 @@ final class MapPointsBuilder
                 $pointIndex = $metadata[$i]['links'][$j];
 
                 if ($metadata[$pointIndex]['clustered']) {
-                    array_splice($metadata[$i]['links'], $j, 1);
+                    array_splice(array: $metadata[$i]['links'], offset: $j, length: 1);
                     --$j;
                 }
             }

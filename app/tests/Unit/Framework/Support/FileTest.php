@@ -32,12 +32,12 @@ final class FileTest extends TestCase
     #[DataProvider('urls_that_are_not_http')]
     public function test_download_refuses_a_url_that_is_not_http_or_https(string $url): void
     {
-        $target = sys_get_temp_dir() . '/file-test-' . StringGenerator::hex(8);
+        $target = sys_get_temp_dir() . '/file-test-' . StringGenerator::hex(bytes: 8);
 
         $httpClient = $this->createMock(HttpClientInterface::class);
         $httpClient->expects($this->never())->method('download');
 
-        $this->assertFalse(new File($httpClient)->download($url, $target, overwrite: true, filePermissions: 0600, mkdirPermissions: 0700));
+        $this->assertFalse(new File($httpClient)->download(url: $url, file: $target, overwrite: true, filePermissions: 0600, mkdirPermissions: 0700));
         $this->assertFileDoesNotExist($target);
         $this->assertFileDoesNotExist($target . '.part');
     }

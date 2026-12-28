@@ -10,7 +10,6 @@ use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use JsonException;
-use NoDiscard;
 use RuntimeException;
 
 /**
@@ -36,7 +35,6 @@ final readonly class Response
     ) {
     }
 
-    #[NoDiscard]
     public function withHeader(string $name, string $value): self
     {
         return clone($this, [
@@ -75,7 +73,7 @@ final readonly class Response
      */
     public static function jsonError(int $status, ErrorCode $errorCode): self
     {
-        return self::jsonErrors($status, [new Error($errorCode, [])]);
+        return self::jsonErrors($status, [new Error(code: $errorCode, placeholders: [])]);
     }
 
     /**
@@ -83,12 +81,12 @@ final readonly class Response
      */
     public static function redirect(int $status, SafeUrl $url): self
     {
-        return new self($status, ['location' => $url->address], '');
+        return new self(status: $status, headers: ['location' => $url->address], body: '');
     }
 
     public static function noContent(): self
     {
-        return new self(204, [], '');
+        return new self(status: 204, headers: [], body: '');
     }
 
     /**
@@ -100,7 +98,7 @@ final readonly class Response
         try {
             $body = json_encode($content, JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
-            throw new RuntimeException('Failed to encode JSON: ' . $jsonException->getMessage(), 0, $jsonException);
+            throw new RuntimeException(message: 'Failed to encode JSON: ' . $jsonException->getMessage(), code: 0, previous: $jsonException);
         }
 
         return new self($status, ['content-type' => 'application/json; charset=utf-8'], $body);

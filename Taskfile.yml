@@ -33,6 +33,13 @@ vars:
   # The unpublished PHP packages that app/composer.json takes from their local checkouts
   LOCAL_PACKAGES_DIRECTORY: '{{.HOME}}/projects/php'
 
+  # The settings of php-preset-ianf-strict-2, which composer install puts in app/vendor/
+  PRESET_CONFIG: vendor/ianflanagan1/php-preset-ianf-strict-2/config
+
+  # The directories of app/ that hold PHP, for the tools that take them on the command line
+  # COUPLED:static-analysis-paths: taskfile
+  PHP_PATHS: bin config public scripts src tests
+
   PHP_FPM_NGINX_USER: '65532'
   GID:
     sh: id -g
@@ -150,9 +157,9 @@ tasks:
       - task: test:all
 
   fix:
-    desc: Apply Rector's refactorings, then PHP-CS-Fixer's fixes, to what app/rector.php and the PHP-CS-Fixer configs name
+    desc: Apply Rector's refactorings, then PHP-CS-Fixer's fixes, to app/'s PHP
     cmds:
-      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote (as app/rector.php says)
+      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote
       - task: rector
       - task: cs-fixer
 
@@ -203,7 +210,7 @@ tasks:
     vars: *php_ini_vars
     env: *tooling_env
     cmds:
-      - php ./vendor/bin/rector process --no-progress-bar --config=rector.php {{.CLI_ARGS}}
+      - php ./vendor/bin/rector process --no-progress-bar --config={{.PRESET_CONFIG}}/rector.php {{.CLI_ARGS | default .PHP_PATHS}}
 
   rector:check:
     desc: Show Rector's refactorings without applying them; fails if there are any
@@ -211,7 +218,7 @@ tasks:
     vars: *php_ini_vars
     env: *tooling_env
     cmds:
-      - php ./vendor/bin/rector process --dry-run --no-progress-bar --config=rector.php {{.CLI_ARGS}}
+      - php ./vendor/bin/rector process --dry-run --no-progress-bar --config={{.PRESET_CONFIG}}/rector.php {{.CLI_ARGS | default .PHP_PATHS}}
 
   cs-fixer:
     desc: Run PHP-CS-Fixer on src and tests

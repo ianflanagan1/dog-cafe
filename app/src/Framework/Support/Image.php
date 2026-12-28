@@ -28,7 +28,7 @@ final readonly class Image
     {
         $tempFile = sys_get_temp_dir() . '/' . $filename;
 
-        if (!$this->file->download($url, $tempFile, overwrite: true, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
+        if (!$this->file->download(url: $url, file: $tempFile, overwrite: true, filePermissions: $filePermissions, mkdirPermissions: $mkdirPermissions)) {
             return false;
         }
 

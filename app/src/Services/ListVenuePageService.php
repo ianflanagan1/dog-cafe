@@ -221,7 +221,7 @@ final readonly class ListVenuePageService
 
         if ($items !== null) {
             /** @var list<VenueMinimalForCache> */
-            $items = json_decode($items, associative: true);
+            $items = json_decode(json: $items, associative: true);
 
             // Otherwise, get from database and save to cache
         } else {

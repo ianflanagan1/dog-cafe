@@ -31,7 +31,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
+        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(bytes: 8);
         $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
         $file = new File(self::createStub(HttpClientInterface::class));
         $database = UnconnectedDatabase::create();
@@ -46,7 +46,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        $this->filesystem->deleteDirectory('');
+        $this->filesystem->deleteDirectory(location: '');
     }
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
@@ -61,7 +61,7 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_user_whose_provider_no_longer_has_a_picture_loses_theirs(): void
     {
-        $this->assertSame(AppUserPictureChange::Remove, AppUserPictureService::change('abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX));
+        $this->assertSame(AppUserPictureChange::Remove, AppUserPictureService::change(existingFilename: 'abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX));
     }
 
     public function test_a_user_whose_saved_picture_came_from_the_same_url_is_unchanged(): void
@@ -78,7 +78,7 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_stored_picture_is_moved_into_the_user_folder_of_media(): void
     {
-        $file = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
+        $file = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(bytes: 8);
         file_put_contents($file, 'image bytes');
 
         $this->assertTrue($this->appUserPictureService->store($file, 'abc.jpg'));

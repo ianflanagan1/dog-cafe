@@ -57,7 +57,7 @@ final class VenuePageTest extends TestCase
 
     public function test_the_venue_is_described(): void
     {
-        $venuePage = new VenuePage([...self::VENUE, 'street' => '1 High St', 'area' => 'Oldfield', 'public_phone' => '01225'], loggedIn: false);
+        $venuePage = new VenuePage(venue: [...self::VENUE, 'street' => '1 High St', 'area' => 'Oldfield', 'public_phone' => '01225'], loggedIn: false);
         $body = $venuePage->body()->markup;
 
         $this->assertStringContainsString('<title>Dog &amp; Duck - Dog Cafe</title>', $venuePage->head()->markup);
@@ -73,7 +73,7 @@ final class VenuePageTest extends TestCase
 
     public function test_a_visitor_is_asked_to_log_in_to_save_a_favourite(): void
     {
-        $body = new VenuePage(self::VENUE, loggedIn: false)->body()->markup;
+        $body = new VenuePage(venue: self::VENUE, loggedIn: false)->body()->markup;
 
         $this->assertStringContainsString('<a href="/login?location=%2Fvenue%2Fdog-duck"><img src="/images/core/fav-off.svg" /></a>', $body);
         $this->assertStringNotContainsString('id="favButton"', $body);
@@ -83,11 +83,11 @@ final class VenuePageTest extends TestCase
     {
         $this->assertStringContainsString(
             '<div id="favButton"><img src="/images/core/fav-on.svg" /></div>',
-            new VenuePage([...self::VENUE, 'fav' => 1], loggedIn: true)->body()->markup,
+            new VenuePage(venue: [...self::VENUE, 'fav' => 1], loggedIn: true)->body()->markup,
         );
         $this->assertStringContainsString(
             '<div id="favButton"><img src="/images/core/fav-off.svg" /></div>',
-            new VenuePage(self::VENUE, loggedIn: true)->body()->markup,
+            new VenuePage(venue: self::VENUE, loggedIn: true)->body()->markup,
         );
     }
 
@@ -110,9 +110,9 @@ final class VenuePageTest extends TestCase
     #[DataProvider('imageCounts')]
     public function test_every_image_is_shown_in_order_in_at_most_four_columns(int $count, int $doubleColumns): void
     {
-        $images = array_map(static fn (int $number): string => $number . '.jpg', range(1, $count));
+        $images = array_map(static fn (int $number): string => $number . '.jpg', range(start: 1, end: $count));
 
-        $body = new VenuePage([...self::VENUE, 'images' => $images], loggedIn: false)->body()->markup;
+        $body = new VenuePage(venue: [...self::VENUE, 'images' => $images], loggedIn: false)->body()->markup;
 
         preg_match_all('#/images/mid/([^"]+)#', $body, $matches);
         $this->assertSame($images, $matches[1]);
@@ -121,12 +121,12 @@ final class VenuePageTest extends TestCase
 
     public function test_a_venue_without_images_has_no_gallery(): void
     {
-        $this->assertStringNotContainsString('id="images"', new VenuePage(self::VENUE, loggedIn: false)->body()->markup);
+        $this->assertStringNotContainsString('id="images"', new VenuePage(venue: self::VENUE, loggedIn: false)->body()->markup);
     }
 
     public function test_a_website_is_linked(): void
     {
-        $body = new VenuePage([...self::VENUE, 'website' => 'https://dog.example/?a=1&b=2'], loggedIn: false)->body()->markup;
+        $body = new VenuePage(venue: [...self::VENUE, 'website' => 'https://dog.example/?a=1&b=2'], loggedIn: false)->body()->markup;
 
         $this->assertStringContainsString('<a href="https://dog.example/?a=1&amp;b=2">Website</a>', $body);
     }
@@ -149,18 +149,18 @@ final class VenuePageTest extends TestCase
     #[DataProvider('unsafeWebsites')]
     public function test_a_website_that_is_not_a_web_address_is_not_linked(string $website): void
     {
-        $this->assertStringNotContainsString('Website', new VenuePage([...self::VENUE, 'website' => $website], loggedIn: false)->body()->markup);
+        $this->assertStringNotContainsString('Website', new VenuePage(venue: [...self::VENUE, 'website' => $website], loggedIn: false)->body()->markup);
     }
 
     public function test_a_web_addresss_scheme_may_be_in_capitals(): void
     {
-        $body = new VenuePage([...self::VENUE, 'website' => 'HTTP://dog.example'], loggedIn: false)->body()->markup;
+        $body = new VenuePage(venue: [...self::VENUE, 'website' => 'HTTP://dog.example'], loggedIn: false)->body()->markup;
 
         $this->assertStringContainsString('<a href="HTTP://dog.example">Website</a>', $body);
     }
 
     public function test_a_venue_without_a_website_has_no_link(): void
     {
-        $this->assertStringNotContainsString('Website', new VenuePage(self::VENUE, loggedIn: false)->body()->markup);
+        $this->assertStringNotContainsString('Website', new VenuePage(venue: self::VENUE, loggedIn: false)->body()->markup);
     }
 }

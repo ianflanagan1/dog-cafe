@@ -46,15 +46,15 @@ final class ListPageTest extends TestCase
     private function page(bool $cafe, bool $restaurant, bool $bar, bool $openNow): ListPage
     {
         return new ListPage(
-            new Town(1, 'Bath & Wells', 'Bath_Wells', 'bath_wells', 'bath wells', 'Somerset', 1, 51.25, -2.5),
-            2,
-            3,
-            new ListPageUrls(SafeUrl::fromLiteral('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
-            [],
-            $cafe,
-            $restaurant,
-            $bar,
-            $openNow,
+            town: new Town(id: 1, name: 'Bath & Wells', nameUrl: 'Bath_Wells', nameUrlLower: 'bath_wells', nameSearch: 'bath wells', county: 'Somerset', venueCount: 1, lat: 51.25, lng: -2.5),
+            page: 2,
+            totalPages: 3,
+            listPageUrls: new ListPageUrls(canonical: SafeUrl::fromLiteral('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
+            venues: [],
+            cafe: $cafe,
+            restaurant: $restaurant,
+            bar: $bar,
+            openNow: $openNow,
         );
     }
 

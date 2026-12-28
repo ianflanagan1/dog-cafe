@@ -26,7 +26,7 @@ final class Container implements ContainerInterface
     #[Override]
     public function get(string $id): object
     {
-        return $this->resolve($id, []);
+        return $this->resolve(id: $id, loopTracker: []);
     }
 
     public function set(string $id, callable|string|object $instruction): void
@@ -72,7 +72,7 @@ final class Container implements ContainerInterface
      */
     private function resolve(string $id, array $loopTracker): object
     {
-        if (in_array($id, $loopTracker, strict: true)) {
+        if (in_array(needle: $id, haystack: $loopTracker, strict: true)) {
             throw new ContainerException('Circular dependency: ' . implode(' -> ', $loopTracker) . ' -> ' . $id);
         }
 
@@ -108,7 +108,7 @@ final class Container implements ContainerInterface
                 ? new ReflectionMethod($instruction[0], $instruction[1])
                 : new ReflectionFunction($instruction(...));
 
-        $args = $this->buildDependencies($reflection->getParameters(), $loopTracker, []);
+        $args = $this->buildDependencies(parameters: $reflection->getParameters(), loopTracker: $loopTracker, provided: []);
         $instance = $instruction(...$args);
 
         if (!is_object($instance)) {
@@ -151,7 +151,7 @@ final class Container implements ContainerInterface
             return $this->instructions[$id];
         }
 
-        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies($parameters, $loopTracker, []));
+        $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies(parameters: $parameters, loopTracker: $loopTracker, provided: []));
         return $this->instructions[$id];
     }
 
@@ -186,7 +186,7 @@ final class Container implements ContainerInterface
                     throw new ContainerException('Cannot resolve parameter: no type hint provided');
                 }
 
-                if (in_array((string) $type, [ContainerInterface::class, Container::class], strict: true)) {
+                if (in_array(needle: (string) $type, haystack: [ContainerInterface::class, Container::class], strict: true)) {
                     return $this;
                 }
 
