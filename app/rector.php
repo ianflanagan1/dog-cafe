@@ -7,7 +7,6 @@ use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstCl
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 
@@ -34,9 +33,6 @@ return RectorConfig::configure()
         privatization: true,
         naming: true,
         namedArgs: true,
-        instanceOf: true,
-        if: true,
-        earlyReturn: true,
         rectorPreset: true,
         phpunitCodeQuality: true,
         phpunitNarrowAsserts: true,
@@ -51,9 +47,8 @@ return RectorConfig::configure()
         // Adds a @see tag pointing each class at its test: Rector's own convention, not this project's
         AddSeeTestAnnotationRector::class,
         // Tests reflect on these fixtures (routing attributes, autowiring) rather than call them, so their empty
-        // methods and unused parameters are the point
+        // methods are the point
         RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Fixtures'],
-        RemoveUnusedPublicMethodParameterRector::class => [__DIR__ . '/tests/Fixtures'],
         // PHPUnit's attributes are @no-named-arguments, which this rule ignores
         ExplicitAttributeNamedArgsRector::class => [__DIR__ . '/tests'],
         // Strips the nameless /** @var T */ that narrows a return value (the form php-cs-fixer.php's phpdoc_var_without_name keeps)

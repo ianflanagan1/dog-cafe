@@ -26,7 +26,9 @@ use ReflectionClass;
  * @phpstan-import-type Actionable from ActionExecutor
  *
  * @phpstan-type RouteSegment array{
+ *      name?: string,
  *      seg: array<string, array{
+ *          name?: string,
  *          seg?: array<string, mixed>,
  *          par?: mixed,
  *          get?: NonNegInt,
@@ -37,7 +39,18 @@ use ReflectionClass;
  *          options?: NonNegInt,
  *          head?: NonNegInt,
  *      }>,
- *      par?: RouteParameter,
+ *      par?: array{
+ *          name: string,
+ *          seg?: array<string, mixed>,
+ *          par?: mixed,
+ *          get?: NonNegInt,
+ *          post?: NonNegInt,
+ *          put?: NonNegInt,
+ *          patch?: NonNegInt,
+ *          delete?: NonNegInt,
+ *          options?: NonNegInt,
+ *          head?: NonNegInt,
+ *      },
  *      get?: NonNegInt,
  *      post?: NonNegInt,
  *      put?: NonNegInt,
@@ -81,7 +94,7 @@ use ReflectionClass;
  *      head?: NonNegInt,
  * }
  *
- * @phpstan-type ControllerAction array{
+ * @phpstan-type ControllerAction list{
  *      0: class-string,
  *      1: non-empty-string
  * }
@@ -225,7 +238,7 @@ final class RouteRegistry
     /**
      * @param non-empty-string $route
      * @param NonNegInt $actionIndex
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      */
     private function registerRoute(string $route, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -263,7 +276,7 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      */
     private static function registerRouteRecursive(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -290,7 +303,7 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      */
     private static function registerParameter(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -339,7 +352,7 @@ final class RouteRegistry
     /**
      * @param non-empty-list<string> $segments
      * @param NonNegInt $actionIndex
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      */
     private static function registerSegment(array $segments, HttpMethod $httpMethod, int $actionIndex, array &$routes): void
     {
@@ -357,7 +370,7 @@ final class RouteRegistry
                 $segments,
                 $httpMethod,
                 $actionIndex,
-                $routes['seg'][$segment], // @phpstan-ignore argument.type, parameterByRef.type (the recursive routes tree is untyped below one level; see class docblock)
+                $routes['seg'][$segment], // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
             );
             return;
         }
@@ -373,7 +386,7 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */
@@ -407,7 +420,7 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */
@@ -451,7 +464,7 @@ final class RouteRegistry
 
     /**
      * @param non-empty-list<string> $segments
-     * @param RouteSegment|RouteParameter $routes
+     * @param RouteSegment $routes
      * @param array<string, ?string> $parameters
      * @return ?NonNegInt
      */

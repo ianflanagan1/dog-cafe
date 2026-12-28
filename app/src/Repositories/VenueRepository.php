@@ -20,12 +20,12 @@ use App\Models\Venue;
  * @phpstan-import-type VenueFullFromDatabase from Venue
  * @phpstan-import-type VenueMapRaw from Venue
  *
- * @phpstan-type VenuePageRaw array{
+ * @phpstan-type VenuePageRaw list{
  *      0: NonNegInt,
  *      1: list<VenueMinimalFromDatabase>,
  * }
  *
- * @phpstan-type VenuePage array{
+ * @phpstan-type VenuePage list{
  *      0: NonNegInt,
  *      1: list<VenueMinimalForHtml>,
  * }

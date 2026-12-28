@@ -71,25 +71,25 @@ enum VenueType: int implements JsonSerializable
 
         if ($isCafe) {
             $array[] = [
-                'value' => VenueType::Cafe->value,
-                'name' => VenueType::Cafe->name,
-                'css_class' => VenueType::Cafe->cssClass(),
+                'value' => self::Cafe->value,
+                'name' => self::Cafe->name,
+                'css_class' => self::Cafe->cssClass(),
             ];
         }
 
         if ($isRestaurant) {
             $array[] = [
-                'value' => VenueType::Restaurant->value,
-                'name' => VenueType::Restaurant->name,
-                'css_class' => VenueType::Restaurant->cssClass(),
+                'value' => self::Restaurant->value,
+                'name' => self::Restaurant->name,
+                'css_class' => self::Restaurant->cssClass(),
             ];
         }
 
         if ($isBar) {
             $array[] = [
-                'value' => VenueType::Bar->value,
-                'name' => VenueType::Bar->name,
-                'css_class' => VenueType::Bar->cssClass(),
+                'value' => self::Bar->value,
+                'name' => self::Bar->name,
+                'css_class' => self::Bar->cssClass(),
             ];
         }
 

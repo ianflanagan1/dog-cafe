@@ -153,7 +153,7 @@ use App\Framework\Support\StandardTypes;
  *      website: ?non-empty-string,
  * }
  *
- * @phpstan-type OpenCloseArray array{
+ * @phpstan-type OpenCloseArray list{
  *      0: OpenClose,
  *      1: OpenClose,
  *      2: OpenClose,
@@ -180,7 +180,7 @@ final class Venue extends Model
 
     public static function stringMightBeExtId(string $value): bool
     {
-        return strlen($value) === Venue::EXT_ID_LENGTH && ctype_alnum($value);
+        return strlen($value) === self::EXT_ID_LENGTH && ctype_alnum($value);
     }
 
     public static function stringMightBeHumanUrl(string $value): bool

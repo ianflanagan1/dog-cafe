@@ -9,7 +9,7 @@ use App\Framework\Http\Response;
 
 /**
  * Class name, method name, parameters
- * @phpstan-type Actionable array{
+ * @phpstan-type Actionable list{
  *      0: class-string,
  *      1: non-empty-string,
  *      2: array<non-empty-string, string>

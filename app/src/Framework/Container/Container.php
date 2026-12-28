@@ -11,6 +11,7 @@ use ReflectionFunction;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
+use ReflectionType;
 use ReflectionUnionType;
 
 final class Container implements ContainerInterface
@@ -138,7 +139,7 @@ final class Container implements ContainerInterface
 
         $constructor = $reflectionClass->getConstructor();
 
-        if ($constructor === null) {
+        if (!$constructor instanceof ReflectionMethod) {
             $this->instructions[$id] = new $id();
             return $this->instructions[$id];
         }
@@ -181,7 +182,7 @@ final class Container implements ContainerInterface
 
                 $type = $reflectionParameter->getType();
 
-                if ($type === null) {
+                if (!$type instanceof ReflectionType) {
                     throw new ContainerException('Cannot resolve parameter: no type hint provided');
                 }
 

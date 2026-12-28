@@ -191,7 +191,7 @@ final class MapCacheFileManager
     /**
      * Determine the appropriate minimum and maximum Latitude and Longitude of `Chunks` that overlap with the pass rectangle.
      *
-     * @return array{
+     * @return list{
      *      0: float,
      *      1: float,
      *      2: float,

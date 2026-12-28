@@ -15,7 +15,7 @@ use App\Models\Venue;
  * @phpstan-import-type VenueMapRaw from Venue
  *
  * Type, Latitude, Longitude, External ID
- * @phpstan-type SinglePoint array{
+ * @phpstan-type SinglePoint list{
  *      0: 1,
  *      1: float,
  *      2: float,
@@ -23,7 +23,7 @@ use App\Models\Venue;
  * }
  *
  * Type, Latitude, Longitude, Point count, BoundingBox
- * @phpstan-type ClusterPoint array{
+ * @phpstan-type ClusterPoint list{
  *      0: 2,
  *      1: float,
  *      2: float,
@@ -33,7 +33,7 @@ use App\Models\Venue;
  *
  * When a cluster point is clicked, the map zooms to a corresponding area specified by the cluster point's BoundBox:
  * NW Latitude, NW Longitude, SE Latitude, SE Longitude
- * @phpstan-type BoundingBox array{
+ * @phpstan-type BoundingBox list{
  *      0: float,
  *      1: float,
  *      2: float,
@@ -66,7 +66,7 @@ final class MapPointsBuilder
      */
     public static function generateSinglePoints($venues): array
     {
-        return array_map(MapPointsBuilder::createSinglePoint(...), $venues);
+        return array_map(self::createSinglePoint(...), $venues);
     }
 
     /**
@@ -161,7 +161,7 @@ final class MapPointsBuilder
      *
      * @param non-empty-list<VenueMapRaw> $venues
      * @param non-empty-list<ClusteringMetadata> $metadata
-     * @return array{
+     * @return list{
      *      0: float,
      *      1: float,
      *      2: float,
