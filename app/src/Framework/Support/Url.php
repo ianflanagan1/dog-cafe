@@ -18,6 +18,8 @@ final readonly class Url
     // Browsers read `//host` and `/\host` as another site, and ignore tabs and newlines between the two characters
     private const string LOCAL_PATH = '~\A/(?![/\\\\\x00-\x20])~';
 
+    private const string CONTROL_CHARACTER = '~[\x00-\x1F\x7F]~';
+
     /**
      * @param non-empty-string $address
      */
@@ -45,6 +47,19 @@ final readonly class Url
     public static function webAddress(string $text): ?self
     {
         return $text !== '' && preg_match(self::WEB_ADDRESS, $text) === 1
+            ? new self($text)
+            : null;
+    }
+
+    /**
+     * An absolute path on this site from outside, with its query string if it has one, or null when the text isn't one
+     * or holds a control character.
+     *
+     * The text is checked as it is, so decode it before, never after.
+     */
+    public static function localPath(string $text): ?self
+    {
+        return $text !== '' && preg_match(self::LOCAL_PATH, $text) === 1 && preg_match(self::CONTROL_CHARACTER, $text) === 0
             ? new self($text)
             : null;
     }

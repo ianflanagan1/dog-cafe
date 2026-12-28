@@ -7,6 +7,7 @@ namespace App\Framework\Http;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use JsonException;
 use NoDiscard;
@@ -80,9 +81,9 @@ final readonly class Response
     /**
      * @param PosInt $status
      */
-    public static function redirect(int $status, string $url): self
+    public static function redirect(int $status, Url $url): self
     {
-        return new self($status, ['location' => $url], '');
+        return new self($status, ['location' => $url->address], '');
     }
 
     public static function noContent(): self

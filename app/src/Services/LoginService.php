@@ -295,32 +295,31 @@ final readonly class LoginService
         return true;
     }
 
+    /**
+     * Stores the page to return to after login. A location that isn't a path on this site is ignored, as a missing one is.
+     *
+     * @param ?string $location As Request gives it, already decoded
+     */
     public function storePreLoginLocation(?string $location): void
     {
-        if ($location === null || $location === '') {
+        $url = Url::localPath($location ?? '');
+
+        if (!$url instanceof Url) {
             return;
         }
 
-        $this->session->put(
-            self::SESSION_KEY_PRE_LOGIN_LOCATION,
-            urldecode($location),
-        );
+        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $url->address);
     }
 
     /**
-     * @return non-empty-string
+     * The page to return to after login: the stored one, or the home page.
      */
-    public function getPreLoginLocation(): string
+    public function getPreLoginLocation(): Url
     {
-        $res = $this->session->get(self::SESSION_KEY_PRE_LOGIN_LOCATION);
+        $location = $this->session->get(self::SESSION_KEY_PRE_LOGIN_LOCATION);
 
-        assert(
-            $res === null
-            || (is_string($res) && $res !== ''),
-            'Pre-Login Location must be null or non-empty-string',
-        );
-
-        return $res ?? '/';
+        // Checked again, as a session from before locations were checked may hold any address
+        return Url::localPath(is_string($location) ? $location : '') ?? Url::from('/');
     }
 
     /**

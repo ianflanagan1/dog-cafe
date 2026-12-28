@@ -6,6 +6,7 @@ namespace Tests\Unit\Framework\Http;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Http\Response;
+use App\Framework\Support\Url;
 use App\Framework\View\Html;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +43,7 @@ final class ResponseTest extends TestCase
 
     public function test_redirect_sets_location(): void
     {
-        $response = Response::redirect(303, '/login');
+        $response = Response::redirect(303, Url::from('/login'));
 
         $this->assertSame(303, $response->status);
         $this->assertSame(['location' => '/login'], $response->headers);

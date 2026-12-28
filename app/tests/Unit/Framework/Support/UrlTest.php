@@ -17,6 +17,7 @@ final class UrlTest extends TestCase
     {
         $this->assertSame($address, Url::from($address)->address);
         $this->assertSame($address, Url::webAddress($address)?->address);
+        $this->assertNotInstanceOf(Url::class, Url::localPath($address));
     }
 
     /**
@@ -33,6 +34,7 @@ final class UrlTest extends TestCase
     public function test_a_path_on_this_site_is_an_address_but_not_a_web_address(string $path): void
     {
         $this->assertSame($path, Url::from($path)->address);
+        $this->assertSame($path, Url::localPath($path)?->address);
         $this->assertNotInstanceOf(Url::class, Url::webAddress($path));
     }
 
@@ -44,12 +46,32 @@ final class UrlTest extends TestCase
         yield 'home' => ['/'];
         yield 'with a query' => ['/list?page=2'];
         yield 'with an address in its query' => ['/login?location=https://dog.example'];
+        yield 'with escaped characters' => ['/venue/caf%C3%A9%0A'];
+    }
+
+    #[DataProvider('pathsWithAControlCharacter')]
+    public function test_a_path_from_outside_holds_no_control_character(string $text): void
+    {
+        $this->assertNotInstanceOf(Url::class, Url::localPath($text));
+    }
+
+    /**
+     * @return Iterator<string, array{string}>
+     */
+    public static function pathsWithAControlCharacter(): Iterator
+    {
+        yield 'a tab' => ["/list\t/dog"];
+        yield 'a line break' => ["/list\r\nSet-Cookie: a=b"];
+        yield 'a line break at the end' => ["/list\n"];
+        yield 'a null byte' => ["/list\0"];
+        yield 'a delete' => ["/list\x7F"];
     }
 
     #[DataProvider('otherText')]
     public function test_anything_else_is_refused(string $text): void
     {
         $this->assertNotInstanceOf(Url::class, Url::webAddress($text));
+        $this->assertNotInstanceOf(Url::class, Url::localPath($text));
         $this->expectException(InvalidArgumentException::class);
 
         Url::from($text);

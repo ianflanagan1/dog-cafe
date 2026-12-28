@@ -12,6 +12,7 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
+use App\Framework\Support\Url;
 use App\Framework\View\ViewRenderer;
 use App\Services\AppUserDeletionService;
 use App\Views\SettingsPage;
@@ -47,7 +48,7 @@ final readonly class AccountManagementController extends Controller
 
         $auth->logout();
 
-        return Response::redirect(303, '/');
+        return Response::redirect(303, Url::from('/'));
     }
 
     #[Delete(path: '/account')]

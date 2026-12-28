@@ -11,6 +11,7 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Url;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\SuggestRequest;
@@ -48,7 +49,7 @@ final readonly class SuggestController extends Controller
         SuggestRepository $suggestRepository,
     ): Response {
         if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $suggestRequest->formToken('form_token'))) {
-            return Response::redirect(303, self::SUGGEST_ROUTE);
+            return Response::redirect(303, Url::from(self::SUGGEST_ROUTE));
         }
 
         try {
