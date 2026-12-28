@@ -20,6 +20,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
+    - vendor/ianflanagan1/phpstan-no-getters/rules.neon
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-malformed-value-classes/rules.neon
     - vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon

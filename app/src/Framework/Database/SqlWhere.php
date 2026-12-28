@@ -4,54 +4,40 @@ declare(strict_types=1);
 
 namespace App\Framework\Database;
 
-use Override;
-use Stringable;
-
-final class SqlWhere implements Stringable
+final readonly class SqlWhere
 {
     /**
+     * The conditions a row must meet, all of them, and a value for each `?` in them, in the same order.
+     *
      * @param list<non-empty-string> $statements
      * @param list<?scalar> $parameters
      */
     public function __construct(
-        private array $statements,
-        private array $parameters,
+        public array $statements,
+        public array $parameters,
     ) {
     }
 
-    #[Override]
-    public function __toString(): string
+    /**
+     * These conditions and one more.
+     *
+     * @param non-empty-string $statement
+     * @param list<?scalar> $parameters
+     */
+    public function with(string $statement, array $parameters): self
     {
-        return $this->getString();
+        return new self([...$this->statements, $statement], [...$this->parameters, ...$parameters]);
     }
 
     /**
-     * @param non-empty-string $statement
+     * The WHERE clause, or nothing where there are no conditions.
      */
-    public function addStatement(string $statement): void
-    {
-        $this->statements[] = $statement;
-    }
-
-    public function addParameter(bool|float|int|string|null $parameter): void
-    {
-        $this->parameters[] = $parameter;
-    }
-
-    public function getString(): string
+    public function toSql(): string
     {
         if ($this->statements === []) {
             return '';
         }
 
         return 'WHERE ' . implode(' AND ', $this->statements);
-    }
-
-    /**
-     * @return list<?scalar>
-     */
-    public function getParameters(): array
-    {
-        return $this->parameters;
     }
 }

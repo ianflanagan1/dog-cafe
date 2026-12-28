@@ -75,7 +75,7 @@ final readonly class ListVenuePageService
             return $this->getForDynamicState($townId, $page, $pageSize, $types, $openNow, $venueOrderBy);
         }
 
-        $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openNow, $where);
+        $totalPages = $this->getTotalPages($townId, $pageSize, $types, $openNow);
 
         // If we already know there are no items, return empty
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
@@ -83,7 +83,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, retrieve items
-        $items = $this->getItems($townId, $page, $pageSize, $types, $openNow, $venueOrderBy, $where);
+        $items = $this->getItems($townId, $page, $pageSize, $types, $openNow, $venueOrderBy);
 
         return [$totalPages, $items];
     }
@@ -168,7 +168,6 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         bool $openNow,
-        ?SqlWhere &$sqlWhere,
     ): int {
         // Check cache
         $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
@@ -184,7 +183,7 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, get from database and save to cache
-        $sqlWhere ??= VenueRepository::getWhereForList($townId, $types, $openNow);
+        $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openNow);
 
         return $this->totalPagesRefreshCache(
             $cacheKey,
@@ -207,7 +206,6 @@ final readonly class ListVenuePageService
         array $types,
         bool $openNow,
         VenueOrderBy $venueOrderBy,
-        ?SqlWhere &$sqlWhere,
     ): array {
         // Check cache
         $cacheKey = $this->buildItemsCacheKey($townId, $page, $pageSize, $types, $venueOrderBy);
@@ -225,7 +223,7 @@ final readonly class ListVenuePageService
 
             // Otherwise, get from database and save to cache
         } else {
-            $sqlWhere ??= VenueRepository::getWhereForList($townId, $types, $openNow);
+            $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openNow);
 
             $items = $this->itemsRefreshCache(
                 $cacheKey,

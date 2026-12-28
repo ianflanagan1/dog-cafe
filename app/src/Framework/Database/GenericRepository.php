@@ -142,9 +142,9 @@ final readonly class GenericRepository
         $res = $this->database->fetch(
             "SELECT {$columns}
             FROM {$table}
-            {$sqlWhere}
+            {$sqlWhere->toSql()}
             LIMIT 1",
-            $sqlWhere->getParameters(),
+            $sqlWhere->parameters,
         );
 
         return $res;
@@ -174,11 +174,11 @@ final readonly class GenericRepository
         $res = $this->database->fetchAll(
             "SELECT {$columns}
             FROM {$table}
-            {$sqlWhere}
+            {$sqlWhere->toSql()}
             {$orderBySql}
             {$limitSql}
             {$offsetSql}",
-            $sqlWhere->getParameters(),
+            $sqlWhere->parameters,
         );
 
         return $res;
@@ -192,8 +192,8 @@ final readonly class GenericRepository
         $res = $this->database->fetchColumn(
             "SELECT COUNT(id)
             FROM {$table}
-            {$sqlWhere->getString()}",
-            $sqlWhere->getParameters()
+            {$sqlWhere->toSql()}",
+            $sqlWhere->parameters
         );
 
         assert(is_int($res) && $res >= 0, 'Total must be non-negative integer');

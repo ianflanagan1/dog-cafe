@@ -51,15 +51,10 @@ final readonly class VenueRepository
      */
     public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, bool $openNow): SqlWhere
     {
-        $sqlWhere = new SqlWhere(statements: [], parameters: []);
-
-        $sqlWhere->addParameter(min($lat1, $lat2));
-        $sqlWhere->addParameter(max($lat1, $lat2));
-        $sqlWhere->addParameter(min($lng1, $lng2));
-        $sqlWhere->addParameter(max($lng1, $lng2));
-
-        $sqlWhere->addStatement('lat BETWEEN ? AND ?');
-        $sqlWhere->addStatement('lng BETWEEN ? AND ?');
+        $sqlWhere = new SqlWhere(
+            ['lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
+            [min($lat1, $lat2), max($lat1, $lat2), min($lng1, $lng2), max($lng1, $lng2)],
+        );
 
         return self::commonWhereStatements(sqlWhere: $sqlWhere, types: $types, openNow: $openNow, locality: Locality::UnitedKingdom, townId: null, filterActive: true);
     }
@@ -81,11 +76,10 @@ final readonly class VenueRepository
      */
     public static function getWhereForFavs(array $favourites, ?int $townId, array $types, bool $openNow, bool $filterActive): SqlWhere
     {
-        $sqlWhere = new SqlWhere(statements: [], parameters: []);
-
-        if ($favourites !== []) {
-            $sqlWhere->addStatement('(id = ' . implode(' OR id = ', $favourites) . ')');
-        }
+        $sqlWhere = new SqlWhere(
+            statements: $favourites === [] ? [] : ['(id = ' . implode(' OR id = ', $favourites) . ')'],
+            parameters: [],
+        );
 
         return self::commonWhereStatements($sqlWhere, $types, $openNow, Locality::UnitedKingdom, $townId, $filterActive);
     }
@@ -286,20 +280,24 @@ final readonly class VenueRepository
      */
     private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, bool $openNow, Locality $locality, ?int $townId, bool $filterActive): SqlWhere
     {
+        $common = $sqlWhere;
+
         // Don't return venues that are permanently closed
         if ($filterActive) {
-            $sqlWhere->addStatement('active = true');
+            $common = $common->with(statement: 'active = true', parameters: []);
         }
 
         if ($townId !== null) {
-            $sqlWhere->addStatement("town_id = {$townId}");
+            $common = $common->with(statement: "town_id = {$townId}", parameters: []);
         }
 
-        switch (count($types)) {
-            case 1: $sqlWhere->addStatement("{$types[0]->dbColumn()} = true");
-                break;
-            case 2: $sqlWhere->addStatement("({$types[0]->dbColumn()} = true OR {$types[1]->dbColumn()} = true)");
-                break;
+        // Every type and no type both mean any type
+        if ($types !== [] && count($types) < count(VenueType::cases())) {
+            $isOneOfTypes = implode(' OR ', array_map(
+                static fn (VenueType $venueType): string => "{$venueType->dbColumn()} = true",
+                $types,
+            ));
+            $common = $common->with(statement: "({$isOneOfTypes})", parameters: []);
         }
 
         if ($openNow) {
@@ -308,11 +306,10 @@ final readonly class VenueRepository
             $open   = Venue::COLUMN_PREFIX_OPEN_TIME . $day;
             $close  = Venue::COLUMN_PREFIX_CLOSE_TIME . $day;
 
-            $sqlWhere->addParameter($now->format('H:i:s'));
-            $sqlWhere->addStatement("CAST(? AS TIME) BETWEEN {$open} AND {$close}");
+            $common = $common->with("CAST(? AS TIME) BETWEEN {$open} AND {$close}", [$now->format('H:i:s')]);
         }
 
-        return $sqlWhere;
+        return $common;
     }
 
     /**
