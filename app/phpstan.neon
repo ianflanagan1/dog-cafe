@@ -14,6 +14,19 @@ includes:
     - vendor/ianflanagan1/phpstan-no-inferable-var-tag-names/rules.neon
     - vendor/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/rules.neon
     - vendor/ianflanagan1/php-escaped-html-templates/rules.neon
+    # The rules of php-preset-ianf-strict-2 that this project follows so far, with the preset's settings for them below.
+    # Once it follows them all, the preset's own config/phpstan.neon replaces this file
+    - vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
+    - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
+    - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
+    - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
+    - vendor/ianflanagan1/phpstan-no-malformed-value-classes/rules.neon
+    - vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon
+    - vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
+    - vendor/ianflanagan1/phpstan-no-sleeping/rules.neon
+    - vendor/ianflanagan1/phpstan-no-static-methods-taking-their-own-class/rules.neon
+    - vendor/ianflanagan1/phpstan-no-static-state-outside-listed-paths/rules.neon
 
 parameters:
     level: 10           # 0-10
@@ -197,6 +210,16 @@ parameters:
                 - 'sha1_file()'
             message: 'it is disabled in production (deploy/php/php.ini disable_functions)'
         # COUPLED:disabled-functions:END
+
+    # php-preset-ianf-strict-2's settings for its rules
+    noGlobalsOutsideListedPaths:
+        paths:
+            - tests/*
+    noMalformedValueClasses:
+        marker: IanFlanagan\PhpResultType\Value
+    noStaticStateOutsideListedPaths:
+        paths:
+            - tests/*
 
     ignoreErrors:
         # shipmonk/dead-code-detector can't see #[Get]/#[Post]/... routing, so every action looks unused
