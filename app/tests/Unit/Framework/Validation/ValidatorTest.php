@@ -171,6 +171,18 @@ final class ValidatorTest extends TestCase
             'input' => '11',
             'output' => new CallbackClass(11),
         ];
+        yield 'Array' => [
+            'options' => CallbackEnum::tryFrom(...),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => ['bb'],
+            'output' => CallbackEnum::CASE_CC,
+        ];
+        yield 'Nested array' => [
+            'options' => CallbackEnum::tryFrom(...),
+            'default' => CallbackEnum::CASE_CC,
+            'input' => [['bb'], 'x' => ['y' => 'bb']],
+            'output' => CallbackEnum::CASE_CC,
+        ];
     }
 
     #[DataProvider('cases_to_test_filter_callback')]
@@ -192,6 +204,26 @@ final class ValidatorTest extends TestCase
         $validated = Validator::handle($inputs, $expectedInputs);
 
         $this->assertEquals($outputs, $validated);
+    }
+
+    public function test_rules_run_on_the_default_used_for_an_array(): void
+    {
+        $expectedInputs = [
+            'a' => [
+                'filter' => [
+                    'type' => FILTER_CALLBACK,
+                    'options' => CallbackEnum::tryFrom(...),
+                    'default' => null,
+                ],
+                'rules' => ['required'],
+            ],
+        ];
+
+        $inputs = ['a' => ['bb']];
+
+        $this->expectException(InputValidationException::class);
+
+        Validator::handle($inputs, $expectedInputs);
     }
 
     public function test_with_no_properties(): void

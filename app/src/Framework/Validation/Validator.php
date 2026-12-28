@@ -104,6 +104,11 @@ final class Validator
             return $default;
         }
 
+        // Every field takes one value, but filter_var would run a callback on each element of an array and return an array
+        if (is_array($inputs[$field])) {
+            return $default;
+        }
+
         $value = filter_var(
             $inputs[$field],
             $type,
