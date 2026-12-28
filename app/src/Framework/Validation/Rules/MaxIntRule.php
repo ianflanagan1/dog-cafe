@@ -23,7 +23,7 @@ final readonly class MaxIntRule implements RuleInterface
         }
 
         if ($value > $this->max) {
-            return new Error(ErrorCode::ParameterTooLarge, ['field' => $field, 'parameter' => $this->max]);
+            return Error::of(ErrorCode::ParameterTooLarge, ['field' => $field, 'parameter' => $this->max]);
         }
 
         return null;

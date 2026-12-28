@@ -11,11 +11,20 @@ use Override;
 
 final readonly class MinStringRule implements RuleInterface
 {
-    public function __construct(private int $min)
+    private function __construct(private int $min)
     {
-        if ($this->min < 1) {
+    }
+
+    /**
+     * Throws InvalidArgumentException when the limit is less than 1.
+     */
+    public static function of(int $min): self
+    {
+        if ($min < 1) {
             throw new InvalidArgumentException();
         }
+
+        return new self($min);
     }
 
     #[Override]
@@ -32,7 +41,7 @@ final readonly class MinStringRule implements RuleInterface
                 ? ' characters'
                 : ' character';
 
-            return new Error(ErrorCode::ParameterTooShort, ['field' => $field, 'parameter' => $min]);
+            return Error::of(ErrorCode::ParameterTooShort, ['field' => $field, 'parameter' => $min]);
         }
 
         return null;

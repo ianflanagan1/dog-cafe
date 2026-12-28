@@ -58,7 +58,7 @@ final readonly class Response
      */
     public static function jsonErrors(int $status, array $errors): self
     {
-        return self::jsonBody($status, ['data' => ['errors' => $errors]]);
+        return self::jsonBody($status, ['data' => ['errors' => array_map(static fn (Error $error): array => $error->toArray(), $errors)]]);
     }
 
     /**
@@ -66,7 +66,7 @@ final readonly class Response
      */
     public static function jsonError(int $status, ErrorCode $errorCode): self
     {
-        return self::jsonErrors($status, [new Error(code: $errorCode, placeholders: [])]);
+        return self::jsonErrors($status, [Error::of(code: $errorCode, placeholders: [])]);
     }
 
     /**

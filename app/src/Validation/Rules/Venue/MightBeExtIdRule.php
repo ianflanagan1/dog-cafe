@@ -25,7 +25,7 @@ final class MightBeExtIdRule implements RuleInterface
         }
 
         if (!Venue::stringMightBeExtId($value)) {
-            return new Error(ErrorCode::ParameterInvalidValue, ['field' => $field]);
+            return Error::of(ErrorCode::ParameterInvalidValue, ['field' => $field]);
         }
 
         return null;

@@ -34,11 +34,8 @@ final class ResponseTest extends TestCase
     {
         $response = Response::jsonError(status: 404, errorCode: ErrorCode::ItemNotFound);
 
-        /** @var array{data: array{errors: list<array{code: int}>}} */
-        $decoded = json_decode(json: $response->body, associative: true);
-
         $this->assertSame(404, $response->status);
-        $this->assertSame(ErrorCode::ItemNotFound->value, $decoded['data']['errors'][0]['code']);
+        $this->assertSame('{"data":{"errors":[{"code":5,"message":"Item not found"}]}}', $response->body);
     }
 
     public function test_redirect_sets_location(): void

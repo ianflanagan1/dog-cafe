@@ -23,8 +23,8 @@ final class SuggestPageTest extends TestCase
     public function test_a_rejected_suggestion_is_kept_with_each_error(): void
     {
         $body = new SuggestPage('token', '</textarea><script>', [
-            new Error(code: ErrorCode::ItemNotFound, placeholders: []),
-            new Error(ErrorCode::ParameterTooLong, ['field' => 'suggest', 'parameter' => 9]),
+            Error::of(code: ErrorCode::ItemNotFound, placeholders: []),
+            Error::of(ErrorCode::ParameterTooLong, ['field' => 'suggest', 'parameter' => 9]),
         ])->body()->markup;
 
         $this->assertStringContainsString('<p class="error">Item not found. `suggest` can&#039;t be longer than 9. </p>', $body);

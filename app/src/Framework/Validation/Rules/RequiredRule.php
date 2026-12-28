@@ -14,7 +14,7 @@ final class RequiredRule implements RuleInterface
     public function validate(string $field, mixed $value): ?Error
     {
         if ($value === null) {
-            return new Error(ErrorCode::RequiredParameterMissing, ['field' => $field]);
+            return Error::of(ErrorCode::RequiredParameterMissing, ['field' => $field]);
         }
 
         return null;

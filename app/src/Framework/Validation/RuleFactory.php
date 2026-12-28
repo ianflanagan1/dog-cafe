@@ -26,13 +26,13 @@ final class RuleFactory
         return match (strtolower($name)) {
             'required' => new RequiredRule(),
             'min' => match($type) {
-                'string'    => new MinStringRule((int) $parameter),
+                'string'    => MinStringRule::of((int) $parameter),
                 'int'       => new MinIntRule((int) $parameter),
                 'float'     => new MinFloatRule((float) $parameter),
                 default     => throw new InvalidArgumentException("Invalid type ({$type}) for `min`: {$name}"),
             },
             'max' => match ($type) {
-                'string'    => new MaxStringRule((int) $parameter),
+                'string'    => MaxStringRule::of((int) $parameter),
                 'int'       => new MaxIntRule((int) $parameter),
                 'float'     => new MaxFloatRule((float) $parameter),
                 default     => throw new InvalidArgumentException("Invalid type ({$type}) for `min`: {$name}"),

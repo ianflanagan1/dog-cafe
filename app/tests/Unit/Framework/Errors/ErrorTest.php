@@ -10,13 +10,10 @@ use PHPUnit\Framework\TestCase;
 
 final class ErrorTest extends TestCase
 {
-    public function test_an_error_encodes_to_json_as_its_numeric_code_and_message(): void
+    public function test_an_error_has_its_codes_message_with_each_placeholder_filled(): void
     {
-        $error = new Error(ErrorCode::RequiredParameterMissing, ['field' => 'town']);
+        $error = Error::of(ErrorCode::RequiredParameterMissing, ['field' => 'town']);
 
-        $this->assertSame(
-            json_encode(['code' => ErrorCode::RequiredParameterMissing->value, 'message' => $error->message]),
-            json_encode($error),
-        );
+        $this->assertSame(['code' => 1, 'message' => '`town` is required'], $error->toArray());
     }
 }

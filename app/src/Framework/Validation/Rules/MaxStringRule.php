@@ -11,11 +11,20 @@ use Override;
 
 final readonly class MaxStringRule implements RuleInterface
 {
-    public function __construct(private int $max)
+    private function __construct(private int $max)
     {
-        if ($this->max < 1) {
+    }
+
+    /**
+     * Throws InvalidArgumentException when the limit is less than 1.
+     */
+    public static function of(int $max): self
+    {
+        if ($max < 1) {
             throw new InvalidArgumentException();
         }
+
+        return new self($max);
     }
 
     #[Override]
@@ -32,7 +41,7 @@ final readonly class MaxStringRule implements RuleInterface
                 ? ' characters'
                 : ' character';
 
-            return new Error(ErrorCode::ParameterTooLong, ['field' => $field, 'parameter' => $max]);
+            return Error::of(ErrorCode::ParameterTooLong, ['field' => $field, 'parameter' => $max]);
         }
 
         return null;

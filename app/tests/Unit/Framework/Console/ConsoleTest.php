@@ -148,9 +148,8 @@ final readonly class ExplodingCommand implements CommandInterface
 
 final readonly class UnconstructableCommand implements CommandInterface
 {
-    public function __construct()
+    private function __construct()
     {
-        throw new RuntimeException('Constructed');
     }
 
     #[Override]
