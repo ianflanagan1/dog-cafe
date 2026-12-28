@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Routing\RouteNotFoundException;
+use App\IpLocation\IpLocations;
+use App\IpLocation\ServedArea;
 use App\Models\Town;
 use App\Repositories\TownRepository;
 use App\Session\TownSessionStore;
+use IanFlanagan\PhpResultType\Success;
 
 final readonly class TownResolver
 {
@@ -15,7 +18,7 @@ final readonly class TownResolver
         private TownGeoService $townGeoService,
         private TownRepository $townRepository,
         private TownSessionStore $townSessionStore,
-        private IpLocatorService $ipLocatorService,
+        private IpLocations $ipLocations,
     ) {
     }
 
@@ -63,11 +66,11 @@ final readonly class TownResolver
 
         // Otherwise, for UK users, try to get IP address and return closest town
         $location = $ip !== null
-            ? $this->ipLocatorService->find($ip)
+            ? $this->ipLocations->locate($ip)
             : null;
 
-        if ($location !== null && IpLocatorService::isInServedArea($location['countryCode'])) {
-            $town = $this->townGeoService->getClosestTown($location['lat'], $location['lng']);
+        if ($location instanceof Success && ServedArea::includes($location->value->countryCode)) {
+            $town = $this->townGeoService->getClosestTown($location->value->lat, $location->value->lng);
             $this->townSessionStore->saveIpTown($town);
             return $town;
         }

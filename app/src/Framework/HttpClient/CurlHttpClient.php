@@ -6,59 +6,21 @@ namespace App\Framework\HttpClient;
 
 use App\Framework\Support\Log;
 use CurlSharePersistentHandle;
-use IanFlanagan\PhpResultType\Failure;
-use IanFlanagan\PhpResultType\Success;
 use Override;
-use SensitiveParameter;
 
-/**
- * @phpstan-import-type Headers from HttpClientInterface
- */
 final class CurlHttpClient implements HttpClientInterface
 {
     #[Override]
-    public function getJson(string $url, #[SensitiveParameter] array $headers): Success|Failure
-    {
-        return $this->decodeJson($this->send(url: $url, headers: $headers, fileHandle: null));
-    }
-
-    #[Override]
     public function download(string $url, mixed $fileHandle): bool
     {
-        return $this->send(url: $url, headers: [], fileHandle: $fileHandle) !== false;
-    }
-
-    /**
-     * @return Success<array<mixed>>|Failure<HttpClientError>
-     */
-    private function decodeJson(string|bool $body): Success|Failure
-    {
-        if ($body === false) {
-            return Failure::of(HttpClientError::RequestFailed);
-        }
-
-        if (!is_string($body) || $body === '') {
-            Log::errorWithValue('Response invalid', $body);
-            return Failure::of(HttpClientError::ResponseInvalid);
-        }
-
-        $decoded = json_decode(json: $body, associative: true);
-
-        if (!is_array($decoded)) {
-            Log::errorWithValue('Response is not array', $decoded);
-            return Failure::of(HttpClientError::ResponseInvalid);
-        }
-
-        return Success::of($decoded);
+        return $this->send($url, $fileHandle);
     }
 
     /**
      * @param non-empty-string $url
-     * @param Headers $headers
-     * @param ?resource $fileHandle
-     * @return string|bool The response body, true if it was written to `$fileHandle`, or false on error
+     * @param resource $fileHandle
      */
-    private function send(string $url, #[SensitiveParameter] array $headers, mixed $fileHandle): string|bool
+    private function send(string $url, mixed $fileHandle): bool
     {
         $handle = curl_init();
 
@@ -81,20 +43,8 @@ final class CurlHttpClient implements HttpClientInterface
             CURLOPT_TIMEOUT         => 30,
             CURLOPT_HEADER          => false,   // Output only contains body
             CURLOPT_SHARE           => $this->persistentShare(),
+            CURLOPT_FILE            => $fileHandle,
         ];
-
-        if ($headers !== []) {
-            $options[CURLOPT_HTTPHEADER] = $headers;
-        }
-
-        // Response is written to disk (return value is true (success) or false (failure))
-        if ($fileHandle !== null) {
-            $options[CURLOPT_FILE] = $fileHandle;
-
-            // Response is returned by this method as string, or false (failure)
-        } else {
-            $options[CURLOPT_RETURNTRANSFER] = true;
-        }
 
         curl_setopt_array($handle, $options);
 
@@ -112,7 +62,7 @@ final class CurlHttpClient implements HttpClientInterface
             return false;
         }
 
-        return $res;
+        return true;
     }
 
     /**

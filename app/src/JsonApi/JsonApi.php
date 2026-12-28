@@ -32,6 +32,21 @@ final readonly class JsonApi
     }
 
     /**
+     * The JSON at the URL.
+     *
+     * @return Success<array<mixed>>|Failure<JsonApiError>
+     */
+    public function get(string $url): Success|Failure
+    {
+        return $this->send(
+            method: HttpMethod::Get,
+            url: $url,
+            header: null,
+            body: '',
+        );
+    }
+
+    /**
      * The JSON that the URL gives to whoever holds the access token.
      *
      * @return Success<array<mixed>>|Failure<JsonApiError>
@@ -63,10 +78,10 @@ final readonly class JsonApi
     }
 
     /**
-     * @param Success<HttpHeader>|Failure<HttpHeaderError> $header What the request has besides its user agent
+     * @param Success<HttpHeader>|Failure<HttpHeaderError>|null $header What the request has besides its user agent, if anything
      * @return Success<array<mixed>>|Failure<JsonApiError>
      */
-    private function send(HttpMethod $method, string $url, #[SensitiveParameter] Success|Failure $header, #[SensitiveParameter] string $body): Success|Failure
+    private function send(HttpMethod $method, string $url, #[SensitiveParameter] Success|Failure|null $header, #[SensitiveParameter] string $body): Success|Failure
     {
         $httpUrl = HttpUrl::parse($url);
 
@@ -78,7 +93,11 @@ final readonly class JsonApi
         $response = $this->httpClient->send(HttpRequest::of(
             method: $method,
             url: $httpUrl->value,
-            headers: ImmutableList::fromArray([$this->userAgent, $header->value]),
+            headers: ImmutableList::fromArray(
+                $header === null
+                    ? [$this->userAgent]
+                    : [$this->userAgent, $header->value],
+            ),
             body: $body,
             timeout: $this->httpTimeout,
             responseLimit: $this->httpResponseLimit,
