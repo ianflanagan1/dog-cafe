@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Models\Town;
 use App\Views\DogCafeSite;
 use App\Views\ErrorPage;
 use App\Views\MapPage;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
 
 final class DogCafeSiteTest extends TestCase
@@ -35,7 +35,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_user_can_reach_their_account_under_their_picture(): void
     {
-        $markup = $this->document(new ErrorPage(404), loggedIn: true, userPictureUrl: Url::from('/media/user/a&b.jpg'));
+        $markup = $this->document(new ErrorPage(404), loggedIn: true, userPictureUrl: SafeUrl::fromLiteral('/media/user/a&b.jpg'));
 
         $this->assertStringContainsString('<a href="/settings"><img id="profile" src="/media/user/a&amp;b.jpg" />Account</a>', $markup);
         $this->assertStringContainsString('<a href="/settings">Account</a>', $markup);
@@ -68,8 +68,8 @@ final class DogCafeSiteTest extends TestCase
 
     /**
      */
-    private function document(Page $page, bool $loggedIn, ?Url $userPictureUrl): string
+    private function document(Page $page, bool $loggedIn, ?SafeUrl $userPictureUrl): string
     {
-        return new DogCafeSite()->document($page, $loggedIn, $userPictureUrl, Html::fill("<script></script>\n", []))->markup;
+        return new DogCafeSite()->document($page, $loggedIn, $userPictureUrl, SafeHtml::fill("<script></script>\n", []))->markup;
     }
 }

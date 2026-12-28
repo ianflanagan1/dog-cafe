@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Models\Town;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 final readonly class MapPage implements Page
@@ -28,9 +28,9 @@ final readonly class MapPage implements Page
     }
 
     #[Override]
-    public function canonical(): Url
+    public function canonical(): SafeUrl
     {
-        return Url::from('/map');
+        return SafeUrl::fromLiteral('/map');
     }
 
     #[Override]
@@ -40,9 +40,9 @@ final readonly class MapPage implements Page
     }
 
     #[Override]
-    public function head(): Html
+    public function head(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
                 <title>Map</title>
                 <link rel="canonical" href="{canonical}" />
             HTML, [
@@ -51,9 +51,9 @@ final readonly class MapPage implements Page
     }
 
     #[Override]
-    public function body(): Html
+    public function body(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <input type="hidden" id="latSetter" value="{lat}" />
             <input type="hidden" id="lngSetter" value="{lng}" />
             <input type="hidden" id="zoomSetter" value="{zoom}" />

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 final readonly class SettingsPage implements Page
@@ -28,9 +28,9 @@ final readonly class SettingsPage implements Page
     }
 
     #[Override]
-    public function canonical(): Url
+    public function canonical(): SafeUrl
     {
-        return Url::from('/settings');
+        return SafeUrl::fromLiteral('/settings');
     }
 
     #[Override]
@@ -40,9 +40,9 @@ final readonly class SettingsPage implements Page
     }
 
     #[Override]
-    public function head(): Html
+    public function head(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <title>Settings</title>
                 <link rel="canonical" href="{canonical}" />
             HTML, [
@@ -51,9 +51,9 @@ final readonly class SettingsPage implements Page
     }
 
     #[Override]
-    public function body(): Html
+    public function body(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div id="page">
               <div class="header"></div>
               <div id="holder">

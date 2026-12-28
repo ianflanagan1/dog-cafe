@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Enums\VenueType;
-use App\Framework\View\Html;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 
 /**
  * @phpstan-import-type VenueTypeCacheArray from VenueType
@@ -19,21 +19,21 @@ final readonly class VenueTypeTags
     /**
      * @param VenueTypeCacheArray $types
      */
-    public static function html(array $types): ?Html
+    public static function html(array $types): ?SafeHtml
     {
         if ($types === []) {
             return null;
         }
 
-        $tags = array_map(static fn (array $type): Html => Html::fill('<div class="{class}">{name}</div>', [
+        $tags = array_map(static fn (array $type): SafeHtml => SafeHtml::fill('<div class="{class}">{name}</div>', [
             'class' => $type['css_class'],
             'name'  => $type['name'],
         ]), $types);
 
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div class="types-holder">
                 {tags}
             </div>
-            HTML, ['tags' => Html::concat($tags)]);
+            HTML, ['tags' => SafeHtml::concat($tags)]);
     }
 }

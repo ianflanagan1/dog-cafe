@@ -6,9 +6,10 @@ namespace App\Http\DTOs;
 
 use App\Enums\VenueType;
 use App\Framework\Routing\RouteNotFoundException;
+use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\StandardTypes;
-use App\Framework\Support\Url;
 use App\Services\VenueRouteBuilderService;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -20,9 +21,9 @@ final readonly class ListPageUrls
      * Immutable value object representing the canonical, previous, and next page URLs for a paginated venue listing.
      */
     public function __construct(
-        public Url $canonical,
-        public ?Url $prevPageUrl,
-        public ?Url $nextPageUrl,
+        public SafeUrl $canonical,
+        public ?SafeUrl $prevPageUrl,
+        public ?SafeUrl $nextPageUrl,
     ) {
     }
 
@@ -73,9 +74,9 @@ final readonly class ListPageUrls
         );
 
         return new self(
-            Url::from($canonical),
-            $prev !== null ? Url::from($prev) : null,
-            $next !== null ? Url::from($next) : null,
+            BuiltUrl::of($canonical),
+            $prev !== null ? BuiltUrl::of($prev) : null,
+            $next !== null ? BuiltUrl::of($next) : null,
         );
     }
 }

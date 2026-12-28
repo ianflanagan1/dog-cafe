@@ -6,10 +6,11 @@ namespace Tests\Unit\Framework\View;
 
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
-use App\Framework\Support\Url;
 use App\Framework\View\ViewRenderer;
 use App\Views\DogCafeSite;
 use App\Views\LoginPage;
+use App\Views\SettingsPage;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\ArraySession;
@@ -32,7 +33,7 @@ final class ViewRendererTest extends TestCase
         $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(200, $this->page());
 
         $this->assertStringContainsString(
-            '    <link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n" . '    <script type="module" src="/build/assets/login-b2.js"></script>' . "\n",
+            '<link rel="stylesheet" href="/build/assets/login-a1.css">' . "\n" . '<script type="module" src="/build/assets/login-b2.js"></script>' . "\n",
             $response->body,
         );
     }
@@ -64,9 +65,29 @@ final class ViewRendererTest extends TestCase
         $viewRenderer->render(200, $this->page());
     }
 
+    public function test_a_manifest_that_is_not_vites_is_refused(): void
+    {
+        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), __FILE__);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('NotAJsonObject');
+
+        $viewRenderer->render(200, $this->page());
+    }
+
+    public function test_a_page_the_frontend_build_has_no_files_for_is_refused(): void
+    {
+        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('css/pages/settings.css');
+
+        $viewRenderer->render(200, new SettingsPage('a-token', 'another-token'));
+    }
+
     private function page(): LoginPage
     {
-        return new LoginPage(Url::from('https://google.example'), Url::from('https://discord.example'));
+        return new LoginPage(SafeUrl::fromLiteral('https://google.example'), SafeUrl::fromLiteral('https://discord.example'));
     }
 
     /**

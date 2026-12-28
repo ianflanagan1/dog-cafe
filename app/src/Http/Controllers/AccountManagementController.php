@@ -12,10 +12,10 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
-use App\Framework\Support\Url;
 use App\Framework\View\ViewRenderer;
 use App\Services\AppUserDeletionService;
 use App\Views\SettingsPage;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
 final readonly class AccountManagementController extends Controller
 {
@@ -48,7 +48,7 @@ final readonly class AccountManagementController extends Controller
 
         $auth->logout();
 
-        return Response::redirect(303, Url::from('/'));
+        return Response::redirect(303, SafeUrl::fromLiteral('/'));
     }
 
     #[Delete(path: '/account')]

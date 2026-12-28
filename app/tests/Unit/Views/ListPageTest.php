@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
-use App\Framework\Support\Url;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Town;
 use App\Views\ListPage;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
 
 final class ListPageTest extends TestCase
@@ -49,7 +49,7 @@ final class ListPageTest extends TestCase
             new Town(1, 'Bath & Wells', 'Bath_Wells', 'bath_wells', 'bath wells', 'Somerset', 1, 51.25, -2.5),
             2,
             3,
-            new ListPageUrls(Url::from('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
+            new ListPageUrls(SafeUrl::fromLiteral('/list/Bath_Wells?page=2'), prevPageUrl: null, nextPageUrl: null),
             [],
             $cafe,
             $restaurant,

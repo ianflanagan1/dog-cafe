@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Framework\View\Site;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 final readonly class DogCafeSite implements Site
 {
     #[Override]
-    public function document(Page $page, bool $loggedIn, ?Url $userPictureUrl, Html $html): Html
+    public function document(Page $page, bool $loggedIn, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml
     {
-        $loginLink = Html::fill('<a href="/login?location={location}">Login</a>', ['location' => urlencode($page->canonical()->address)]);
+        $loginLink = SafeHtml::fill('<a href="/login?location={location}">Login</a>', ['location' => urlencode($page->canonical()->address)]);
 
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <!DOCTYPE html>
             <html lang="en">
               <head>
@@ -61,8 +61,8 @@ final readonly class DogCafeSite implements Site
             'assetTags'           => $html,
             'searchButtonDesktop' => $page->hasSearch() ? $this->searchButtonDesktop() : null,
             'accountLinkDesktop'  => $loggedIn ? $this->accountLinkWithPicture($userPictureUrl) : $loginLink,
-            'searchButtonMobile'  => $page->hasSearch() ? $this->searchButtonMobile() : Html::fill('<div class="stretch"></div>', []),
-            'accountLinkDropdown' => $loggedIn ? Html::fill('<a href="/settings">Account</a>', []) : $loginLink,
+            'searchButtonMobile'  => $page->hasSearch() ? $this->searchButtonMobile() : SafeHtml::fill('<div class="stretch"></div>', []),
+            'accountLinkDropdown' => $loggedIn ? SafeHtml::fill('<a href="/settings">Account</a>', []) : $loginLink,
             'searchPanel'         => $page->hasSearch() ? $this->searchPanel() : null,
             'body'                => $page->body(),
         ]);
@@ -74,34 +74,34 @@ final readonly class DogCafeSite implements Site
         return new ErrorPage($status);
     }
 
-    private function accountLinkWithPicture(?Url $userPictureUrl): Html
+    private function accountLinkWithPicture(?SafeUrl $userPictureUrl): SafeHtml
     {
-        return Html::fill('<a href="/settings"><img id="profile" src="{url}" />Account</a>', [
-            'url' => $userPictureUrl ?? Url::from('/images/core/user.svg'),
+        return SafeHtml::fill('<a href="/settings"><img id="profile" src="{url}" />Account</a>', [
+            'url' => $userPictureUrl ?? SafeUrl::fromLiteral('/images/core/user.svg'),
         ]);
     }
 
-    private function searchButtonDesktop(): Html
+    private function searchButtonDesktop(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div id="searchButtonDesktop">
                         <input type="text" placeholder="Search town" />
                       </div>
             HTML, []);
     }
 
-    private function searchButtonMobile(): Html
+    private function searchButtonMobile(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div id="searchButtonMobile">
                         <input type="text" placeholder="Search town" />
                       </div>
             HTML, []);
     }
 
-    private function searchPanel(): Html
+    private function searchPanel(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div id="search">
                     <div>
                       <div id="closeSearchButton" class="mobile-only">

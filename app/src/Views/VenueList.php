@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Venue;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
 /**
  * One page of a paginated list of venues, with links to the pages on either side for browsers without JavaScript.
@@ -25,14 +25,14 @@ final readonly class VenueList
     /**
      * The `<head>` links to the previous, next and canonical pages.
      */
-    public static function headLinks(ListPageUrls $listPageUrls): Html
+    public static function headLinks(ListPageUrls $listPageUrls): SafeHtml
     {
-        return Html::fill('  {prev}  {next}    <link rel="canonical" href="{canonical}" />', [
-            'prev'      => $listPageUrls->prevPageUrl instanceof Url
-                ? Html::fill('<link rel="prev" href="{url}"/>' . "\n", ['url' => $listPageUrls->prevPageUrl])
+        return SafeHtml::fill('  {prev}  {next}    <link rel="canonical" href="{canonical}" />', [
+            'prev'      => $listPageUrls->prevPageUrl instanceof SafeUrl
+                ? SafeHtml::fill('<link rel="prev" href="{url}"/>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                 : null,
-            'next'      => $listPageUrls->nextPageUrl instanceof Url
-                ? Html::fill('<link rel="next" href="{url}"/>' . "\n", ['url' => $listPageUrls->nextPageUrl])
+            'next'      => $listPageUrls->nextPageUrl instanceof SafeUrl
+                ? SafeHtml::fill('<link rel="next" href="{url}"/>' . "\n", ['url' => $listPageUrls->nextPageUrl])
                 : null,
             'canonical' => $listPageUrls->canonical,
         ]);
@@ -42,9 +42,9 @@ final readonly class VenueList
      * @param PosInt $page
      * @param list<VenueMinimalForHtml> $venues
      */
-    public static function html(int $page, ListPageUrls $listPageUrls, array $venues): Html
+    public static function html(int $page, ListPageUrls $listPageUrls, array $venues): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
                 <div id="pageHolder">
                   <div class="page" data-page="{page}">
                     {title}        {prev}        {venues}        {next}      </div>
@@ -52,16 +52,16 @@ final readonly class VenueList
             HTML, [
             'page'   => $page,
             'title'  => $page > 1
-                ? Html::fill('<div class="page-title">Page {page}</div>', ['page' => $page])
+                ? SafeHtml::fill('<div class="page-title">Page {page}</div>', ['page' => $page])
                 : null,
-            'prev'   => $listPageUrls->prevPageUrl instanceof Url
-                ? Html::fill('<noscript><a href="{url}">Previous page</a></noscript>' . "\n", ['url' => $listPageUrls->prevPageUrl])
+            'prev'   => $listPageUrls->prevPageUrl instanceof SafeUrl
+                ? SafeHtml::fill('<noscript><a href="{url}">Previous page</a></noscript>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                 : null,
             'venues' => $venues === []
-                ? Html::fill('<div id="paginateNoResults">No results</div>', [])
-                : Html::concat(array_map(self::venue(...), $venues)),
-            'next'   => $listPageUrls->nextPageUrl instanceof Url
-                ? Html::fill('<noscript><a href="{url}">Next page</a></noscript>' . "\n", ['url' => $listPageUrls->nextPageUrl])
+                ? SafeHtml::fill('<div id="paginateNoResults">No results</div>', [])
+                : SafeHtml::concat(array_map(self::venue(...), $venues)),
+            'next'   => $listPageUrls->nextPageUrl instanceof SafeUrl
+                ? SafeHtml::fill('<noscript><a href="{url}">Next page</a></noscript>' . "\n", ['url' => $listPageUrls->nextPageUrl])
                 : null,
         ]);
     }
@@ -69,9 +69,9 @@ final readonly class VenueList
     /**
      * @param VenueMinimalForHtml $venue
      */
-    private static function venue(array $venue): Html
+    private static function venue(array $venue): SafeHtml
     {
-        return Html::fill('<a class="venue" href="/venue/{extId}"> ' . "\n" . <<<'HTML'
+        return SafeHtml::fill('<a class="venue" href="/venue/{extId}"> ' . "\n" . <<<'HTML'
                 {image}
                 <div class="body">
                     <div>{name}</div>
@@ -83,11 +83,11 @@ final readonly class VenueList
             HTML, [
             'extId' => $venue['ext_id'],
             'image' => $venue['image'] !== null
-                ? Html::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue['image']])
-                : Html::fill('<img src="/images/core/no-image.svg" />', []),
+                ? SafeHtml::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue['image']])
+                : SafeHtml::fill('<img src="/images/core/no-image.svg" />', []),
             'name'  => $venue['name'],
             'types' => VenueTypeTags::html($venue['types']),
-            'time'  => Html::fill(
+            'time'  => SafeHtml::fill(
                 $venue['open']
                     ? '<span class="open">Open</span> till {time}'
                     : '<span class="closed">Opens {time}</span>',

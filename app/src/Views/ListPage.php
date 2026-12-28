@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Town;
 use App\Models\Venue;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 /**
@@ -45,7 +45,7 @@ final readonly class ListPage implements Page
     }
 
     #[Override]
-    public function canonical(): Url
+    public function canonical(): SafeUrl
     {
         return $this->listPageUrls->canonical;
     }
@@ -57,9 +57,9 @@ final readonly class ListPage implements Page
     }
 
     #[Override]
-    public function head(): Html
+    public function head(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
                 <title>{title}</title>
             {links}
             HTML, [
@@ -69,9 +69,9 @@ final readonly class ListPage implements Page
     }
 
     #[Override]
-    public function body(): Html
+    public function body(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <input type="hidden" id="cityUrlSetter" value="{townUrl}" />
             <input type="hidden" id="currPageSetter" value="{page}" />
             <input type="hidden" id="totalPagesSetter" value="{totalPages}" />

@@ -13,16 +13,7 @@ includes:
     - vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
     - vendor/ianflanagan1/phpstan-no-inferable-var-tag-names/rules.neon
     - vendor/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/rules.neon
-
-services:
-    -
-        class: PhpStanRules\HtmlTemplates\HtmlTemplateRule
-        tags:
-            - phpstan.rules.rule
-    -
-        class: PhpStanRules\HtmlTemplates\HtmlTemplateCallableRule
-        tags:
-            - phpstan.rules.rule
+    - vendor/ianflanagan1/php-escaped-html-templates/rules.neon
 
 parameters:
     level: 10           # 0-10
@@ -70,15 +61,11 @@ parameters:
         - bin
         - src
         - config
-        - phpstan
         - public
         - scripts
         - tests
     # COUPLED:static-analysis-paths:END
     # excluding static/ vendor/
-    excludePaths:
-        # Fixtures for the tests of phpstan/HtmlTemplates, which break its rule on purpose
-        - tests/Fixtures/HtmlTemplates
 
     # spaze/phpstan-disallowed-calls
     # Extends its disallowed-insecure-calls.neon, which only covers rand(), mt_rand(), lcg_value() and uniqid()

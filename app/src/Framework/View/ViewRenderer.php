@@ -8,6 +8,10 @@ use App\Framework\Http\Response;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
 use App\Framework\Support\StandardTypes;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpEscapedHtmlTemplates\ViteManifest;
+use IanFlanagan\PhpResultType\Failure;
 use RuntimeException;
 
 /**
@@ -64,7 +68,7 @@ final readonly class ViewRenderer
     /**
      * @param non-empty-string $assetName
      */
-    private function assetTags(string $assetName): Html
+    private function assetTags(string $assetName): SafeHtml
     {
         $json = is_file($this->assetManifestPath)
             ? file_get_contents($this->assetManifestPath)
@@ -74,9 +78,22 @@ final readonly class ViewRenderer
             throw new RuntimeException('No Vite manifest at ' . $this->assetManifestPath . ': build the frontend');
         }
 
-        $viteManifest = ViteManifest::fromJson($json, self::ASSET_BASE);
+        $viteManifest = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $json);
+
+        if ($viteManifest instanceof Failure) {
+            throw new RuntimeException('Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $viteManifest->error->name);
+        }
 
         // COUPLED:vite-entries: view-renderer
-        return Html::concat([$viteManifest->tags('css/pages/' . $assetName . '.css'), $viteManifest->tags('js/pages/' . $assetName . '.js')]);
+        return SafeHtml::concat([
+            $this->entryTags($viteManifest->value, 'css/pages/' . $assetName . '.css'),
+            $this->entryTags($viteManifest->value, 'js/pages/' . $assetName . '.js'),
+        ]);
+    }
+
+    private function entryTags(ViteManifest $viteManifest, string $entry): SafeHtml
+    {
+        return $viteManifest->tags($entry)
+            ?? throw new RuntimeException('No Vite entry for ' . $entry . ': is the frontend built?');
     }
 }

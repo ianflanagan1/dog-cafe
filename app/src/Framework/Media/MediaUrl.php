@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Framework\Media;
 
-use App\Framework\Support\Url;
+use App\Framework\Support\BuiltUrl;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
 /**
  * Builds the public URL of a file in media storage, which is local disk served by nginx in dev and an S3 bucket in
@@ -23,8 +24,8 @@ final readonly class MediaUrl
     /**
      * @param non-empty-string $path Path within media storage, e.g. `user/abc.jpg`
      */
-    public function of(string $path): Url
+    public function of(string $path): SafeUrl
     {
-        return Url::from($this->baseUrl . '/' . implode('/', array_map(rawurlencode(...), explode('/', $path))));
+        return BuiltUrl::of($this->baseUrl . '/' . implode('/', array_map(rawurlencode(...), explode('/', $path))));
     }
 }

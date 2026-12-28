@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
 use App\Framework\View\Page;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 final readonly class SuggestSuccessPage implements Page
@@ -18,9 +18,9 @@ final readonly class SuggestSuccessPage implements Page
     }
 
     #[Override]
-    public function canonical(): Url
+    public function canonical(): SafeUrl
     {
-        return Url::from(SuggestPage::PATH);
+        return SafeUrl::fromLiteral(SuggestPage::PATH);
     }
 
     #[Override]
@@ -30,9 +30,9 @@ final readonly class SuggestSuccessPage implements Page
     }
 
     #[Override]
-    public function head(): Html
+    public function head(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <title>Suggest a feature</title>
                 <link rel="canonical" href="{canonical}" />
             HTML, [
@@ -41,9 +41,9 @@ final readonly class SuggestSuccessPage implements Page
     }
 
     #[Override]
-    public function body(): Html
+    public function body(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <div id="page">
                 <div id="holder">
                     <div class="header"></div>

@@ -15,7 +15,6 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/bin',
         __DIR__ . '/config',
-        __DIR__ . '/phpstan',
         __DIR__ . '/public',
         __DIR__ . '/scripts',
         __DIR__ . '/src',

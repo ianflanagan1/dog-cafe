@@ -7,15 +7,17 @@ namespace App\Services;
 use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
+use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
-use App\Framework\Support\Url;
 use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
 use Google\Client;
 use Google\Service\Oauth2;
 use Google\Service\Oauth2\Resource\Userinfo;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpResultType\Success;
 use SensitiveParameter;
 use Uri\Rfc3986\Uri;
 
@@ -63,7 +65,7 @@ final readonly class LoginService
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
      * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
      */
-    public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): Url
+    public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
         return $this->authorizeUrl(self::GOOGLE_AUTHORIZE_URL, [
             'response_type'     => 'code',
@@ -84,7 +86,7 @@ final readonly class LoginService
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
      * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
      */
-    public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): Url
+    public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
         return $this->authorizeUrl(self::DISCORD_AUTHORIZE_URL, [
             'client_id'         => $this->config['discordClientId'],
@@ -302,24 +304,26 @@ final readonly class LoginService
      */
     public function storePreLoginLocation(?string $location): void
     {
-        $url = Url::localPath($location ?? '');
+        $url = SafeUrl::parseLocalPath($location ?? '');
 
-        if (!$url instanceof Url) {
+        if (!$url instanceof Success) {
             return;
         }
 
-        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $url->address);
+        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $url->value->address);
     }
 
     /**
      * The page to return to after login: the stored one, or the home page.
      */
-    public function getPreLoginLocation(): Url
+    public function getPreLoginLocation(): SafeUrl
     {
         $location = $this->session->get(self::SESSION_KEY_PRE_LOGIN_LOCATION);
 
         // Checked again, as a session from before locations were checked may hold any address
-        return Url::localPath(is_string($location) ? $location : '') ?? Url::from('/');
+        $url = SafeUrl::parseLocalPath(is_string($location) ? $location : '');
+
+        return $url instanceof Success ? $url->value : SafeUrl::fromLiteral('/');
     }
 
     /**
@@ -362,9 +366,9 @@ final readonly class LoginService
      * @param non-empty-string $authorizeUrl
      * @param array<non-empty-string, string> $query
      */
-    private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): Url
+    private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): SafeUrl
     {
-        return Url::from(new Uri($authorizeUrl)
+        return BuiltUrl::of(new Uri($authorizeUrl)
             ->withQuery(http_build_query($query, encoding_type: PHP_QUERY_RFC3986))
             ->toString());
     }

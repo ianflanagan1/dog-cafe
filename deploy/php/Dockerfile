@@ -65,9 +65,18 @@ USER root
 # Only the production build runs Composer in a container; dev runs it on the host (Taskfile.yml composer)
 COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/composer
 
+# The unpublished packages, each from a named context (Taskfile.yml build:php-prod --build-context), at the path that
+# composer.lock has for its checkout
+ARG LOCAL_PACKAGES_DIRECTORY
+COPY --from=php-escaped-html-templates composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/
+COPY --from=php-escaped-html-templates src/ ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/src/
+COPY --from=php-result-type composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-result-type/
+COPY --from=php-result-type src/ ${LOCAL_PACKAGES_DIRECTORY}/php-result-type/src/
+
 COPY composer.json composer.lock ./
+# COMPOSER_MIRROR_PATH_REPOS: copy those packages into vendor/, as a link would lead nowhere in the prod stage
 # --no-scripts: post-install-cmd's vendor check needs scripts/, which isn't copied yet; it runs explicitly below
-RUN composer install --no-interaction --no-progress --no-dev --no-autoloader --no-scripts --prefer-dist
+RUN COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-interaction --no-progress --no-dev --no-autoloader --no-scripts --prefer-dist
 COPY . .
     # see.dockerignore
 

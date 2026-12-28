@@ -214,7 +214,7 @@ definition = "7f4e6781d3efb5c0"
 
 [reviewed."COUPLED:vite-entries:"]
 definition = "6967957a96a497d5"
-"COUPLED:vite-entries: view-renderer" = { block = "89d583ea6909c71d" }
+"COUPLED:vite-entries: view-renderer" = { block = "4622cb33c0df28af" }
 "COUPLED:vite-entries: vite-config" = { block = "eaa79d12b97fc030" }
 
 [reviewed."COUPLED:vite-manifest-path:"]

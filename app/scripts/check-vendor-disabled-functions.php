@@ -131,7 +131,12 @@ function productionPackageDirectories(): array
 function calledFunctions(string $directory, array $functions): array
 {
     $calls = [];
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
+    // A package that Composer links to its local checkout has its development tools there too, which never ship
+    $isCheckout = !str_starts_with($directory, realpath(VENDOR_DIR) . '/');
+    $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        static fn (SplFileInfo $file): bool => !$isCheckout || $file->getPathname() !== $directory . '/vendor',
+    ));
 
     foreach ($files as $file) {
         if (!$file instanceof SplFileInfo || $file->getExtension() !== 'php') {

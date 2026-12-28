@@ -6,8 +6,8 @@ namespace Tests\Unit\Framework\Http;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Http\Response;
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
 
 final class ResponseTest extends TestCase
@@ -23,7 +23,7 @@ final class ResponseTest extends TestCase
 
     public function test_html_sends_the_markup_as_utf_8_html(): void
     {
-        $response = Response::html(200, Html::fill('<b>{name}</b>', ['name' => '&']));
+        $response = Response::html(200, SafeHtml::fill('<b>{name}</b>', ['name' => '&']));
 
         $this->assertSame(200, $response->status);
         $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
@@ -43,7 +43,7 @@ final class ResponseTest extends TestCase
 
     public function test_redirect_sets_location(): void
     {
-        $response = Response::redirect(303, Url::from('/login'));
+        $response = Response::redirect(303, SafeUrl::fromLiteral('/login'));
 
         $this->assertSame(303, $response->status);
         $this->assertSame(['location' => '/login'], $response->headers);

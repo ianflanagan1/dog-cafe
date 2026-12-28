@@ -9,13 +9,13 @@ use App\Framework\HttpClient\HttpClientInterface;
 use App\Framework\Session\Auth;
 use App\Framework\Support\File;
 use App\Framework\Support\Image;
-use App\Framework\Support\Url;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use Override;
@@ -57,12 +57,12 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{Closure(LoginService): Url, non-empty-string, non-empty-string}>
+     * @return Iterator<non-empty-string, array{Closure(LoginService): SafeUrl, non-empty-string, non-empty-string}>
      */
     public static function providers(): Iterator
     {
-        yield 'Google' => [static fn (LoginService $loginService): Url => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
-        yield 'Discord' => [static fn (LoginService $loginService): Url => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
+        yield 'Google' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlGoogle('/redirect-login', 'a-state-token'), 'accounts.google.com', 'google-client'];
+        yield 'Discord' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlDiscord('/redirect-login', 'a-state-token'), 'discord.com', 'discord-client'];
     }
 
     #[DataProvider('providers')]
@@ -84,7 +84,7 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @param Closure(LoginService): Url $loginUrl
+     * @param Closure(LoginService): SafeUrl $loginUrl
      * @return array<mixed>
      */
     private function loginUrlQuery(Closure $loginUrl, string $host): array

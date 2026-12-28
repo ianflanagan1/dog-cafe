@@ -11,9 +11,9 @@ use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Session\UnauthenticatedException;
 use App\Framework\Support\Log;
-use App\Framework\Support\Url;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Throwable;
 
 final readonly class RouteExceptionHandler
@@ -36,7 +36,7 @@ final readonly class RouteExceptionHandler
             }
 
             return $throwable->redirect
-                ? Response::redirect(302, Url::from('/login'))
+                ? Response::redirect(302, SafeUrl::fromLiteral('/login'))
                 : $this->viewRenderer->error(401);
         }
 

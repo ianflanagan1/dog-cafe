@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Framework\View;
 
-use App\Framework\Support\Url;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
 /**
  * One page's content, which ViewRenderer puts inside the site's layout.
@@ -21,7 +22,7 @@ interface Page
     /**
      * The path of the page's preferred URL.
      */
-    public function canonical(): Url;
+    public function canonical(): SafeUrl;
 
     /**
      * Whether the layout offers the town search.
@@ -31,7 +32,7 @@ interface Page
     /**
      * The page's own elements for `<head>`.
      */
-    public function head(): Html;
+    public function head(): SafeHtml;
 
-    public function body(): Html;
+    public function body(): SafeHtml;
 }

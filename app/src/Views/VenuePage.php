@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\Support\Url;
-use App\Framework\View\Html;
+use App\Framework\Support\BuiltUrl;
 use App\Framework\View\Page;
 use App\Models\Venue;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtmlAttributes;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpResultType\Success;
 use Override;
 
 /**
@@ -31,9 +34,9 @@ final readonly class VenuePage implements Page
     }
 
     #[Override]
-    public function canonical(): Url
+    public function canonical(): SafeUrl
     {
-        return Url::from('/venue/' . $this->venue['human_url']);
+        return BuiltUrl::of('/venue/' . $this->venue['human_url']);
     }
 
     #[Override]
@@ -43,9 +46,9 @@ final readonly class VenuePage implements Page
     }
 
     #[Override]
-    public function head(): Html
+    public function head(): SafeHtml
     {
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
                 <title>{name} - Dog Cafe</title>
                 <link rel="canonical" href="{canonical}" />
             HTML, [
@@ -55,11 +58,11 @@ final readonly class VenuePage implements Page
     }
 
     #[Override]
-    public function body(): Html
+    public function body(): SafeHtml
     {
         $venue = $this->venue;
 
-        return Html::fill(<<<'HTML'
+        return SafeHtml::fill(<<<'HTML'
             <input type="hidden" id="latSetter" value="{lat}" />
             <input type="hidden" id="lngSetter" value="{lng}" />
             <input type="hidden" id="favSetter" value="{fav}" />
@@ -101,7 +104,7 @@ final readonly class VenuePage implements Page
             'types'        => VenueTypeTags::html($venue['types']),
             'street'       => $venue['street'],
             'area'         => $venue['area'] !== null
-                ? Html::fill('<span>{area}</span>', ['area' => $venue['area']])
+                ? SafeHtml::fill('<span>{area}</span>', ['area' => $venue['area']])
                 : null,
             'town'         => $venue['town'],
             'phone'        => $venue['public_phone'],
@@ -110,7 +113,7 @@ final readonly class VenuePage implements Page
         ]);
     }
 
-    private function images(): ?Html
+    private function images(): ?SafeHtml
     {
         $images = $this->venue['images'];
 
@@ -138,35 +141,35 @@ final readonly class VenuePage implements Page
             $offset += $columnSize;
         }
 
-        return Html::fill('<div id="images">{columns}</div>', ['columns' => Html::concat($columns)]);
+        return SafeHtml::fill('<div id="images">{columns}</div>', ['columns' => SafeHtml::concat($columns)]);
     }
 
     /**
      * @param list<non-empty-string> $images
      */
-    private function imageColumn(array $images, bool $isOnly): Html
+    private function imageColumn(array $images, bool $isOnly): SafeHtml
     {
-        $tags = array_map(static fn (string $image): Html => Html::fill(
+        $tags = array_map(static fn (string $image): SafeHtml => SafeHtml::fill(
             "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
             ['image' => $image],
         ), $images);
 
-        return Html::fill("<div{class}>{images}\n                    </div>{gap}", [
-            'class'  => count($images) > 1 ? Html::fill(' class="double"', []) : null,
-            'images' => Html::concat($tags),
+        return SafeHtml::fill("<div{class}>{images}\n                    </div>{gap}", [
+            'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(' class="double"', []) : null,
+            'images' => SafeHtml::concat($tags),
             'gap'    => $isOnly ? null : "\n                    ",
         ]);
     }
 
-    private function favourite(): Html
+    private function favourite(): SafeHtml
     {
         if (!$this->loggedIn) {
-            return Html::fill('<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>', [
+            return SafeHtml::fill('<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>', [
                 'location' => urlencode($this->canonical()->address),
             ]);
         }
 
-        return Html::fill('<div id="favButton"><img src="/images/core/{icon}.svg" /></div>', [
+        return SafeHtml::fill('<div id="favButton"><img src="/images/core/{icon}.svg" /></div>', [
             'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
         ]);
     }
@@ -174,21 +177,21 @@ final readonly class VenuePage implements Page
     /**
      * Links only a web address, as the text comes from the database.
      */
-    private function website(): ?Html
+    private function website(): ?SafeHtml
     {
-        $url = Url::webAddress($this->venue['website'] ?? '');
+        $url = SafeUrl::parseWebAddress($this->venue['website'] ?? '');
 
-        return $url instanceof Url
-            ? Html::fill('<a href="{url}">Website</a>', ['url' => $url])
+        return $url instanceof Success
+            ? SafeHtml::fill('<a href="{url}">Website</a>', ['url' => $url->value])
             : null;
     }
 
-    private function openingTimes(): Html
+    private function openingTimes(): SafeHtml
     {
         $rows = [];
 
         foreach ($this->venue['openClose'] as $openClose) {
-            $rows[] = Html::fill(<<<'HTML'
+            $rows[] = SafeHtml::fill(<<<'HTML'
                 <tr>
                                                 <td>{day}</td>
                                                 <td>{time}</td>
@@ -196,6 +199,6 @@ final readonly class VenuePage implements Page
                 HTML, ['day' => $openClose['day'], 'time' => $openClose['time']]);
         }
 
-        return Html::concat($rows);
+        return SafeHtml::concat($rows);
     }
 }

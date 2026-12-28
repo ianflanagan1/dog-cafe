@@ -16,8 +16,7 @@
 *.sqlite
 README.md
 
-# Tests and PHPStan rules
-/phpstan/
+# Tests
 /tests/
 /coverage/
 phpunit.xml

@@ -18,6 +18,12 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 - Git
 - [Task](https://taskfile.dev/installation/), PHP 8.5 with the redis extension and [Composer](https://getcomposer.org/), or [Devbox](https://www.jetify.com/devbox), which provides them (`devbox shell`)
 
+## Unpublished packages
+
+`app/composer.json` takes two of my packages from their local checkouts, as neither is published yet: `php-escaped-html-templates` and `php-result-type`, each in `~/projects/php/`. Without them, `composer install` fails. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts both in the php container, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
+
+`task build:php-prod` copies both into the image as they are on disk, and refuses while either has uncommitted changes. The image therefore holds the commits checked out when it was built, not ones that `composer.lock` pins.
+
 ## Local Installation
 
 Ensure your user is added to the `docker` group:
@@ -118,7 +124,6 @@ app/            PHP application (Docker build context for the PHP image)
     Views/      The site's layout, and one class per page
     ...         Dog Cafe domain: controllers, models, repositories, services
   config/       Application config (routes, container bindings)
-  phpstan/      The project's own PHPStan rules (not in the production image)
   database/     01-schema.sql (tables), 02-seed.sql (dev data); run in order on first Postgres start
   public/       PHP entry point
   storage/      Logs, and media in dev (profile pictures)
@@ -134,20 +139,20 @@ deploy/         Dockerfiles and runtime config, one folder per tool
 
 Each page is a class in `app/src/Views/` that implements `Page`: its constructor takes the page's data, and `head()` and `body()` return its HTML. A controller passes one to `ViewRenderer::render()`, which puts it inside the layout, `DogCafeSite`. No view is loaded with `include`, so PHPStan checks every value a page is given.
 
-HTML is an `Html` object, not a string, and is built by filling a template:
+HTML is a `SafeHtml` object, not a string, from my package php-escaped-html-templates, and is built by filling a template:
 
 ```php
-Html::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name]);
+SafeHtml::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name]);
 ```
 
-- Every value is escaped, unless it is already `Html`. `Html::concat()` joins several.
-- The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from an `Html`, so a forgotten escape fails `task analyze`. So does a template or an array of values that PHPStan can't read from the call.
+- Every value is escaped, unless it is already `SafeHtml`. `SafeHtml::concat()` joins several.
+- The template must be written out in the code: PHPStan reports one with a variable in it, and `Response` only sends HTML from a `SafeHtml`, so a forgotten escape fails `task analyze`. So does a template or an array of values that PHPStan can't read from the call.
 - A placeholder with no value, or a value with no placeholder, also fails `task analyze`. Nothing checks them when a page renders.
-- Put a text value only in text or in a quoted attribute. Escaping doesn't make it safe in a script, a style, an event handler, an unquoted attribute or elsewhere in a tag. A number is safe anywhere, and `Html` or null can stand for a whole attribute, as in `<input {checked}/>`.
-- Give a whole address, such as `href="{url}"`, as a `Url`, which holds only an http(s) address or a path on this site: escaping doesn't stop a `javascript:` one. `Url::webAddress()` parses one from outside, and is null when the text isn't one.
+- Put a text value only in text or in a quoted attribute. Escaping doesn't make it safe in a script, a style, an event handler, an unquoted attribute or elsewhere in a tag. A number is safe anywhere, and `SafeHtmlAttributes` or null can stand for a whole attribute, as in `<input {checked}/>`.
+- Give a whole address, such as `href="{url}"`, as a `SafeUrl`, which holds only an http(s) address or a path on this site: escaping doesn't stop a `javascript:` one. `SafeUrl::parseWebAddress()` parses one from outside, and is a `Failure` when the text isn't one. `SafeUrl::fromLiteral()` takes one written in the code, and `BuiltUrl::of()` one the code puts together from parts.
 - End a template where it begins, not inside a tag, a comment or a script.
 
-PHPStan's own `literal-string` type refuses a template with a variable in it. The rules in `app/phpstan/HtmlTemplates/` check the rest.
+PHPStan's own `literal-string` type refuses a template with a variable in it. The package's own rules, which `app/phpstan.neon` includes, check the rest.
 
 PHP drops the newline after `?>`, and the pages keep the exact HTML of the PHP templates they came from, which is why some placeholders share a line with the next element.
 
@@ -167,7 +172,7 @@ The prod images each build the frontend in an `assets` stage: nginx serves the b
 
 ## Production
 
-Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`). The images hold the code and the built frontend. What production has to provide around them:
+Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`). `build:php-prod` needs Docker's buildx plugin, for its build contexts. The images hold the code and the built frontend. What production has to provide around them:
 
 | | |
 |---|---|

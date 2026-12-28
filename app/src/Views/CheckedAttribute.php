@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
-use App\Framework\View\Html;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtmlAttributes;
 
 final readonly class CheckedAttribute
 {
@@ -15,8 +15,8 @@ final readonly class CheckedAttribute
     /**
      * The attribute that ticks a checkbox, followed by a space.
      */
-    public static function html(bool $isChecked): ?Html
+    public static function html(bool $isChecked): ?SafeHtmlAttributes
     {
-        return $isChecked ? Html::fill('checked ', []) : null;
+        return $isChecked ? SafeHtmlAttributes::fill('checked ', []) : null;
     }
 }

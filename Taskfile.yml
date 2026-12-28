@@ -30,6 +30,9 @@ vars:
   # directory, so PHP_INI_SCAN_DIR can name it.
   PHP_INI_DIRECTORY: '{{.ROOT_DIR}}/{{.DEPLOY_DIRECTORY}}/php'
 
+  # The unpublished PHP packages that app/composer.json takes from their local checkouts
+  LOCAL_PACKAGES_DIRECTORY: '{{.HOME}}/projects/php'
+
   PHP_FPM_NGINX_USER: '65532'
   GID:
     sh: id -g
@@ -374,10 +377,16 @@ tasks:
       - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target dev --tag {{.PHP_DEV_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:php-prod:
-    desc: Build the php prod image
+    desc: Build the php prod image, with the unpublished packages as their checkouts have them
     vars: { NO_CACHE_STRING: *no_cache }
+    # The image holds what is on disk, so that must be a commit someone can find again
+    preconditions:
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' status --porcelain)"
+        msg: 'php-escaped-html-templates is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type' status --porcelain)"
+        msg: 'php-result-type is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type'
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --build-context php-escaped-html-templates={{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates --build-context php-result-type={{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type --build-arg LOCAL_PACKAGES_DIRECTORY={{.LOCAL_PACKAGES_DIRECTORY}} --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:nginx-dev:
     desc: Build the nginx dev image

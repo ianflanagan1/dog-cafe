@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3a550654e9a791053ca60f6453779e03",
+    "content-hash": "b1910c71101f0f579d33886fce9146ab",
     "packages": [
         {
             "name": "async-aws/core",
@@ -704,6 +704,89 @@
                 }
             ],
             "time": "2025-03-27T12:30:47+00:00"
+        },
+        {
+            "name": "ianflanagan1/php-escaped-html-templates",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-escaped-html-templates",
+                "reference": "b875f1a2cd0a25c1e394eb18a460e0060f401d30"
+            },
+            "require": {
+                "ianflanagan1/php-result-type": "dev-main",
+                "php": "^8.5"
+            },
+            "conflict": {
+                "phpstan/phpstan": "<2.4"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main",
+                "nikic/php-parser": "^5.6",
+                "phpstan/phpstan": "^2.4"
+            },
+            "suggest": {
+                "phpstan/phpstan": "^2.4, in require-dev, to check each template and its values with rules.neon"
+            },
+            "type": "library",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpEscapedHtmlTemplates\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpEscapedHtmlTemplates\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "HTML built from templates that escape every value, held in types that only safe HTML, attributes and addresses can have",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-result-type",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-result-type",
+                "reference": "30a1bdd262cbde29a4389b966efe47d1183e68f3"
+            },
+            "require": {
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpResultType\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpResultType\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "A result type for PHP, Success<T>|Failure<E>: the value a function made, or why it made none",
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "league/flysystem",
@@ -6855,7 +6938,10 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "ianflanagan1/php-escaped-html-templates": 20,
+        "ianflanagan1/php-result-type": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

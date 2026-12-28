@@ -73,6 +73,10 @@ services:
     env_file: ./app/.env
     volumes:
       - ./app/:/app/
+      # The unpublished packages, which Composer links from app/vendor/ to their checkouts (app/composer.json's
+      # repositories), so each is at the path its link names
+      - ${HOME}/projects/php/php-escaped-html-templates/:${HOME}/projects/php/php-escaped-html-templates/:ro
+      - ${HOME}/projects/php/php-result-type/:${HOME}/projects/php/php-result-type/:ro
       - ./deploy/php/php.ini:/usr/local/etc/php/php.ini:ro
       - ./deploy/php/dev/php.dev.ini:/usr/local/etc/php/conf.d/php.dev.ini:ro
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro
