@@ -27,22 +27,21 @@ final readonly class MapPointJson
      */
     public static function encode(MapPoint $mapPoint): array
     {
-        if ($mapPoint instanceof SinglePoint) {
-            return [self::TYPE_SINGLE, $mapPoint->lat, $mapPoint->lng, $mapPoint->extId];
-        }
-
-        return [
-            self::TYPE_CLUSTER,
-            $mapPoint->lat,
-            $mapPoint->lng,
-            $mapPoint->count,
-            [
-                $mapPoint->mapBounds->latMin,
-                $mapPoint->mapBounds->lngMin,
-                $mapPoint->mapBounds->latMax,
-                $mapPoint->mapBounds->lngMax,
+        return match (true) {
+            $mapPoint instanceof SinglePoint => [self::TYPE_SINGLE, $mapPoint->lat, $mapPoint->lng, $mapPoint->extId],
+            $mapPoint instanceof ClusterPoint => [
+                self::TYPE_CLUSTER,
+                $mapPoint->lat,
+                $mapPoint->lng,
+                $mapPoint->count,
+                [
+                    $mapPoint->mapBounds->latMin,
+                    $mapPoint->mapBounds->lngMin,
+                    $mapPoint->mapBounds->latMax,
+                    $mapPoint->mapBounds->lngMax,
+                ],
             ],
-        ];
+        };
     }
 
     /**

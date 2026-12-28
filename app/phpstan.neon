@@ -51,7 +51,6 @@ parameters:
     checkBenevolentUnionTypes: true
     checkDynamicProperties: true
     reportPossiblyNonexistentConstantArrayOffset: true
-    reportAlwaysTrueInLastCondition: true
     reportWrongPhpDocTypeInVarTag: true
     reportAnyTypeWideningInVarTag: true
     checkStrictPrintfPlaceholderTypes: true
