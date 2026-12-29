@@ -6,7 +6,7 @@
 land_verify = "pre-commit"
 
 # No cap of its own, so the global one applies: a slot runs only the checks, on the host, and
-# takes none of worktree-env's slots, hostnames or stacks, so nothing here limits their number.
+# takes none of the names, hostnames and stacks stack-worktrees gives, so nothing here limits their number.
 
 # task setup creates the slot's app/.env from app/.env.example, which the checks don't read,
 # runs composer install and allows direnv. It starts no containers: a slot has no stack. It

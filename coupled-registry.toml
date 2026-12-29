@@ -7,14 +7,14 @@ why = "APP_URL's default points at the port compose publishes nginx on"
 
 ["COUPLED:dev-origin:"]
 relations = [
-    "discord description-of worktree-env",
+    "discord description-of stack-worktrees",
     "discord description-of http-port",
-    "google-maps description-of worktree-env",
+    "google-maps description-of stack-worktrees",
     "google-maps description-of http-port",
-    "google-oauth description-of worktree-env",
+    "google-oauth description-of stack-worktrees",
     "google-oauth description-of http-port",
 ]
-why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<slot>.dogcafe.<domain> for main and wt1 to wt9, which worktree-env makes from its name and slots"
+why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<worktree>.dogcafe.<domain> for main and wt1 to wt9, which stack-worktrees makes from its name and slots"
 
 ["COUPLED:public-domain:"]
 relations = ["same-as"]
@@ -112,12 +112,12 @@ why = "the integration tests run the SQL on the Postgres release the dev stack r
 # Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
 
 [reviewed."COUPLED:dev-origin:"]
-definition = "5e14ea00b394a8fe"
+definition = "4bd7a37c825227d5"
 "COUPLED:dev-origin: discord" = { block = "98e0662fce0a450d" }
 "COUPLED:dev-origin: google-maps" = { block = "ad60ca121632c57f" }
 "COUPLED:dev-origin: google-oauth" = { block = "3d56a86eae780970" }
 "COUPLED:dev-origin: http-port" = { block = "db1ee3866926b6b4" }
-"COUPLED:dev-origin: worktree-env" = { block = "a532c2ffb33086b8" }
+"COUPLED:dev-origin: stack-worktrees" = { block = "a532c2ffb33086b8" }
 
 [reviewed."COUPLED:dev-port:"]
 definition = "768835e7a8931993"

@@ -17,7 +17,7 @@
    - Application type: **Web application**
    - Name: any, such as `Dog Cafe (production)` or `Dog Cafe (dev)`
    - Authorised JavaScript origins: leave empty
-   - Authorised redirect URIs → Add URI, once for each origin that serves the app: `<APP_URL>/redirect-google-login`, where `<APP_URL>` is that checkout's value in `app/.env`, with no trailing slash. Google accepts only `https` origins on a public domain, or `http://localhost`. Wildcards aren't accepted, so for worktree slots add one URI for each of `main` and `wt1` to `wt<slots>`, `slots` being in `.config/ianf-worktree-env.toml`.
+   - Authorised redirect URIs → Add URI, once for each origin that serves the app: `<APP_URL>/redirect-google-login`, where `<APP_URL>` is that checkout's value in `app/.env`, with no trailing slash. Google accepts only `https` origins on a public domain, or `http://localhost`. Wildcards aren't accepted, so for worktree slots add one URI for each of `main` and `wt1` to `wt<slots>`, `slots` being in `.config/ianf-stack-worktrees.toml`.
    - Create
 5. **Credentials.** The dialog that follows shows the client ID and secret. Copy the secret now, as the console won't show it again. Put them in that environment's `app/.env` as `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
 6. **Audience.** [Audience](https://console.cloud.google.com/auth/audience): while the publishing status is **Testing**, only the test users listed there can log in, so add yours. For production, Publish app.
@@ -27,5 +27,5 @@ To add a redirect URI later, open the client in [Clients](https://console.cloud.
 ## When changing
 
 - **Production domain, `APP_URL` or route path:** add the new redirect URI *before* deploying, and remove the old one afterwards.
-- **Number of worktree slots:** add a redirect URI for each new slot.
+- **Number of stack worktrees:** add a redirect URI for each new one.
 - **Rotated client secret:** Clients → the client → Add secret, update `app/.env` on every environment that uses the client, then disable and delete the old secret.

@@ -57,20 +57,20 @@ Execute `task down:delete` to stop and remove all containers, named volumes and 
 
 ## HTTPS hostnames per checkout (optional)
 
-Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main checkout is `https://main.dogcafe.<domain>`; git worktrees that worktree-env makes take `wt1` to `wt9`, each with its own stack, which worktree-env starts with `task setup up:detach`.
+Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main checkout is `https://main.dogcafe.<domain>`; git worktrees that stack-worktrees makes take `wt1` to `wt9`, each with its own stack, which stack-worktrees starts with `task setup up:detach`.
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
-- [worktree-env](https://github.com/ianflanagan1/worktree-env): sets each checkout's `app/.env` for its slot. `.config/ianf-worktree-env.toml` holds this project's settings for it.
+- [stack-worktrees](https://github.com/ianflanagan1/stack-worktrees): sets each checkout's `app/.env` for its name. `.config/ianf-stack-worktrees.toml` holds this project's settings for it.
 
 Then, in the main checkout:
 
 ```
-worktree-env configure   # sets APP_URL, COMPOSE_FILE and the session cookie in app/.env
+stack-worktrees configure   # sets APP_URL, COMPOSE_FILE and the session cookie in app/.env
 task down && task up:detach
 ```
 
-`worktree-env new <branch>` opens a worktree for a branch. After commits land on it, `worktree-env refresh` there installs the dependencies and rebuilds the stack, keeping its data.
+`stack-worktrees new <branch>` opens a worktree for a branch. After commits land on it, `stack-worktrees refresh` there installs the dependencies and rebuilds the stack, keeping its data.
 
 Login works in a worktree once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
 
