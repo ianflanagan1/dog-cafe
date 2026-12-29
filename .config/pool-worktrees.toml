@@ -1,7 +1,7 @@
-# The agent worktree pool's settings for this repository:
-# see ~/projects/go/agent-worktrees/README.md.
+# The worktree pool's settings for this repository:
+# see ~/projects/go/pool-worktrees/README.md.
 
-# The task that must pass before task agent:land fast-forwards main: the
+# The task that must pass before task pool:land fast-forwards main: the
 # same one the pre-commit hook runs, here on the rebased tree.
 land_verify = "pre-commit"
 
@@ -22,6 +22,6 @@ run = "devbox install"
 # Each lockfile whose command a land runs in the checkout it lands on, when
 # the land changed it. The dev stack serves the app from that checkout's
 # app/vendor, so a package missing there is a 500.
-[[workspace_lockfiles]]
+[[target_lockfiles]]
 path = "app/composer.lock"
 run = "task composer:install"
