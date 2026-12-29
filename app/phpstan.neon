@@ -26,6 +26,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
+    - vendor/ianflanagan1/phpstan-no-database-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
     - vendor/ianflanagan1/phpstan-no-false-in-union-return-types/rules.neon
@@ -34,22 +35,22 @@ includes:
     - vendor/ianflanagan1/phpstan-no-getters/rules.neon
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
-    - vendor/ianflanagan1/phpstan-no-value-classes-that-can-be-built-unchecked-or-changed/rules.neon
     - vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon
     - vendor/ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties/rules.neon
-    - vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
-    - vendor/ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-randomness/rules.neon
+    - vendor/ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
     - vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
     - vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-sleeping/rules.neon
     - vendor/ianflanagan1/phpstan-no-static-methods-taking-their-own-class/rules.neon
     - vendor/ianflanagan1/phpstan-no-static-state-outside-listed-paths/rules.neon
+    - vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     - vendor/ianflanagan1/phpstan-no-traits/rules.neon
     - vendor/ianflanagan1/phpstan-no-tuples/rules.neon
+    - vendor/ianflanagan1/phpstan-no-value-classes-that-can-be-built-unchecked-or-changed/rules.neon
     - vendor/ianflanagan1/phpstan-only-promoted-parameters-in-constructors/rules.neon
 
 parameters:
@@ -233,6 +234,9 @@ parameters:
         # COUPLED:disabled-functions:END
 
     # php-preset-ianf-strict-2's settings for its rules
+    noDatabaseAccess:
+        excludePaths:
+            - tests/*
     noClockReads:
         excludePaths:
             - tests/*
