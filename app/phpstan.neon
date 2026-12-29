@@ -38,6 +38,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties/rules.neon
     - vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
+    - vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
     - vendor/ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-randomness/rules.neon
     - vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon

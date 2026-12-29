@@ -397,7 +397,7 @@ final class RedisCacheTest extends TestCase
 
         $redis->method('get')->willReturnCallback(fn (string $key): string|false => $this->stored[$key] ?? false);
 
-        $redis->method('set')->willReturnCallback(function (string $key, mixed $value, mixed $options = null): bool {
+        $redis->method('set')->willReturnCallback(function (string $key, mixed $value, mixed $options): bool {
             $this->assertIsString($value);
             $this->stored[$key] = $value;
             unset($this->expiries[$key]);

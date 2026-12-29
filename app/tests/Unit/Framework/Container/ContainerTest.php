@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SplFixedArray;
 use stdClass;
 use Tests\Fixtures\Container\AbstractClass;
 use Tests\Fixtures\Container\AutowiringA;
@@ -141,27 +142,24 @@ final class ContainerTest extends TestCase
         $this->assertInstanceOf(NoParameters::class, $a);
     }
 
-    public function test_get_resolves_autowiring_all_parameters(): void
+    public function test_get_gives_a_parameter_its_default(): void
     {
         $container = new Container([]);
-        $a = $container->get(AutowiringD::class);
+        $a = $container->get(SplFixedArray::class);
 
-        $this->assertInstanceOf(AutowiringD::class, $a);
-        $this->assertSame(4, $a->int);
-        $this->assertSame('d', $a->string);
+        $this->assertInstanceOf(SplFixedArray::class, $a);
+        $this->assertSame(0, $a->getSize());
     }
 
-    public function test_get_resolves_autowiring_some_parameters(): void
+    public function test_get_follows_an_instruction_rather_than_a_parameters_default(): void
     {
-        $nonDefault = -1;
         $container = new Container([
-            AutowiringD::class => fn (): AutowiringD => new AutowiringD($nonDefault),
+            SplFixedArray::class => fn (): SplFixedArray => new SplFixedArray(3),
         ]);
-        $a = $container->get(AutowiringD::class);
+        $a = $container->get(SplFixedArray::class);
 
-        $this->assertInstanceOf(AutowiringD::class, $a);
-        $this->assertSame($nonDefault, $a->int);
-        $this->assertSame('d', $a->string);
+        $this->assertInstanceOf(SplFixedArray::class, $a);
+        $this->assertSame(3, $a->getSize());
     }
 
     public function test_get_resolves_nested_autowiring(): void
@@ -170,45 +168,28 @@ final class ContainerTest extends TestCase
         $a = $container->get(AutowiringA::class);
 
         $this->assertInstanceOf(AutowiringA::class, $a);
-        $this->assertSame(1, $a->int);
-        $this->assertSame('a', $a->string);
-
-        $this->assertSame(2, $a->b->int);
-        $this->assertSame('b', $a->b->string);
-
-        $this->assertSame(4, $a->d->int);
-        $this->assertSame('d', $a->d->string);
-
-        $this->assertSame(3, $a->b->c1->int);
-        $this->assertSame('c1', $a->b->c1->string);
-
-        $this->assertSame(3, $a->b->c2->int);
-        $this->assertSame('c2', $a->b->c2->string);
-
-        $this->assertSame(4, $a->b->d->int);
-        $this->assertSame('d', $a->b->d->string);
-
-        $this->assertSame(4, $a->b->c1->d->int);
-        $this->assertSame('d', $a->b->c1->d->string);
-
+        $this->assertSame($container->get(AutowiringB::class), $a->b);
+        $this->assertSame($container->get(AutowiringC1::class), $a->b->c1);
+        $this->assertSame($container->get(AutowiringC2::class), $a->b->c2);
+        $this->assertSame($container->get(AutowiringD::class), $a->d);
         $this->assertSame($a->d, $a->b->d);
         $this->assertSame($a->d, $a->b->c1->d);
     }
 
     public function test_get_resolves_nested_autowiring_with_separate_instances(): void
     {
+        $dOfA = new AutowiringD();
+        $dOfB = new AutowiringD();
+        $dOfC1 = new AutowiringD();
         $container = new Container([
-            AutowiringA::class => function (ContainerInterface $container): AutowiringA {
+            AutowiringA::class => function (ContainerInterface $container) use ($dOfA): AutowiringA {
 
                 /** @var AutowiringB */
                 $b = $container->get(AutowiringB::class);
 
-                return new AutowiringA(
-                    b: $b,
-                    d: new AutowiringD(int: 11, string: 'd-1'),
-                );
+                return new AutowiringA($b, $dOfA);
             },
-            AutowiringB::class => function (ContainerInterface $container, AutowiringC2 $autowiringC2): AutowiringB {
+            AutowiringB::class => function (ContainerInterface $container, AutowiringC2 $autowiringC2) use ($dOfB): AutowiringB {
 
                 /** @var AutowiringC1 */
                 $c1 = $container->get(AutowiringC1::class);
@@ -216,38 +197,19 @@ final class ContainerTest extends TestCase
                 return new AutowiringB(
                     c1: $c1,
                     c2: $autowiringC2,
-                    d: new AutowiringD(int: 12, string: 'd-2'),
+                    d: $dOfB,
                 );
             },
-            AutowiringC1::class => fn (): AutowiringC1 => new AutowiringC1(new AutowiringD(int: 13, string: 'd-3')),
+            AutowiringC1::class => fn (): AutowiringC1 => new AutowiringC1($dOfC1),
         ]);
 
         $a = $container->get(AutowiringA::class);
 
         $this->assertInstanceOf(AutowiringA::class, $a);
-        $this->assertSame(1, $a->int);
-        $this->assertSame('a', $a->string);
-
-        $this->assertSame(2, $a->b->int);
-        $this->assertSame('b', $a->b->string);
-
-        $this->assertSame(11, $a->d->int);
-        $this->assertSame('d-1', $a->d->string);
-
-        $this->assertSame(3, $a->b->c1->int);
-        $this->assertSame('c1', $a->b->c1->string);
-
-        $this->assertSame(3, $a->b->c2->int);
-        $this->assertSame('c2', $a->b->c2->string);
-
-        $this->assertSame(12, $a->b->d->int);
-        $this->assertSame('d-2', $a->b->d->string);
-
-        $this->assertSame(13, $a->b->c1->d->int);
-        $this->assertSame('d-3', $a->b->c1->d->string);
-
-        $this->assertNotSame($a->d, $a->b->d);
-        $this->assertNotSame($a->d, $a->b->c1->d);
+        $this->assertSame($container->get(AutowiringC2::class), $a->b->c2);
+        $this->assertSame($dOfA, $a->d);
+        $this->assertSame($dOfB, $a->b->d);
+        $this->assertSame($dOfC1, $a->b->c1->d);
     }
 
     public function test_get_resolves_closure_with_dependencies(): void
@@ -263,9 +225,7 @@ final class ContainerTest extends TestCase
 
         $object = $container->get(stdClass::class);
         $this->assertInstanceOf(stdClass::class, $object);
-        $this->assertInstanceOf(AutowiringD::class, $object->d);
-        $this->assertSame(4, $object->d->int);
-        $this->assertSame('d', $object->d->string);
+        $this->assertSame($container->get(AutowiringD::class), $object->d);
     }
 
     public function test_get_throws_exception_for_autowiring_without_defaults(): void

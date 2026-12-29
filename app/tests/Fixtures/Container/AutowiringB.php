@@ -10,8 +10,6 @@ final readonly class AutowiringB
         public AutowiringC1 $c1,
         public AutowiringC2 $c2,
         public AutowiringD $d,
-        public int $int = 2,
-        public string $string = 'b',
     ) {
     }
 }
