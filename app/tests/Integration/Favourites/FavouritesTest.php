@@ -77,4 +77,36 @@ final class FavouritesTest extends TestCase
         $this->assertTrue($favourites->remove(appUserId: 1, venueId: 9));
         $this->assertFalse($favourites->remove(appUserId: 1, venueId: 9));
     }
+
+    /**
+     * @param Closure(): Favourites $implementation
+     */
+    #[DataProvider('implementations')]
+    public function test_a_removed_venue_is_no_longer_a_favourite_until_it_is_saved_again(Closure $implementation): void
+    {
+        $favourites = $implementation();
+        $favourites->add(
+            appUserId: 1,
+            venueId: 9,
+            venueExtId: self::EXT_ID,
+        );
+        $favourites->add(
+            appUserId: 1,
+            venueId: 3,
+            venueExtId: self::EXT_ID,
+        );
+
+        $this->assertTrue($favourites->remove(appUserId: 1, venueId: 9));
+        $this->assertSame([3], $favourites->venueIdsOf(1));
+
+        $favourites->add(
+            appUserId: 1,
+            venueId: 9,
+            venueExtId: self::EXT_ID,
+        );
+        $this->assertSame(
+            [3, 9],
+            $favourites->venueIdsOf(1),
+        );
+    }
 }

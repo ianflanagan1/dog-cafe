@@ -49,7 +49,7 @@ final readonly class SqlFavourites implements Favourites
     public function venueIdsOf(int $appUserId): array
     {
         $result = $this->postgresDatabase->query(Statement::of(
-            sql: 'SELECT venue_id FROM favourite WHERE app_user_id = :user ORDER BY id',
+            sql: 'SELECT venue_id FROM favourite WHERE active AND app_user_id = :user ORDER BY id',
             parameters: ['user' => $appUserId],
         ));
 
