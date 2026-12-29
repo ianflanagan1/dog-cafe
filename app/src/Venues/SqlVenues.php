@@ -138,7 +138,12 @@ final readonly class SqlVenues implements Venues
 
         if ($venueSearch->openingFilter === OpeningFilter::OpenNow) {
             $day = $venueSearch->localTime->day;
-            $conditions[] = "CAST(:time AS TIME) BETWEEN open_{$day} AND close_{$day}";
+            $yesterday = ($day + 6) % 7;
+            // The same as Availability: a closing time no later than the opening one is on the day after
+            $conditions[] = "(
+                (open_{$day} <= CAST(:time AS TIME) AND (close_{$day} <= open_{$day} OR CAST(:time AS TIME) < close_{$day}))
+                OR (close_{$yesterday} <= open_{$yesterday} AND CAST(:time AS TIME) < close_{$yesterday})
+            )";
         }
 
         return implode(' AND ', $conditions);

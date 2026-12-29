@@ -30,6 +30,18 @@ final class AvailabilityTest extends TestCase
     }
 
     /**
+     * @return Iterator<string, array{non-empty-string, OpenState, non-empty-string}>
+     */
+    public static function timesAroundMidnight(): Iterator
+    {
+        yield 'the evening it closes at midnight' => ['2026-01-09 23:59', OpenState::Open, 'midnight'];
+        yield 'midnight, when it has closed' => ['2026-01-10 00:00', OpenState::Closed, 'at midday'];
+        yield 'the evening it closes after midnight' => ['2026-01-10 23:59', OpenState::Open, '1:00 am'];
+        yield 'after midnight, on a day it has no hours' => ['2026-01-11 00:59', OpenState::Open, '1:00 am'];
+        yield 'when it closes after midnight' => ['2026-01-11 01:00', OpenState::Closed, 'Friday midday'];
+    }
+
+    /**
      * @param non-empty-string $dateTime
      */
     #[DataProvider('times')]
@@ -56,6 +68,23 @@ final class AvailabilityTest extends TestCase
             changeTime: 'Monday 9:00 am',
             openingHours: OpeningHours::of([1 => OpenBetween::of('09:00', '17:00')]),
             dateTime: '2026-01-05 18:00',
+        );
+    }
+
+    /**
+     * @param non-empty-string $dateTime
+     */
+    #[DataProvider('timesAroundMidnight')]
+    public function test_a_venue_that_closes_at_midnight_or_later_is_open_until_then(string $dateTime, OpenState $openState, string $changeTime): void
+    {
+        $this->assertAvailability(
+            openState: $openState,
+            changeTime: $changeTime,
+            openingHours: OpeningHours::of([
+                5 => OpenBetween::of('12:00', '00:00'),
+                6 => OpenBetween::of('12:00', '01:00'),
+            ]),
+            dateTime: $dateTime,
         );
     }
 

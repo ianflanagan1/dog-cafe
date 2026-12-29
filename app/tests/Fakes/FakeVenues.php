@@ -7,6 +7,8 @@ namespace Tests\Fakes;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
+use App\OpeningHours\Availability;
+use App\OpeningHours\OpenState;
 use App\Venues\Among;
 use App\Venues\InRectangle;
 use App\Venues\InTown;
@@ -141,12 +143,9 @@ final class FakeVenues implements Venues
 
     private static function isOpen(StoredVenue $storedVenue, VenueSearch $venueSearch): bool
     {
-        $today = $storedVenue->openingHours->byDay[$venueSearch->localTime->day] ?? null;
-        $time = $venueSearch->localTime->time;
-
         return match ($venueSearch->openingFilter) {
             OpeningFilter::AnyTime => true,
-            OpeningFilter::OpenNow => $today !== null && $today->opens . ':00' <= $time && $time <= $today->closes . ':00',
+            OpeningFilter::OpenNow => Availability::at($storedVenue->openingHours, $venueSearch->localTime)->openState === OpenState::Open,
         };
     }
 

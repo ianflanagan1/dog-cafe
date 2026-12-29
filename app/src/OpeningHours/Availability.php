@@ -26,16 +26,38 @@ final readonly class Availability implements Value
     {
         $time = $localTime->hoursAndMinutes();
         $today = $openingHours->byDay[$localTime->day] ?? null;
-        $isOpen = $today !== null && $today->opens <= $time && $time < $today->closes;
+        $openNow = self::openNow(
+            openingHours: $openingHours,
+            day: $localTime->day,
+            time: $time,
+        );
 
         return new self(
-            openState: $isOpen ? OpenState::Open : OpenState::Closed,
+            openState: $openNow instanceof OpenBetween ? OpenState::Open : OpenState::Closed,
             changeTime: match (true) {
-                $today !== null && $isOpen               => Time::militaryToCivilianTime($today->closes),
+                $openNow instanceof OpenBetween          => Time::militaryToCivilianTime($openNow->closes),
                 $today !== null && $time < $today->opens => 'at ' . Time::militaryToCivilianTime($today->opens),
                 default                                  => self::nextOpening($openingHours, $localTime->day),
             },
         );
+    }
+
+    /**
+     * The hours that the time is within: the day's own, or the day before's when they run past midnight. Null when the
+     * venue is closed.
+     *
+     * @param int<0, 6> $day
+     */
+    private static function openNow(OpeningHours $openingHours, int $day, string $time): ?OpenBetween
+    {
+        $today = $openingHours->byDay[$day] ?? null;
+        $yesterday = $openingHours->byDay[($day + 6) % 7] ?? null;
+
+        return match (true) {
+            $today !== null && $today->opens <= $time && ($today->closesTheNextDay() || $time < $today->closes) => $today,
+            $yesterday !== null && $yesterday->closesTheNextDay() && $time < $yesterday->closes                 => $yesterday,
+            default => null,
+        };
     }
 
     /**

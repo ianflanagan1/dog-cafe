@@ -7,7 +7,8 @@ namespace App\OpeningHours;
 use IanFlanagan\PhpResultType\Value;
 
 /**
- * The times a venue opens and closes on one day, such as 09:05 and 17:30.
+ * The times a venue opens on one day and then closes, such as 09:05 and 17:30. A closing time that is no later than the
+ * opening one is on the day after: 12:00 to 00:00 ends at midnight.
  */
 final readonly class OpenBetween implements Value
 {
@@ -28,5 +29,10 @@ final readonly class OpenBetween implements Value
     public static function of(string $opens, string $closes): self
     {
         return new self($opens, $closes);
+    }
+
+    public function closesTheNextDay(): bool
+    {
+        return $this->closes <= $this->opens;
     }
 }

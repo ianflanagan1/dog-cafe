@@ -230,7 +230,7 @@ final class VenuesTest extends TestCase
         ]);
 
         $this->assertSame(
-            [1, 5],
+            [1],
             self::page(
                 venues: $venues,
                 venueSearch: VenueSearch::of(
@@ -241,6 +241,53 @@ final class VenuesTest extends TestCase
                 ),
                 page: 1,
             ),
+        );
+    }
+
+    /**
+     * @param Closure(list<StoredVenue>): Venues $implementation
+     */
+    #[DataProvider('implementations')]
+    public function test_a_venue_that_closes_at_midnight_or_later_is_open_until_then(Closure $implementation): void
+    {
+        $venues = $implementation([
+            StoredVenue::numbered(1)->openOn(
+                day: 6,
+                opens: '12:00',
+                closes: '00:00',
+            ),
+            StoredVenue::numbered(2)->openOn(
+                day: 6,
+                opens: '12:00',
+                closes: '01:00',
+            ),
+            StoredVenue::numbered(3)->openOn(
+                day: 0,
+                opens: '12:00',
+                closes: '01:00',
+            ),
+        ]);
+
+        // From Saturday to Monday
+        $this->assertSame(
+            [],
+            self::openAt($venues, '2026-01-10 00:30:00'),
+        );
+        $this->assertSame(
+            [1, 2],
+            self::openAt($venues, '2026-01-10 23:59:59'),
+        );
+        $this->assertSame(
+            [2],
+            self::openAt($venues, '2026-01-11 00:00:00'),
+        );
+        $this->assertSame(
+            [],
+            self::openAt($venues, '2026-01-11 01:00:00'),
+        );
+        $this->assertSame(
+            [3],
+            self::openAt($venues, '2026-01-12 00:59:00'),
         );
     }
 
@@ -330,6 +377,24 @@ final class VenuesTest extends TestCase
             types: $types,
             openingFilter: OpeningFilter::AnyTime,
             localTime: self::fridayAt1430(),
+        );
+    }
+
+    /**
+     * @param non-empty-string $dateTime
+     * @return list<int>
+     */
+    private static function openAt(Venues $venues, string $dateTime): array
+    {
+        return self::page(
+            venues: $venues,
+            venueSearch: VenueSearch::of(
+                venueArea: InTown::of(1),
+                types: [],
+                openingFilter: OpeningFilter::OpenNow,
+                localTime: LocalTime::at(Instants::utc($dateTime), Locality::UnitedKingdom),
+            ),
+            page: 1,
         );
     }
 
