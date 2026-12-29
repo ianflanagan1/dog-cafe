@@ -9,8 +9,8 @@ use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
-use App\Models\Town;
 use App\Models\Venue;
+use App\Towns\Town;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use Override;
 

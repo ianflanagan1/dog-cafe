@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Town;
-use App\Repositories\TownRepository;
+use App\Towns\Town;
+use App\Towns\TownDirectory;
 use RuntimeException;
 
 /**
@@ -15,7 +15,7 @@ final readonly class TownSearchService
 {
     private const int SEARCH_MAX_RESULTS = 5;
 
-    public function __construct(private TownRepository $townRepository)
+    public function __construct(private TownDirectory $townDirectory)
     {
     }
 
@@ -45,7 +45,7 @@ final readonly class TownSearchService
 
         $results = [];
 
-        foreach ($this->townRepository->getAll() as $town) {
+        foreach ($this->townDirectory->getAll() as $town) {
             if (str_starts_with($town->nameSearch, $prefix)) {
                 $results[] = $town;
                 if (count($results) >= self::SEARCH_MAX_RESULTS) {

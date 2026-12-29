@@ -7,7 +7,7 @@ namespace App\Views;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\View\Page;
-use App\Models\Town;
+use App\Towns\Town;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;

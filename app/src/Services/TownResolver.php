@@ -7,9 +7,9 @@ namespace App\Services;
 use App\Framework\Routing\RouteNotFoundException;
 use App\IpLocation\IpLocations;
 use App\IpLocation\ServedArea;
-use App\Models\Town;
-use App\Repositories\TownRepository;
 use App\Session\TownSessionStore;
+use App\Towns\Town;
+use App\Towns\TownDirectory;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
@@ -19,7 +19,7 @@ final readonly class TownResolver
 {
     public function __construct(
         private TownGeoService $townGeoService,
-        private TownRepository $townRepository,
+        private TownDirectory $townDirectory,
         private TownSessionStore $townSessionStore,
         private IpLocations $ipLocations,
         private Log $log,
@@ -43,7 +43,7 @@ final readonly class TownResolver
     {
         // If a town was specified in the request, return it
         if ($townStr !== '') {
-            $town = $this->townRepository->findByNameUrlLower($townStr);
+            $town = $this->townDirectory->findByNameUrlLower($townStr);
 
             if ($town instanceof Town) {
                 $this->townSessionStore->saveLastSpecifiedTown($town);
@@ -88,7 +88,7 @@ final readonly class TownResolver
         }
 
         // Otherwise, return default town (London)
-        $town = $this->townRepository->getDefault();
+        $town = $this->townDirectory->getDefault();
         $this->townSessionStore->saveIpTown($town);
 
         return $town;

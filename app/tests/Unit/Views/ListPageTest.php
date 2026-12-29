@@ -7,7 +7,7 @@ namespace Tests\Unit\Views;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Http\DTOs\ListPageUrls;
-use App\Models\Town;
+use App\Towns\Town;
 use App\Views\ListPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +78,7 @@ final class ListPageTest extends TestCase
     private function page(array $types, OpeningFilter $openingFilter): ListPage
     {
         return new ListPage(
-            town: new Town(
+            town: Town::of(
                 id: 1,
                 name: 'Bath & Wells',
                 nameUrl: 'Bath_Wells',

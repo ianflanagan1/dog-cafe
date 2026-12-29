@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Session;
 
 use App\Framework\Session\SessionInterface;
-use App\Models\Town;
+use App\Towns\Town;
 
 /**
  * Session-backed store for tracking which town to centre on for the current user.

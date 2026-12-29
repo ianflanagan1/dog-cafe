@@ -8,8 +8,8 @@ use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Http\FormRequests\SearchTownRequest;
-use App\Models\Town;
 use App\Services\TownSearchService;
+use App\Towns\Town;
 
 /**
  * @phpstan-import-type SearchTownValidated from SearchTownRequest

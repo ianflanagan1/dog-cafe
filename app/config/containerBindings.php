@@ -32,6 +32,8 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Suggestions\SqlSuggestions;
 use App\Suggestions\Suggestions;
+use App\Towns\SqlTowns;
+use App\Towns\Towns;
 use App\Users\AppUsers;
 use App\Users\SqlAppUsers;
 use App\Views\DogCafeSite;
@@ -87,6 +89,7 @@ return [
     Suggestions::class => SqlSuggestions::class,
     AppUsers::class => SqlAppUsers::class,
     Favourites::class => SqlFavourites::class,
+    Towns::class => SqlTowns::class,
 
     // complex class setup
     Config::class => function (): Config {

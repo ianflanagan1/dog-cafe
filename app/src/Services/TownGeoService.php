@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Support\Geo;
-use App\Models\Town;
-use App\Repositories\TownRepository;
+use App\Towns\Town;
+use App\Towns\TownDirectory;
 
 /**
  * Service for geospatial operations related to towns.
  */
 final readonly class TownGeoService
 {
-    public function __construct(private TownRepository $townRepository)
+    public function __construct(private TownDirectory $townDirectory)
     {
     }
 
@@ -24,7 +24,7 @@ final readonly class TownGeoService
         $minDistance = INF;
         $closest = null;
 
-        $towns = $this->townRepository->getAll();
+        $towns = $this->townDirectory->getAll();
 
         $kmPerLng = Geo::getKmPerLng($lat);
 

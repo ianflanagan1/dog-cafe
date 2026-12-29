@@ -8,7 +8,7 @@ use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Session\LoginState;
 use App\Framework\View\Page;
-use App\Models\Town;
+use App\Towns\Town;
 use App\Views\DogCafeSite;
 use App\Views\ErrorPage;
 use App\Views\MapPage;
@@ -76,7 +76,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_only_a_page_with_search_offers_the_town_search(): void
     {
-        $town = new Town(
+        $town = Town::of(
             id: 1,
             name: 'Bath',
             nameUrl: 'Bath',

@@ -6,7 +6,7 @@ namespace Tests\Unit\Views;
 
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
-use App\Models\Town;
+use App\Towns\Town;
 use App\Views\MapPage;
 use PHPUnit\Framework\TestCase;
 
@@ -58,7 +58,7 @@ final class MapPageTest extends TestCase
     private function page(array $types, OpeningFilter $openingFilter): MapPage
     {
         return new MapPage(
-            town: new Town(
+            town: Town::of(
                 id: 1,
                 name: 'Bath',
                 nameUrl: 'Bath',

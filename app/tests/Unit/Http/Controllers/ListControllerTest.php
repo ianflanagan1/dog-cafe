@@ -11,24 +11,23 @@ use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Http\Controllers\ListController;
 use App\Http\FormRequests\ListRequest;
-use App\Repositories\TownRepository;
 use App\Repositories\VenueRepository;
 use App\Services\ListVenuePageService;
+use App\Towns\TownDirectory;
 use IanFlanagan\PhpClock\FakeClock;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
+use Tests\Fakes\FakeTowns;
 use Tests\Fakes\Instants;
+use Tests\Fixtures\TownBuilder;
 
 final class ListControllerTest extends TestCase
 {
     public function test_the_json_list_for_an_unknown_town_is_not_found(): void
     {
         $cache = self::createStub(CacheInterface::class);
-        $cache->method('get')->willReturnMap([
-            ['townsList', null, json_encode([['name_url_lower' => 'bath']], JSON_THROW_ON_ERROR)],
-        ]);
 
         $database = new Database(
             config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
@@ -48,7 +47,10 @@ final class ListControllerTest extends TestCase
                     headers: [],
                     serverParams: [],
                 )),
-                townRepository: new TownRepository($genericRepository, $cache),
+                townDirectory: new TownDirectory(
+                    towns: new FakeTowns([TownBuilder::named(id: 1, name: 'Bath')->build()]),
+                    cache: $cache,
+                ),
                 listVenuePageService: new ListVenuePageService(
                     cache: $cache,
                     venueRepository: new VenueRepository($genericRepository),

@@ -11,11 +11,11 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
 use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\ListRequest;
-use App\Models\Town;
 use App\Models\Venue;
-use App\Repositories\TownRepository;
 use App\Services\ListVenuePageService;
 use App\Services\TownResolver;
+use App\Towns\Town;
+use App\Towns\TownDirectory;
 use App\Views\ListPage;
 
 /**
@@ -84,11 +84,11 @@ final readonly class ListController extends Controller
     /**
      * Return list of Venues for lazy-loading the Venues list page.
      */
-    public function listJson(ListRequest $listRequest, TownRepository $townRepository, ListVenuePageService $listVenuePageService, string $townStr): Response
+    public function listJson(ListRequest $listRequest, TownDirectory $townDirectory, ListVenuePageService $listVenuePageService, string $townStr): Response
     {
         $town = $townStr === ''
             ? null
-            : $townRepository->findByNameUrlLower($townStr);
+            : $townDirectory->findByNameUrlLower($townStr);
 
         if (!$town instanceof Town) {
             throw new NotFoundException();
