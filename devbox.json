@@ -8,7 +8,11 @@
     "php85Extensions.redis":                      "6.3.0",
     "postgresql": {
       "version":        "17.5", // COUPLED:postgres-version: devbox
-      "disable_plugin": true
-    }
-  }
+      "disable_plugin": true,
+    },
+    "redis": {
+      "version":        "8.2.3", // COUPLED:redis-version: devbox
+      "disable_plugin": true,
+    },
+  },
 }

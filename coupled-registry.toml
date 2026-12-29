@@ -109,6 +109,11 @@ relations = ["devbox = compose"]
 select = { devbox = '"([\d.]+)"', compose = 'postgres:([\d.]+)' }
 why = "the integration tests run the SQL on the Postgres release the dev stack runs"
 
+["COUPLED:redis-version:"]
+relations = ["devbox = compose", "devbox = compose-sessions"]
+select = { devbox = '"([\d.]+)"', compose = 'redis:([\d.]+)', compose-sessions = 'redis:([\d.]+)' }
+why = "the integration tests run the session and cache code on the Redis release both of the dev stack's servers run"
+
 # Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
 
 [reviewed."COUPLED:dev-origin:"]
@@ -205,6 +210,12 @@ definition = "a9ef15eaffcfacf9"
 "COUPLED:public-domain: dns" = { block = "c6c7fa5077de15af" }
 "COUPLED:public-domain: google-maps" = { block = "02b3913565c5366e" }
 "COUPLED:public-domain: google-oauth" = { block = "8fdd351c3413f755" }
+
+[reviewed."COUPLED:redis-version:"]
+definition = "b2aa5a7b3e2bfe56"
+"COUPLED:redis-version: compose" = {}
+"COUPLED:redis-version: compose-sessions" = {}
+"COUPLED:redis-version: devbox" = {}
 
 [reviewed."COUPLED:static-analysis-paths:"]
 definition = "5ac3f18454bdaa90"

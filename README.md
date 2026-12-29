@@ -103,10 +103,10 @@ task rector
 ```
 task test:unit
 task test:unit -- tests/Unit/ContainerTest.php
-task test:integration   # runs the SQL on a Postgres server of its own, started for the tests and then deleted
+task test:integration   # runs the SQL, cache and session code on Postgres and Redis servers of its own, started for the tests and then deleted
 ```
 
-The `psql` that `devbox.json` adds is only for that server. For the dev stack's database, use `task postgres:exec -- psql -U admin`.
+The `psql` and `redis-cli` that `devbox.json` adds are only for those servers. For the dev stack's database, use `task postgres:exec -- psql -U admin`, and for its Redis servers `task redis:exec -- redis-cli` or `task redis-sessions:exec -- redis-cli`.
 
 ## Code Style
 

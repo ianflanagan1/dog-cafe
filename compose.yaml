@@ -107,7 +107,8 @@ services:
 
   # The cache. It deletes the keys used least recently when it is full, so it holds nothing that must stay
   redis:
-    image: docker.io/library/redis:7.4-alpine
+    # COUPLED:redis-version: compose
+    image: docker.io/library/redis:8.2.3-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       start_period: 1s
@@ -128,7 +129,8 @@ services:
 
   # Sessions alone. It never deletes one to make room, which would log someone out
   redis-sessions:
-    image: docker.io/library/redis:7.4-alpine
+    # COUPLED:redis-version: compose-sessions
+    image: docker.io/library/redis:8.2.3-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       start_period: 1s

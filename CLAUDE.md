@@ -15,7 +15,7 @@ Run each as `devbox run -- task <name>`:
 | `lint` | `coupled`, the COUPLED markers |
 | `analyze` | PHPStan |
 | `test:unit` | PHPUnit, or just the test files given after `--` |
-| `test:integration` | The tests of the SQL, in `app/tests/Integration`, with a Postgres server that `app/tests/with-postgres.sh` starts for them and deletes afterwards. It is not the dev stack's |
+| `test:integration` | The tests of the SQL, the cache and the sessions, in `app/tests/Integration`, with the Postgres and Redis servers that `app/tests/with-postgres.sh` and `with-redis.sh` start for them and delete afterwards. They are not the dev stack's |
 | `test:all` (alias `test`) | `test:unit` and `test:integration` |
 | `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, then `git add -A`; the hook and `task agent:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`; for CI |

@@ -194,12 +194,12 @@ tasks:
       - php ./vendor/bin/phpunit --configuration phpunit.xml --testdox {{.CLI_ARGS}}
 
   test:integration:
-    desc: Run the tests that need Postgres, with a server started for them
+    desc: Run the tests that need Postgres or Redis, with servers started for them
     dir: '{{.PHP_DIRECTORY}}'
     vars: *php_ini_vars
     env: *phpunit_env
     cmds:
-      - sh tests/with-postgres.sh php ./vendor/bin/phpunit --configuration phpunit.xml --testsuite integration --testdox {{.CLI_ARGS}}
+      - sh tests/with-postgres.sh sh tests/with-redis.sh php ./vendor/bin/phpunit --configuration phpunit.xml --testsuite integration --testdox {{.CLI_ARGS}}
 
   test:all:
     desc: Run every test

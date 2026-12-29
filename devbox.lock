@@ -359,6 +359,54 @@
           "store_path": "/nix/store/f1akpy48ng3zshls7ncfx0h45ca9kskg-postgresql-17.5"
         }
       }
+    },
+    "redis@8.2.3": {
+      "last_modified": "2026-04-23T13:07:47Z",
+      "resolved": "github:NixOS/nixpkgs/01fbdeef22b76df85ea168fbfe1bfd9e63681b30#redis",
+      "source": "devbox-search",
+      "version": "8.2.3",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/by3hbamnpgsf31qmqjn662hmywvb3yj9-redis-8.2.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/by3hbamnpgsf31qmqjn662hmywvb3yj9-redis-8.2.3"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/d01azmff4xa7rvkmcvg7p8cjwldj5bb8-redis-8.2.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/d01azmff4xa7rvkmcvg7p8cjwldj5bb8-redis-8.2.3"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/6mdldz8k5k93zqw5y1n4jxi7zpwkr87h-redis-8.2.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/6mdldz8k5k93zqw5y1n4jxi7zpwkr87h-redis-8.2.3"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/hccmzflw73ggnn61lvpvgz3yswsn5h0h-redis-8.2.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/hccmzflw73ggnn61lvpvgz3yswsn5h0h-redis-8.2.3"
+        }
+      }
     }
   }
 }

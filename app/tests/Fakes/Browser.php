@@ -15,6 +15,7 @@ use IanFlanagan\PhpSessions\HostOnly;
 use IanFlanagan\PhpSessions\SentSessionId;
 use IanFlanagan\PhpSessions\SessionCookie;
 use IanFlanagan\PhpSessions\SessionLifetimes;
+use IanFlanagan\PhpSessions\Sessions;
 use LogicException;
 
 /**
@@ -25,7 +26,7 @@ final class Browser
     private string $sessionId = '';
 
     private function __construct(
-        private readonly FakeSessions $fakeSessions,
+        private readonly Sessions $sessions,
         private readonly SessionCookie $sessionCookie,
     ) {
     }
@@ -38,16 +39,24 @@ final class Browser
         $result = SessionLifetimes::parse(idleSeconds: 3600, longestSeconds: 3600);
 
         return $result instanceof Success
-            ? new self(
-                fakeSessions: new FakeSessions($result->value),
-                sessionCookie: SessionCookie::of(
-                    name: 'session',
-                    domain: HostOnly::HostOnly,
-                    transport: CookieTransport::HttpsOnly,
-                    lifetimes: $result->value,
-                ),
-            )
+            ? self::withoutCookiesFor(new FakeSessions($result->value), $result->value)
             : throw new LogicException('Not lifetimes');
+    }
+
+    /**
+     * One that has never been to the site, whose server keeps its sessions there.
+     */
+    public static function withoutCookiesFor(Sessions $sessions, SessionLifetimes $sessionLifetimes): self
+    {
+        return new self(
+            sessions: $sessions,
+            sessionCookie: SessionCookie::of(
+                name: 'session',
+                domain: HostOnly::HostOnly,
+                transport: CookieTransport::HttpsOnly,
+                lifetimes: $sessionLifetimes,
+            ),
+        );
     }
 
     /**
@@ -56,7 +65,7 @@ final class Browser
     public function request(): VisitorSession
     {
         return new VisitorSession(
-            sessions: $this->fakeSessions,
+            sessions: $this->sessions,
             sessionCookie: $this->sessionCookie,
             clock: new FakeClock(Instants::utc('2026-01-09 14:30:00')),
             randomness: new SystemRandomness(),
