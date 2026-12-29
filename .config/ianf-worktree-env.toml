@@ -8,6 +8,7 @@ name = "dogcafe"
 slots = 9
 env-file = "app/.env"
 up = ["devbox", "run", "--", "task", "setup", "up:detach"]
+refresh = ["devbox", "run", "--", "task", "setup", "up:detach"]
 down = ["devbox", "run", "--", "task", "down:delete"]
 
 [env]
