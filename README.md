@@ -106,6 +106,8 @@ task test:unit -- tests/Unit/ContainerTest.php
 task test:integration   # runs the SQL on a Postgres server of its own, started for the tests and then deleted
 ```
 
+The `psql` that `devbox.json` adds is only for that server. For the dev stack's database, use `task postgres:exec -- psql -U admin`.
+
 ## Code Style
 
 ```
