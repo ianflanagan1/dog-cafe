@@ -35,11 +35,45 @@ final class ProviderAccountTest extends TestCase
         yield 'an empty email' => [['id' => '1', 'email' => ''], LoginProviderError::NoEmail];
     }
 
+    /**
+     * @return Iterator<non-empty-string, array{Success<ProviderAccount>|Failure<LoginProviderError>}>
+     */
+    public static function usersWithAnUnverifiedEmail(): Iterator
+    {
+        $user = ['id' => '95', 'email' => 'me@example.com'];
+
+        yield 'Google says it is not verified' => [ProviderAccount::fromGoogleUser(
+            [...$user, 'verified_email' => false],
+        )];
+        yield 'Google says something else' => [ProviderAccount::fromGoogleUser([...$user, 'verified_email' => 'true'])];
+        yield 'Discord says it is not verified' => [ProviderAccount::fromDiscordUser([...$user, 'verified' => false])];
+        yield 'Discord says something else' => [ProviderAccount::fromDiscordUser([...$user, 'verified' => 1])];
+        yield 'Discord does not say' => [ProviderAccount::fromDiscordUser($user)];
+    }
+
+    /**
+     * @param Success<ProviderAccount>|Failure<LoginProviderError> $result
+     */
+    #[DataProvider('usersWithAnUnverifiedEmail')]
+    public function test_a_user_whose_email_the_provider_has_not_verified_is_nobody(Success|Failure $result): void
+    {
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame(LoginProviderError::EmailNotVerified, $result->error);
+    }
+
+    public function test_a_google_email_is_verified_unless_google_says_otherwise(): void
+    {
+        $account = $this->account(ProviderAccount::fromGoogleUser(['email' => 'me@example.com']));
+
+        $this->assertSame('me@example.com', $account->email);
+    }
+
     public function test_a_google_user_has_the_email_name_and_picture_google_gives(): void
     {
         $account = $this->account(ProviderAccount::fromGoogleUser([
             'id'        => '1',
             'email'     => 'me@example.com',
+            'verified_email' => true,
             'name'      => 'Someone',
             'picture'   => 'https://pictures.example/a',
         ]));
@@ -51,7 +85,9 @@ final class ProviderAccountTest extends TestCase
 
     public function test_a_google_user_may_have_no_name_or_picture(): void
     {
-        $account = $this->account(ProviderAccount::fromGoogleUser(['email' => 'me@example.com', 'name' => '']));
+        $account = $this->account(ProviderAccount::fromGoogleUser(
+            ['email' => 'me@example.com', 'verified_email' => true, 'name' => ''],
+        ));
 
         $this->assertSame(NotGiven::ByProvider, $account->name);
         $this->assertSame(NotGiven::ByProvider, $account->pictureUrl);
@@ -77,6 +113,7 @@ final class ProviderAccountTest extends TestCase
             'global_name'   => 'Someone',
             'avatar'        => 'abc',
             'email'         => 'me@example.com',
+            'verified'      => true,
         ]));
 
         $this->assertSame('me@example.com', $account->email);
@@ -87,7 +124,7 @@ final class ProviderAccountTest extends TestCase
     public function test_a_discord_user_may_have_no_display_name_or_avatar(): void
     {
         $account = $this->account(ProviderAccount::fromDiscordUser(
-            ['id' => '95', 'global_name' => null, 'avatar' => null, 'email' => 'me@example.com'],
+            ['id' => '95', 'global_name' => null, 'avatar' => null, 'email' => 'me@example.com', 'verified' => true],
         ));
 
         $this->assertSame(NotGiven::ByProvider, $account->name);

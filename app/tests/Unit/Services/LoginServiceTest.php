@@ -58,12 +58,12 @@ final class LoginServiceTest extends TestCase
             google: new FakeLoginProvider(
                 code: 'google-code',
                 redirectUrl: 'https://example.com/redirect-login',
-                answer: ProviderAccount::fromGoogleUser(['email' => 'me@example.com']),
+                answer: ProviderAccount::fromGoogleUser(['email' => 'me@example.com', 'verified_email' => true]),
             ),
             discord: new FakeLoginProvider(
                 code: 'discord-code',
                 redirectUrl: 'https://example.com/redirect-login',
-                answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com']),
+                answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com', 'verified' => true]),
             ),
             appUrl: 'https://example.com',
         );

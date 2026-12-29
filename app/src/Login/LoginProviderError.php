@@ -19,4 +19,7 @@ enum LoginProviderError implements ResultErrorInterface
     case NoId;
 
     case NoEmail;
+
+    /** The provider doesn't say that the email address is the person's own, so it may be someone else's */
+    case EmailNotVerified;
 }

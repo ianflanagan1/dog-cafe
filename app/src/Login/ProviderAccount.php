@@ -28,7 +28,8 @@ final readonly class ProviderAccount implements Value
     }
 
     /**
-     * The account in Google's answer about a user. Fails when it has no email address.
+     * The account in Google's answer about a user. Fails when it has no email address that Google
+     * has verified.
      *
      * @param array<mixed> $user
      * @return Success<self>|Failure<LoginProviderError>
@@ -36,7 +37,9 @@ final readonly class ProviderAccount implements Value
     public static function fromGoogleUser(array $user): Success|Failure
     {
         return self::of(
-            email: self::text($user, 'email'),
+            user: $user,
+            // Google's API description gives it a default of true
+            verified: $user['verified_email'] ?? true,
             name: self::text($user, 'name'),
             pictureUrl: self::text($user, 'picture'),
         );
@@ -44,7 +47,7 @@ final readonly class ProviderAccount implements Value
 
     /**
      * The account in Discord's answer about a user, https://discord.com/developers/docs/resources/user#user-object. Fails
-     * when it has no id or email address.
+     * when it has no id, or no email address that Discord has verified.
      *
      * @param array<mixed> $user
      * @return Success<self>|Failure<LoginProviderError>
@@ -59,7 +62,8 @@ final readonly class ProviderAccount implements Value
         }
 
         return self::of(
-            email: self::text($user, 'email'),
+            user: $user,
+            verified: $user['verified'] ?? null,
             name: self::text($user, 'global_name'),
             pictureUrl: $avatar === NotGiven::ByProvider
                 ? NotGiven::ByProvider
@@ -68,16 +72,25 @@ final readonly class ProviderAccount implements Value
     }
 
     /**
-     * @param non-empty-string|NotGiven $email
+     * An email address that isn't verified may be someone else's, and whoever has a user's address is logged in as them.
+     *
+     * @param array<mixed> $user
+     * @param mixed $verified What the provider says of whether it has verified the email address: true, if it has
      * @param non-empty-string|NotGiven $name
      * @param non-empty-string|NotGiven $pictureUrl
      * @return Success<self>|Failure<LoginProviderError>
      */
-    private static function of(string|NotGiven $email, string|NotGiven $name, string|NotGiven $pictureUrl): Success|Failure
+    private static function of(array $user, mixed $verified, string|NotGiven $name, string|NotGiven $pictureUrl): Success|Failure
     {
-        return $email === NotGiven::ByProvider
-            ? Failure::of(LoginProviderError::NoEmail)
-            : Success::of(new self($email, $name, $pictureUrl));
+        $email = self::text($user, 'email');
+
+        if ($email === NotGiven::ByProvider) {
+            return Failure::of(LoginProviderError::NoEmail);
+        }
+
+        return $verified === true
+            ? Success::of(new self($email, $name, $pictureUrl))
+            : Failure::of(LoginProviderError::EmailNotVerified);
     }
 
     /**
