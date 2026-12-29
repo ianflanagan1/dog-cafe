@@ -11,8 +11,12 @@ use App\Framework\Session\FormTokenHandler;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
+use App\Login\LoginProviderError;
 use App\Services\LoginService;
 use App\Views\LoginPage;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpResultType\Success;
 
 /**
  * @phpstan-import-type LoginValidated from LoginRequest
@@ -50,6 +54,7 @@ final readonly class LoginController extends Controller
             page: new LoginPage(
                 urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
                 urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
+                loginProviderError: $loginService->takeFailure(),
             ),
         );
     }
@@ -67,8 +72,10 @@ final readonly class LoginController extends Controller
         /** @var LoginRedirectValidated */
         $validated = $loginRedirectRequest->validate();
 
-        $loginService->processLoginGoogle($validated['code'], self::REDIRECT_ROUTE_GOOGLE);
-        return Response::redirect(status: 303, url: $loginService->getPreLoginLocation());
+        return $this->afterLogin(
+            result: $loginService->processLoginGoogle($validated['code'], self::REDIRECT_ROUTE_GOOGLE),
+            loginService: $loginService,
+        );
     }
 
     #[Get(path: self::REDIRECT_ROUTE_DISCORD)]
@@ -84,7 +91,24 @@ final readonly class LoginController extends Controller
         /** @var LoginRedirectValidated */
         $validated = $loginRedirectRequest->validate();
 
-        $loginService->processLoginDiscord($validated['code'], self::REDIRECT_ROUTE_DISCORD);
+        return $this->afterLogin(
+            result: $loginService->processLoginDiscord($validated['code'], self::REDIRECT_ROUTE_DISCORD),
+            loginService: $loginService,
+        );
+    }
+
+    /**
+     * Sends the person to the page they came from, or after a failure back to the login page, which says why.
+     *
+     * @param Success<null>|Failure<LoginProviderError> $result
+     */
+    private function afterLogin(Success|Failure $result, LoginService $loginService): Response
+    {
+        if ($result instanceof Failure) {
+            $loginService->storeFailure($result->error);
+            return Response::redirect(status: 303, url: SafeUrl::fromLiteral('/login'));
+        }
+
         return Response::redirect(status: 303, url: $loginService->getPreLoginLocation());
     }
 }

@@ -9,17 +9,20 @@ use IanFlanagan\PhpResultType\ResultErrorInterface;
 /**
  * Why a provider named no account.
  */
-enum LoginProviderError implements ResultErrorInterface
+enum LoginProviderError: string implements ResultErrorInterface
 {
+    /** The person came back without a code, as when they cancel */
+    case NoCode = 'no-code';
+
     /** The provider gave no usable answer, as when it doesn't accept the code */
-    case NoAnswer;
+    case NoAnswer = 'no-answer';
 
-    case NoAccessToken;
+    case NoAccessToken = 'no-access-token';
 
-    case NoId;
+    case NoId = 'no-id';
 
-    case NoEmail;
+    case NoEmail = 'no-email';
 
     /** The provider doesn't say that the email address is the person's own, so it may be someone else's */
-    case EmailNotVerified;
+    case EmailNotVerified = 'email-not-verified';
 }

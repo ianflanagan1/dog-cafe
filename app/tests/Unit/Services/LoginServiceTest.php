@@ -7,6 +7,7 @@ namespace Tests\Unit\Services;
 use App\Framework\Database\GenericRepository;
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
+use App\Login\LoginProviderError;
 use App\Login\ProviderAccount;
 use App\Repositories\AppUserRepository;
 use App\Repositories\FavouriteRepository;
@@ -15,6 +16,7 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpResultType\Failure;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use LogicException;
@@ -85,21 +87,26 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{mixed}>
+     * @return Iterator<non-empty-string, array{mixed, LoginProviderError}>
      */
     public static function codesOfNobody(): Iterator
     {
-        yield 'a code the provider does not know' => ['another-code'];
-        yield 'an empty code' => [''];
-        yield 'a list of codes' => [['google-code', 'discord-code']];
-        yield 'no code' => [null];
+        yield 'a code the provider does not know' => ['another-code', LoginProviderError::NoAnswer];
+        yield 'an empty code' => ['', LoginProviderError::NoCode];
+        yield 'a list of codes' => [['google-code', 'discord-code'], LoginProviderError::NoCode];
+        yield 'no code' => [null, LoginProviderError::NoCode];
     }
 
     #[DataProvider('codesOfNobody')]
-    public function test_nobody_is_logged_in_by_a_code_of_nobody(mixed $code): void
+    public function test_nobody_is_logged_in_by_a_code_of_nobody(mixed $code, LoginProviderError $loginProviderError): void
     {
-        $this->loginService->processLoginGoogle($code, '/redirect-login');
-        $this->loginService->processLoginDiscord($code, '/redirect-login');
+        foreach ([
+            $this->loginService->processLoginGoogle($code, '/redirect-login'),
+            $this->loginService->processLoginDiscord($code, '/redirect-login'),
+        ] as $result) {
+            $this->assertInstanceOf(Failure::class, $result);
+            $this->assertSame($loginProviderError, $result->error);
+        }
 
         $this->assertSame(LoginState::LoggedOut, new Auth($this->arraySession)->loginState());
     }
@@ -108,14 +115,14 @@ final class LoginServiceTest extends TestCase
     {
         $this->expectException(LogicException::class);
 
-        $this->loginService->processLoginGoogle('google-code', '/redirect-login');
+        self::fail('It gave ' . $this->loginService->processLoginGoogle('google-code', '/redirect-login')::class);
     }
 
     public function test_a_user_discord_names_is_looked_up(): void
     {
         $this->expectException(LogicException::class);
 
-        $this->loginService->processLoginDiscord('discord-code', '/redirect-login');
+        self::fail('It gave ' . $this->loginService->processLoginDiscord('discord-code', '/redirect-login')::class);
     }
 
     #[DataProvider('providers')]

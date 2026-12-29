@@ -10,6 +10,7 @@ use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Login\LoginProvider;
+use App\Login\LoginProviderError;
 use App\Login\NotGiven;
 use App\Login\ProviderAccount;
 use App\Models\AppUser;
@@ -31,6 +32,8 @@ final readonly class LoginService
     private const string DISCORD_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
 
     private const string SESSION_KEY_PRE_LOGIN_LOCATION = 'loginLocation';
+
+    private const string SESSION_KEY_FAILURE = 'loginFailure';
 
     /**
      * @param array{
@@ -102,20 +105,22 @@ final readonly class LoginService
      * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
      *
      * @param non-empty-string $route
+     * @return Success<null>|Failure<LoginProviderError>
      */
-    public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): void
+    public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
-        $this->logIn($this->google, $code, $route);
+        return $this->logIn($this->google, $code, $route);
     }
 
     /**
      * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
      *
      * @param non-empty-string $route
+     * @return Success<null>|Failure<LoginProviderError>
      */
-    public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): void
+    public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
-        $this->logIn($this->discord, $code, $route);
+        return $this->logIn($this->discord, $code, $route);
     }
 
     /**
@@ -148,23 +153,48 @@ final readonly class LoginService
     }
 
     /**
-     * @param non-empty-string $route
+     * Keeps why a login failed, for the login page to say.
      */
-    private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] mixed $code, string $route): void
+    public function storeFailure(LoginProviderError $loginProviderError): void
+    {
+        $this->session->put(self::SESSION_KEY_FAILURE, $loginProviderError->value);
+    }
+
+    /**
+     * Why the last login failed, given once. Null when none has failed since.
+     */
+    public function takeFailure(): ?LoginProviderError
+    {
+        $stored = $this->session->get(self::SESSION_KEY_FAILURE);
+
+        if ($stored !== null) {
+            $this->session->put(key: self::SESSION_KEY_FAILURE, value: null);
+        }
+
+        return is_string($stored) ? LoginProviderError::tryFrom($stored) : null;
+    }
+
+    /**
+     * @param non-empty-string $route
+     * @return Success<null>|Failure<LoginProviderError>
+     */
+    private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
         if (!is_string($code) || $code === '') {
-            Log::errorWithValue('`code` invalid', $code);
-            return;
+            Log::warning('Login failed: ' . LoginProviderError::NoCode->name);
+            return Failure::of(LoginProviderError::NoCode);
         }
 
         $result = $loginProvider->account($code, $this->appUrl . $route);
 
         if ($result instanceof Failure) {
             Log::error("Login failed: {$result->error->name}");
-            return;
+            return $result;
         }
 
         $this->logInAs($result->value);
+
+        return Success::of(null);
     }
 
     private function logInAs(ProviderAccount $providerAccount): void

@@ -37,3 +37,8 @@
     background: rgb(30, 31, 34);
     border: 2px solid rgb(30, 31, 34);
 }
+
+#thirdParty .error {
+    margin-bottom: 20px;
+    color: red;
+}

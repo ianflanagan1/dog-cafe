@@ -101,6 +101,7 @@ final class ViewRendererTest extends TestCase
         return new LoginPage(
             urlGoogle: SafeUrl::fromLiteral('https://google.example'),
             urlDiscord: SafeUrl::fromLiteral('https://discord.example'),
+            loginProviderError: null,
         );
     }
 
