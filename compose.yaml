@@ -121,6 +121,10 @@ services:
     volumes:
       - ./deploy/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
       - redis-data:/data:rw
+    # Hides the image's modules, so its entrypoint loads none: the search module crashes the server at
+    # startup when CONFIG is disabled, as redis.conf does
+    tmpfs:
+      - /usr/local/lib/redis/modules
     networks:
       private:
         aliases:
@@ -143,6 +147,9 @@ services:
     volumes:
       - ./deploy/redis/redis.sessions.conf:/usr/local/etc/redis/redis.conf:ro
       - redis-sessions-data:/data:rw
+    # Hides the image's modules, as for redis above
+    tmpfs:
+      - /usr/local/lib/redis/modules
     networks:
       private:
         aliases:
