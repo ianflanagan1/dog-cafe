@@ -232,7 +232,11 @@ final readonly class MapCacheFileManager
                 : throw new RuntimeException("Can't read {$cacheFile}: {$result->error->name}");
         }
 
-        $chunk = json_decode(json: $result->value, associative: true);
+        $chunk = json_decode(
+            json: $result->value,
+            associative: true,
+            flags: 0,
+        );
 
         if (!is_array($chunk)) {
             throw new UnexpectedValueException("Not a list of map points: {$cacheFile}");
@@ -311,7 +315,11 @@ final readonly class MapCacheFileManager
         }
 
         /** @var list<non-empty-string> */
-        $openTimes = json_decode(json: $result->value, associative: true);
+        $openTimes = json_decode(
+            json: $result->value,
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         // Progress through the list of opening times until current time is reached
         $index = 0;

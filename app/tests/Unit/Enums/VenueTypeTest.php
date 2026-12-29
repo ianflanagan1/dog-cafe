@@ -31,7 +31,10 @@ final class VenueTypeTest extends TestCase
     {
         $this->assertSame(
             '[1,3]',
-            json_encode([VenueType::Cafe, VenueType::Bar]),
+            json_encode(
+                value: [VenueType::Cafe, VenueType::Bar],
+                flags: JSON_THROW_ON_ERROR,
+            ),
         );
     }
 }

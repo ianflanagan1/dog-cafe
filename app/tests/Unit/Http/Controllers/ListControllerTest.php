@@ -27,7 +27,7 @@ final class ListControllerTest extends TestCase
     {
         $cache = self::createStub(CacheInterface::class);
         $cache->method('get')->willReturnMap([
-            ['townsList', null, json_encode([['name_url_lower' => 'bath']])],
+            ['townsList', null, json_encode([['name_url_lower' => 'bath']], JSON_THROW_ON_ERROR)],
         ]);
 
         $database = new Database(

@@ -80,7 +80,11 @@ final readonly class TownRepository
 
         // If found, decode and hydrate
         if ($town !== null) {
-            $town = json_decode(json: $town, associative: true);
+            $town = json_decode(
+                json: $town,
+                associative: true,
+                flags: JSON_THROW_ON_ERROR,
+            );
             /** @phpstan-var TownFromDatabase $town */
             return Town::fromArray($town);
         }
@@ -101,7 +105,11 @@ final readonly class TownRepository
         $cached = $this->findFromCache(self::CACHE_KEY_TOWNS_LIST);
         $towns = $cached === null
             ? null
-            : json_decode(json: $cached, associative: true);
+            : json_decode(
+                json: $cached,
+                associative: true,
+                flags: 0,
+            );
 
         if (is_array($towns) && $towns !== [] && array_is_list($towns)) {
             /** @phpstan-var non-empty-list<TownFromDatabase> */
@@ -162,6 +170,9 @@ final readonly class TownRepository
      */
     private function saveToCache(string $key, array $input): void
     {
-        $this->cache->set($key, json_encode($input));
+        $this->cache->set(
+            key: $key,
+            value: json_encode($input, JSON_THROW_ON_ERROR),
+        );
     }
 }

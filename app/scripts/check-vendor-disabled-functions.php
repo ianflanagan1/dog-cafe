@@ -133,7 +133,11 @@ function disabledFunctions(string $iniPath): array
  */
 function productionPackages(): array
 {
-    $installed = json_decode(json: contentsOf(VENDOR_DIR . '/composer/installed.json'), associative: true);
+    $installed = json_decode(
+        json: contentsOf(VENDOR_DIR . '/composer/installed.json'),
+        associative: true,
+        flags: 0,
+    );
 
     if (!is_array($installed) || !is_array($installed['packages'] ?? null)) {
         new Console()->writeError("vendor/composer/installed.json is missing or unreadable\n");

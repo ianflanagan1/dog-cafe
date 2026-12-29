@@ -89,7 +89,11 @@ final class VenueHydrator
 
         // Limit to 7 images
         if ($venue['images'] !== null) {
-            $images = json_decode(json: $venue['images'], associative: true);
+            $images = json_decode(
+                json: $venue['images'],
+                associative: true,
+                flags: 0,
+            );
 
             if (!is_array($images) || !array_is_list($images)) {
                 throw new UnexpectedValueException("The images of venue {$venue['id']} are not a list");

@@ -477,8 +477,8 @@ final class RouteRegistryTest extends TestCase
             ->method('set')
             ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
                 $expected = [
-                    $routesKey => json_encode(['seg' => []]),
-                    $actionsKey => json_encode([]),
+                    $routesKey => json_encode(['seg' => []], JSON_THROW_ON_ERROR),
+                    $actionsKey => json_encode(value: [], flags: JSON_THROW_ON_ERROR),
                 ];
 
                 if (! array_key_exists($key, $expected)) {
@@ -517,8 +517,8 @@ final class RouteRegistryTest extends TestCase
             ->expects($this->exactly(2))
             ->method('get')
             ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode([])],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode([])],
+                [$this->CACHE_KEY_ROUTES, null, json_encode(value: [], flags: JSON_THROW_ON_ERROR)],
+                [$this->CACHE_KEY_ACTIONS, null, json_encode(value: [], flags: JSON_THROW_ON_ERROR)],
             ]);
 
         $this->routeRegistry->start([]);
@@ -575,8 +575,8 @@ final class RouteRegistryTest extends TestCase
         $this->cacheMock->expects($this->atLeast(2))
             ->method('get')
             ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode($routes)],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions)],
+                [$this->CACHE_KEY_ROUTES, null, json_encode($routes, JSON_THROW_ON_ERROR)],
+                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions, JSON_THROW_ON_ERROR)],
             ]);
 
         $this->routeRegistry->start([]);
@@ -624,8 +624,8 @@ final class RouteRegistryTest extends TestCase
             ->method('set')
             ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey, $routes, $actions): bool {
                 $expected = [
-                    $routesKey => json_encode($routes),
-                    $actionsKey => json_encode($actions),
+                    $routesKey => json_encode($routes, JSON_THROW_ON_ERROR),
+                    $actionsKey => json_encode($actions, JSON_THROW_ON_ERROR),
                 ];
 
                 if (! array_key_exists($key, $expected)) {
@@ -686,8 +686,8 @@ final class RouteRegistryTest extends TestCase
             ->expects($this->exactly(2))
             ->method('get')
             ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode($routes)],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions)],
+                [$this->CACHE_KEY_ROUTES, null, json_encode($routes, JSON_THROW_ON_ERROR)],      // $key, $default, return value
+                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions, JSON_THROW_ON_ERROR)],
             ]);
 
         // Pass empty $controllers array to ensure successful cache retrieval overrules passed $controllers array

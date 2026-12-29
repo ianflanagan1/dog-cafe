@@ -257,7 +257,11 @@ final readonly class ListVenuePageService
 
         if (is_string($items) && $items !== '') {
             /** @var list<VenueMinimalForCache> */
-            $items = json_decode(json: $items, associative: true);
+            $items = json_decode(
+                json: $items,
+                associative: true,
+                flags: JSON_THROW_ON_ERROR,
+            );
 
             // Otherwise, get from database and save to cache
         } else {
@@ -307,7 +311,7 @@ final readonly class ListVenuePageService
         $items = array_map(VenueHydrator::processTypes(...), $rows);
         $this->cache->set(
             key: $itemsCacheKey,
-            value: json_encode($items),
+            value: json_encode($items, JSON_THROW_ON_ERROR),
             ttl: self::TTL,
         );
         return $items;

@@ -29,7 +29,11 @@ final readonly class JsonAnswer
             return Failure::of(JsonApiError::Refused);
         }
 
-        $decoded = json_decode(json: $httpResponse->body, associative: true);
+        $decoded = json_decode(
+            json: $httpResponse->body,
+            associative: true,
+            flags: 0,
+        );
 
         return is_array($decoded)
             ? Success::of($decoded)

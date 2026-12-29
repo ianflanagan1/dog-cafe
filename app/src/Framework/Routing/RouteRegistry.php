@@ -180,8 +180,16 @@ final class RouteRegistry
         $actionsCache = $this->cache->get(self::CACHE_KEY_ACTIONS);
 
         if (is_string($routesCache) && is_string($actionsCache)) {
-            $routesCache = json_decode(json: $routesCache, associative: true);
-            $actionsCache = json_decode(json: $actionsCache, associative: true);
+            $routesCache = json_decode(
+                json: $routesCache,
+                associative: true,
+                flags: 0,
+            );
+            $actionsCache = json_decode(
+                json: $actionsCache,
+                associative: true,
+                flags: 0,
+            );
 
             if (is_array($routesCache) && is_array($actionsCache)) {
                 /** @var RouteSegment $routesCache */
@@ -433,8 +441,14 @@ final class RouteRegistry
         $this->routes = $routes;
         $this->actions = $actions;
 
-        $this->cache->set(self::CACHE_KEY_ROUTES, json_encode($routes));
-        $this->cache->set(self::CACHE_KEY_ACTIONS, json_encode($actions));
+        $this->cache->set(
+            key: self::CACHE_KEY_ROUTES,
+            value: json_encode($routes, JSON_THROW_ON_ERROR),
+        );
+        $this->cache->set(
+            key: self::CACHE_KEY_ACTIONS,
+            value: json_encode($actions, JSON_THROW_ON_ERROR),
+        );
     }
 
     /**

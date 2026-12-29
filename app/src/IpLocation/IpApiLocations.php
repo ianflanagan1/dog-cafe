@@ -40,7 +40,7 @@ final readonly class IpApiLocations implements IpLocations
             $this->log->record(LogEvent::of(
                 level: LogLevel::Warning,
                 message: 'An IP address has no location',
-                fields: ['answer' => (string) json_encode($getResult->value)],
+                fields: ['answer' => (string) json_encode($getResult->value, JSON_PARTIAL_OUTPUT_ON_ERROR)],
             ));
         }
 
