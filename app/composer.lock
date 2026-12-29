@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be7288777950cdeb3664e11f7788103d",
+    "content-hash": "a5ad4bcc9710bdbbfbb290fe6dfe6e63",
     "packages": [
         {
             "name": "async-aws/core",
@@ -260,6 +260,44 @@
                 "proprietary"
             ],
             "description": "HTML built from templates that escape every value, held in types that only safe HTML, attributes and addresses can have",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-files",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-files",
+                "reference": "34b08f018c557cde0011d22a97f3f5966ef7bc4b"
+            },
+            "require": {
+                "ianflanagan1/php-result-type": "dev-main",
+                "ianflanagan1/php-value-collections": "dev-main",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ext-pcntl": "*",
+                "ext-posix": "*",
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFiles\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFiles\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Reads, writes, deletes and lists files, and gives each failure as a value",
             "transport-options": {
                 "relative": false
             }
@@ -11496,6 +11534,7 @@
         "ianflanagan1/php-clock": 20,
         "ianflanagan1/php-console": 20,
         "ianflanagan1/php-escaped-html-templates": 20,
+        "ianflanagan1/php-files": 20,
         "ianflanagan1/php-http-client": 20,
         "ianflanagan1/php-http-messages": 20,
         "ianflanagan1/php-log": 20,

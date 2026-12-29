@@ -11,6 +11,7 @@ use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpEscapedHtmlTemplates\ViteManifest;
+use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpResultType\Failure;
 use RuntimeException;
 
@@ -37,6 +38,7 @@ final readonly class ViewRenderer
         private Auth $auth,
         private MediaUrl $mediaUrl,
         private Site $site,
+        private LocalFiles $localFiles,
         private string $assetManifestPath,
     ) {
     }
@@ -72,24 +74,24 @@ final readonly class ViewRenderer
      */
     private function assetTags(string $assetName): SafeHtml
     {
-        $json = is_file($this->assetManifestPath)
-            ? file_get_contents($this->assetManifestPath)
-            : false;
+        $readResult = $this->localFiles->read($this->assetManifestPath);
 
-        if ($json === false) {
+        if ($readResult instanceof Failure) {
             throw new RuntimeException('No Vite manifest at ' . $this->assetManifestPath . ': build the frontend');
         }
 
-        $result = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $json);
+        $viteManifestResult = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $readResult->value);
 
-        if ($result instanceof Failure) {
-            throw new RuntimeException('Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $result->error->name);
+        if ($viteManifestResult instanceof Failure) {
+            throw new RuntimeException(
+                'Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $viteManifestResult->error->name,
+            );
         }
 
         // COUPLED:vite-entries: view-renderer
         return SafeHtml::concat([
-            $this->entryTags($result->value, 'css/pages/' . $assetName . '.css'),
-            $this->entryTags($result->value, 'js/pages/' . $assetName . '.js'),
+            $this->entryTags($viteManifestResult->value, 'css/pages/' . $assetName . '.css'),
+            $this->entryTags($viteManifestResult->value, 'js/pages/' . $assetName . '.js'),
         ]);
     }
 

@@ -11,6 +11,7 @@ use App\Views\DogCafeSite;
 use App\Views\LoginPage;
 use App\Views\SettingsPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpFiles\LocalFiles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\ArraySession;
@@ -114,6 +115,7 @@ final class ViewRendererTest extends TestCase
             auth: $auth,
             mediaUrl: new MediaUrl('/media'),
             site: new DogCafeSite(),
+            localFiles: new LocalFiles(),
             assetManifestPath: $manifestPath,
         );
     }

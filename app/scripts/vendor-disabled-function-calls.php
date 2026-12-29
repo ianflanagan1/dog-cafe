@@ -11,6 +11,9 @@ declare(strict_types=1);
  * @return array<string, array<string, non-empty-string>> Package => function => why it can't run here
  */
 return [
+    'ianflanagan1/php-files' => [
+        'link'                  => 'FileWriter: creates a file only if none is there; the app reads files through LocalFiles and writes none',
+    ],
     'symfony/http-client' => [
         'array_rand'            => 'RetryableHttpClient: picks one of several base_uri hosts; async-aws requests full endpoint URLs and sets no base_uri',
     ],

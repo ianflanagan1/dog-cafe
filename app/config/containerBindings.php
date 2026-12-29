@@ -20,6 +20,7 @@ use App\JsonApi\JsonApi;
 use App\Login\AccessTokens;
 use App\Login\DiscordLogin;
 use App\Login\GoogleLogin;
+use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPointsService;
 use App\Pictures\HttpPictureDownloads;
 use App\Pictures\PictureDownloads;
@@ -32,6 +33,7 @@ use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
 use IanFlanagan\PhpClock\Clock;
 use IanFlanagan\PhpClock\SystemClock;
+use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
@@ -202,10 +204,11 @@ return [
 
         return new MediaUrl($mediaConfig['url']);
     },
-    ViewRenderer::class => fn (Auth $auth, MediaUrl $mediaUrl, Site $site): ViewRenderer => new ViewRenderer(
+    ViewRenderer::class => fn (Auth $auth, MediaUrl $mediaUrl, Site $site, LocalFiles $localFiles): ViewRenderer => new ViewRenderer(
         auth: $auth,
         mediaUrl: $mediaUrl,
         site: $site,
+        localFiles: $localFiles,
         assetManifestPath: ASSET_MANIFEST_PATH,
     ),
     RouteRegistry::class => function (CacheInterface $cache): RouteRegistry {
@@ -313,7 +316,7 @@ return [
             log: $log,
         );
     },
-    MapPointsService::class => function (VenueRepository $venueRepository, Config $config, Clock $clock): MapPointsService {
+    MapPointsService::class => function (VenueRepository $venueRepository, Config $config, Clock $clock, LocalFiles $localFiles): MapPointsService {
         /**
          * @var array{
          *      app_env: non-empty-string,
@@ -337,6 +340,7 @@ return [
             zoomLevelProperties: $zoomLevelProperties,
             venueRepository: $venueRepository,
             clock: $clock,
+            mapCacheFileManager: new MapCacheFileManager($localFiles, CACHE_FILE_PATH),
         );
     }
 ];

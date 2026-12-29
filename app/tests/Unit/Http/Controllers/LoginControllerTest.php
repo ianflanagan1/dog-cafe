@@ -24,6 +24,7 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use Closure;
+use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Failure;
@@ -74,6 +75,7 @@ final class LoginControllerTest extends TestCase
             auth: $auth,
             mediaUrl: new MediaUrl('/media'),
             site: new DogCafeSite(),
+            localFiles: new LocalFiles(),
             assetManifestPath: self::MANIFEST_PATH,
         );
         $this->loginService = new LoginService(

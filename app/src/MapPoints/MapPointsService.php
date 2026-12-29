@@ -61,6 +61,7 @@ final readonly class MapPointsService
         private array $zoomLevelProperties,
         private VenueRepository $venueRepository,
         private Clock $clock,
+        private MapCacheFileManager $mapCacheFileManager,
     ) {
     }
 
@@ -107,7 +108,7 @@ final readonly class MapPointsService
     {
         $properties = $this->zoomLevelProperties[$zoom];
 
-        return MapCacheFileManager::getPoints(
+        return $this->mapCacheFileManager->getPoints(
             lat1: $lat1,
             lat2: $lat2,
             lng1: $lng1,
