@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace App\Framework\Session;
 
-use App\Framework\Support\StringGenerator;
+use IanFlanagan\PhpRandomness\Randomness;
+use LogicException;
 use SensitiveParameter;
 
 final readonly class FormTokenHandler
 {
     private const int MAX_TOKENS = 10;
 
+    private const int TOKEN_BYTES = 32;
+
     private const string SESSION_PREFIX = 'formToken-';
 
-    public function __construct(private SessionListManager $sessionListManager)
-    {
+    public function __construct(
+        private SessionListManager $sessionListManager,
+        private Randomness $randomness,
+    ) {
     }
 
     /**
@@ -31,23 +36,21 @@ final readonly class FormTokenHandler
     }
 
     /**
+     * A new token, in lower-case hexadecimal.
+     *
      * @param non-empty-string $key
      * @return non-empty-string
      */
     public function createToken(string $key): string
     {
-        $token = $this->generateToken();
+        $token = bin2hex($this->randomness->bytes(self::TOKEN_BYTES));
+
+        if ($token === '') {
+            throw new LogicException('Randomness gave no bytes for a token');
+        }
 
         $this->sessionListManager->addValue(self::SESSION_PREFIX . $key, $token, self::MAX_TOKENS);
 
         return $token;
-    }
-
-    /**
-     * @return non-empty-string
-     */
-    private function generateToken(): string
-    {
-        return StringGenerator::hex(32);
     }
 }

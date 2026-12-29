@@ -11,7 +11,6 @@ use App\Framework\Routing\RouteConflictException;
 use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Routing\RouteNotValidException;
 use App\Framework\Routing\RouteRegistry;
-use App\Framework\Support\StringGenerator;
 use Exception;
 use Iterator;
 use Override;
@@ -722,7 +721,7 @@ final class RouteRegistryTest extends TestCase
      */
     private function makeDynamicController(string $route): string
     {
-        $className = 'TestController_'.StringGenerator::hex(8);
+        $className = 'TestController_'.bin2hex(random_bytes(8));
 
         $classCode = <<<PHP
             namespace DynamicTest;

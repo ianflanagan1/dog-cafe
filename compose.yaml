@@ -78,6 +78,7 @@ services:
       - ${HOME}/projects/php/php-escaped-html-templates/:${HOME}/projects/php/php-escaped-html-templates/:ro
       - ${HOME}/projects/php/php-http-client/:${HOME}/projects/php/php-http-client/:ro
       - ${HOME}/projects/php/php-http-messages/:${HOME}/projects/php/php-http-messages/:ro
+      - ${HOME}/projects/php/php-randomness/:${HOME}/projects/php/php-randomness/:ro
       - ${HOME}/projects/php/php-result-type/:${HOME}/projects/php/php-result-type/:ro
       - ${HOME}/projects/php/php-test-only/:${HOME}/projects/php/php-test-only/:ro
       - ${HOME}/projects/php/php-value-collections/:${HOME}/projects/php/php-value-collections/:ro

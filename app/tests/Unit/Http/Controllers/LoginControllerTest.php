@@ -24,6 +24,7 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use Closure;
+use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Failure;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
@@ -58,7 +59,10 @@ final class LoginControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->arraySession = new ArraySession();
-        $this->formTokenHandler = new FormTokenHandler(new SessionListManager($this->arraySession));
+        $this->formTokenHandler = new FormTokenHandler(
+            sessionListManager: new SessionListManager($this->arraySession),
+            randomness: new SystemRandomness(),
+        );
 
         $database = UnconnectedDatabase::create();
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));

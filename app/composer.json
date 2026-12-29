@@ -10,6 +10,7 @@
         "ianflanagan1/php-escaped-html-templates": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
         "ianflanagan1/php-http-messages": "dev-main",
+        "ianflanagan1/php-randomness": "dev-main",
         "ianflanagan1/php-result-type": "dev-main",
         "ianflanagan1/php-value-collections": "dev-main"
     },
@@ -36,6 +37,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-http-messages"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-randomness"
         },
         {
             "type": "path",

@@ -34,6 +34,8 @@ use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
+use IanFlanagan\PhpRandomness\Randomness;
+use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Success;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
@@ -62,6 +64,7 @@ return [
     SessionInterface::class => Session::class,
     IpLocations::class => IpApiLocations::class,
     PictureDownloads::class => HttpPictureDownloads::class,
+    Randomness::class => SystemRandomness::class,
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
 

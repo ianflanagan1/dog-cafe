@@ -6,6 +6,8 @@ namespace Tests\Unit\Framework\Session;
 
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\Session\SessionListManager;
+use IanFlanagan\PhpRandomness\FakeRandomness;
+use IanFlanagan\PhpRandomness\SystemRandomness;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
@@ -18,7 +20,10 @@ final class FormTokenHandlerTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->formTokenHandler = new FormTokenHandler(new SessionListManager(new ArraySession()));
+        $this->formTokenHandler = new FormTokenHandler(
+            sessionListManager: new SessionListManager(new ArraySession()),
+            randomness: new SystemRandomness(),
+        );
     }
 
     public function test_a_missing_token_is_invalid(): void
@@ -72,9 +77,17 @@ final class FormTokenHandlerTest extends TestCase
         }
     }
 
-    public function test_a_token_is_a_256_bit_hex_string(): void
+    public function test_a_token_is_32_random_bytes_in_hexadecimal(): void
     {
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $this->formTokenHandler->createToken('a-key'));
+        $formTokenHandler = new FormTokenHandler(
+            sessionListManager: new SessionListManager(new ArraySession()),
+            randomness: new FakeRandomness(str_repeat(string: "\xAB", times: 32)),
+        );
+
+        $this->assertSame(
+            str_repeat(string: 'ab', times: 32),
+            $formTokenHandler->createToken('a-key'),
+        );
     }
 
     public function test_every_token_is_different(): void

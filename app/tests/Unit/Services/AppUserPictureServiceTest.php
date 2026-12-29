@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Framework\Database\GenericRepository;
-use App\Framework\Support\StringGenerator;
 use App\Repositories\AppUserRepository;
 use App\Services\AppUserPictureChange;
 use App\Services\AppUserPictureService;
@@ -31,7 +30,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
+        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . bin2hex(random_bytes(8));
         $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
         $database = UnconnectedDatabase::create();
         $this->appUserPictureService = new AppUserPictureService(

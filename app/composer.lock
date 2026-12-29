@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "251f5707150a99f2f312bcefa3b93890",
+    "content-hash": "910398414b8a3cd3aa6b0e250dc6af87",
     "packages": [
         {
             "name": "async-aws/core",
@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "04a8ea8cddbce588853974a109beeb23ae2f28ff"
+                "reference": "61e5cc2719724358bef3c89bee6ebcd5a8ec9f2b"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -199,7 +199,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "59fae4d057bd477b96dd186ce215898971eb6ad0"
+                "reference": "4d2868d9bee5f71476f20f5d2ec30bb435685022"
             },
             "require": {
                 "ext-curl": "*",
@@ -239,7 +239,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "afbf917e44bdb460cdd8b90303e0367b61214c2b"
+                "reference": "56ffa73729aa970494fbdf8b399f2905a61fa1a9"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -269,12 +269,46 @@
             }
         },
         {
+            "name": "ianflanagan1/php-randomness",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-randomness",
+                "reference": "f9660a1f912aa7fa2eb5683a5ed5a1ac2b385ecb"
+            },
+            "require": {
+                "ianflanagan1/php-test-only": "dev-main",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpRandomness\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpRandomness\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The port that gives secure random bytes, the system adapter, a fake for tests, and a whole number made from the bytes",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-result-type",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "9c022920d37666ca1c1d486a079f23f6ac63e6c6"
+                "reference": "2efa25ca49979295172e78bdb63ab216530ad8f7"
             },
             "require": {
                 "php": "^8.5"
@@ -307,7 +341,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "742176cdade6c900d5b14b8f53377a1c54fae414"
+                "reference": "8a582a84dff5a717cea0373b1e0ddd73a074dfd5"
             },
             "require": {
                 "php": "^8.5"
@@ -340,7 +374,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "3715d261e3d4fa36a463c749092aa62eab957c24"
+                "reference": "bf0c42391285de54585ec4f5773b1806a615751e"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -375,7 +409,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "d7238dab350f8d1b3c2d4d64faab8a002d03995c"
+                "reference": "bff0aa1882bc306041238926436f04bb4b2c45f8"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -2107,7 +2141,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "faaafad8d186a9573c3ebff6711024a6fa0aa01c"
+                "reference": "a1458a8cb9fa50c4100bffe38507b7831371cdb9"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -11352,6 +11386,7 @@
         "ianflanagan1/php-http-client": 20,
         "ianflanagan1/php-http-messages": 20,
         "ianflanagan1/php-preset-ianf-strict-2": 20,
+        "ianflanagan1/php-randomness": 20,
         "ianflanagan1/php-result-type": 20,
         "ianflanagan1/php-value-collections": 20
     },

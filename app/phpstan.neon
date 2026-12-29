@@ -37,6 +37,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-misnamed-result-variables/rules.neon
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-parameter-changes/rules.neon
+    - vendor/ianflanagan1/phpstan-no-randomness/rules.neon
     - vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
     - vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
     - vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
@@ -229,6 +230,9 @@ parameters:
         # COUPLED:disabled-functions:END
 
     # php-preset-ianf-strict-2's settings for its rules
+    noRandomness:
+        excludePaths:
+            - tests/*
     noNetworkAccess:
         excludePaths:
             - tests/*
