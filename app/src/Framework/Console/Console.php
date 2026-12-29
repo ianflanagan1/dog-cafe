@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Framework\Console;
 
-use App\Framework\Container\Container;
 use Throwable;
 
 /**
- * Runs one command from the command line and returns its exit code. The CLI's counterpart to App, and its top-level
- * exception handler, as RouteExceptionHandler is for requests
+ * Runs one command from the command line and returns its exit code. The command line's counterpart to App, and like it the
+ * catch-all for what is thrown
  */
 final readonly class Console
 {
     /**
-     * @param array<non-empty-string, class-string<CommandInterface>> $commands By the name they're run with
+     * @param array<non-empty-string, CommandInterface> $commands By the name they're run with
      */
     public function __construct(
-        private Container $container,
         private array $commands,
         private Output $output,
     ) {
@@ -43,10 +41,7 @@ final readonly class Console
         }
 
         try {
-            /** @var CommandInterface */
-            $command = $this->container->get($this->commands[$name]);
-
-            return $command->run(
+            return $this->commands[$name]->run(
                 args: array_slice(
                     array: $args,
                     offset: 1,
@@ -67,7 +62,7 @@ final readonly class Console
         $descriptions = ['list' => 'List the commands'];
 
         foreach ($this->commands as $name => $command) {
-            $descriptions[$name] = $command::description();
+            $descriptions[$name] = $command->description();
         }
 
         ksort($descriptions, SORT_STRING);

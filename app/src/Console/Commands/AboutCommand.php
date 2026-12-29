@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Framework\Config\Config;
 use App\Framework\Console\CommandInterface;
 use App\Framework\Console\Output;
+use App\Settings\Settings;
 use Override;
 
 /**
@@ -14,12 +14,12 @@ use Override;
  */
 final readonly class AboutCommand implements CommandInterface
 {
-    public function __construct(private Config $config)
+    public function __construct(private Settings $settings)
     {
     }
 
     #[Override]
-    public static function description(): string
+    public function description(): string
     {
         return 'Show the environment, PHP version and php.ini files this app runs with';
     }
@@ -32,19 +32,11 @@ final readonly class AboutCommand implements CommandInterface
             return self::INVALID;
         }
 
-        /**
-         * @var array{
-         *      app_env: non-empty-string,
-         *      url: non-empty-string,
-         * }
-         */
-        $appConfig = $this->config->get('app');
-
         $iniFile = php_ini_loaded_file();
         $scannedIniFiles = php_ini_scanned_files();
 
-        $output->line('Environment:  ' . $appConfig['app_env']);
-        $output->line('URL:          ' . $appConfig['url']);
+        $output->line('Environment:  ' . $this->settings->environment);
+        $output->line('URL:          ' . $this->settings->url);
         $output->line('PHP:          ' . PHP_VERSION);
         $output->line('php.ini:      ' . ($iniFile === false ? '(none)' : $iniFile));
         $output->line(

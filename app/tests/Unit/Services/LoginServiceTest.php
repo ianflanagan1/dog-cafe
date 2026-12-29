@@ -47,10 +47,8 @@ final class LoginServiceTest extends TestCase
         $auth = new Auth($this->visitorSession);
 
         $this->loginService = new LoginService(
-            config: [
-                'googleClientId'        => 'google-client',
-                'discordClientId'       => 'discord-client',
-            ],
+            googleClientId: 'google-client',
+            discordClientId: 'discord-client',
             appUsers: $this->fakeAppUsers,
             appUserPictureService: new AppUserPictureService(
                 appUsers: $this->fakeAppUsers,

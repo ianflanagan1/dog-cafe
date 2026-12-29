@@ -210,7 +210,8 @@ final readonly class VisitedSite
                 viewRenderer: $viewRenderer,
                 errorResponses: $errorResponses,
                 loginService: new LoginService(
-                    config: ['googleClientId' => 'google-client', 'discordClientId' => 'discord-client'],
+                    googleClientId: 'google-client',
+                    discordClientId: 'discord-client',
                     appUsers: $this->fakeAppUsers,
                     appUserPictureService: $appUserPictureService,
                     auth: $auth,

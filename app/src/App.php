@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Framework\Container\Container;
 use App\Framework\Session\VisitorSession;
+use App\Framework\Session\VisitorSessions;
 use App\Http\ErrorResponses;
 use App\Http\Website;
+use Closure;
 use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
@@ -21,8 +22,17 @@ use Throwable;
 
 final readonly class App
 {
-    public function __construct(private Container $container)
-    {
+    /**
+     * @param Closure(VisitorSession): Website $website Builds the site for one visitor, which fails when the database
+     *                                                  can't be reached
+     * @param Closure(VisitorSession): ErrorResponses $errorResponses
+     */
+    public function __construct(
+        private VisitorSessions $visitorSessions,
+        private Closure $website,
+        private Closure $errorResponses,
+        private Log $log,
+    ) {
     }
 
     /**
@@ -36,11 +46,8 @@ final readonly class App
             return WebResponse::empty(self::refusal($result->error));
         }
 
-        $this->container->set(WebRequest::class, $result->value);
-        $webResponse = $this->answer($result->value);
-
-        /** @var VisitorSession */
-        $visitorSession = $this->container->get(VisitorSession::class);
+        $visitorSession = $this->visitorSessions->of($result->value);
+        $webResponse = $this->answer($result->value, $visitorSession);
         $cookie = $visitorSession->cookie;
 
         return $cookie instanceof Cookie ? $webResponse->withCookie($cookie) : $webResponse;
@@ -59,22 +66,14 @@ final readonly class App
      * Whatever is thrown while the site is built or answers is logged, and the visitor told only that something went
      * wrong.
      */
-    private function answer(WebRequest $webRequest): WebResponse
+    private function answer(WebRequest $webRequest, VisitorSession $visitorSession): WebResponse
     {
         try {
-            /** @var Website */
-            $website = $this->container->get(Website::class);
-
-            return $website->answer($webRequest);
+            return ($this->website)($visitorSession)->answer($webRequest);
         } catch (Throwable $throwable) {
-            /** @var Log */
-            $log = $this->container->get(Log::class);
-            $log->record(LogEvent::fromThrowable("Can't answer a request", $throwable));
+            $this->log->record(LogEvent::fromThrowable("Can't answer a request", $throwable));
 
-            /** @var ErrorResponses */
-            $errorResponses = $this->container->get(ErrorResponses::class);
-
-            return $errorResponses->systemError($webRequest);
+            return ($this->errorResponses)($visitorSession)->systemError($webRequest);
         }
     }
 }

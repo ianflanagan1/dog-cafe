@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Framework\Console;
 
 /**
- * One command bin/console.php can run, registered by name in config/consoleCommands.php
+ * One command that bin/console.php can run, which gives it its name
  */
 interface CommandInterface
 {
@@ -17,9 +17,9 @@ interface CommandInterface
     public const int INVALID = 2;
 
     /**
-     * One line for `list`. Static so listing the commands doesn't construct them and their dependencies
+     * One line for `list`
      */
-    public static function description(): string;
+    public function description(): string;
 
     /**
      * @param list<string> $args The arguments after the command's name

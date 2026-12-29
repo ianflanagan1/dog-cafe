@@ -98,7 +98,6 @@ parameters:
     paths:
         - bin
         - src
-        - config
         - public
         - scripts
         - tests
@@ -275,9 +274,3 @@ parameters:
     noStaticStateOutsideListedPaths:
         paths:
             - tests/*
-
-    ignoreErrors:
-        # Test fixtures exist to be reflected on (autowiring), not called or read
-        -
-            identifier: shipmonk.deadProperty.neverRead
-            path: tests/Fixtures/*

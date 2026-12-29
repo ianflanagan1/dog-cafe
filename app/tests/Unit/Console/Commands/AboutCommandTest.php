@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Console\Commands;
 
 use App\Console\Commands\AboutCommand;
-use App\Framework\Config\Config;
 use App\Framework\Console\CommandInterface;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeOutput;
+use Tests\Fixtures\ParsedSettings;
 
 final class AboutCommandTest extends TestCase
 {
@@ -46,6 +46,6 @@ final class AboutCommandTest extends TestCase
 
     private function command(): AboutCommand
     {
-        return new AboutCommand(new Config(['app' => ['app_env' => 'testing', 'url' => 'https://example.test']]));
+        return new AboutCommand(ParsedSettings::with(['APP_ENV' => 'testing', 'APP_URL' => 'https://example.test']));
     }
 }

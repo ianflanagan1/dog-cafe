@@ -78,6 +78,7 @@ services:
       - ${HOME}/projects/php/php-clock/:${HOME}/projects/php/php-clock/:ro
       - ${HOME}/projects/php/php-console/:${HOME}/projects/php/php-console/:ro
       - ${HOME}/projects/php/php-database/:${HOME}/projects/php/php-database/:ro
+      - ${HOME}/projects/php/php-environment/:${HOME}/projects/php/php-environment/:ro
       - ${HOME}/projects/php/php-escaped-html-templates/:${HOME}/projects/php/php-escaped-html-templates/:ro
       - ${HOME}/projects/php/php-files/:${HOME}/projects/php/php-files/:ro
       - ${HOME}/projects/php/php-http-client/:${HOME}/projects/php/php-http-client/:ro
@@ -96,7 +97,7 @@ services:
       - ./deploy/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini:ro
       - ./deploy/php/php-fpm.conf:/usr/local/etc/php-fpm.conf:ro
       - media:/app/storage/media/:rw  # COUPLED:media-mount: compose
-      - ./static/:/static/:ro  # static/build/.vite/manifest.json (ASSET_MANIFEST_PATH)
+      - ./static/:/static/:ro  # static/build/.vite/manifest.json (app/src/Wiring.php)
     networks:
       public:
         aliases:

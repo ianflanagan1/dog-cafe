@@ -3,12 +3,12 @@
     "type": "project",
     "require": {
         "php": "^8.5",
-        "psr/container": "^2.0",
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
         "ianflanagan1/php-clock": "dev-main",
         "ianflanagan1/php-console": "dev-main",
         "ianflanagan1/php-database": "dev-main",
+        "ianflanagan1/php-environment": "dev-main",
         "ianflanagan1/php-escaped-html-templates": "dev-main",
         "ianflanagan1/php-files": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
@@ -45,6 +45,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-database"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-environment"
         },
         {
             "type": "path",
@@ -140,10 +144,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "src/"
-        },
-        "files": [
-            "config/pathConstants.php"
-        ]
+        }
     },
     "autoload-dev": {
         "psr-4": {

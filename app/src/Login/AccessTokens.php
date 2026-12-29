@@ -16,8 +16,6 @@ final readonly class AccessTokens
 {
     /**
      * @param non-empty-string $tokenUrl
-     * @param non-empty-string $clientId
-     * @param non-empty-string $clientSecret
      */
     public function __construct(
         private JsonApi $jsonApi,

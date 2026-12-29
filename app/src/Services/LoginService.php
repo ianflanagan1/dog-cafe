@@ -32,14 +32,11 @@ final readonly class LoginService
     private const string DISCORD_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
 
     /**
-     * @param array{
-     *      googleClientId: non-empty-string,
-     *      discordClientId: non-empty-string,
-     * } $config
      * @param non-empty-string $appUrl Base URL without trailing slash, e.g. `https://example.com`
      */
     public function __construct(
-        private array $config,
+        private string $googleClientId,
+        private string $discordClientId,
         private AppUsers $appUsers,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,
@@ -63,7 +60,7 @@ final readonly class LoginService
             query: [
                 'response_type'     => 'code',
                 'access_type'       => 'online',
-                'client_id'         => $this->config['googleClientId'],
+                'client_id'         => $this->googleClientId,
                 'redirect_uri'      => $this->appUrl . $route,
                 'state'             => $state,
                 'scope'             => 'email profile',
@@ -85,7 +82,7 @@ final readonly class LoginService
         return $this->authorizeUrl(
             authorizeUrl: self::DISCORD_AUTHORIZE_URL,
             query: [
-                'client_id'         => $this->config['discordClientId'],
+                'client_id'         => $this->discordClientId,
                 'response_type'     => 'code',
                 'redirect_uri'      => $this->appUrl . $route,
                 'state'             => $state,

@@ -3,7 +3,6 @@
 A platform that lists 10,000+ dog-friendly cafes, restaurants and bars.
 
 A personal challenge to build framework components from scratch:
-- Dependency injection container with autowiring
 - CSRF tokens
 - Views as classes, whose values are escaped and type-checked
 
@@ -18,7 +17,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
 ## Unpublished packages
 
-`app/composer.json` takes my own packages from their local checkouts, as none is published yet: `php-clock`, `php-console`, `php-database`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-http-server`, `php-log`, `php-randomness`, `php-redis`, `php-result-type`, `php-sessions`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
+`app/composer.json` takes my own packages from their local checkouts, as none is published yet: `php-clock`, `php-console`, `php-database`, `php-environment`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-http-server`, `php-log`, `php-randomness`, `php-redis`, `php-result-type`, `php-sessions`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
 
 `task build:php-prod` copies them into the image as they are on disk, and refuses while any has uncommitted changes. The image therefore holds the commits checked out when it was built, not ones that `composer.lock` pins.
 
@@ -102,7 +101,7 @@ task rector
 
 ```
 task test:unit
-task test:unit -- tests/Unit/ContainerTest.php
+task test:unit -- tests/Unit/AppTest.php
 task test:integration   # runs the SQL, cache and session code on Postgres and Redis servers of its own, started for the tests and then deleted
 ```
 
@@ -123,10 +122,9 @@ task cs-fixer
 ```
 app/            PHP application (Docker build context for the PHP image)
   src/
-    Framework/  Hand-built framework: container, views, sessions, database
+    Framework/  Hand-built framework: views, sessions, console
     Views/      The site's layout, and one class per page
     ...         Dog Cafe domain: controllers, models, repositories, services
-  config/       Application config (container bindings)
   database/     01-schema.sql (tables), 02-seed.sql (dev data); run in order on first Postgres start
   public/       PHP entry point
   storage/      Logs, and media in dev (profile pictures)

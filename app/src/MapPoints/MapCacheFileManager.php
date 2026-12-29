@@ -20,7 +20,7 @@ use UnexpectedValueException;
  * A `Chunk` is a pre-calculated array of map points for a geographical "rectangle", the specified zoom level, the
  * specified set of filters, and for the current day-of-week and time interval (if openNow filter is enabled),
  * `json_encode`d in a cache file. `Chunks` tesselate with the size and location of the "rectangles" vary per zoom level
- * and are configured in `./config/`mapZoomLevelProperties`. The width and height of `Chunks` are specified by
+ * and are configured in `ZoomLevel`. The width and height of `Chunks` are specified by
  * `latChunkSize` and `lngChunkSize` respectively, and the number of decimals in the filename is specified by
  * `chunkDecimals`.
  *

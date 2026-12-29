@@ -7,7 +7,6 @@ namespace Tests\Unit\Framework\Console;
 use App\Framework\Console\CommandInterface;
 use App\Framework\Console\Console;
 use App\Framework\Console\Output;
-use App\Framework\Container\Container;
 use Override;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -15,8 +14,6 @@ use Tests\Fakes\FakeOutput;
 
 final class ConsoleTest extends TestCase
 {
-    private const array COMMANDS = ['echo' => EchoCommand::class, 'explode' => ExplodingCommand::class];
-
     private FakeOutput $fakeOutput;
 
     #[Override]
@@ -27,7 +24,7 @@ final class ConsoleTest extends TestCase
 
     public function test_no_command_lists_every_command_with_its_description(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run([]);
+        $exitCode = $this->console()->run([]);
 
         $this->assertSame(CommandInterface::SUCCESS, $exitCode);
         $this->assertStringContainsString(
@@ -47,7 +44,7 @@ final class ConsoleTest extends TestCase
 
     public function test_list_lists_the_commands(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run(['list']);
+        $exitCode = $this->console()->run(['list']);
 
         $this->assertSame(CommandInterface::SUCCESS, $exitCode);
         $this->assertStringContainsString(
@@ -56,16 +53,9 @@ final class ConsoleTest extends TestCase
         );
     }
 
-    public function test_listing_does_not_construct_the_commands(): void
-    {
-        $console = $this->console(['unconstructable' => UnconstructableCommand::class]);
-
-        $this->assertSame(CommandInterface::SUCCESS, $console->run(['list']));
-    }
-
     public function test_a_command_gets_the_arguments_after_its_name_and_its_exit_code_is_returned(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run(['echo', 'a', 'b']);
+        $exitCode = $this->console()->run(['echo', 'a', 'b']);
 
         $this->assertSame(CommandInterface::FAILURE, $exitCode);
         $this->assertSame(['a b'], $this->fakeOutput->lines);
@@ -73,7 +63,7 @@ final class ConsoleTest extends TestCase
 
     public function test_an_unknown_command_is_reported_on_stderr_as_invalid(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run(['missing']);
+        $exitCode = $this->console()->run(['missing']);
 
         $this->assertSame(CommandInterface::INVALID, $exitCode);
         $this->assertSame([], $this->fakeOutput->lines);
@@ -85,7 +75,7 @@ final class ConsoleTest extends TestCase
 
     public function test_an_exception_from_a_command_is_reported_on_stderr_as_a_failure(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run(['explode']);
+        $exitCode = $this->console()->run(['explode']);
 
         $this->assertSame(CommandInterface::FAILURE, $exitCode);
         $this->assertStringStartsWith(
@@ -94,14 +84,10 @@ final class ConsoleTest extends TestCase
         );
     }
 
-    /**
-     * @param array<non-empty-string, class-string<CommandInterface>> $commands
-     */
-    private function console(array $commands): Console
+    private function console(): Console
     {
         return new Console(
-            container: new Container([]),
-            commands: $commands,
+            commands: ['echo' => new EchoCommand(), 'explode' => new ExplodingCommand()],
             output: $this->fakeOutput,
         );
     }
@@ -113,7 +99,7 @@ final class ConsoleTest extends TestCase
 final readonly class EchoCommand implements CommandInterface
 {
     #[Override]
-    public static function description(): string
+    public function description(): string
     {
         return 'Write its arguments';
     }
@@ -129,7 +115,7 @@ final readonly class EchoCommand implements CommandInterface
 final readonly class ExplodingCommand implements CommandInterface
 {
     #[Override]
-    public static function description(): string
+    public function description(): string
     {
         return 'Throw';
     }
@@ -138,24 +124,5 @@ final readonly class ExplodingCommand implements CommandInterface
     public function run(array $args, Output $output): int
     {
         throw new RuntimeException('Boom');
-    }
-}
-
-final readonly class UnconstructableCommand implements CommandInterface
-{
-    private function __construct()
-    {
-    }
-
-    #[Override]
-    public static function description(): string
-    {
-        return 'Throw when constructed';
-    }
-
-    #[Override]
-    public function run(array $args, Output $output): int
-    {
-        return self::SUCCESS;
     }
 }

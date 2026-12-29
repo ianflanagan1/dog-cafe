@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-use App\App;
-use App\Framework\Container\Container;
+use App\Settings\EnvironmentSettings;
+use App\Wiring;
+use IanFlanagan\PhpEnvironment\Environment;
 use IanFlanagan\PhpHttpServer\WebExchange;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-/** @var array<string, object|string> */
-$instructions = require CONFIG_PATH . '/containerBindings.php';
-
-$app = new App(new Container($instructions));
+$settings = new EnvironmentSettings(new Environment())->read();
+$app = new Wiring($settings)->app();
 $webExchange = new WebExchange();
 $webExchange->send($app->respond($webExchange->receive()));

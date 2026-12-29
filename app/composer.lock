@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ef952ecae4737c06a097aa54b770d275",
+    "content-hash": "a7da6ccd19190e4b2f80a4e2dec11fb4",
     "packages": [
         {
             "name": "async-aws/core",
@@ -250,6 +250,40 @@
                 "proprietary"
             ],
             "description": "Runs SQL on a Postgres database: a connection, queries, statements and transactions",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-environment",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-environment",
+                "reference": "8d3c4e11e050b6d3c6d5bdb432c1afa92471a10b"
+            },
+            "require": {
+                "php": "^8.5",
+                "php-64bit": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpEnvironment\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpEnvironment\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Reads one environment variable, from a source that no web request can change",
             "transport-options": {
                 "relative": false
             }
@@ -689,7 +723,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "c245fb0060009aba5bc294eada8d78907921910e"
+                "reference": "aece50ada3cbe8b16f4e1ccfc2f9523238359e77"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -6356,7 +6390,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/verified-built-in-result-types",
-                "reference": "2484f91e6751eb4ac9fa69b29e165effe4e2f35d"
+                "reference": "2889aabc1e83a475862d25e051fb35fc3b7ef5c6"
             },
             "require": {
                 "php": "^8.5",
@@ -12094,6 +12128,7 @@
         "ianflanagan1/php-clock": 20,
         "ianflanagan1/php-console": 20,
         "ianflanagan1/php-database": 20,
+        "ianflanagan1/php-environment": 20,
         "ianflanagan1/php-escaped-html-templates": 20,
         "ianflanagan1/php-files": 20,
         "ianflanagan1/php-http-client": 20,

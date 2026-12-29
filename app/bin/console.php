@@ -3,11 +3,12 @@
 
 declare(strict_types=1);
 
-use App\Framework\Console\CommandInterface;
+use App\Console\Commands\AboutCommand;
 use App\Framework\Console\Console;
 use App\Framework\Console\StandardStreams;
-use App\Framework\Container\Container;
+use App\Settings\EnvironmentSettings;
 use IanFlanagan\PhpConsole\Console as StandardConsole;
+use IanFlanagan\PhpEnvironment\Environment;
 
 // No web server serves bin/, only public/. In case one is ever misconfigured to
 if (PHP_SAPI !== 'cli') {
@@ -16,15 +17,8 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../vendor/autoload.php';
 
-/** @var array<string, object|string> */
-$instructions = require CONFIG_PATH . '/containerBindings.php';
-
-/** @var array<non-empty-string, class-string<CommandInterface>> */
-$commands = require CONFIG_PATH . '/consoleCommands.php';
-
 $console = new Console(
-    container: new Container($instructions),
-    commands: $commands,
+    commands: ['about' => new AboutCommand(new EnvironmentSettings(new Environment())->read())],
     output: new StandardStreams(new StandardConsole()),
 );
 
