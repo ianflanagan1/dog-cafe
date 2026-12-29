@@ -3,6 +3,7 @@
     "type": "project",
     "require": {
         "php": "^8.5",
+        "php-64bit": "^8.5",
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
         "ianflanagan1/php-clock": "dev-main",
@@ -25,8 +26,8 @@
     "require-dev": {
         "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
         "spaze/phpstan-disallowed-calls": "^4.14",
-        "ianflanagan1/phpstan-no-inferable-var-tag-names": "^0.2",
-        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "^0.2",
+        "ianflanagan1/phpstan-no-inferable-var-tag-names": "dev-main",
+        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "dev-main",
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",

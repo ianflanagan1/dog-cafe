@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a7da6ccd19190e4b2f80a4e2dec11fb4",
+    "content-hash": "dcc27229b424976eb1fc6166f4e2aa9d",
     "packages": [
         {
             "name": "async-aws/core",
@@ -3772,24 +3772,18 @@
         },
         {
             "name": "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods",
-            "version": "v0.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods.git",
-                "reference": "af6588f467783bd5e567fa1fca29ad467c73e785"
-            },
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/zipball/af6588f467783bd5e567fa1fca29ad467c73e785",
-                "reference": "af6588f467783bd5e567fa1fca29ad467c73e785",
-                "shasum": ""
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-descriptions-or-repeated-tags-on-overriding-methods",
+                "reference": "e7728405f56f2fae5971d3a5c6aaf56048e3d937"
             },
             "require": {
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.1"
             },
             "require-dev": {
-                "laravel/pint": "^1.32",
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "phpunit/phpunit": "^12.5"
             },
             "type": "phpstan-extension",
@@ -3805,7 +3799,14 @@
                     "IanFlanagan\\PhpstanRules\\NoDescriptionsOrRepeatedTagsOnOverridingMethods\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoDescriptionsOrRepeatedTagsOnOverridingMethods\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -3816,16 +3817,14 @@
             ],
             "description": "A PHPStan rule that reports PHPDoc on an overriding method that repeats what it already inherits from the parent method, and descriptions that belong on the parent.",
             "keywords": [
-                "PHPStan",
+                "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
                 "static analysis"
             ],
-            "support": {
-                "issues": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/issues",
-                "source": "https://github.com/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/tree/v0.2.0"
-            },
-            "time": "2026-12-27T13:04:22+00:00"
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "ianflanagan1/phpstan-no-dropped-return-values",
@@ -4577,24 +4576,18 @@
         },
         {
             "name": "ianflanagan1/phpstan-no-inferable-var-tag-names",
-            "version": "v0.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names.git",
-                "reference": "2f751e88483ccd285a5cf2fb6d63d857b350d9c3"
-            },
+            "version": "dev-main",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ianflanagan1/phpstan-no-inferable-var-tag-names/zipball/2f751e88483ccd285a5cf2fb6d63d857b350d9c3",
-                "reference": "2f751e88483ccd285a5cf2fb6d63d857b350d9c3",
-                "shasum": ""
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-inferable-var-tag-names",
+                "reference": "36dfe0c287684afcc516b2ed4369b5a6f5939533"
             },
             "require": {
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.1"
             },
             "require-dev": {
-                "laravel/pint": "^1.32",
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "phpunit/phpunit": "^12.5"
             },
             "type": "phpstan-extension",
@@ -4610,7 +4603,14 @@
                     "IanFlanagan\\PhpstanRules\\NoInferableVarTagNames\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoInferableVarTagNames\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -4621,17 +4621,15 @@
             ],
             "description": "PHPStan rule reporting @var tag variable names that PHPStan can infer",
             "keywords": [
-                "PHPStan",
                 "phpdoc",
+                "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
                 "static analysis"
             ],
-            "support": {
-                "issues": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names/issues",
-                "source": "https://github.com/ianflanagan1/phpstan-no-inferable-var-tag-names/tree/v0.2.0"
-            },
-            "time": "2026-12-27T13:04:14+00:00"
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces",
@@ -12141,12 +12139,15 @@
         "ianflanagan1/php-result-type": 20,
         "ianflanagan1/php-sessions": 20,
         "ianflanagan1/php-test-only": 20,
-        "ianflanagan1/php-value-collections": 20
+        "ianflanagan1/php-value-collections": 20,
+        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": 20,
+        "ianflanagan1/phpstan-no-inferable-var-tag-names": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.5"
+        "php": "^8.5",
+        "php-64bit": "^8.5"
     },
     "platform-dev": {},
     "platform-overrides": {

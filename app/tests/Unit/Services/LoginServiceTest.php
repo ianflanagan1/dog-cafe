@@ -18,7 +18,8 @@ use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use Iterator;
-use League\Flysystem\FilesystemOperator;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +53,7 @@ final class LoginServiceTest extends TestCase
             appUsers: $this->fakeAppUsers,
             appUserPictureService: new AppUserPictureService(
                 appUsers: $this->fakeAppUsers,
-                filesystemOperator: self::createStub(FilesystemOperator::class),
+                filesystemOperator: new Filesystem(new LocalFilesystemAdapter(location: __DIR__ . '/no-pictures', lazyRootCreation: true)),
                 pictureDownloads: new FakePictureDownloads([]),
                 log: $this->fakeLog,
             ),
