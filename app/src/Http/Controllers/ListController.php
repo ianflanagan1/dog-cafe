@@ -11,16 +11,15 @@ use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
 use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\ListRequest;
-use App\Models\Venue;
 use App\Services\ListVenuePageService;
 use App\Services\TownResolver;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
+use App\Venues\ListedVenueJson;
 use App\Views\ListPage;
 
 /**
  * @phpstan-import-type ListValidated from ListRequest
- * @phpstan-import-type VenueMinimalFromDatabase from Venue
  */
 final readonly class ListController extends Controller
 {
@@ -47,7 +46,7 @@ final readonly class ListController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
+        $venueListPage = $listVenuePageService->get(
             townId: $town->id,
             page: $validated['page'],
             pageSize: self::PAGE_SIZE,
@@ -59,7 +58,7 @@ final readonly class ListController extends Controller
         // Generate "current", "next", and "prev" URLs for pagination
         $listPageUrls = ListPageUrls::from(
             base: self::HTML_ROUTE,
-            totalPages: $totalPages,
+            totalPages: $venueListPage->totalPages,
             page: $validated['page'],
             types: $validated['types'],
             openingFilter: $validated['open_now'],
@@ -71,9 +70,9 @@ final readonly class ListController extends Controller
             page: new ListPage(
                 town: $town,
                 page: $validated['page'],
-                totalPages: $totalPages,
+                totalPages: $venueListPage->totalPages,
                 listPageUrls: $listPageUrls,
-                venues: $venues,
+                venues: $venueListPage->venues,
                 types: $validated['types'],
                 openingFilter: $validated['open_now'],
             ),
@@ -97,7 +96,7 @@ final readonly class ListController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
+        $venueListPage = $listVenuePageService->get(
             townId: $town->id,
             page: $validated['page'],
             pageSize: self::PAGE_SIZE,
@@ -109,8 +108,8 @@ final readonly class ListController extends Controller
         return Response::json(
             status: 200,
             content: [
-                'items'         => array_map(ListVenuePageService::processForJson(...), $venues),
-                'totalPages'    => $totalPages,
+                'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
+                'totalPages'    => $venueListPage->totalPages,
                 'timestamp'     => $validated['timestamp'],
             ],
         );

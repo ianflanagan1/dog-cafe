@@ -7,9 +7,6 @@ namespace App\Views;
 use App\Enums\VenueType;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 
-/**
- * @phpstan-import-type VenueTypeCacheArray from VenueType
- */
 final readonly class VenueTypeTags
 {
     private function __construct()
@@ -17,7 +14,7 @@ final readonly class VenueTypeTags
     }
 
     /**
-     * @param VenueTypeCacheArray $types
+     * @param list<VenueType> $types
      */
     public static function html(array $types): ?SafeHtml
     {
@@ -26,11 +23,11 @@ final readonly class VenueTypeTags
         }
 
         $tags = array_map(
-            callback: static fn (array $type): SafeHtml => SafeHtml::fill(
+            callback: static fn (VenueType $venueType): SafeHtml => SafeHtml::fill(
                 template: '<div class="{class}">{name}</div>',
                 values: [
-                    'class' => $type['css_class'],
-                    'name'  => $type['name'],
+                    'class' => $venueType->cssClass(),
+                    'name'  => $venueType->name,
                 ],
             ),
             array: $types,

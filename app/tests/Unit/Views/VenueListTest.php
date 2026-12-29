@@ -4,22 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use App\Enums\Locality;
+use App\Enums\VenueType;
 use App\Http\DTOs\ListPageUrls;
+use App\OpeningHours\LocalTime;
+use App\OpeningHours\OpenBetween;
+use App\OpeningHours\OpeningHours;
+use App\Venues\ListedVenue;
+use App\Venues\NotRecorded;
+use App\Venues\VenueSummary;
 use App\Views\VenueList;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\Instants;
+use Tests\Fixtures\StoredVenue;
 
 final class VenueListTest extends TestCase
 {
-    private const array VENUE = [
-        'name'        => 'Dog & Duck',
-        'ext_id'      => 'abc',
-        'types'       => [['value' => 1, 'name' => 'Cafe', 'css_class' => 'cafe']],
-        'image'       => 'dog.jpg',
-        'open'        => true,
-        'change_time' => '17:00',
-    ];
-
     public function test_a_venue_links_to_its_page_with_its_name_types_and_picture(): void
     {
         $markup = VenueList::html(
@@ -29,7 +30,7 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [self::VENUE],
+            venues: [self::openTill5('dog.jpg')],
         )->markup;
 
         $this->assertStringContainsString('<a class="venue" href="/venue/abc">', $markup);
@@ -47,7 +48,7 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [[...self::VENUE, 'image' => null]],
+            venues: [self::openTill5(NotRecorded::ForVenue)],
         )->markup;
 
         $this->assertStringContainsString('<img src="/images/core/no-image.svg" />', $markup);
@@ -63,13 +64,17 @@ final class VenueListTest extends TestCase
                 nextPageUrl: null,
             ),
             venues: [
-                self::VENUE,
-                [...self::VENUE, 'open' => false, 'change_time' => '09:00'],
+                self::openTill5('dog.jpg'),
+                self::listed(StoredVenue::numbered(1)->openOn(
+                    day: 5,
+                    opens: '15:00',
+                    closes: '17:00',
+                )->summary()),
             ],
         )->markup;
 
-        $this->assertStringContainsString('<span class="open">Open</span> till 17:00', $markup);
-        $this->assertStringContainsString('<span class="closed">Opens 09:00</span>', $markup);
+        $this->assertStringContainsString('<span class="open">Open</span> till 5:00 pm', $markup);
+        $this->assertStringContainsString('<span class="closed">Opens at 3:00 pm</span>', $markup);
     }
 
     public function test_an_empty_list_says_so(): void
@@ -159,6 +164,31 @@ final class VenueListTest extends TestCase
                 listPageUrls: $listPageUrls,
                 venues: [],
             )->markup,
+        );
+    }
+
+    /**
+     * @param non-empty-string|NotRecorded $image
+     */
+    private static function openTill5(string|NotRecorded $image): ListedVenue
+    {
+        return self::listed(VenueSummary::of(
+            extId: 'abc',
+            name: 'Dog & Duck',
+            image: $image,
+            types: [VenueType::Cafe],
+            openingHours: OpeningHours::of([5 => OpenBetween::of('09:00', '17:00')]),
+        ));
+    }
+
+    /**
+     * The venue as it is listed on a Friday at 14:30.
+     */
+    private static function listed(VenueSummary $venueSummary): ListedVenue
+    {
+        return ListedVenue::at(
+            venueSummary: $venueSummary,
+            localTime: LocalTime::at(Instants::utc('2026-01-09 14:30:00'), Locality::UnitedKingdom),
         );
     }
 }

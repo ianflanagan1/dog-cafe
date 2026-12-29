@@ -26,7 +26,6 @@ return [
         'url'       => rtrim($requiredEnv('APP_URL'), '/'),
     ],
     'dbCore' => [
-        'driver'    => trim($env('DB_CORE_DRIVER', 'pgsql')),
         'port'      => (int) trim($env('DB_CORE_PORT', '5432')),
         'host'      => trim($env('DB_CORE_HOST', 'dog-cafe-postgres')),
         'database'  => trim($env('POSTGRES_DB', 'admin')),

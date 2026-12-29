@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\Locality;
+use App\Favourites\FavouriteState;
 use App\Framework\Errors\NotFoundException;
 use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
@@ -13,11 +14,14 @@ use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Session\Auth;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\VenueShortRequest;
-use App\Models\Venue;
 use App\OpeningHours\LocalTime;
-use App\Repositories\VenueHydrator;
-use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
+use App\Venues\ListedVenue;
+use App\Venues\ListedVenueJson;
+use App\Venues\VenueDetails;
+use App\Venues\VenueReference;
+use App\Venues\Venues;
+use App\Venues\VenueSummary;
 use App\Views\VenuePage;
 use IanFlanagan\PhpClock\Clock;
 
@@ -31,27 +35,24 @@ final readonly class VenueController extends Controller
     /**
      * Return the minimal details of a venue, when the user selects a Venue on the map.
      */
-    public function venueMinimal(VenueShortRequest $venueShortRequest, VenueRepository $venueRepository, Clock $clock): Response
+    public function venueMinimal(VenueShortRequest $venueShortRequest, Venues $venues, Clock $clock): Response
     {
         /** @var VenueShortValidated */
         $validated = $venueShortRequest->validate();
 
-        $row = $venueRepository->findMinimalByExtId($validated['ext_id']);
+        $venueSummary = $venues->findSummary($validated['ext_id']);
 
-        if ($row === null) {
+        if (!$venueSummary instanceof VenueSummary) {
             throw new NotFoundException();
         }
-
-        $venue = VenueHydrator::processTypes($row);
-        $venue = VenueHydrator::processOpeningTimes(
-            venue: $venue,
-            localTime: LocalTime::at($clock->now(), Locality::UnitedKingdom),
-        );
 
         return Response::json(
             status: 200,
             content: [
-                'venue' => $venue,
+                'venue' => ListedVenueJson::encode(ListedVenue::at(
+                    venueSummary: $venueSummary,
+                    localTime: LocalTime::at($clock->now(), Locality::UnitedKingdom),
+                )),
             ],
         );
     }
@@ -63,33 +64,33 @@ final readonly class VenueController extends Controller
     public function venueFull(
         ViewRenderer $viewRenderer,
         Auth $auth,
-        VenueRepository $venueRepository,
+        Venues $venues,
         FavouriteSessionStore $favouriteSessionStore,
         string $venueReference,
     ): Response {
-        $venue = null;
+        $venueDetails = match (true) {
+            VenueReference::mightBeExtId($venueReference)    => $venues->findDetailsByExtId($venueReference),
+            VenueReference::mightBeHumanUrl($venueReference) => $venues->findDetailsByHumanUrl($venueReference),
+            default                                          => null,
+        };
 
-        // If reference fits the pattern of an external ID, check database for it
-        if (Venue::stringMightBeExtId($venueReference)) {
-            /** @phpstan-var non-empty-string $venueReference */
-            $venue = $venueRepository->findFullByExtId($venueReference);
-
-            // Otherwise, if reference fits the pattern of a human-readable url, check database for it
-        } elseif (Venue::stringMightBeHumanUrl($venueReference)) {
-            /** @phpstan-var non-empty-string $venueReference */
-            $venue = $venueRepository->findFullByHumanUrl($venueReference);
-        }
-
-        // Otherwise, or if not found, respond 404
-        if ($venue === null) {
+        if (!$venueDetails instanceof VenueDetails) {
             throw new RouteNotFoundException();
         }
 
-        $venue = VenueHydrator::processFull($venue, $favouriteSessionStore->getAll());
+        $isFavourite = in_array(
+            needle: $venueDetails->id,
+            haystack: $favouriteSessionStore->getAll(),
+            strict: true,
+        );
 
         return $viewRenderer->render(
             status: 200,
-            page: new VenuePage($venue, $auth->loginState()),
+            page: new VenuePage(
+                venue: $venueDetails,
+                favouriteState: $isFavourite ? FavouriteState::Saved : FavouriteState::NotSaved,
+                loginState: $auth->loginState(),
+            ),
         );
     }
 }

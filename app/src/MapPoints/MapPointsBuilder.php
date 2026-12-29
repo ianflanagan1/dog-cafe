@@ -6,13 +6,12 @@ namespace App\MapPoints;
 
 use App\Framework\Support\Geo;
 use App\Framework\Support\StandardTypes;
-use App\Models\Venue;
+use App\Venues\VenueLocation;
 
 /**
  * Makes map points of venues.
  *
  * @phpstan-import-type NonNegInt from StandardTypes
- * @phpstan-import-type VenueMapRaw from Venue
  */
 final readonly class MapPointsBuilder
 {
@@ -27,7 +26,7 @@ final readonly class MapPointsBuilder
     /**
      * A point for each venue.
      *
-     * @param list<VenueMapRaw> $venues
+     * @param list<VenueLocation> $venues
      * @return list<SinglePoint>
      */
     public static function generateSinglePoints(array $venues): array
@@ -41,7 +40,7 @@ final readonly class MapPointsBuilder
      * The venue with the most others nearby makes a cluster with all of them, then the one with the most among those
      * left, and so on until no two that are left are near each other.
      *
-     * @param list<VenueMapRaw> $venues
+     * @param list<VenueLocation> $venues
      * @return list<MapPoint>
      */
     public static function generateSingleAndClusterPoints(array $venues, float $latClusterLimit, float $lngClusterLimit): array
@@ -56,7 +55,7 @@ final readonly class MapPointsBuilder
 
         while ($members !== []) {
             $clusters[] = self::createClusterPoint(array_map(
-                callback: static fn (int $index): array => $venues[$index],
+                callback: static fn (int $index): VenueLocation => $venues[$index],
                 array: $members,
             ));
             $links = self::withoutMembers($links, $members);
@@ -72,7 +71,7 @@ final readonly class MapPointsBuilder
     /**
      * For each venue, by its index, the indexes of those near it: less than both limits away.
      *
-     * @param list<VenueMapRaw> $venues
+     * @param list<VenueLocation> $venues
      * @return list<list<NonNegInt>>
      */
     private static function links(array $venues, float $latClusterLimit, float $lngClusterLimit): array
@@ -86,10 +85,10 @@ final readonly class MapPointsBuilder
         foreach ($venues as $i => $venue) {
             for ($j = $i + 1; $j < count($venues); ++$j) {
                 if (Geo::isWithinRectangle(
-                    lat1: $venue['lat'],
-                    lng1: $venue['lng'],
-                    lat2: $venues[$j]['lat'],
-                    lng2: $venues[$j]['lng'],
+                    lat1: $venue->lat,
+                    lng1: $venue->lng,
+                    lat2: $venues[$j]->lat,
+                    lng2: $venues[$j]->lng,
                     latClusterLimit: $latClusterLimit,
                     lngClusterLimit: $lngClusterLimit,
                 )) {
@@ -147,7 +146,7 @@ final readonly class MapPointsBuilder
     }
 
     /**
-     * @param non-empty-list<VenueMapRaw> $venues
+     * @param non-empty-list<VenueLocation> $venues
      */
     private static function createClusterPoint(array $venues): ClusterPoint
     {
@@ -174,15 +173,12 @@ final readonly class MapPointsBuilder
         );
     }
 
-    /**
-     * @param VenueMapRaw $venue
-     */
-    private static function createSinglePoint(array $venue): SinglePoint
+    private static function createSinglePoint(VenueLocation $venue): SinglePoint
     {
         return SinglePoint::of(
-            lat: $venue['lat'],
-            lng: $venue['lng'],
-            extId: $venue['ext_id'],
+            lat: $venue->lat,
+            lng: $venue->lng,
+            extId: $venue->extId,
         );
     }
 

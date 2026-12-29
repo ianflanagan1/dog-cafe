@@ -8,9 +8,10 @@ use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
-use App\Models\Venue;
 use App\OpeningHours\LocalTime;
-use App\Repositories\VenueRepository;
+use App\Venues\InRectangle;
+use App\Venues\Venues;
+use App\Venues\VenueSearch;
 use IanFlanagan\PhpClock\Clock;
 
 /**
@@ -29,7 +30,6 @@ use IanFlanagan\PhpClock\Clock;
  * @phpstan-import-type NonNegInt from StandardTypes
  * @phpstan-import-type MapZoom from StandardTypes
  * @phpstan-import-type DayOfWeek from StandardTypes
- * @phpstan-import-type VenueMapRaw from Venue
  */
 final readonly class MapPointsService
 {
@@ -59,7 +59,7 @@ final readonly class MapPointsService
     public function __construct(
         private array $config,
         private array $zoomLevelProperties,
-        private VenueRepository $venueRepository,
+        private Venues $venues,
         private Clock $clock,
         private MapCacheFileManager $mapCacheFileManager,
     ) {
@@ -130,15 +130,17 @@ final readonly class MapPointsService
      */
     private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
-        $venues = $this->venueRepository->fetchForMap(
-            lat1: $lat1,
-            lat2: $lat2,
-            lng1: $lng1,
-            lng2: $lng2,
+        $venues = $this->venues->locations(VenueSearch::of(
+            venueArea: InRectangle::of(MapBounds::of(
+                latMin: min($lat1, $lat2),
+                latMax: max($lat1, $lat2),
+                lngMin: min($lng1, $lng2),
+                lngMax: max($lng1, $lng2),
+            )),
             types: $types,
             openingFilter: $openingFilter,
             localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
-        );
+        ));
 
         if ($venues === []) {
             return [];

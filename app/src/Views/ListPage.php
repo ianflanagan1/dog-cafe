@@ -9,22 +9,21 @@ use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
-use App\Models\Venue;
 use App\Towns\Town;
+use App\Venues\ListedVenue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use Override;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
  * @phpstan-import-type NonNegInt from StandardTypes
- * @phpstan-import-type VenueMinimalForHtml from Venue
  */
 final readonly class ListPage implements Page
 {
     /**
      * @param PosInt $page
      * @param NonNegInt $totalPages
-     * @param list<VenueMinimalForHtml> $venues
+     * @param list<ListedVenue> $venues
      * @param list<VenueType> $types
      */
     public function __construct(

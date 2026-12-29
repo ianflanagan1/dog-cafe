@@ -8,7 +8,7 @@ use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\Rules\RuleInterface;
-use App\Models\Venue;
+use App\Venues\VenueReference;
 use InvalidArgumentException;
 use Override;
 
@@ -24,7 +24,7 @@ final class MightBeExtIdRule implements RuleInterface
             throw new InvalidArgumentException();
         }
 
-        if (!Venue::stringMightBeExtId($value)) {
+        if (!VenueReference::mightBeExtId($value)) {
             return Error::of(ErrorCode::ParameterInvalidValue, ['field' => $field]);
         }
 

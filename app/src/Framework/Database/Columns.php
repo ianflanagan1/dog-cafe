@@ -51,6 +51,15 @@ final readonly class Columns
             : throw self::unexpected($column, 'a float');
     }
 
+    public static function boolean(Row $row, string $column): bool
+    {
+        $value = $row->columns[$column] ?? null;
+
+        return is_bool($value)
+            ? $value
+            : throw self::unexpected($column, 'a boolean');
+    }
+
     /**
      * @return non-empty-string
      */

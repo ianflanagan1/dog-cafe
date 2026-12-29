@@ -6,7 +6,6 @@ use App\Favourites\Favourites;
 use App\Favourites\SqlFavourites;
 use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
-use App\Framework\Database\Database;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
@@ -26,7 +25,6 @@ use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPointsService;
 use App\Pictures\HttpPictureDownloads;
 use App\Pictures\PictureDownloads;
-use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
@@ -36,6 +34,8 @@ use App\Towns\SqlTowns;
 use App\Towns\Towns;
 use App\Users\AppUsers;
 use App\Users\SqlAppUsers;
+use App\Venues\SqlVenues;
+use App\Venues\Venues;
 use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
 use IanFlanagan\PhpClock\Clock;
@@ -90,6 +90,7 @@ return [
     AppUsers::class => SqlAppUsers::class,
     Favourites::class => SqlFavourites::class,
     Towns::class => SqlTowns::class,
+    Venues::class => SqlVenues::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -97,55 +98,6 @@ return [
         $config = require CONFIG_PATH . '/app.php';
 
         return new Config($config);
-    },
-    Database::class => function (Config $config): Database {
-        /**
-         * @var array{
-         *      driver: non-empty-string,
-         *      port: int,
-         *      host: non-empty-string,
-         *      database: non-empty-string,
-         *      user: non-empty-string,
-         *      password: non-empty-string,
-         * }
-         */
-        $dbConfig = $config->get('dbCore');
-
-        // This is moved outside the Database class to aid unit testing
-        /**
-         * @param array{
-         *      driver: string,
-         *      port: int,
-         *      host: string,
-         *      database: string,
-         *      user: string,
-         *      password: string,
-         * } $config
-         */
-        $pdoFactory = function (#[SensitiveParameter] array $config): PDO {
-            try {
-                $pdo = PDO::connect(
-                    dsn: sprintf(
-                        '%s:host=%s;port=%d;dbname=%s;',
-                        $config['driver'],
-                        $config['host'],
-                        $config['port'],
-                        $config['database'],
-                    ),
-                    username: $config['user'],
-                    password: $config['password'],
-                );
-            } catch (PDOException $pdoException) {
-                throw new RuntimeException(
-                    message: 'Failed to connect to database: ' . $pdoException->getMessage(),
-                    code: (int) $pdoException->getCode(),
-                    previous: $pdoException,
-                );
-            }
-
-            return $pdo;
-        };
-        return new Database($dbConfig, $pdoFactory);
     },
     PostgresDatabase::class => function (Config $config): PostgresDatabase {
         /**
@@ -359,7 +311,7 @@ return [
             log: $log,
         );
     },
-    MapPointsService::class => function (VenueRepository $venueRepository, Config $config, Clock $clock, LocalFiles $localFiles): MapPointsService {
+    MapPointsService::class => function (Venues $venues, Config $config, Clock $clock, LocalFiles $localFiles): MapPointsService {
         /**
          * @var array{
          *      app_env: non-empty-string,
@@ -381,7 +333,7 @@ return [
         return new MapPointsService(
             config: $appConfig,
             zoomLevelProperties: $zoomLevelProperties,
-            venueRepository: $venueRepository,
+            venues: $venues,
             clock: $clock,
             mapCacheFileManager: new MapCacheFileManager($localFiles, CACHE_FILE_PATH),
         );

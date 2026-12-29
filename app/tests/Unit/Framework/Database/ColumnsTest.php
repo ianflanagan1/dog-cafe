@@ -23,6 +23,7 @@ final class ColumnsTest extends TestCase
         yield 'an ID that is text' => [static fn (Row $row): int => Columns::id($row, 'column'), '7'];
         yield 'an integer that is NULL' => [static fn (Row $row): int => Columns::integer($row, 'column'), null];
         yield 'a float that is text' => [static fn (Row $row): float => Columns::float($row, 'column'), '51.5'];
+        yield 'a boolean that is a number' => [static fn (Row $row): string => Columns::boolean($row, 'column') ? 'yes' : 'no', 1];
         yield 'text that is NULL' => [static fn (Row $row): string => Columns::text($row, 'column'), null];
         yield 'text that is empty' => [static fn (Row $row): string => Columns::text($row, 'column'), ''];
         yield 'optional text that is a number' => [static fn (Row $row): ?string => Columns::textOrNull($row, 'column'), 5];
@@ -31,7 +32,7 @@ final class ColumnsTest extends TestCase
     public function test_each_column_is_read_as_its_type(): void
     {
         $row = Row::fromFetched(
-            ['id' => 7, 'count' => 0, 'lat' => 51.5, 'name' => 'Bath', 'image' => null, 'area' => ''],
+            ['id' => 7, 'count' => 0, 'lat' => 51.5, 'is_bar' => false, 'name' => 'Bath', 'image' => null, 'area' => ''],
         );
 
         $this->assertSame(
@@ -54,6 +55,7 @@ final class ColumnsTest extends TestCase
             'Bath',
             Columns::textOrNull($row, 'name'),
         );
+        $this->assertFalse(Columns::boolean($row, 'is_bar'));
         $this->assertNull(Columns::textOrNull($row, 'image'));
         $this->assertNull(Columns::textOrNull($row, 'area'));
     }

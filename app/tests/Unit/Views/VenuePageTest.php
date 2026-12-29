@@ -4,58 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use App\Enums\VenueType;
+use App\Favourites\FavouriteState;
 use App\Framework\Session\LoginState;
-use App\Models\Venue;
+use App\OpeningHours\OpenBetween;
+use App\OpeningHours\OpeningHours;
+use App\Venues\NotRecorded;
+use App\Venues\VenueDetails;
 use App\Views\VenuePage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\StoredVenue;
 
-/**
- * @phpstan-import-type VenueFull from Venue
- */
 final class VenuePageTest extends TestCase
 {
-    private const array DAY = ['day' => 'Monday', 'time' => '09:00 - 17:00'];
-
-    /** @var VenueFull */
-    private const array VENUE = [
-        'id'            => 1,
-        'ext_id'        => 'abc',
-        'name'          => 'Dog & Duck',
-        'human_url'     => 'dog-duck',
-        'town'          => 'Bath',
-        'lat'           => 51.25,
-        'lng'           => -2.5,
-        'images'        => [],
-        'is_cafe'       => true,
-        'is_restaurant' => false,
-        'is_bar'        => false,
-        'fav'           => 0,
-        'types'         => [['value' => 1, 'name' => 'Cafe', 'css_class' => 'cafe']],
-        'openClose'     => [self::DAY, self::DAY, self::DAY, self::DAY, self::DAY, self::DAY, self::DAY],
-        'open_0'        => null,
-        'close_0'       => null,
-        'open_1'        => null,
-        'close_1'       => null,
-        'open_2'        => null,
-        'close_2'       => null,
-        'open_3'        => null,
-        'close_3'       => null,
-        'open_4'        => null,
-        'close_4'       => null,
-        'open_5'        => null,
-        'close_5'       => null,
-        'open_6'        => null,
-        'close_6'       => null,
-        'street'        => null,
-        'area'          => null,
-        'locality'      => null,
-        'region'        => null,
-        'postcode'      => null,
-        'public_phone'  => null,
-        'website'       => null,
-    ];
-
     /**
      * @return iterable<string, array{int<1, 7>, int<0, 3>}>
      */
@@ -82,10 +44,7 @@ final class VenuePageTest extends TestCase
 
     public function test_the_venue_is_described(): void
     {
-        $venuePage = new VenuePage(
-            venue: [...self::VENUE, 'street' => '1 High St', 'area' => 'Oldfield', 'public_phone' => '01225'],
-            loginState: LoginState::LoggedOut,
-        );
+        $venuePage = $this->page(['street' => '1 High St', 'area' => 'Oldfield', 'publicPhone' => '01225']);
         $body = $venuePage->body()->markup;
 
         $this->assertStringContainsString('<title>Dog &amp; Duck - Dog Cafe</title>', $venuePage->head()->markup);
@@ -96,15 +55,22 @@ final class VenuePageTest extends TestCase
         $this->assertStringContainsString('<span>Oldfield</span>', $body);
         $this->assertStringContainsString('<span>Bath</span>', $body);
         $this->assertStringContainsString('<div id="phone">01225</div>', $body);
+    }
+
+    public function test_every_day_has_its_opening_times(): void
+    {
+        $body = $this->page(['openingHours' => OpeningHours::of([1 => OpenBetween::of('09:00', '17:30')])])->body()->markup;
+
+        $this->assertMatchesRegularExpression('#<td>Monday</td>\s*<td>9:00 am - 5:30 pm</td>#', $body);
         $this->assertSame(
-            7,
-            substr_count($body, '<td>Monday</td>'),
+            6,
+            substr_count($body, '<td>closed</td>'),
         );
     }
 
     public function test_a_visitor_is_asked_to_log_in_to_save_a_favourite(): void
     {
-        $body = new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup;
+        $body = $this->page([])->body()->markup;
 
         $this->assertStringContainsString(
             '<a href="/login?location=%2Fvenue%2Fdog-duck"><img src="/images/core/fav-off.svg" /></a>',
@@ -117,14 +83,11 @@ final class VenuePageTest extends TestCase
     {
         $this->assertStringContainsString(
             '<div id="favButton"><img src="/images/core/fav-on.svg" /></div>',
-            new VenuePage(
-                venue: [...self::VENUE, 'fav' => 1],
-                loginState: LoginState::LoggedIn,
-            )->body()->markup,
+            $this->pageForUser(FavouriteState::Saved)->body()->markup,
         );
         $this->assertStringContainsString(
             '<div id="favButton"><img src="/images/core/fav-off.svg" /></div>',
-            new VenuePage(self::VENUE, LoginState::LoggedIn)->body()->markup,
+            $this->pageForUser(FavouriteState::NotSaved)->body()->markup,
         );
     }
 
@@ -140,10 +103,7 @@ final class VenuePageTest extends TestCase
             array: range(start: 1, end: $count),
         );
 
-        $body = new VenuePage(
-            venue: [...self::VENUE, 'images' => $images],
-            loginState: LoginState::LoggedOut,
-        )->body()->markup;
+        $body = $this->page(['images' => $images])->body()->markup;
 
         preg_match_all(
             pattern: '#/images/mid/([^"]+)#',
@@ -160,18 +120,12 @@ final class VenuePageTest extends TestCase
 
     public function test_a_venue_without_images_has_no_gallery(): void
     {
-        $this->assertStringNotContainsString(
-            'id="images"',
-            new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup,
-        );
+        $this->assertStringNotContainsString('id="images"', $this->page([])->body()->markup);
     }
 
     public function test_a_website_is_linked(): void
     {
-        $body = new VenuePage(
-            venue: [...self::VENUE, 'website' => 'https://dog.example/?a=1&b=2'],
-            loginState: LoginState::LoggedOut,
-        )->body()->markup;
+        $body = $this->page(['website' => 'https://dog.example/?a=1&b=2'])->body()->markup;
 
         $this->assertStringContainsString('<a href="https://dog.example/?a=1&amp;b=2">Website</a>', $body);
     }
@@ -182,30 +136,63 @@ final class VenuePageTest extends TestCase
     #[DataProvider('unsafeWebsites')]
     public function test_a_website_that_is_not_a_web_address_is_not_linked(string $website): void
     {
-        $this->assertStringNotContainsString(
-            'Website',
-            new VenuePage(
-                venue: [...self::VENUE, 'website' => $website],
-                loginState: LoginState::LoggedOut,
-            )->body()->markup,
-        );
+        $this->assertStringNotContainsString('Website', $this->page(['website' => $website])->body()->markup);
     }
 
     public function test_a_web_addresss_scheme_may_be_in_capitals(): void
     {
-        $body = new VenuePage(
-            venue: [...self::VENUE, 'website' => 'HTTP://dog.example'],
-            loginState: LoginState::LoggedOut,
-        )->body()->markup;
+        $body = $this->page(['website' => 'HTTP://dog.example'])->body()->markup;
 
         $this->assertStringContainsString('<a href="HTTP://dog.example">Website</a>', $body);
     }
 
     public function test_a_venue_without_a_website_has_no_link(): void
     {
-        $this->assertStringNotContainsString(
-            'Website',
-            new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup,
+        $this->assertStringNotContainsString('Website', $this->page([])->body()->markup);
+    }
+
+    /**
+     * The page of a venue with these details, for a visitor.
+     *
+     * @param array{
+     *      images?: list<non-empty-string>,
+     *      openingHours?: OpeningHours,
+     *      street?: non-empty-string,
+     *      area?: non-empty-string,
+     *      publicPhone?: non-empty-string,
+     *      website?: non-empty-string,
+     * } $details
+     */
+    private function page(array $details): VenuePage
+    {
+        return new VenuePage(
+            venue: VenueDetails::of(
+                id: 1,
+                extId: 'abc',
+                name: 'Dog & Duck',
+                humanUrl: 'dog-duck',
+                town: 'Bath',
+                lat: 51.25,
+                lng: -2.5,
+                images: $details['images'] ?? [],
+                types: [VenueType::Cafe],
+                openingHours: $details['openingHours'] ?? OpeningHours::of([]),
+                street: $details['street'] ?? NotRecorded::ForVenue,
+                area: $details['area'] ?? NotRecorded::ForVenue,
+                publicPhone: $details['publicPhone'] ?? NotRecorded::ForVenue,
+                website: $details['website'] ?? NotRecorded::ForVenue,
+            ),
+            favouriteState: FavouriteState::NotSaved,
+            loginState: LoginState::LoggedOut,
+        );
+    }
+
+    private function pageForUser(FavouriteState $favouriteState): VenuePage
+    {
+        return new VenuePage(
+            venue: StoredVenue::numbered(1)->details(),
+            favouriteState: $favouriteState,
+            loginState: LoginState::LoggedIn,
         );
     }
 }

@@ -18,11 +18,17 @@ use App\Framework\View\ViewRenderer;
 use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\FavRequest;
 use App\Http\FormRequests\ListRequest;
-use App\Models\Venue;
 use App\OpeningHours\LocalTime;
-use App\Repositories\VenueHydrator;
-use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
+use App\Venues\Among;
+use App\Venues\ListedVenue;
+use App\Venues\ListedVenueJson;
+use App\Venues\Pages;
+use App\Venues\VenueListPage;
+use App\Venues\VenueReference;
+use App\Venues\Venues;
+use App\Venues\VenueSearch;
+use App\Venues\VenueSummary;
 use App\Views\FavouritesPage;
 use IanFlanagan\PhpClock\Clock;
 
@@ -46,7 +52,7 @@ final readonly class FavouriteController extends Controller
         ListRequest $listRequest,
         ViewRenderer $viewRenderer,
         Auth $auth,
-        VenueRepository $venueRepository,
+        Venues $venues,
         FavouriteSessionStore $favouriteSessionStore,
         Clock $clock,
     ): Response {
@@ -55,40 +61,29 @@ final readonly class FavouriteController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
-
-        ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
+        $venueListPage = $this->page(
+            validated: $validated,
             favourites: $favouriteSessionStore->getAll(),
-            page: $validated['page'],
-            pageSize: self::PAGE_SIZE,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-            venueOrderBy: $validated['order_by'],
-            localTime: $localTime,
+            venues: $venues,
+            clock: $clock,
         );
 
         $listPageUrls = ListPageUrls::from(
             base: self::HTML_ROUTE,
-            totalPages: $totalPages,
+            totalPages: $venueListPage->totalPages,
             page: $validated['page'],
             types: $validated['types'],
             openingFilter: $validated['open_now'],
             townNameUrl: null,
         );
 
-        $venues = array_map(VenueHydrator::processTypes(...), $rows);
-        $venues = array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
-            array: $venues,
-        );
-
         return $viewRenderer->render(
             status: 200,
             page: new FavouritesPage(
                 page: $validated['page'],
-                totalPages: $totalPages,
+                totalPages: $venueListPage->totalPages,
                 listPageUrls: $listPageUrls,
-                venues: $venues,
+                venues: $venueListPage->venues,
             ),
         );
     }
@@ -100,7 +95,7 @@ final readonly class FavouriteController extends Controller
     public function fansJson(
         ListRequest $listRequest,
         Auth $auth,
-        VenueRepository $venueRepository,
+        Venues $venues,
         FavouriteSessionStore $favouriteSessionStore,
         Clock $clock,
     ): Response {
@@ -109,29 +104,18 @@ final readonly class FavouriteController extends Controller
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
-        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
-
-        ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
+        $venueListPage = $this->page(
+            validated: $validated,
             favourites: $favouriteSessionStore->getAll(),
-            page: $validated['page'],
-            pageSize: self::PAGE_SIZE,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-            venueOrderBy: $validated['order_by'],
-            localTime: $localTime,
-        );
-
-        $venues = array_map(VenueHydrator::processTypes(...), $rows);
-        $venues = array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
-            array: $venues,
+            venues: $venues,
+            clock: $clock,
         );
 
         return Response::json(
             status: 200,
             content: [
-                'items'         => $venues,
-                'totalPages'    => $totalPages,
+                'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
+                'totalPages'    => $venueListPage->totalPages,
                 'timestamp'     => $validated['timestamp'],
             ],
         );
@@ -145,13 +129,13 @@ final readonly class FavouriteController extends Controller
         FavRequest $favRequest,
         Auth $auth,
         FavouriteSessionStore $favouriteSessionStore,
-        VenueRepository $venueRepository,
+        Venues $venues,
     ): Response {
         $auth->guard(VisitorResponse::Unauthorized);
 
         /** @var FavValidated */
         $validated = $favRequest->validate();
-        $id = $venueRepository->findIdByExtId($validated['ext_id']);
+        $id = $venues->findId($validated['ext_id']);
 
         if ($id === null) {
             throw new NotFoundException();
@@ -171,18 +155,16 @@ final readonly class FavouriteController extends Controller
     public function favDel(
         Auth $auth,
         FavouriteSessionStore $favouriteSessionStore,
-        VenueRepository $venueRepository,
+        Venues $venues,
         string $extId,
     ): Response {
         $auth->guard(VisitorResponse::Unauthorized);
 
-        if (!Venue::stringMightBeExtId($extId)) {
+        if (!VenueReference::mightBeExtId($extId)) {
             throw new NotFoundException();
         }
 
-        /** @var non-empty-string $extId */
-
-        $id = $venueRepository->findIdByExtId($extId);
+        $id = $venues->findId($extId);
 
         if ($id === null) {
             throw new NotFoundException();
@@ -191,5 +173,33 @@ final readonly class FavouriteController extends Controller
         $favouriteSessionStore->delete($id);
 
         return Response::noContent();
+    }
+
+    /**
+     * @param ListValidated $validated
+     * @param list<int<1, max>> $favourites
+     */
+    private function page(array $validated, array $favourites, Venues $venues, Clock $clock): VenueListPage
+    {
+        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
+        $venueSearch = VenueSearch::of(
+            venueArea: Among::of($favourites),
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            localTime: $localTime,
+        );
+
+        return VenueListPage::of(
+            totalPages: Pages::count($venues->count($venueSearch), self::PAGE_SIZE),
+            venues: array_map(
+                callback: static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime),
+                array: $venues->page(
+                    venueSearch: $venueSearch,
+                    venueOrderBy: $validated['order_by'],
+                    page: $validated['page'],
+                    pageSize: self::PAGE_SIZE,
+                ),
+            ),
+        );
     }
 }

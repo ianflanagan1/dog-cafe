@@ -6,6 +6,7 @@ namespace Tests\Unit\MapPoints;
 
 use App\MapPoints\MapPointJson;
 use App\MapPoints\MapPointsBuilder;
+use App\Venues\VenueLocation;
 use PHPUnit\Framework\TestCase;
 
 final class MapPointsBuilderTest extends TestCase
@@ -18,8 +19,16 @@ final class MapPointsBuilderTest extends TestCase
     public function test_venues_far_apart_are_single_points(): void
     {
         $venues = [
-            ['ext_id' => 'a', 'lat' => 51.0, 'lng' => 0.0],
-            ['ext_id' => 'b', 'lat' => 52.0, 'lng' => 0.0],
+            VenueLocation::of(
+                extId: 'a',
+                lat: 51.0,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'b',
+                lat: 52.0,
+                lng: 0.0,
+            ),
         ];
 
         $this->assertSame(
@@ -31,8 +40,16 @@ final class MapPointsBuilderTest extends TestCase
     public function test_venues_near_each_other_are_a_cluster_centred_between_them_with_a_border_round_it(): void
     {
         $venues = [
-            ['ext_id' => 'a', 'lat' => 51.0, 'lng' => 0.0],
-            ['ext_id' => 'b', 'lat' => 51.05, 'lng' => 0.05],
+            VenueLocation::of(
+                extId: 'a',
+                lat: 51.0,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'b',
+                lat: 51.05,
+                lng: 0.05,
+            ),
         ];
 
         $this->assertSame(
@@ -44,8 +61,16 @@ final class MapPointsBuilderTest extends TestCase
     public function test_venues_exactly_the_limit_apart_are_not_near_each_other(): void
     {
         $venues = [
-            ['ext_id' => 'a', 'lat' => 0.0, 'lng' => 0.0],
-            ['ext_id' => 'b', 'lat' => 0.1, 'lng' => 0.0],
+            VenueLocation::of(
+                extId: 'a',
+                lat: 0.0,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'b',
+                lat: 0.1,
+                lng: 0.0,
+            ),
         ];
 
         $this->assertSame(
@@ -58,11 +83,31 @@ final class MapPointsBuilderTest extends TestCase
     {
         // b is near a and c, which aren't near each other; d is near c alone
         $venues = [
-            ['ext_id' => 'a', 'lat' => 51.0, 'lng' => 0.0],
-            ['ext_id' => 'd', 'lat' => 51.24, 'lng' => 0.0],
-            ['ext_id' => 'b', 'lat' => 51.08, 'lng' => 0.0],
-            ['ext_id' => 'c', 'lat' => 51.16, 'lng' => 0.0],
-            ['ext_id' => 'e', 'lat' => 51.09, 'lng' => 0.0],
+            VenueLocation::of(
+                extId: 'a',
+                lat: 51.0,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'd',
+                lat: 51.24,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'b',
+                lat: 51.08,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'c',
+                lat: 51.16,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'e',
+                lat: 51.09,
+                lng: 0.0,
+            ),
         ];
 
         $points = $this->clustered($venues);
@@ -77,8 +122,16 @@ final class MapPointsBuilderTest extends TestCase
     public function test_every_venue_is_a_single_point_when_not_clustering(): void
     {
         $venues = [
-            ['ext_id' => 'a', 'lat' => 51.0, 'lng' => 0.0],
-            ['ext_id' => 'b', 'lat' => 51.0, 'lng' => 0.0],
+            VenueLocation::of(
+                extId: 'a',
+                lat: 51.0,
+                lng: 0.0,
+            ),
+            VenueLocation::of(
+                extId: 'b',
+                lat: 51.0,
+                lng: 0.0,
+            ),
         ];
 
         $this->assertSame(
@@ -88,7 +141,7 @@ final class MapPointsBuilderTest extends TestCase
     }
 
     /**
-     * @param list<array{ext_id: non-empty-string, lat: float, lng: float}> $venues
+     * @param list<VenueLocation> $venues
      * @return list<list<int|float|string|list<float>>>
      */
     private function clustered(array $venues): array

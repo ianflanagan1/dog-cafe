@@ -6,7 +6,8 @@ namespace App\Views;
 
 use App\Framework\Support\StandardTypes;
 use App\Http\DTOs\ListPageUrls;
-use App\Models\Venue;
+use App\OpeningHours\OpenState;
+use App\Venues\ListedVenue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 
@@ -14,7 +15,6 @@ use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
  * One page of a paginated list of venues, with links to the pages on either side for browsers without JavaScript.
  *
  * @phpstan-import-type PosInt from StandardTypes
- * @phpstan-import-type VenueMinimalForHtml from Venue
  */
 final readonly class VenueList
 {
@@ -43,7 +43,7 @@ final readonly class VenueList
 
     /**
      * @param PosInt $page
-     * @param list<VenueMinimalForHtml> $venues
+     * @param list<ListedVenue> $venues
      */
     public static function html(int $page, ListPageUrls $listPageUrls, array $venues): SafeHtml
     {
@@ -78,11 +78,11 @@ final readonly class VenueList
         );
     }
 
-    /**
-     * @param VenueMinimalForHtml $venue
-     */
-    private static function venue(array $venue): SafeHtml
+    private static function venue(ListedVenue $listedVenue): SafeHtml
     {
+        $venue = $listedVenue->venueSummary;
+        $availability = $listedVenue->availability;
+
         return SafeHtml::fill(
             template: '<a class="venue" href="/venue/{extId}"> ' . "\n" . <<<'HTML'
                     {image}
@@ -95,17 +95,17 @@ final readonly class VenueList
 
                 HTML,
             values: [
-                'extId' => $venue['ext_id'],
-                'image' => $venue['image'] !== null
-                    ? SafeHtml::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue['image']])
+                'extId' => $venue->extId,
+                'image' => is_string($venue->image)
+                    ? SafeHtml::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue->image])
                     : SafeHtml::fill(template: '<img src="/images/core/no-image.svg" />', values: []),
-                'name'  => $venue['name'],
-                'types' => VenueTypeTags::html($venue['types']),
+                'name'  => $venue->name,
+                'types' => VenueTypeTags::html($venue->types),
                 'time'  => SafeHtml::fill(
-                    template: $venue['open']
+                    template: $availability->openState === OpenState::Open
                         ? '<span class="open">Open</span> till {time}'
                         : '<span class="closed">Opens {time}</span>',
-                    values: ['time' => $venue['change_time']],
+                    values: ['time' => $availability->changeTime],
                 ),
             ],
         );

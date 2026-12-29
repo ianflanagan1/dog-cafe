@@ -4,26 +4,24 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Favourites\FavouriteState;
 use App\Framework\Session\LoginState;
 use App\Framework\Support\BuiltUrl;
+use App\Framework\Support\Time;
 use App\Framework\View\Page;
-use App\Models\Venue;
+use App\OpeningHours\OpenBetween;
+use App\Venues\VenueDetails;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtmlAttributes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpResultType\Success;
 use Override;
 
-/**
- * @phpstan-import-type VenueFull from Venue
- */
 final readonly class VenuePage implements Page
 {
-    /**
-     * @param VenueFull $venue
-     */
     public function __construct(
-        private array $venue,
+        private VenueDetails $venue,
+        private FavouriteState $favouriteState,
         private LoginState $loginState,
     ) {
     }
@@ -49,7 +47,7 @@ final readonly class VenuePage implements Page
                     <link rel="canonical" href="{canonical}" />
                 HTML,
             values: [
-                'name'      => $this->venue['name'],
+                'name'      => $this->venue->name,
                 'canonical' => $this->canonical(),
             ],
         );
@@ -94,20 +92,20 @@ final readonly class VenuePage implements Page
                 </div>
                 HTML,
             values: [
-                'lat'          => $venue['lat'],
-                'lng'          => $venue['lng'],
-                'fav'          => $venue['fav'],
-                'extId'        => $venue['ext_id'],
+                'lat'          => $venue->lat,
+                'lng'          => $venue->lng,
+                'fav'          => $this->favouriteState === FavouriteState::Saved ? 1 : 0,
+                'extId'        => $venue->extId,
                 'images'       => $this->images(),
-                'name'         => $venue['name'],
+                'name'         => $venue->name,
                 'favourite'    => $this->favourite(),
-                'types'        => VenueTypeTags::html($venue['types']),
-                'street'       => $venue['street'],
-                'area'         => $venue['area'] !== null
-                    ? SafeHtml::fill('<span>{area}</span>', ['area' => $venue['area']])
+                'types'        => VenueTypeTags::html($venue->types),
+                'street'       => is_string($venue->street) ? $venue->street : null,
+                'area'         => is_string($venue->area)
+                    ? SafeHtml::fill('<span>{area}</span>', ['area' => $venue->area])
                     : null,
-                'town'         => $venue['town'],
-                'phone'        => $venue['public_phone'],
+                'town'         => $venue->town,
+                'phone'        => is_string($venue->publicPhone) ? $venue->publicPhone : null,
                 'website'      => $this->website(),
                 'openingTimes' => $this->openingTimes(),
             ],
@@ -116,18 +114,18 @@ final readonly class VenuePage implements Page
 
     private function canonical(): SafeUrl
     {
-        return BuiltUrl::of('/venue/' . $this->venue['human_url']);
+        return BuiltUrl::of('/venue/' . $this->venue->humanUrl);
     }
 
     private function images(): ?SafeHtml
     {
-        $images = $this->venue['images'];
+        $images = $this->venue->images;
 
         if ($images === []) {
             return null;
         }
 
-        // How many images each column stacks, for up to the 7 images VenueHydrator keeps
+        // How many images each column stacks, for up to the 7 images a venue has
         $columnSizes = match (count($images)) {
             1 => [1],
             2 => [1, 1],
@@ -198,7 +196,7 @@ final readonly class VenuePage implements Page
         return SafeHtml::fill(
             template: '<div id="favButton"><img src="/images/core/{icon}.svg" /></div>',
             values: [
-                'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
+                'icon' => $this->favouriteState === FavouriteState::Saved ? 'fav-on' : 'fav-off',
             ],
         );
     }
@@ -208,7 +206,7 @@ final readonly class VenuePage implements Page
      */
     private function website(): ?SafeHtml
     {
-        $result = SafeUrl::parseWebAddress($this->venue['website'] ?? '');
+        $result = SafeUrl::parseWebAddress(is_string($this->venue->website) ? $this->venue->website : '');
 
         return $result instanceof Success
             ? SafeHtml::fill('<a href="{url}">Website</a>', ['url' => $result->value])
@@ -219,7 +217,8 @@ final readonly class VenuePage implements Page
     {
         $rows = [];
 
-        foreach ($this->venue['openClose'] as $openClose) {
+        for ($day = 0; $day < 7; ++$day) {
+            $openBetween = $this->venue->openingHours->byDay[$day] ?? null;
             $rows[] = SafeHtml::fill(
                 template: <<<'HTML'
                     <tr>
@@ -227,7 +226,14 @@ final readonly class VenuePage implements Page
                                                     <td>{time}</td>
                                                 </tr>
                     HTML,
-                values: ['day' => $openClose['day'], 'time' => $openClose['time']],
+                values: [
+                    'day'  => Time::dayIntToString($day),
+                    'time' => $openBetween instanceof OpenBetween
+                        ? Time::militaryToCivilianTime($openBetween->opens) . ' - ' . Time::militaryToCivilianTime(
+                            $openBetween->closes,
+                        )
+                        : 'closed',
+                ],
             );
         }
 
