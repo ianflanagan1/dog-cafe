@@ -17,28 +17,28 @@ includes:
     # The rules of php-preset-ianf-strict-2 that this project follows so far, with the preset's settings for them below.
     # Once it follows them all, the preset's own config/phpstan.neon replaces this file
     - vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
-    - vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    - vendor/ianflanagan1/phpstan-no-array-walk-or-iterator-apply/rules.neon
     - vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
     - vendor/ianflanagan1/phpstan-no-boolean-parameters-or-properties/rules.neon
     - vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
     - vendor/ianflanagan1/phpstan-no-clock-reads/rules.neon
     - vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
-    - vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity/rules.neon
+    - vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
-    - vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
+    - vendor/ianflanagan1/phpstan-no-false-in-union-return-types/rules.neon
     - vendor/ianflanagan1/phpstan-no-file-access/rules.neon
-    - vendor/ianflanagan1/phpstan-no-functions-over-a-complexity-limit/rules.neon
+    - vendor/ianflanagan1/phpstan-no-functions-over-a-cognitive-complexity-limit/rules.neon
     - vendor/ianflanagan1/phpstan-no-getters/rules.neon
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
-    - vendor/ianflanagan1/phpstan-no-malformed-value-classes/rules.neon
+    - vendor/ianflanagan1/phpstan-no-value-classes-that-can-be-built-unchecked-or-changed/rules.neon
     - vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon
     - vendor/ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties/rules.neon
-    - vendor/ianflanagan1/phpstan-no-misnamed-result-variables/rules.neon
+    - vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
-    - vendor/ianflanagan1/phpstan-no-parameter-changes/rules.neon
+    - vendor/ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-randomness/rules.neon
     - vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
     - vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
@@ -244,7 +244,7 @@ parameters:
     noNetworkAccess:
         excludePaths:
             - tests/*
-    noFunctionsOverAComplexityLimit:
+    noFunctionsOverACognitiveComplexityLimit:
         limit: 10
         excludePaths:
             - tests/*
@@ -257,7 +257,7 @@ parameters:
     noGlobalsOutsideListedPaths:
         paths:
             - tests/*
-    noMalformedValueClasses:
+    noValueClassesThatCanBeBuiltUncheckedOrChanged:
         marker: IanFlanagan\PhpResultType\Value
     noStaticStateOutsideListedPaths:
         paths:
