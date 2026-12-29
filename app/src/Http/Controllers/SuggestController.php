@@ -92,8 +92,8 @@ final readonly class SuggestController extends Controller
         $suggestion = $inputs['suggest'] ?? '';
 
         return $viewRenderer->render(
-            $status,
-            new SuggestPage(
+            status: $status,
+            page: new SuggestPage(
                 formToken: $formTokenHandler->createToken(self::SUGGEST_ROUTE),
                 suggestion: is_string($suggestion) ? $suggestion : '',
                 errors: $errors,

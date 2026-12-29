@@ -124,7 +124,7 @@ final class Database
     {
         try {
             $statement = $this->execute($sql, $values);
-            $res = $statement->fetchColumn(column: 0);
+            $res = $statement->fetchColumn(0);
 
         } catch (PDOException $pdoException) {
             $this->error($pdoException, $sql);

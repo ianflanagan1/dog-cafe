@@ -24,8 +24,8 @@ final readonly class MinIntRule implements RuleInterface
 
         if ($value < $this->min) {
             return Error::of(
-                ErrorCode::ParameterTooSmall,
-                ['field' => $field, 'parameter' => $this->min],
+                code: ErrorCode::ParameterTooSmall,
+                placeholders: ['field' => $field, 'parameter' => $this->min],
             );
         }
 

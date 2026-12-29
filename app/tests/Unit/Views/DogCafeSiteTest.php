@@ -20,7 +20,7 @@ final class DogCafeSiteTest extends TestCase
 {
     public function test_the_pages_head_and_body_are_inside_the_document(): void
     {
-        $errorPage = new ErrorPage(status: 404);
+        $errorPage = new ErrorPage(404);
         $markup = $this->document(page: $errorPage, loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         $this->assertStringStartsWith('<!DOCTYPE html>', $markup);
@@ -30,11 +30,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_visitor_can_log_in_and_return_to_the_page(): void
     {
-        $markup = $this->document(
-            page: new ErrorPage(status: 404),
-            loginState: LoginState::LoggedOut,
-            userPictureUrl: null,
-        );
+        $markup = $this->document(page: new ErrorPage(404), loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         $this->assertSame(
             2,
@@ -45,11 +41,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_user_can_reach_their_account_under_their_picture(): void
     {
-        $markup = $this->document(
-            page: new ErrorPage(status: 404),
-            loginState: LoginState::LoggedIn,
-            userPictureUrl: SafeUrl::fromLiteral('/media/user/a&b.jpg'),
-        );
+        $markup = $this->document(new ErrorPage(404), LoginState::LoggedIn, SafeUrl::fromLiteral('/media/user/a&b.jpg'));
 
         $this->assertStringContainsString(
             '<a href="/settings"><img id="profile" src="/media/user/a&amp;b.jpg" />Account</a>',
@@ -61,11 +53,7 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_a_user_without_a_picture_gets_the_default_one(): void
     {
-        $markup = $this->document(
-            page: new ErrorPage(status: 404),
-            loginState: LoginState::LoggedIn,
-            userPictureUrl: null,
-        );
+        $markup = $this->document(page: new ErrorPage(404), loginState: LoginState::LoggedIn, userPictureUrl: null);
 
         $this->assertStringContainsString('<img id="profile" src="/images/core/user.svg" />', $markup);
     }
@@ -92,11 +80,7 @@ final class DogCafeSiteTest extends TestCase
             loginState: LoginState::LoggedOut,
             userPictureUrl: null,
         );
-        $without = $this->document(
-            page: new ErrorPage(status: 404),
-            loginState: LoginState::LoggedOut,
-            userPictureUrl: null,
-        );
+        $without = $this->document(page: new ErrorPage(404), loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         foreach (['id="searchButtonDesktop"', 'id="searchButtonMobile"', 'id="searchInput"'] as $element) {
             $this->assertStringContainsString($element, $with);
@@ -106,16 +90,16 @@ final class DogCafeSiteTest extends TestCase
 
     public function test_the_error_page_shows_the_status(): void
     {
-        $this->assertStringContainsString('<div>503</div>', new DogCafeSite()->errorPage(status: 503)->body()->markup);
+        $this->assertStringContainsString('<div>503</div>', new DogCafeSite()->errorPage(503)->body()->markup);
     }
 
     private function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl): string
     {
         return new DogCafeSite()->document(
-            $page,
-            $loginState,
-            $userPictureUrl,
-            SafeHtml::fill(template: "<script></script>\n", values: []),
+            page: $page,
+            loginState: $loginState,
+            userPictureUrl: $userPictureUrl,
+            html: SafeHtml::fill(template: "<script></script>\n", values: []),
         )->markup;
     }
 }

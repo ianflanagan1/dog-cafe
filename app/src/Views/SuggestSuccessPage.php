@@ -33,11 +33,11 @@ final readonly class SuggestSuccessPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <title>Suggest a feature</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'canonical' => $this->canonical(),
             ],
         );

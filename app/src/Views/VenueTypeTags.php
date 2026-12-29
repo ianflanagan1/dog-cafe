@@ -26,23 +26,23 @@ final readonly class VenueTypeTags
         }
 
         $tags = array_map(
-            static fn (array $type): SafeHtml => SafeHtml::fill(
-                '<div class="{class}">{name}</div>',
-                [
+            callback: static fn (array $type): SafeHtml => SafeHtml::fill(
+                template: '<div class="{class}">{name}</div>',
+                values: [
                     'class' => $type['css_class'],
                     'name'  => $type['name'],
                 ],
             ),
-            $types,
+            array: $types,
         );
 
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <div class="types-holder">
                     {tags}
                 </div>
                 HTML,
-            ['tags' => SafeHtml::concat($tags)],
+            values: ['tags' => SafeHtml::concat($tags)],
         );
     }
 }

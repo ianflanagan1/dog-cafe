@@ -65,11 +65,11 @@ final readonly class GenericRepository
         /** @var ?array<string, ?scalar> */
 
         $res = $this->database->fetch(
-            "SELECT {$columns}
+            sql: "SELECT {$columns}
             FROM {$table}
             WHERE {$where} = ?
             LIMIT 1",
-            [$parameter],
+            values: [$parameter],
         );
 
         return $res;
@@ -85,11 +85,11 @@ final readonly class GenericRepository
         /** @var ?scalar */
 
         $res = $this->database->fetchColumn(
-            "SELECT {$selectColumn}
+            sql: "SELECT {$selectColumn}
             FROM {$table}
             WHERE {$where} = ?
             LIMIT 1",
-            [$parameter],
+            values: [$parameter],
         );
 
         return $res;
@@ -119,13 +119,13 @@ final readonly class GenericRepository
         /** @var list<array<string, ?scalar>> */
 
         $res = $this->database->fetchAll(
-            "SELECT {$columns}
+            sql: "SELECT {$columns}
             FROM {$table}
             WHERE {$where}
             {$orderBySql}
             {$limitSql}
             {$offsetSql}",
-            [$parameter],
+            values: [$parameter],
         );
 
         return $res;
@@ -141,11 +141,11 @@ final readonly class GenericRepository
         /** @var ?array<string, ?scalar> */
 
         $res = $this->database->fetch(
-            "SELECT {$columns}
+            sql: "SELECT {$columns}
             FROM {$table}
             {$sqlWhere->toSql()}
             LIMIT 1",
-            $sqlWhere->parameters,
+            values: $sqlWhere->parameters,
         );
 
         return $res;
@@ -173,13 +173,13 @@ final readonly class GenericRepository
         /** @var list<array<string, ?scalar>> */
 
         $res = $this->database->fetchAll(
-            "SELECT {$columns}
+            sql: "SELECT {$columns}
             FROM {$table}
             {$sqlWhere->toSql()}
             {$orderBySql}
             {$limitSql}
             {$offsetSql}",
-            $sqlWhere->parameters,
+            values: $sqlWhere->parameters,
         );
 
         return $res;
@@ -191,10 +191,10 @@ final readonly class GenericRepository
     public function getTotal(SqlWhere $sqlWhere, string $table): int
     {
         $res = $this->database->fetchColumn(
-            "SELECT COUNT(id)
+            sql: "SELECT COUNT(id)
             FROM {$table}
             {$sqlWhere->toSql()}",
-            $sqlWhere->parameters,
+            values: $sqlWhere->parameters,
         );
 
         if (!is_int($res) || $res < 0) {

@@ -48,22 +48,22 @@ final readonly class ListController extends Controller
         $validated = $listRequest->validate();
 
         ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
-            $town->id,
-            $validated['page'],
-            self::PAGE_SIZE,
-            $validated['types'],
-            $validated['open_now'],
-            $validated['order_by'],
+            townId: $town->id,
+            page: $validated['page'],
+            pageSize: self::PAGE_SIZE,
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            venueOrderBy: $validated['order_by'],
         );
 
         // Generate "current", "next", and "prev" URLs for pagination
         $listPageUrls = ListPageUrls::from(
-            self::HTML_ROUTE,
-            $totalPages,
-            $validated['page'],
-            $validated['types'],
-            $validated['open_now'],
-            $town->nameUrl,
+            base: self::HTML_ROUTE,
+            totalPages: $totalPages,
+            page: $validated['page'],
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            townNameUrl: $town->nameUrl,
         );
 
         return $viewRenderer->render(
@@ -98,12 +98,12 @@ final readonly class ListController extends Controller
         $validated = $listRequest->validate();
 
         ['total_pages' => $totalPages, 'venues' => $venues] = $listVenuePageService->get(
-            $town->id,
-            $validated['page'],
-            self::PAGE_SIZE,
-            $validated['types'],
-            $validated['open_now'],
-            $validated['order_by'],
+            townId: $town->id,
+            page: $validated['page'],
+            pageSize: self::PAGE_SIZE,
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            venueOrderBy: $validated['order_by'],
         );
 
         return Response::json(

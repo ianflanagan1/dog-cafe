@@ -47,8 +47,8 @@ final readonly class Console
             $command = $this->container->get($this->commands[$name]);
 
             return $command->run(
-                array_slice(array: $args, offset: 1),
-                $this->output,
+                args: array_slice(array: $args, offset: 1),
+                output: $this->output,
             );
         } catch (Throwable $throwable) {
             $this->output->error(
@@ -70,7 +70,7 @@ final readonly class Console
         $width = max(array_map(strlen(...), array_keys($descriptions)));
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
-        $this->output->line(text: '');
+        $this->output->line('');
         $this->output->line('Commands:');
 
         foreach ($descriptions as $name => $description) {

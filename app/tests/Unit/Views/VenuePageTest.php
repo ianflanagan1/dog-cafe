@@ -104,7 +104,7 @@ final class VenuePageTest extends TestCase
 
     public function test_a_visitor_is_asked_to_log_in_to_save_a_favourite(): void
     {
-        $body = new VenuePage(venue: self::VENUE, loginState: LoginState::LoggedOut)->body()->markup;
+        $body = new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup;
 
         $this->assertStringContainsString(
             '<a href="/login?location=%2Fvenue%2Fdog-duck"><img src="/images/core/fav-off.svg" /></a>',
@@ -124,7 +124,7 @@ final class VenuePageTest extends TestCase
         );
         $this->assertStringContainsString(
             '<div id="favButton"><img src="/images/core/fav-off.svg" /></div>',
-            new VenuePage(venue: self::VENUE, loginState: LoginState::LoggedIn)->body()->markup,
+            new VenuePage(self::VENUE, LoginState::LoggedIn)->body()->markup,
         );
     }
 
@@ -136,8 +136,8 @@ final class VenuePageTest extends TestCase
     public function test_every_image_is_shown_in_order_in_at_most_four_columns(int $count, int $doubleColumns): void
     {
         $images = array_map(
-            static fn (int $number): string => $number . '.jpg',
-            range(start: 1, end: $count),
+            callback: static fn (int $number): string => $number . '.jpg',
+            array: range(start: 1, end: $count),
         );
 
         $body = new VenuePage(
@@ -157,7 +157,7 @@ final class VenuePageTest extends TestCase
     {
         $this->assertStringNotContainsString(
             'id="images"',
-            new VenuePage(venue: self::VENUE, loginState: LoginState::LoggedOut)->body()->markup,
+            new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup,
         );
     }
 
@@ -200,7 +200,7 @@ final class VenuePageTest extends TestCase
     {
         $this->assertStringNotContainsString(
             'Website',
-            new VenuePage(venue: self::VENUE, loginState: LoginState::LoggedOut)->body()->markup,
+            new VenuePage(self::VENUE, LoginState::LoggedOut)->body()->markup,
         );
     }
 }

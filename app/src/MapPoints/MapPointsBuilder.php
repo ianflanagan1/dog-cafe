@@ -52,8 +52,8 @@ final readonly class MapPointsBuilder
 
         while ($members !== []) {
             $clusters[] = self::createClusterPoint(array_map(
-                static fn (int $index): array => $venues[$index],
-                $members,
+                callback: static fn (int $index): array => $venues[$index],
+                array: $members,
             ));
             $links = self::withoutMembers($links, $members);
             $members = self::largestGroup($links);
@@ -78,12 +78,12 @@ final readonly class MapPointsBuilder
         foreach ($venues as $i => $venue) {
             for ($j = $i + 1; $j < count($venues); ++$j) {
                 if (Geo::isWithinRectangle(
-                    $venue['lat'],
-                    $venue['lng'],
-                    $venues[$j]['lat'],
-                    $venues[$j]['lng'],
-                    $latClusterLimit,
-                    $lngClusterLimit,
+                    lat1: $venue['lat'],
+                    lng1: $venue['lng'],
+                    lat2: $venues[$j]['lat'],
+                    lng2: $venues[$j]['lng'],
+                    latClusterLimit: $latClusterLimit,
+                    lngClusterLimit: $lngClusterLimit,
                 )) {
                     $links[$i][] = $j;
                     $links[$j][] = $i;
@@ -130,11 +130,11 @@ final readonly class MapPointsBuilder
         $isMember = array_flip($members);
 
         return array_map(
-            static fn (array $links): array => array_values(array_filter(
-                $links,
-                static fn (int $index): bool => !isset($isMember[$index]),
+            callback: static fn (array $links): array => array_values(array_filter(
+                array: $links,
+                callback: static fn (int $index): bool => !isset($isMember[$index]),
             )),
-            array_diff_key($linksByVenue, $isMember),
+            array: array_diff_key($linksByVenue, $isMember),
         );
     }
 

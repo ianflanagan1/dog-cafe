@@ -36,9 +36,9 @@ final readonly class ProviderAccount implements Value
     public static function fromGoogleUser(array $user): Success|Failure
     {
         return self::of(
-            self::text($user, 'email'),
-            self::text($user, 'name'),
-            self::text($user, 'picture'),
+            email: self::text($user, 'email'),
+            name: self::text($user, 'name'),
+            pictureUrl: self::text($user, 'picture'),
         );
     }
 
@@ -59,9 +59,9 @@ final readonly class ProviderAccount implements Value
         }
 
         return self::of(
-            self::text($user, 'email'),
-            self::text($user, 'global_name'),
-            $avatar === NotGiven::ByProvider
+            email: self::text($user, 'email'),
+            name: self::text($user, 'global_name'),
+            pictureUrl: $avatar === NotGiven::ByProvider
                 ? NotGiven::ByProvider
                 : self::DISCORD_AVATAR_URL_BASE . $id . '/' . $avatar . '.jpg',
         );

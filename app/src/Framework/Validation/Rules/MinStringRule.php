@@ -42,8 +42,8 @@ final readonly class MinStringRule implements RuleInterface
                 : ' character';
 
             return Error::of(
-                ErrorCode::ParameterTooShort,
-                ['field' => $field, 'parameter' => $min],
+                code: ErrorCode::ParameterTooShort,
+                placeholders: ['field' => $field, 'parameter' => $min],
             );
         }
 

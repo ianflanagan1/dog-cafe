@@ -73,20 +73,20 @@ final readonly class ListVenuePageService
         // "Dynamic" queries depend on variables lke current day/time etc.
         if ($openingFilter === OpeningFilter::OpenNow) {
             return $this->getForDynamicState(
-                $townId,
-                $page,
-                $pageSize,
-                $types,
-                $openingFilter,
-                $venueOrderBy,
+                townId: $townId,
+                page: $page,
+                pageSize: $pageSize,
+                types: $types,
+                openingFilter: $openingFilter,
+                venueOrderBy: $venueOrderBy,
             );
         }
 
         $totalPages = $this->getTotalPages(
-            $townId,
-            $pageSize,
-            $types,
-            $openingFilter,
+            townId: $townId,
+            pageSize: $pageSize,
+            types: $types,
+            openingFilter: $openingFilter,
         );
 
         // If we already know there are no items, return empty
@@ -96,12 +96,12 @@ final readonly class ListVenuePageService
 
         // Otherwise, retrieve items
         $items = $this->getItems(
-            $townId,
-            $page,
-            $pageSize,
-            $types,
-            $openingFilter,
-            $venueOrderBy,
+            townId: $townId,
+            page: $page,
+            pageSize: $pageSize,
+            types: $types,
+            openingFilter: $openingFilter,
+            venueOrderBy: $venueOrderBy,
         );
 
         return ['total_pages' => $totalPages, 'venues' => $items];
@@ -162,18 +162,18 @@ final readonly class ListVenuePageService
     ): array {
 
         ['total_pages' => $totalPages, 'venues' => $items] = $this->venueRepository->getVenuePageRawForList(
-            $townId,
-            $page,
-            $pageSize,
-            $types,
-            $openingFilter,
-            $venueOrderBy,
+            townId: $townId,
+            page: $page,
+            pageSize: $pageSize,
+            types: $types,
+            openingFilter: $openingFilter,
+            venueOrderBy: $venueOrderBy,
         );
 
         $processed = array_map(VenueHydrator::processTypes(...), $items);
         $processed = array_map(
-            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
-            $processed,
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            array: $processed,
         );
 
         return ['total_pages' => $totalPages, 'venues' => $processed];
@@ -222,11 +222,11 @@ final readonly class ListVenuePageService
     ): array {
         // Check cache
         $cacheKey = $this->buildItemsCacheKey(
-            $townId,
-            $page,
-            $pageSize,
-            $types,
-            $venueOrderBy,
+            townId: $townId,
+            page: $page,
+            pageSize: $pageSize,
+            types: $types,
+            venueOrderBy: $venueOrderBy,
         );
         $items = $this->cache->get($cacheKey);
 
@@ -239,18 +239,18 @@ final readonly class ListVenuePageService
             $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
 
             $items = $this->itemsRefreshCache(
-                $cacheKey,
-                $page,
-                $pageSize,
-                $sqlWhere,
-                $venueOrderBy,
+                itemsCacheKey: $cacheKey,
+                page: $page,
+                pageSize: $pageSize,
+                sqlWhere: $sqlWhere,
+                venueOrderBy: $venueOrderBy,
             );
         }
 
         // Determine "open" status and "opening at" or "closing at" message
         return array_map(
-            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
-            $items,
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            array: $items,
         );
     }
 
@@ -268,10 +268,10 @@ final readonly class ListVenuePageService
         VenueOrderBy $venueOrderBy,
     ): array {
         $rows = $this->venueRepository->fetch(
-            $page,
-            $pageSize,
-            $sqlWhere,
-            $venueOrderBy,
+            page: $page,
+            pageSize: $pageSize,
+            sqlWhere: $sqlWhere,
+            venueOrderBy: $venueOrderBy,
         );
 
         $items = array_map(VenueHydrator::processTypes(...), $rows);

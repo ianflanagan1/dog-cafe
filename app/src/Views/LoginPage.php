@@ -39,11 +39,11 @@ final readonly class LoginPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <title>Login</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'canonical' => $this->canonical(),
             ],
         );
@@ -53,7 +53,7 @@ final readonly class LoginPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <div id="page">
                     <div id="thirdParty">
                         <a id="google" href="{urlGoogle}">
@@ -71,7 +71,7 @@ final readonly class LoginPage implements Page
                     </div>
                 </div>
                 HTML,
-            [
+            values: [
                 'urlGoogle'  => $this->urlGoogle,
                 'urlDiscord' => $this->urlDiscord,
             ],

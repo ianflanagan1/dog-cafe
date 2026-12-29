@@ -34,9 +34,9 @@ final readonly class AppUserRepository
     public function save(string $email, ?string $name, ?string $picture): int
     {
         return $this->database->insert(
-            'INSERT INTO ' . AppUser::TABLE . ' (email, name, picture, created_at) VALUES
+            sql: 'INSERT INTO ' . AppUser::TABLE . ' (email, name, picture, created_at) VALUES
             (?, ?, ?, NOW())',
-            [
+            values: [
                 $email,
                 $name,
                 $picture,
@@ -51,11 +51,11 @@ final readonly class AppUserRepository
     {
         /** @var ?AppUserArray */
         $res = $this->genericRepository->findRowWithSqlWhere(
-            'id, picture',
-            AppUser::TABLE,
-            new SqlWhere(
-                ['active = true', 'id = ?'],
-                [$id],
+            columns: 'id, picture',
+            table: AppUser::TABLE,
+            sqlWhere: new SqlWhere(
+                statements: ['active = true', 'id = ?'],
+                parameters: [$id],
             ),
         );
 
@@ -71,11 +71,11 @@ final readonly class AppUserRepository
     {
         /** @var ?AppUserArray */
         $res = $this->genericRepository->findRowWithSqlWhere(
-            'id, picture',
-            AppUser::TABLE,
-            new SqlWhere(
-                ['active = true', 'email = ?'],
-                [$email],
+            columns: 'id, picture',
+            table: AppUser::TABLE,
+            sqlWhere: new SqlWhere(
+                statements: ['active = true', 'email = ?'],
+                parameters: [$email],
             ),
         );
 
@@ -93,10 +93,10 @@ final readonly class AppUserRepository
     public function updatePicture(int $id, ?string $picture): void
     {
         $rows = $this->database->action(
-            'UPDATE ' . AppUser::TABLE . ' SET
+            sql: 'UPDATE ' . AppUser::TABLE . ' SET
             picture = ?
             WHERE id = ?',
-            [
+            values: [
                 $picture,
                 $id,
             ],
@@ -113,13 +113,13 @@ final readonly class AppUserRepository
     public function anonymise(int $id): bool
     {
         $rows = $this->database->action(
-            'UPDATE ' . AppUser::TABLE . ' SET
+            sql: 'UPDATE ' . AppUser::TABLE . ' SET
             email = ?,
             name = ?,
             picture = ?,
             active = false
             WHERE id = ?',
-            [
+            values: [
                 null,
                 null,
                 null,

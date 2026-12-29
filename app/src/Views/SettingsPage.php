@@ -43,11 +43,11 @@ final readonly class SettingsPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <title>Settings</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'canonical' => $this->canonical(),
             ],
         );
@@ -57,7 +57,7 @@ final readonly class SettingsPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <div id="page">
                   <div class="header"></div>
                   <div id="holder">
@@ -77,7 +77,7 @@ final readonly class SettingsPage implements Page
                   </div>
                 </div>
                 HTML,
-            [
+            values: [
                 'logoutFormToken' => $this->logoutFormToken,
                 'deleteFormToken' => $this->deleteFormToken,
             ],

@@ -32,6 +32,6 @@ final class StringGeneratorTest extends TestCase
 
     public function test_hex_returns_a_different_value_each_call(): void
     {
-        $this->assertNotSame(StringGenerator::hex(bytes: 16), StringGenerator::hex(bytes: 16));
+        $this->assertNotSame(StringGenerator::hex(16), StringGenerator::hex(16));
     }
 }

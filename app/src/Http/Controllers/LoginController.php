@@ -61,7 +61,7 @@ final readonly class LoginController extends Controller
     public function redirectGoogleLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
         if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
-            return $viewRenderer->error(status: 403);
+            return $viewRenderer->error(403);
         }
 
         /** @var LoginRedirectValidated */
@@ -78,7 +78,7 @@ final readonly class LoginController extends Controller
     public function redirectDiscordLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, FormTokenHandler $formTokenHandler): Response
     {
         if (!$formTokenHandler->isValidToken(self::OAUTH_STATE_KEY, $loginRedirectRequest->formToken('state'))) {
-            return $viewRenderer->error(status: 403);
+            return $viewRenderer->error(403);
         }
 
         /** @var LoginRedirectValidated */

@@ -136,8 +136,8 @@ final readonly class TownRepository
 
         /** @var non-empty-list<TownFromDatabase> */
         $towns = array_map(
-            static fn (array $row): array => [...$row, 'lat' => (float) $row['lat'], 'lng' => (float) $row['lng']],
-            $rows,
+            callback: static fn (array $row): array => [...$row, 'lat' => (float) $row['lat'], 'lng' => (float) $row['lng']],
+            array: $rows,
         );
 
         return $towns;

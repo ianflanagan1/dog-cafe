@@ -27,7 +27,7 @@ final class FavouriteSessionStoreTest extends TestCase
     {
         $this->assertSame(
             [1, 2],
-            $this->favouritesWithSessionValue(stored: null),
+            $this->favouritesWithSessionValue(null),
         );
         $this->assertSame(
             [1, 2],
@@ -50,8 +50,8 @@ final class FavouriteSessionStoreTest extends TestCase
         $pdo = self::createStub(PDO::class);
         $pdo->method('prepare')->willReturn($statement);
         $database = new Database(
-            ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
-            static fn (): PDO => $pdo,
+            config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
+            pdoFactory: static fn (): PDO => $pdo,
         );
 
         $session = new ArraySession();

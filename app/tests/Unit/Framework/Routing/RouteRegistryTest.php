@@ -479,7 +479,7 @@ final class RouteRegistryTest extends TestCase
             ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
                 $expected = [
                     $routesKey => json_encode(['seg' => []]),
-                    $actionsKey => json_encode(value: []),
+                    $actionsKey => json_encode([]),
                 ];
 
                 if (! array_key_exists($key, $expected)) {
@@ -498,7 +498,7 @@ final class RouteRegistryTest extends TestCase
                 return true;
             });
 
-        $this->routeRegistry->start(controllers: []);
+        $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
             'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
@@ -518,11 +518,11 @@ final class RouteRegistryTest extends TestCase
             ->expects($this->exactly(2))
             ->method('get')
             ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode(value: [])],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode(value: [])],
+                [$this->CACHE_KEY_ROUTES, null, json_encode([])],
+                [$this->CACHE_KEY_ACTIONS, null, json_encode([])],
             ]);
 
-        $this->routeRegistry->start(controllers: []);
+        $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
             'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
@@ -580,7 +580,7 @@ final class RouteRegistryTest extends TestCase
                 [$this->CACHE_KEY_ACTIONS, null, json_encode($actions)],
             ]);
 
-        $this->routeRegistry->start(controllers: []);
+        $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
             'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
@@ -692,7 +692,7 @@ final class RouteRegistryTest extends TestCase
             ]);
 
         // Pass empty $controllers array to ensure successful cache retrieval overrules passed $controllers array
-        $this->routeRegistry->start(controllers: []);
+        $this->routeRegistry->start([]);
 
         // Test routes
         foreach ($routesToResolve as $routeToResolve) {
@@ -722,7 +722,7 @@ final class RouteRegistryTest extends TestCase
      */
     private function makeDynamicController(string $route): string
     {
-        $className = 'TestController_'.StringGenerator::hex(bytes: 8);
+        $className = 'TestController_'.StringGenerator::hex(8);
 
         $classCode = <<<PHP
             namespace DynamicTest;

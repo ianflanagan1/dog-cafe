@@ -19,9 +19,9 @@ final readonly class SuggestRepository
     public function add(string $text): void
     {
         $rows = $this->database->action(
-            'INSERT INTO suggest (app_user_id, text)
+            sql: 'INSERT INTO suggest (app_user_id, text)
             VALUES (?, ?)',
-            [
+            values: [
                 $this->auth->id(),
                 $text
             ],

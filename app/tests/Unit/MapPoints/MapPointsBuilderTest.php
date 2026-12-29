@@ -12,7 +12,7 @@ final class MapPointsBuilderTest extends TestCase
 {
     public function test_no_venues_make_no_points(): void
     {
-        $this->assertSame([], $this->clustered(venues: []));
+        $this->assertSame([], $this->clustered([]));
     }
 
     public function test_venues_far_apart_are_single_points(): void
@@ -94,8 +94,8 @@ final class MapPointsBuilderTest extends TestCase
     private function clustered(array $venues): array
     {
         return array_map(
-            MapPointJson::encode(...),
-            MapPointsBuilder::generateSingleAndClusterPoints(
+            callback: MapPointJson::encode(...),
+            array: MapPointsBuilder::generateSingleAndClusterPoints(
                 venues: $venues,
                 latClusterLimit: 0.1,
                 lngClusterLimit: 0.1,

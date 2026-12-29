@@ -22,8 +22,8 @@ final class AppUserRepositoryTest extends TestCase
         $pdo = self::createStub(PDO::class);
         $pdo->method('prepare')->willReturn($statement);
         $database = new Database(
-            ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
-            static fn (): PDO => $pdo,
+            config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
+            pdoFactory: static fn (): PDO => $pdo,
         );
 
         $this->expectException(RuntimeException::class);

@@ -16,8 +16,8 @@ final class UnconnectedDatabase
     public static function create(): Database
     {
         return new Database(
-            ['driver' => 'pgsql', 'port' => 5432, 'host' => 'unused', 'database' => 'unused', 'user' => 'unused', 'password' => 'unused'],
-            static fn (): PDO => throw new LogicException('This test does not expect a database query'),
+            config: ['driver' => 'pgsql', 'port' => 5432, 'host' => 'unused', 'database' => 'unused', 'user' => 'unused', 'password' => 'unused'],
+            pdoFactory: static fn (): PDO => throw new LogicException('This test does not expect a database query'),
         );
     }
 }

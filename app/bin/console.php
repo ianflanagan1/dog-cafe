@@ -10,7 +10,7 @@ use App\Framework\Container\Container;
 
 // No web server serves bin/, only public/. In case one is ever misconfigured to
 if (PHP_SAPI !== 'cli') {
-    http_response_code(response_code: 404);
+    http_response_code(404);
     return;
 }
 
@@ -23,9 +23,9 @@ $instructions = require CONFIG_PATH . '/containerBindings.php';
 $commands = require CONFIG_PATH . '/consoleCommands.php';
 
 $console = new Console(
-    new Container($instructions),
-    $commands,
-    new Output(STDOUT, STDERR),
+    container: new Container($instructions),
+    commands: $commands,
+    output: new Output(STDOUT, STDERR),
 );
 
 // One of the app's two exits (phpstan.neon): the shell sees the command's exit code.

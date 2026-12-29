@@ -47,7 +47,7 @@ final readonly class AccountManagementController extends Controller
         $auth->guard(VisitorResponse::LoginPage);
 
         if (!$formTokenHandler->isValidToken(self::LOGOUT_KEY, $request->formToken('logout_form_token'))) {
-            return $viewRenderer->error(status: 403);
+            return $viewRenderer->error(403);
         }
 
         $auth->logout();
@@ -66,11 +66,11 @@ final readonly class AccountManagementController extends Controller
         $auth->guard(VisitorResponse::LoginPage);
 
         if (!$formTokenHandler->isValidToken(self::DELETE_KEY, $request->formToken('delete_form_token'))) {
-            return $viewRenderer->error(status: 403);
+            return $viewRenderer->error(403);
         }
 
         if (!$appUserDeletionService->handle()) {
-            return $viewRenderer->error(status: 500);
+            return $viewRenderer->error(500);
         }
 
         return Response::noContent();

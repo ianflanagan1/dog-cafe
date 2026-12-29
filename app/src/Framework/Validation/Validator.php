@@ -62,20 +62,20 @@ final class Validator
             /** @phpstan-var non-empty-string $field */
 
             $value = self::filter(
-                $inputs,
-                $field,
-                $properties['filter']['type'] ?? FILTER_UNSAFE_RAW,
-                $properties['filter']['options'] ?? null,
-                $properties['filter']['default'] ?? null,
+                inputs: $inputs,
+                field: $field,
+                type: $properties['filter']['type'] ?? FILTER_UNSAFE_RAW,
+                options: $properties['filter']['options'] ?? null,
+                default: $properties['filter']['default'] ?? null,
             );
 
             $type = get_debug_type($value);
 
             $error = self::validate(
-                $field,
-                $value,
-                $properties['rules'] ?? [],
-                $type,
+                field: $field,
+                value: $value,
+                rules: $properties['rules'] ?? [],
+                type: $type,
             );
 
             if ($error instanceof Error) {

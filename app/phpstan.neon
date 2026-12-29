@@ -37,6 +37,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-parameter-changes/rules.neon
     - vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
+    - vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
     - vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
     - vendor/ianflanagan1/phpstan-no-sleeping/rules.neon
     - vendor/ianflanagan1/phpstan-no-static-methods-taking-their-own-class/rules.neon

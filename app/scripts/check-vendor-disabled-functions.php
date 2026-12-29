@@ -45,8 +45,8 @@ foreach ($found as $package => $locationsByFunction) {
     foreach ($locationsByFunction as $function => $locations) {
         if (!isset($allowed[$package][$function])) {
             $failures[] = "{$package} calls {$function}(), which production disables:\n    " . implode(
-                "\n    ",
-                $locations,
+                separator: "\n    ",
+                array: $locations,
             );
         }
     }
@@ -62,8 +62,8 @@ foreach ($allowed as $package => $functions) {
 
 if ($failures !== []) {
     fwrite(
-        STDERR,
-        implode("\n", $failures) . "\n\n"
+        stream: STDERR,
+        data: implode("\n", $failures) . "\n\n"
             . "Each call either needs an entry in scripts/vendor-disabled-function-calls.php saying why it can't run here,\n"
             . "or the function must be re-enabled in deploy/php/php.ini.\n",
     );
@@ -166,8 +166,8 @@ function calledFunctions(string $directory, array $functions): array
     // A package that Composer links to its local checkout has its development tools and tests there too, which never ship
     $isCheckout = !str_starts_with($directory, realpath(VENDOR_DIR) . '/');
     $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
-        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-        static fn (SplFileInfo $file): bool => !$isCheckout || !in_array(
+        iterator: new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        callback: static fn (SplFileInfo $file): bool => !$isCheckout || !in_array(
             needle: $file->getPathname(),
             haystack: [$directory . '/vendor', $directory . '/tests'],
             strict: true,
@@ -202,8 +202,8 @@ function callLines(string $code, array $functions): array
         $name = strtolower(ltrim($token->text, '\\'));
 
         if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && isset($functions[$name]) && isGlobalFunctionCall(
-            $tokens,
-            $i,
+            tokens: $tokens,
+            index: $i,
         )) {
             $lines[$name][] = $token->line;
         }

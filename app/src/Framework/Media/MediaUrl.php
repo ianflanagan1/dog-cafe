@@ -27,10 +27,10 @@ final readonly class MediaUrl
     public function of(string $path): SafeUrl
     {
         return BuiltUrl::of($this->baseUrl . '/' . implode(
-            '/',
-            array_map(
-                rawurlencode(...),
-                explode('/', $path),
+            separator: '/',
+            array: array_map(
+                callback: rawurlencode(...),
+                array: explode('/', $path),
             ),
         ));
     }

@@ -43,15 +43,15 @@ use Psr\SimpleCache\CacheInterface;
 
 $jsonApi = static function (HttpClient $httpClient, int $timeoutMilliseconds): JsonApi {
     $timeout = HttpTimeout::fromMilliseconds($timeoutMilliseconds);
-    $responseLimit = HttpResponseLimit::fromBytes(bytes: 1_000_000);
+    $responseLimit = HttpResponseLimit::fromBytes(1_000_000);
     $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
 
     return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
         ? new JsonApi(
-            $httpClient,
-            $timeout->value,
-            $responseLimit->value,
-            $userAgent->value,
+            httpClient: $httpClient,
+            httpTimeout: $timeout->value,
+            httpResponseLimit: $responseLimit->value,
+            userAgent: $userAgent->value,
         )
         : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
 };
@@ -99,21 +99,21 @@ return [
         $pdoFactory = function (#[SensitiveParameter] array $config): PDO {
             try {
                 $pdo = PDO::connect(
-                    sprintf(
+                    dsn: sprintf(
                         '%s:host=%s;port=%d;dbname=%s;',
                         $config['driver'],
                         $config['host'],
                         $config['port'],
                         $config['database'],
                     ),
-                    $config['user'],
-                    $config['password'],
+                    username: $config['user'],
+                    password: $config['password'],
                 );
             } catch (PDOException $pdoException) {
                 throw new RuntimeException(
-                    'Failed to connect to database: ' . $pdoException->getMessage(),
-                    (int) $pdoException->getCode(),
-                    $pdoException,
+                    message: 'Failed to connect to database: ' . $pdoException->getMessage(),
+                    code: (int) $pdoException->getCode(),
+                    previous: $pdoException,
                 );
             }
 
@@ -135,8 +135,8 @@ return [
         $sessionConfig = $config->get('session');
 
         return new Session(
-            Session::redisStartOptions($redisConfig, $sessionConfig),
-            $cookieSender,
+            startOptions: Session::redisStartOptions($redisConfig, $sessionConfig),
+            cookieSender: $cookieSender,
         );
     },
     RedisCache::class => function (Config $config): RedisCache {
@@ -166,14 +166,14 @@ return [
             'local' => new LocalFilesystemAdapter(MEDIA_PATH),
             's3'    => new AsyncAwsS3Adapter(
                 // Credentials come from the environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the instance's role
-                new S3Client(array_filter(
-                    [
+                client: new S3Client(array_filter(
+                    array: [
                         'region'    => $mediaConfig['s3Region'],
                         'endpoint'  => $mediaConfig['s3Endpoint'],
                     ],
-                    static fn (mixed $value): bool => is_string($value) && $value !== '',
+                    callback: static fn (mixed $value): bool => is_string($value) && $value !== '',
                 )),
-                is_string($mediaConfig['s3Bucket']) && $mediaConfig['s3Bucket'] !== ''
+                bucket: is_string($mediaConfig['s3Bucket']) && $mediaConfig['s3Bucket'] !== ''
                     ? $mediaConfig['s3Bucket']
                     : throw new RuntimeException('MEDIA_S3_BUCKET is required when MEDIA_DRIVER is s3'),
             ),
@@ -193,10 +193,10 @@ return [
         return new MediaUrl($mediaConfig['url']);
     },
     ViewRenderer::class => fn (Auth $auth, MediaUrl $mediaUrl, Site $site): ViewRenderer => new ViewRenderer(
-        $auth,
-        $mediaUrl,
-        $site,
-        ASSET_MANIFEST_PATH,
+        auth: $auth,
+        mediaUrl: $mediaUrl,
+        site: $site,
+        assetManifestPath: ASSET_MANIFEST_PATH,
     ),
     RouteRegistry::class => function (CacheInterface $cache): RouteRegistry {
         /** @var list<class-string> */
@@ -207,16 +207,16 @@ return [
         return $router;
     },
     HttpPictureDownloads::class => static function (HttpClient $httpClient): HttpPictureDownloads {
-        $timeout = HttpTimeout::fromMilliseconds(milliseconds: 30_000);
-        $responseLimit = HttpResponseLimit::fromBytes(bytes: 5_000_000); // Held in memory, within php.ini's memory_limit
+        $timeout = HttpTimeout::fromMilliseconds(30_000);
+        $responseLimit = HttpResponseLimit::fromBytes(5_000_000); // Held in memory, within php.ini's memory_limit
         $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
 
         return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
             ? new HttpPictureDownloads(
-                $httpClient,
-                $timeout->value,
-                $responseLimit->value,
-                $userAgent->value,
+                httpClient: $httpClient,
+                httpTimeout: $timeout->value,
+                httpResponseLimit: $responseLimit->value,
+                userAgent: $userAgent->value,
             )
             : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
     },
@@ -234,12 +234,12 @@ return [
         $loginProvidersConfig = $config->get('loginProviders');
 
         return new GoogleLogin(
-            $jsonApi,
-            new AccessTokens(
-                $jsonApi,
-                'https://oauth2.googleapis.com/token',
-                $loginProvidersConfig['googleClientId'],
-                $loginProvidersConfig['googleClientSecret'],
+            jsonApi: $jsonApi,
+            accessTokens: new AccessTokens(
+                jsonApi: $jsonApi,
+                tokenUrl: 'https://oauth2.googleapis.com/token',
+                clientId: $loginProvidersConfig['googleClientId'],
+                clientSecret: $loginProvidersConfig['googleClientSecret'],
             ),
         );
     },
@@ -253,12 +253,12 @@ return [
         $loginProvidersConfig = $config->get('loginProviders');
 
         return new DiscordLogin(
-            $jsonApi,
-            new AccessTokens(
-                $jsonApi,
-                'https://discordapp.com/api/oauth2/token',
-                $loginProvidersConfig['discordClientId'],
-                $loginProvidersConfig['discordClientSecret'],
+            jsonApi: $jsonApi,
+            accessTokens: new AccessTokens(
+                jsonApi: $jsonApi,
+                tokenUrl: 'https://discordapp.com/api/oauth2/token',
+                clientId: $loginProvidersConfig['discordClientId'],
+                clientSecret: $loginProvidersConfig['discordClientSecret'],
             ),
         );
     },
@@ -288,15 +288,15 @@ return [
         $appConfig = $config->get('app');
 
         return new LoginService(
-            $loginProvidersConfig,
-            $appUserRepository, // TODO: try relying on defaults
-            $session,
-            $favouriteSessionStore,
-            $appUserPictureService,
-            $auth,
-            $googleLogin,
-            $discordLogin,
-            $appConfig['url'],
+            config: $loginProvidersConfig,
+            appUserRepository: $appUserRepository, // TODO: try relying on defaults
+            session: $session,
+            favouriteSessionStore: $favouriteSessionStore,
+            appUserPictureService: $appUserPictureService,
+            auth: $auth,
+            google: $googleLogin,
+            discord: $discordLogin,
+            appUrl: $appConfig['url'],
         );
     },
     MapPointsService::class => function (VenueRepository $venueRepository, Config $config): MapPointsService {

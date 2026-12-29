@@ -146,8 +146,8 @@ final class VenueHydrator
     private static function types(array $venue): array
     {
         return array_values(array_filter(
-            VenueType::cases(),
-            static fn (VenueType $venueType): bool => $venue[$venueType->dbColumn()],
+            array: VenueType::cases(),
+            callback: static fn (VenueType $venueType): bool => $venue[$venueType->dbColumn()],
         ));
     }
 

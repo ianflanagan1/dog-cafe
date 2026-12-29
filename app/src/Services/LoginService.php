@@ -61,8 +61,8 @@ final readonly class LoginService
     public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
         return $this->authorizeUrl(
-            self::GOOGLE_AUTHORIZE_URL,
-            [
+            authorizeUrl: self::GOOGLE_AUTHORIZE_URL,
+            query: [
                 'response_type'     => 'code',
                 'access_type'       => 'online',
                 'client_id'         => $this->config['googleClientId'],
@@ -85,8 +85,8 @@ final readonly class LoginService
     public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
         return $this->authorizeUrl(
-            self::DISCORD_AUTHORIZE_URL,
-            [
+            authorizeUrl: self::DISCORD_AUTHORIZE_URL,
+            query: [
                 'client_id'         => $this->config['discordClientId'],
                 'response_type'     => 'code',
                 'redirect_uri'      => $this->appUrl . $route,
@@ -178,10 +178,10 @@ final readonly class LoginService
             $id = $appUser->id;
 
             $pictureFilename = $this->appUserPictureService->updateIfChanged(
-                $id,
-                $appUser->picture,
-                $pictureUrl,
-                $providerAccount->email,
+                appUserId: $id,
+                existingFilename: $appUser->picture,
+                newUrl: $pictureUrl,
+                uniqueSuffix: $providerAccount->email,
             );
 
             // New user

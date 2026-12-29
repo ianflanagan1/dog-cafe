@@ -20,10 +20,10 @@ final readonly class MapBounds
     public static function of(float $latMin, float $latMax, float $lngMin, float $lngMax): self
     {
         return new self(
-            $latMin,
-            $latMax,
-            $lngMin,
-            $lngMax,
+            latMin: $latMin,
+            latMax: $latMax,
+            lngMin: $lngMin,
+            lngMax: $lngMax,
         );
     }
 }

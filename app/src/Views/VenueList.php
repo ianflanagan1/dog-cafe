@@ -28,8 +28,8 @@ final readonly class VenueList
     public static function headLinks(ListPageUrls $listPageUrls): SafeHtml
     {
         return SafeHtml::fill(
-            '  {prev}  {next}    <link rel="canonical" href="{canonical}" />',
-            [
+            template: '  {prev}  {next}    <link rel="canonical" href="{canonical}" />',
+            values: [
                 'prev'      => $listPageUrls->prevPageUrl instanceof SafeUrl
                     ? SafeHtml::fill('<link rel="prev" href="{url}"/>' . "\n", ['url' => $listPageUrls->prevPageUrl])
                     : null,
@@ -48,21 +48,21 @@ final readonly class VenueList
     public static function html(int $page, ListPageUrls $listPageUrls, array $venues): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <div id="pageHolder">
                       <div class="page" data-page="{page}">
                         {title}        {prev}        {venues}        {next}      </div>
                     </div>
                 HTML,
-            [
+            values: [
                 'page'   => $page,
                 'title'  => $page > 1
                     ? SafeHtml::fill('<div class="page-title">Page {page}</div>', ['page' => $page])
                     : null,
                 'prev'   => $listPageUrls->prevPageUrl instanceof SafeUrl
                     ? SafeHtml::fill(
-                        '<noscript><a href="{url}">Previous page</a></noscript>' . "\n",
-                        ['url' => $listPageUrls->prevPageUrl],
+                        template: '<noscript><a href="{url}">Previous page</a></noscript>' . "\n",
+                        values: ['url' => $listPageUrls->prevPageUrl],
                     )
                     : null,
                 'venues' => $venues === []
@@ -70,8 +70,8 @@ final readonly class VenueList
                     : SafeHtml::concat(array_map(self::venue(...), $venues)),
                 'next'   => $listPageUrls->nextPageUrl instanceof SafeUrl
                     ? SafeHtml::fill(
-                        '<noscript><a href="{url}">Next page</a></noscript>' . "\n",
-                        ['url' => $listPageUrls->nextPageUrl],
+                        template: '<noscript><a href="{url}">Next page</a></noscript>' . "\n",
+                        values: ['url' => $listPageUrls->nextPageUrl],
                     )
                     : null,
             ],
@@ -84,7 +84,7 @@ final readonly class VenueList
     private static function venue(array $venue): SafeHtml
     {
         return SafeHtml::fill(
-            '<a class="venue" href="/venue/{extId}"> ' . "\n" . <<<'HTML'
+            template: '<a class="venue" href="/venue/{extId}"> ' . "\n" . <<<'HTML'
                     {image}
                     <div class="body">
                         <div>{name}</div>
@@ -94,7 +94,7 @@ final readonly class VenueList
                 </a>
 
                 HTML,
-            [
+            values: [
                 'extId' => $venue['ext_id'],
                 'image' => $venue['image'] !== null
                     ? SafeHtml::fill('<img src="/images/small/{image}" loading="lazy" />', ['image' => $venue['image']])
@@ -102,10 +102,10 @@ final readonly class VenueList
                 'name'  => $venue['name'],
                 'types' => VenueTypeTags::html($venue['types']),
                 'time'  => SafeHtml::fill(
-                    $venue['open']
+                    template: $venue['open']
                         ? '<span class="open">Open</span> till {time}'
                         : '<span class="closed">Opens {time}</span>',
-                    ['time' => $venue['change_time']],
+                    values: ['time' => $venue['change_time']],
                 ),
             ],
         );

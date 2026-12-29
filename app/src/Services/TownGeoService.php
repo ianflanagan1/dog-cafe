@@ -30,11 +30,11 @@ final readonly class TownGeoService
 
         foreach ($towns as $town) {
             $dist = Geo::getDistanceForOrdinalRanking(
-                $lat,
-                $lng,
-                $town->lat,
-                $town->lng,
-                $kmPerLng,
+                mainLat: $lat,
+                mainLng: $lng,
+                secondaryLat: $town->lat,
+                secondaryLng: $town->lng,
+                kmPerLng: $kmPerLng,
             );
             if ($dist < $minDistance) {
                 $minDistance = $dist;

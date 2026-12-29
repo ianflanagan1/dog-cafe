@@ -33,10 +33,10 @@ final readonly class ClusterPoint implements MapPoint
     public static function of(float $lat, float $lng, int $count, MapBounds $mapBounds): self
     {
         return new self(
-            $lat,
-            $lng,
-            $count,
-            $mapBounds,
+            lat: $lat,
+            lng: $lng,
+            count: $count,
+            mapBounds: $mapBounds,
         );
     }
 }

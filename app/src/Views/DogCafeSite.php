@@ -17,12 +17,12 @@ final readonly class DogCafeSite implements Site
     public function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml
     {
         $loginLink = SafeHtml::fill(
-            '<a href="/login?location={location}">Login</a>',
-            ['location' => urlencode($page->canonical()->address)],
+            template: '<a href="/login?location={location}">Login</a>',
+            values: ['location' => urlencode($page->canonical()->address)],
         );
 
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <!DOCTYPE html>
                 <html lang="en">
                   <head>
@@ -62,7 +62,7 @@ final readonly class DogCafeSite implements Site
                   </body>
                 </html>
                 HTML,
-            [
+            values: [
                 'head'                => $page->head(),
                 'assetTags'           => $html,
                 'searchButtonDesktop' => $page->hasSearch() ? $this->searchButtonDesktop() : null,
@@ -92,8 +92,8 @@ final readonly class DogCafeSite implements Site
     private function accountLinkWithPicture(?SafeUrl $userPictureUrl): SafeHtml
     {
         return SafeHtml::fill(
-            '<a href="/settings"><img id="profile" src="{url}" />Account</a>',
-            [
+            template: '<a href="/settings"><img id="profile" src="{url}" />Account</a>',
+            values: [
                 'url' => $userPictureUrl ?? SafeUrl::fromLiteral('/images/core/user.svg'),
             ],
         );

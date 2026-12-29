@@ -50,11 +50,11 @@ final readonly class VenuePage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>{name} - Dog Cafe</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'name'      => $this->venue['name'],
                 'canonical' => $this->canonical(),
             ],
@@ -67,7 +67,7 @@ final readonly class VenuePage implements Page
         $venue = $this->venue;
 
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <input type="hidden" id="latSetter" value="{lat}" />
                 <input type="hidden" id="lngSetter" value="{lng}" />
                 <input type="hidden" id="favSetter" value="{fav}" />
@@ -99,7 +99,7 @@ final readonly class VenuePage implements Page
                     </div>
                 </div>
                 HTML,
-            [
+            values: [
                 'lat'          => $venue['lat'],
                 'lng'          => $venue['lng'],
                 'fav'          => $venue['fav'],
@@ -148,8 +148,8 @@ final readonly class VenuePage implements Page
 
         foreach ($columnSizes as $columnSize) {
             $columns[] = $this->imageColumn(
-                array_slice($images, $offset, $columnSize),
-                $gap,
+                images: array_slice($images, $offset, $columnSize),
+                gap: $gap,
             );
             $offset += $columnSize;
         }
@@ -163,16 +163,16 @@ final readonly class VenuePage implements Page
     private function imageColumn(array $images, string $gap): SafeHtml
     {
         $tags = array_map(
-            static fn (string $image): SafeHtml => SafeHtml::fill(
-                "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
-                ['image' => $image],
+            callback: static fn (string $image): SafeHtml => SafeHtml::fill(
+                template: "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
+                values: ['image' => $image],
             ),
-            $images,
+            array: $images,
         );
 
         return SafeHtml::fill(
-            "<div{class}>{images}\n                    </div>{gap}",
-            [
+            template: "<div{class}>{images}\n                    </div>{gap}",
+            values: [
                 'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
                 'images' => SafeHtml::concat($tags),
                 'gap'    => $gap,
@@ -184,16 +184,16 @@ final readonly class VenuePage implements Page
     {
         if ($this->loginState === LoginState::LoggedOut) {
             return SafeHtml::fill(
-                '<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>',
-                [
+                template: '<a href="/login?location={location}"><img src="/images/core/fav-off.svg" /></a>',
+                values: [
                     'location' => urlencode($this->canonical()->address),
                 ],
             );
         }
 
         return SafeHtml::fill(
-            '<div id="favButton"><img src="/images/core/{icon}.svg" /></div>',
-            [
+            template: '<div id="favButton"><img src="/images/core/{icon}.svg" /></div>',
+            values: [
                 'icon' => $this->venue['fav'] === 1 ? 'fav-on' : 'fav-off',
             ],
         );
@@ -217,13 +217,13 @@ final readonly class VenuePage implements Page
 
         foreach ($this->venue['openClose'] as $openClose) {
             $rows[] = SafeHtml::fill(
-                <<<'HTML'
+                template: <<<'HTML'
                     <tr>
                                                     <td>{day}</td>
                                                     <td>{time}</td>
                                                 </tr>
                     HTML,
-                ['day' => $openClose['day'], 'time' => $openClose['time']],
+                values: ['day' => $openClose['day'], 'time' => $openClose['time']],
             );
         }
 

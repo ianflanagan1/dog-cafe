@@ -54,8 +54,8 @@ final readonly class VenueRepository
     public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter): SqlWhere
     {
         $sqlWhere = new SqlWhere(
-            ['active = true', 'lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
-            [min($lat1, $lat2), max($lat1, $lat2), min($lng1, $lng2), max($lng1, $lng2)],
+            statements: ['active = true', 'lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
+            parameters: [min($lat1, $lat2), max($lat1, $lat2), min($lng1, $lng2), max($lng1, $lng2)],
         );
 
         return self::commonWhereStatements(
@@ -98,11 +98,11 @@ final readonly class VenueRepository
         );
 
         return self::commonWhereStatements(
-            $sqlWhere,
-            $types,
-            $openingFilter,
-            Locality::UnitedKingdom,
-            $townId,
+            sqlWhere: $sqlWhere,
+            types: $types,
+            openingFilter: $openingFilter,
+            locality: Locality::UnitedKingdom,
+            townId: $townId,
         );
     }
 
@@ -137,10 +137,10 @@ final readonly class VenueRepository
         /** @phpstan-var ?VenueFullFromDatabase */
 
         $res = $this->genericRepository->findRow(
-            self::COLUMNS_FULL,
-            Venue::TABLE,
-            'human_url',
-            $humanUrl,
+            columns: self::COLUMNS_FULL,
+            table: Venue::TABLE,
+            where: 'human_url',
+            parameter: $humanUrl,
         );
 
         return $res;
@@ -153,10 +153,10 @@ final readonly class VenueRepository
     public function findIdByExtId(string $extId): ?int
     {
         $res = $this->genericRepository->findValue(
-            'id',
-            Venue::TABLE,
-            'ext_id',
-            $extId,
+            selectColumn: 'id',
+            table: Venue::TABLE,
+            where: 'ext_id',
+            parameter: $extId,
         );
 
         if ($res === null) {
@@ -180,12 +180,12 @@ final readonly class VenueRepository
         /** @phpstan-var list<VenueMinimalFromDatabase> */
 
         $res = $this->genericRepository->fetchRowsWithSqlWhere(
-            self::COLUMNS_MINIMAL,
-            Venue::TABLE,
-            $sqlWhere,
-            $venueOrderBy->getString(),
-            $pageSize,
-            $pageSize * ($page - 1),
+            columns: self::COLUMNS_MINIMAL,
+            table: Venue::TABLE,
+            sqlWhere: $sqlWhere,
+            orderBy: $venueOrderBy->getString(),
+            limit: $pageSize,
+            offset: $pageSize * ($page - 1),
         );
 
         return $res;
@@ -214,10 +214,10 @@ final readonly class VenueRepository
 
         } else {
             $items = $this->fetch(
-                $page,
-                $pageSize,
-                $sqlWhere,
-                $venueOrderBy,
+                page: $page,
+                pageSize: $pageSize,
+                sqlWhere: $sqlWhere,
+                venueOrderBy: $venueOrderBy,
             );
         }
 
@@ -255,10 +255,10 @@ final readonly class VenueRepository
         $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
         $items = $this->fetch(
-            $page,
-            $pageSize,
-            $sqlWhere,
-            $venueOrderBy,
+            page: $page,
+            pageSize: $pageSize,
+            sqlWhere: $sqlWhere,
+            venueOrderBy: $venueOrderBy,
         );
 
         return ['total_pages' => $totalPages, 'venues' => $items];
@@ -282,12 +282,12 @@ final readonly class VenueRepository
             columns: self::COLUMNS_MAP,
             table: Venue::TABLE,
             sqlWhere: self::getWhereForMap(
-                $lat1,
-                $lat2,
-                $lng1,
-                $lng2,
-                $types,
-                $openingFilter,
+                lat1: $lat1,
+                lat2: $lat2,
+                lng1: $lng1,
+                lng2: $lng2,
+                types: $types,
+                openingFilter: $openingFilter,
             ),
             orderBy: 'lat DESC',
             limit: 0,
@@ -325,8 +325,8 @@ final readonly class VenueRepository
         // Every type and no type both mean any type
         if ($types !== [] && count($types) < count(VenueType::cases())) {
             $isOneOfTypes = implode(
-                ' OR ',
-                array_map(static fn (VenueType $venueType): string => "{$venueType->dbColumn()} = true", $types),
+                separator: ' OR ',
+                array: array_map(static fn (VenueType $venueType): string => "{$venueType->dbColumn()} = true", $types),
             );
             $common = $common->with(statement: "({$isOneOfTypes})", parameters: []);
         }
@@ -353,10 +353,10 @@ final readonly class VenueRepository
         /** @phpstan-var VenueFullFromDatabase|VenueMinimalFromDatabase|null */
 
         $res = $this->genericRepository->findRow(
-            $columns,
-            Venue::TABLE,
-            'ext_id',
-            $extId,
+            columns: $columns,
+            table: Venue::TABLE,
+            where: 'ext_id',
+            parameter: $extId,
         );
 
         return $res;

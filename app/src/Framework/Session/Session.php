@@ -80,7 +80,7 @@ final class Session implements SessionInterface
     {
         $this->startForWriting();
 
-        if (!session_regenerate_id(delete_old_session: true)) {
+        if (!session_regenerate_id(true)) {
             throw new SessionException('Unable to regenerate the session id');
         }
     }
@@ -140,8 +140,8 @@ final class Session implements SessionInterface
 
         // The lock is what stops concurrent requests overwriting each other's changes. session_start() can't enable it, so php.ini must
         if (($startOptions['save_handler'] ?? null) === 'redis' && !filter_var(
-            ini_get('redis.session.locking_enabled'),
-            FILTER_VALIDATE_BOOL,
+            value: ini_get('redis.session.locking_enabled'),
+            filter: FILTER_VALIDATE_BOOL,
         )) {
             throw new SessionException('redis.session.locking_enabled must be on in php.ini');
         }

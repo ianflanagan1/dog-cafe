@@ -46,11 +46,11 @@ final readonly class MapPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>Map</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'canonical' => $this->canonical(),
             ],
         );
@@ -60,7 +60,7 @@ final readonly class MapPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <input type="hidden" id="latSetter" value="{lat}" />
                 <input type="hidden" id="lngSetter" value="{lng}" />
                 <input type="hidden" id="zoomSetter" value="{zoom}" />
@@ -114,7 +114,7 @@ final readonly class MapPage implements Page
                     <div>Filters</div>
                 </a>
                 HTML,
-            [
+            values: [
                 'lat'               => $this->town->lat,
                 'lng'               => $this->town->lng,
                 'zoom'              => $this->town->zoomLevel(),

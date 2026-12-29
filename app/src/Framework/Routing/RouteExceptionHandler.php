@@ -36,8 +36,8 @@ final readonly class RouteExceptionHandler
                 errorCode: ErrorCode::ItemNotFound,
             ),
             $throwable instanceof UnauthenticatedException => $this->visitorResponse(
-                $throwable->visitorResponse,
-                $request,
+                visitorResponse: $throwable->visitorResponse,
+                request: $request,
             ),
             $throwable instanceof InputValidationException => $this->invalidInput($throwable, $request),
             default => $this->systemError($throwable, $request),
@@ -57,7 +57,7 @@ final readonly class RouteExceptionHandler
     {
         return $request->wantsJson()
             ? Response::jsonErrors(status: 422, errors: $inputValidationException->errors)
-            : $this->viewRenderer->error(status: 422);
+            : $this->viewRenderer->error(422);
     }
 
     private function systemError(Throwable $throwable, Request $request): Response

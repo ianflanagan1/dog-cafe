@@ -112,8 +112,8 @@ final readonly class JsonApi
 
         if ($answer instanceof Failure) {
             Log::errorWithValue(
-                "{$answer->error->name}: HTTP {$response->value->status} from {$url}",
-                $response->value->body,
+                message: "{$answer->error->name}: HTTP {$response->value->status} from {$url}",
+                value: $response->value->body,
             );
         }
 

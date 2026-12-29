@@ -34,6 +34,6 @@ final class AppUser extends Model
      */
     public static function fromArray(array $array): self
     {
-        return new self(id:         $array['id'], picture:    $array['picture']);
+        return new self($array['id'], $array['picture']);
     }
 }

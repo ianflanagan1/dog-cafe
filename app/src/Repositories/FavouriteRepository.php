@@ -28,9 +28,9 @@ final readonly class FavouriteRepository
     public function save(int $appUserId, int $venueId, string $venueExtId): void
     {
         $rows = $this->database->action(
-            'INSERT INTO favourite (app_user_id, venue_id, venue_ext_id, created_at)
+            sql: 'INSERT INTO favourite (app_user_id, venue_id, venue_ext_id, created_at)
             VALUES (?, ?, ?, NOW())',
-            [
+            values: [
                 $appUserId,
                 $venueId,
                 $venueExtId,
@@ -49,9 +49,9 @@ final readonly class FavouriteRepository
     public function delete(int $appUserId, int $venueId): bool
     {
         $rows = $this->database->action(
-            'UPDATE favourite SET active = false
+            sql: 'UPDATE favourite SET active = false
             WHERE active = true AND app_user_id = ? AND venue_id = ?',
-            [
+            values: [
                 $appUserId,
                 $venueId,
             ],

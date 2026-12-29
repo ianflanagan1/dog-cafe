@@ -48,11 +48,11 @@ final readonly class SuggestPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>Suggest a feature</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'canonical' => $this->canonical(),
             ],
         );
@@ -62,7 +62,7 @@ final readonly class SuggestPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <div id="page">
                     <div class="header"></div>
                     <div id=holder>
@@ -76,7 +76,7 @@ final readonly class SuggestPage implements Page
                     </div>
                 </div>
                 HTML,
-            [
+            values: [
                 'errors'     => implode(
                     separator: '',
                     array: array_map(static fn (Error $error): string => $error->message . '. ', $this->errors),

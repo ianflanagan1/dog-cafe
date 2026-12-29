@@ -28,7 +28,7 @@ final class MapRequestTest extends TestCase
     {
         $this->assertSame(
             ['types' => [], 'open_now' => OpeningFilter::AnyTime],
-            $this->validated(query: []),
+            $this->validated([]),
         );
     }
 

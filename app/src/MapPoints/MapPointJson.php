@@ -61,10 +61,10 @@ final readonly class MapPointJson
 
         if ($type === self::TYPE_CLUSTER && is_int($detail) && $detail > 0) {
             return ClusterPoint::of(
-                $lat,
-                $lng,
-                $detail,
-                self::decodeBounds(self::item(json: $json, index: 4)),
+                lat: $lat,
+                lng: $lng,
+                count: $detail,
+                mapBounds: self::decodeBounds(self::item(json: $json, index: 4)),
             );
         }
 

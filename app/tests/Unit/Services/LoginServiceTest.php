@@ -42,30 +42,30 @@ final class LoginServiceTest extends TestCase
         $auth = new Auth($this->arraySession);
 
         $this->loginService = new LoginService(
-            [
+            config: [
                 'googleClientId'        => 'google-client',
                 'discordClientId'       => 'discord-client',
             ],
-            $appUserRepository,
-            $this->arraySession,
-            new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
-            new AppUserPictureService(
-                $appUserRepository,
-                self::createStub(FilesystemOperator::class),
-                new FakePictureDownloads(bytesByUrl: []),
+            appUserRepository: $appUserRepository,
+            session: $this->arraySession,
+            favouriteSessionStore: new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
+            appUserPictureService: new AppUserPictureService(
+                appUserRepository: $appUserRepository,
+                filesystemOperator: self::createStub(FilesystemOperator::class),
+                pictureDownloads: new FakePictureDownloads([]),
             ),
-            $auth,
-            new FakeLoginProvider(
+            auth: $auth,
+            google: new FakeLoginProvider(
                 code: 'google-code',
                 redirectUrl: 'https://example.com/redirect-login',
                 answer: ProviderAccount::fromGoogleUser(['email' => 'me@example.com']),
             ),
-            new FakeLoginProvider(
+            discord: new FakeLoginProvider(
                 code: 'discord-code',
                 redirectUrl: 'https://example.com/redirect-login',
                 answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com']),
             ),
-            'https://example.com',
+            appUrl: 'https://example.com',
         );
     }
 
@@ -75,12 +75,12 @@ final class LoginServiceTest extends TestCase
     public static function providers(): Iterator
     {
         yield 'Google' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlGoogle(
-            '/redirect-login',
-            'a-state-token',
+            route: '/redirect-login',
+            state: 'a-state-token',
         ), 'accounts.google.com', 'google-client'];
         yield 'Discord' => [static fn (LoginService $loginService): SafeUrl => $loginService->getLoginUrlDiscord(
-            '/redirect-login',
-            'a-state-token',
+            route: '/redirect-login',
+            state: 'a-state-token',
         ), 'discord.com', 'discord-client'];
     }
 

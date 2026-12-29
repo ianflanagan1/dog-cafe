@@ -72,25 +72,25 @@ final readonly class MapPointsService
         // If zoom level is low enough (and not dev environment), read from cache files
         if ($shownZoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
             return $this->getFromCacheFiles(
-                $lat1,
-                $lat2,
-                $lng1,
-                $lng2,
-                $types,
-                $openingFilter,
-                $shownZoom,
+                lat1: $lat1,
+                lat2: $lat2,
+                lng1: $lng1,
+                lng2: $lng2,
+                types: $types,
+                openingFilter: $openingFilter,
+                zoom: $shownZoom,
             );
         }
 
         // Otherwise, create points from database
         return $this->getFromDatabase(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $types,
-            $openingFilter,
-            $shownZoom,
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            types: $types,
+            openingFilter: $openingFilter,
+            zoom: $shownZoom,
         );
     }
 
@@ -104,16 +104,16 @@ final readonly class MapPointsService
         $properties = $this->zoomLevelProperties[$zoom];
 
         return MapCacheFileManager::getPoints(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $types,
-            $openingFilter,
-            $zoom,
-            $properties['latChunkSize'],
-            $properties['lngChunkSize'],
-            $properties['chunkDecimals'],
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            types: $types,
+            openingFilter: $openingFilter,
+            zoom: $zoom,
+            latChunkSize: $properties['latChunkSize'],
+            lngChunkSize: $properties['lngChunkSize'],
+            chunkDecimals: $properties['chunkDecimals'],
         );
     }
 
@@ -125,12 +125,12 @@ final readonly class MapPointsService
     private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
         $venues = $this->venueRepository->fetchForMap(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $types,
-            $openingFilter,
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            types: $types,
+            openingFilter: $openingFilter,
         );
 
         if ($venues === []) {
@@ -146,9 +146,9 @@ final readonly class MapPointsService
 
         // Otherwise, cluster nearby points
         return MapPointsBuilder::generateSingleAndClusterPoints(
-            $venues,
-            $properties['latClusterLimit'],
-            $properties['lngClusterLimit'],
+            venues: $venues,
+            latClusterLimit: $properties['latClusterLimit'],
+            lngClusterLimit: $properties['lngClusterLimit'],
         );
     }
 }

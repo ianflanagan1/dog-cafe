@@ -163,14 +163,14 @@ final class Container implements ContainerInterface
     {
         /** @var list<mixed> */
         return array_map(
-            fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency(
-                $reflectionParameter,
-                $loopTracker,
-                $provided,
+            callback: fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency(
+                reflectionParameter: $reflectionParameter,
+                loopTracker: $loopTracker,
+                provided: $provided,
             ),
-            array_values(array_filter(
-                $parameters,
-                static fn (ReflectionParameter $reflectionParameter): bool => !$reflectionParameter->isVariadic(),
+            array: array_values(array_filter(
+                array: $parameters,
+                callback: static fn (ReflectionParameter $reflectionParameter): bool => !$reflectionParameter->isVariadic(),
             )),
         );
     }

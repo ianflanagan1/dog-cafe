@@ -24,7 +24,7 @@ final class VenueTypeTest extends TestCase
 
     public function test_no_names_give_no_types(): void
     {
-        $this->assertSame([], VenueType::fromCommaSeparatedString(names: ''));
+        $this->assertSame([], VenueType::fromCommaSeparatedString(''));
     }
 
     public function test_a_type_is_its_number_in_json(): void

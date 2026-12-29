@@ -29,8 +29,8 @@ final class ListControllerTest extends TestCase
         ]);
 
         $database = new Database(
-            ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
-            static fn (): PDO => throw new RuntimeException('The database should not be queried'),
+            config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
+            pdoFactory: static fn (): PDO => throw new RuntimeException('The database should not be queried'),
         );
         $genericRepository = new GenericRepository($database);
 
@@ -38,7 +38,7 @@ final class ListControllerTest extends TestCase
 
         self::fail(
             'It gave ' . get_debug_type(new ListController()->listJson(
-                new ListRequest(new Request(
+                listRequest: new ListRequest(new Request(
                     method: HttpMethod::GET,
                     target: '/api/v1/search-list/nowhere',
                     query: [],
@@ -46,9 +46,9 @@ final class ListControllerTest extends TestCase
                     headers: [],
                     serverParams: [],
                 )),
-                new TownRepository($genericRepository, $cache),
-                new ListVenuePageService($cache, new VenueRepository($genericRepository)),
-                'nowhere',
+                townRepository: new TownRepository($genericRepository, $cache),
+                listVenuePageService: new ListVenuePageService($cache, new VenueRepository($genericRepository)),
+                townStr: 'nowhere',
             )),
         );
     }

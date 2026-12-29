@@ -68,8 +68,8 @@ final class GenericRepositoryTest extends TestCase
         });
 
         $database = new Database(
-            ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
-            static fn (): PDO => $pdo,
+            config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
+            pdoFactory: static fn (): PDO => $pdo,
         );
 
         $this->assertContains(

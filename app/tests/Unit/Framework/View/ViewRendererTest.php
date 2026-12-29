@@ -56,7 +56,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_an_error_is_the_sites_error_page_with_the_errors_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(status: 404);
+        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(404);
 
         $this->assertSame(404, $response->status);
         $this->assertStringContainsString('<title>404</title>', $response->body);
@@ -99,8 +99,8 @@ final class ViewRendererTest extends TestCase
     private function page(): LoginPage
     {
         return new LoginPage(
-            SafeUrl::fromLiteral('https://google.example'),
-            SafeUrl::fromLiteral('https://discord.example'),
+            urlGoogle: SafeUrl::fromLiteral('https://google.example'),
+            urlDiscord: SafeUrl::fromLiteral('https://discord.example'),
         );
     }
 
@@ -110,10 +110,10 @@ final class ViewRendererTest extends TestCase
     private function viewRenderer(Auth $auth, string $manifestPath): ViewRenderer
     {
         return new ViewRenderer(
-            $auth,
-            new MediaUrl('/media'),
-            new DogCafeSite(),
-            $manifestPath,
+            auth: $auth,
+            mediaUrl: new MediaUrl('/media'),
+            site: new DogCafeSite(),
+            assetManifestPath: $manifestPath,
         );
     }
 }

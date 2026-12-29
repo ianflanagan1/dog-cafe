@@ -61,11 +61,11 @@ final readonly class ListPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>{title}</title>
                 {links}
                 HTML,
-            [
+            values: [
                 'title' => $this->town->name . "'s Dog-Friendly Cafes!",
                 'links' => VenueList::headLinks($this->listPageUrls),
             ],
@@ -76,7 +76,7 @@ final readonly class ListPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <input type="hidden" id="cityUrlSetter" value="{townUrl}" />
                 <input type="hidden" id="currPageSetter" value="{page}" />
                 <input type="hidden" id="totalPagesSetter" value="{totalPages}" />
@@ -134,7 +134,7 @@ final readonly class ListPage implements Page
                   -->
                 </div>
                 HTML,
-            [
+            values: [
                 'townUrl'           => $this->town->nameUrl,
                 'page'              => $this->page,
                 'totalPages'        => $this->totalPages,

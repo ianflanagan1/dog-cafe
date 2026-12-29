@@ -45,7 +45,7 @@ final class ListPageTest extends TestCase
 
     public function test_only_the_chosen_filters_are_ticked(): void
     {
-        $cafeAndOpen = $this->page(types: [VenueType::Cafe], openingFilter: OpeningFilter::OpenNow)->body()->markup;
+        $cafeAndOpen = $this->page([VenueType::Cafe], OpeningFilter::OpenNow)->body()->markup;
         $restaurantAndBar = $this->page(
             types: [VenueType::Restaurant, VenueType::Bar],
             openingFilter: OpeningFilter::AnyTime,

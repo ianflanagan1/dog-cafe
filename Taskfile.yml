@@ -159,7 +159,10 @@ tasks:
   fix:
     desc: Apply Rector's refactorings, then PHP-CS-Fixer's fixes, to app/'s PHP
     cmds:
-      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote
+      # Rector rewrites first, then PHP-CS-Fixer formats what it wrote, and then both again: which
+      # calls Rector names the arguments of depends on how PHP-CS-Fixer laid them out
+      - task: rector
+      - task: cs-fixer
       - task: rector
       - task: cs-fixer
 

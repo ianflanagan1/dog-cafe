@@ -31,7 +31,7 @@ final class ConsoleTest extends TestCase
 
     public function test_no_command_lists_every_command_with_its_description(): void
     {
-        $exitCode = $this->console(self::COMMANDS)->run(args: []);
+        $exitCode = $this->console(self::COMMANDS)->run([]);
 
         $this->assertSame(CommandInterface::SUCCESS, $exitCode);
         $this->assertStringContainsString('  echo     Write its arguments', $this->read($this->stdout));
@@ -86,9 +86,9 @@ final class ConsoleTest extends TestCase
     private function console(array $commands): Console
     {
         return new Console(
-            new Container(instructions: []),
-            $commands,
-            new Output($this->stdout, $this->stderr),
+            container: new Container([]),
+            commands: $commands,
+            output: new Output($this->stdout, $this->stderr),
         );
     }
 

@@ -34,7 +34,7 @@ final readonly class MapController extends Controller
 
         return $viewRenderer->render(
             status: 200,
-            page: new MapPage(town: $town, types: $validated['types'], openingFilter: $validated['open_now']),
+            page: new MapPage($town, $validated['types'], $validated['open_now']),
         );
     }
 
@@ -48,13 +48,13 @@ final readonly class MapController extends Controller
         $validated = $searchMapRequest->validate();
 
         $points = $mapPointsService->get(
-            $validated['lat1'],
-            $validated['lat2'],
-            $validated['lng1'],
-            $validated['lng2'],
-            $validated['types'],
-            $validated['open_now'],
-            $validated['zoom'],
+            lat1: $validated['lat1'],
+            lat2: $validated['lat2'],
+            lng1: $validated['lng1'],
+            lng2: $validated['lng2'],
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            zoom: $validated['zoom'],
         );
 
         return Response::json(

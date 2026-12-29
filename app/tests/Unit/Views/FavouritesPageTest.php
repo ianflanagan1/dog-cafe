@@ -35,9 +35,9 @@ final class FavouritesPageTest extends TestCase
             page: 2,
             totalPages: 3,
             listPageUrls: new ListPageUrls(
-                SafeUrl::fromLiteral('/favs?page=2'),
-                SafeUrl::fromLiteral('/favs'),
-                SafeUrl::fromLiteral('/favs?page=3'),
+                canonical: SafeUrl::fromLiteral('/favs?page=2'),
+                prevPageUrl: SafeUrl::fromLiteral('/favs'),
+                nextPageUrl: SafeUrl::fromLiteral('/favs?page=3'),
             ),
             venues: [],
         )->head()->markup;

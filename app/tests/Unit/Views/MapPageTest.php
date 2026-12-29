@@ -26,7 +26,7 @@ final class MapPageTest extends TestCase
 
     public function test_only_the_chosen_filters_are_ticked(): void
     {
-        $cafeAndOpen = $this->page(types: [VenueType::Cafe], openingFilter: OpeningFilter::OpenNow)->body()->markup;
+        $cafeAndOpen = $this->page([VenueType::Cafe], OpeningFilter::OpenNow)->body()->markup;
         $restaurantAndBar = $this->page(
             types: [VenueType::Restaurant, VenueType::Bar],
             openingFilter: OpeningFilter::AnyTime,
@@ -58,7 +58,7 @@ final class MapPageTest extends TestCase
     private function page(array $types, OpeningFilter $openingFilter): MapPage
     {
         return new MapPage(
-            new Town(
+            town: new Town(
                 id: 1,
                 name: 'Bath',
                 nameUrl: 'Bath',
@@ -69,8 +69,8 @@ final class MapPageTest extends TestCase
                 lat: 51.25,
                 lng: -2.5,
             ),
-            $types,
-            $openingFilter,
+            types: $types,
+            openingFilter: $openingFilter,
         );
     }
 

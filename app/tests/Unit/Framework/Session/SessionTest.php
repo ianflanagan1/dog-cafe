@@ -19,8 +19,8 @@ final class SessionTest extends TestCase
     public function test_the_session_starts_with_the_app_config(): void
     {
         $options = Session::redisStartOptions(
-            self::REDIS_CONFIG,
-            ['name' => 'APPSESSID', 'cookie_samesite' => 'Strict'],
+            redisConfig: self::REDIS_CONFIG,
+            options: ['name' => 'APPSESSID', 'cookie_samesite' => 'Strict'],
         );
 
         $this->assertSame('APPSESSID', $options['name'] ?? null);
@@ -30,8 +30,8 @@ final class SessionTest extends TestCase
     public function test_sessions_are_stored_in_the_configured_redis_whatever_the_app_config_says(): void
     {
         $options = Session::redisStartOptions(
-            self::REDIS_CONFIG,
-            ['save_handler' => 'files', 'save_path' => '/tmp'],
+            redisConfig: self::REDIS_CONFIG,
+            options: ['save_handler' => 'files', 'save_path' => '/tmp'],
         );
 
         $this->assertSame('redis', $options['save_handler'] ?? null);
@@ -42,8 +42,8 @@ final class SessionTest extends TestCase
     {
         ini_set('redis.session.locking_enabled', '0');
         $session = new Session(
-            Session::redisStartOptions(redisConfig: self::REDIS_CONFIG, options: []),
-            new RecordingCookieSender(),
+            startOptions: Session::redisStartOptions(redisConfig: self::REDIS_CONFIG, options: []),
+            cookieSender: new RecordingCookieSender(),
         );
 
         $this->expectException(SessionException::class);
@@ -181,7 +181,7 @@ final class SessionTest extends TestCase
     private function fileSession(CookieSenderInterface $cookieSender): Session
     {
         return new Session(
-            [
+            startOptions: [
                 'cookie_httponly'   => true,
                 'cookie_samesite'   => 'Strict',
                 'cookie_path'       => '/app',
@@ -190,7 +190,7 @@ final class SessionTest extends TestCase
                 'save_path'         => sys_get_temp_dir(),
                 'use_cookies'       => false,
             ],
-            $cookieSender,
+            cookieSender: $cookieSender,
         );
     }
 }

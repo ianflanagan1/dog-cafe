@@ -222,15 +222,15 @@ final class RedisCacheTest extends TestCase
         $this->assertSame(
             $expected,
             $this->redisCache->getMultiple(
-                ['key1', 'key2', 'key3'],
-                'default',
+                keys: ['key1', 'key2', 'key3'],
+                default: 'default',
             ),
         );
         $this->assertSame(
             $expected,
             $this->redisCache->getMultiple(
-                $this->generate(['key1', 'key2', 'key3']),
-                'default',
+                keys: $this->generate(['key1', 'key2', 'key3']),
+                default: 'default',
             ),
         );
     }
@@ -257,8 +257,8 @@ final class RedisCacheTest extends TestCase
     public function test_set_multiple_with_a_ttl_expires_every_item_after_it(int|DateInterval $ttl): void
     {
         $this->assertTrue($this->redisCache->setMultiple(
-            ['key1' => 'value1', 'key2' => 'value2'],
-            $ttl,
+            values: ['key1' => 'value1', 'key2' => 'value2'],
+            ttl: $ttl,
         ));
 
         $this->assertSame(
@@ -273,8 +273,8 @@ final class RedisCacheTest extends TestCase
         $this->assertTrue($this->redisCache->set('key1', 'old'));
 
         $this->assertTrue($this->redisCache->setMultiple(
-            ['key1' => 'new', 'key2' => 'new'],
-            $ttl,
+            values: ['key1' => 'new', 'key2' => 'new'],
+            ttl: $ttl,
         ));
 
         $this->assertSame([], $this->stored);
@@ -296,9 +296,9 @@ final class RedisCacheTest extends TestCase
 
     public function test_operations_on_no_keys_succeed(): void
     {
-        $this->assertSame([], $this->redisCache->getMultiple(keys: []));
-        $this->assertTrue($this->redisCache->setMultiple(values: []));
-        $this->assertTrue($this->redisCache->deleteMultiple(keys: []));
+        $this->assertSame([], $this->redisCache->getMultiple([]));
+        $this->assertTrue($this->redisCache->setMultiple([]));
+        $this->assertTrue($this->redisCache->deleteMultiple([]));
     }
 
     public function test_keys_made_of_letters_digits_underscores_and_dots_are_accepted(): void
@@ -422,8 +422,8 @@ final class RedisCacheTest extends TestCase
         // Returns every match in one batch, then false once the cache has removed them, as phpredis does at the end
         $redis->method('scan')->willReturnCallback(function (mixed $iterator, string $pattern): array|false {
             $found = array_values(array_filter(
-                array_keys($this->stored),
-                fn (string $key): bool => fnmatch($pattern, $key),
+                array: array_keys($this->stored),
+                callback: fn (string $key): bool => fnmatch($pattern, $key),
             ));
 
             return $found === []

@@ -61,24 +61,24 @@ final class MapCacheFileManager
         int $chunkDecimals,
     ): array {
         $chunks = self::getChunks(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $types,
-            $openingFilter,
-            $zoom,
-            $latChunkSize,
-            $lngChunkSize,
-            $chunkDecimals,
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            types: $types,
+            openingFilter: $openingFilter,
+            zoom: $zoom,
+            latChunkSize: $latChunkSize,
+            lngChunkSize: $lngChunkSize,
+            chunkDecimals: $chunkDecimals,
         );
 
         return self::getPointsFromChunks(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $chunks,
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            chunks: $chunks,
         );
     }
 
@@ -91,8 +91,8 @@ final class MapCacheFileManager
     private static function getPointsFromChunks(float $lat1, float $lat2, float $lng1, float $lng2, array $chunks): array
     {
         return array_values(array_filter(
-            array_merge(...$chunks),
-            static fn (MapPoint $mapPoint): bool => $mapPoint->lat > $lat1
+            array: array_merge(...$chunks),
+            callback: static fn (MapPoint $mapPoint): bool => $mapPoint->lat > $lat1
                 && $mapPoint->lat <= $lat2
                 && $mapPoint->lng > $lng1
                 && $mapPoint->lng < $lng2,
@@ -122,19 +122,19 @@ final class MapCacheFileManager
         $chunks = [];
 
         $cacheFileBase = self::determineCacheFileBase(
-            $zoom,
-            $types,
-            $openingFilter,
-            Locality::UnitedKingdom,
+            zoom: $zoom,
+            types: $types,
+            openingFilter: $openingFilter,
+            locality: Locality::UnitedKingdom,
         );
 
         $mapBounds = self::determineChunkBounds(
-            $lat1,
-            $lat2,
-            $lng1,
-            $lng2,
-            $latChunkSize,
-            $lngChunkSize,
+            lat1: $lat1,
+            lat2: $lat2,
+            lng1: $lng1,
+            lng2: $lng2,
+            latChunkSize: $latChunkSize,
+            lngChunkSize: $lngChunkSize,
         );
 
         $runningLat = $mapBounds->latMin;
@@ -146,10 +146,10 @@ final class MapCacheFileManager
 
             while ($runningLng < $mapBounds->lngMax) {
                 $cacheFile = self::getCacheFile(
-                    $cacheFileBase,
-                    $runningLat,
-                    $runningLng,
-                    $chunkDecimals,
+                    cacheFileBase: $cacheFileBase,
+                    lat: $runningLat,
+                    lng: $runningLng,
+                    decimals: $chunkDecimals,
                 );
 
                 $chunks[] = self::readChunk($cacheFile);
@@ -209,10 +209,10 @@ final class MapCacheFileManager
         $chunkLngMax = min(self::COVERAGE['lng_max'], $lng2);
 
         return MapBounds::of(
-            $chunkLatMin,
-            $chunkLatMax,
-            $chunkLngMin,
-            $chunkLngMax,
+            latMin: $chunkLatMin,
+            latMax: $chunkLatMax,
+            lngMin: $chunkLngMin,
+            lngMax: $chunkLngMax,
         );
     }
 

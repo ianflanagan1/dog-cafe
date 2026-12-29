@@ -44,12 +44,12 @@ final readonly class ListPageUrls
         ?string $townNameUrl,
     ): self {
         $canonical = VenueRouteBuilderService::build(
-            $base,
-            $totalPages,
-            $page,
-            $types,
-            $openingFilter,
-            $townNameUrl,
+            base: $base,
+            totalPages: $totalPages,
+            page: $page,
+            types: $types,
+            openingFilter: $openingFilter,
+            town: $townNameUrl,
         );
 
         if ($canonical === null) {
@@ -57,27 +57,27 @@ final readonly class ListPageUrls
         }
 
         $prev = VenueRouteBuilderService::build(
-            $base,
-            $totalPages,
-            $page - 1,
-            $types,
-            $openingFilter,
-            $townNameUrl,
+            base: $base,
+            totalPages: $totalPages,
+            page: $page - 1,
+            types: $types,
+            openingFilter: $openingFilter,
+            town: $townNameUrl,
         );
 
         $next = VenueRouteBuilderService::build(
-            $base,
-            $totalPages,
-            $page + 1,
-            $types,
-            $openingFilter,
-            $townNameUrl,
+            base: $base,
+            totalPages: $totalPages,
+            page: $page + 1,
+            types: $types,
+            openingFilter: $openingFilter,
+            town: $townNameUrl,
         );
 
         return new self(
-            BuiltUrl::of($canonical),
-            $prev !== null ? BuiltUrl::of($prev) : null,
-            $next !== null ? BuiltUrl::of($next) : null,
+            canonical: BuiltUrl::of($canonical),
+            prevPageUrl: $prev !== null ? BuiltUrl::of($prev) : null,
+            nextPageUrl: $next !== null ? BuiltUrl::of($next) : null,
         );
     }
 }

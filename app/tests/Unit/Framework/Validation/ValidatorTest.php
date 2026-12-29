@@ -109,7 +109,7 @@ final class ValidatorTest extends TestCase
             'options' => [CallbackClass::class, 'fromString'],
             'default' => null,
             'input' => '11',
-            'output' => new CallbackClass(property: 11),
+            'output' => new CallbackClass(11),
         ];
         yield 'Array' => [
             'options' => CallbackEnum::tryFrom(...),

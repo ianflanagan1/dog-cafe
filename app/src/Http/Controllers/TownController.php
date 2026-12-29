@@ -30,8 +30,8 @@ final readonly class TownController extends Controller
             content: [
                 // Name in URLs, name, county, venue count
                 'results' => array_map(
-                    static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
-                    $townSearchService->search($validated['search']),
+                    callback: static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
+                    array: $townSearchService->search($validated['search']),
                 ),
             ],
         );

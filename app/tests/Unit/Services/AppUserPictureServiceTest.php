@@ -31,13 +31,13 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(bytes: 8);
+        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . StringGenerator::hex(8);
         $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
         $database = UnconnectedDatabase::create();
         $this->appUserPictureService = new AppUserPictureService(
-            new AppUserRepository($database, new GenericRepository($database)),
-            $this->filesystem,
-            new FakePictureDownloads([
+            appUserRepository: new AppUserRepository($database, new GenericRepository($database)),
+            filesystemOperator: $this->filesystem,
+            pictureDownloads: new FakePictureDownloads([
                 self::URL => self::GIF,
                 'https://example.test/page' => '<html></html>',
             ]),
@@ -47,7 +47,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        $this->filesystem->deleteDirectory(location: '');
+        $this->filesystem->deleteDirectory('');
     }
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
@@ -106,9 +106,9 @@ final class AppUserPictureServiceTest extends TestCase
         $this->assertSame(
             AppUserPictureChange::Unchanged,
             AppUserPictureService::change(
-                $this->appUserPictureService->save(self::URL, self::SUFFIX),
-                self::URL,
-                self::SUFFIX,
+                existingFilename: $this->appUserPictureService->save(self::URL, self::SUFFIX),
+                newUrl: self::URL,
+                uniqueSuffix: self::SUFFIX,
             ),
         );
     }

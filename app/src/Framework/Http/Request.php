@@ -44,9 +44,9 @@ final readonly class Request
         foreach ($_SERVER as $key => $value) {
             if (is_string($key) && is_string($value) && str_starts_with($key, 'HTTP_')) {
                 $headers[strtolower(str_replace(
-                    '_',
-                    '-',
-                    substr(string: $key, offset: 5),
+                    search: '_',
+                    replace: '-',
+                    subject: substr(string: $key, offset: 5),
                 ))] = $value;
             }
         }
@@ -67,14 +67,14 @@ final readonly class Request
         $serverParams = $_SERVER;
 
         return new self(
-            $httpMethod,
-            $requestUri === ''
+            method: $httpMethod,
+            target: $requestUri === ''
                 ? '/'
                 : $requestUri,
-            $query,
-            self::parseBodyFromGlobals($httpMethod),
-            $headers,
-            $serverParams,
+            query: $query,
+            parsedBody: self::parseBodyFromGlobals($httpMethod),
+            headers: $headers,
+            serverParams: $serverParams,
         );
     }
 

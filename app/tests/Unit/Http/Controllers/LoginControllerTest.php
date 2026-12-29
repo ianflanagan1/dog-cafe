@@ -62,35 +62,31 @@ final class LoginControllerTest extends TestCase
         $database = UnconnectedDatabase::create();
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
-        $noLogin = new FakeLoginProvider(
-            code: 'unused',
-            redirectUrl: 'unused',
-            answer: Failure::of(LoginProviderError::NoAnswer),
-        );
+        $noLogin = new FakeLoginProvider('unused', 'unused', Failure::of(LoginProviderError::NoAnswer));
 
         $this->viewRenderer = new ViewRenderer(
-            $auth,
-            new MediaUrl('/media'),
-            new DogCafeSite(),
-            self::MANIFEST_PATH,
+            auth: $auth,
+            mediaUrl: new MediaUrl('/media'),
+            site: new DogCafeSite(),
+            assetManifestPath: self::MANIFEST_PATH,
         );
         $this->loginService = new LoginService(
-            [
+            config: [
                 'googleClientId'        => 'google-client',
                 'discordClientId'       => 'discord-client',
             ],
-            $appUserRepository,
-            $this->arraySession,
-            new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
-            new AppUserPictureService(
-                $appUserRepository,
-                self::createStub(FilesystemOperator::class),
-                new FakePictureDownloads(bytesByUrl: []),
+            appUserRepository: $appUserRepository,
+            session: $this->arraySession,
+            favouriteSessionStore: new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
+            appUserPictureService: new AppUserPictureService(
+                appUserRepository: $appUserRepository,
+                filesystemOperator: self::createStub(FilesystemOperator::class),
+                pictureDownloads: new FakePictureDownloads([]),
             ),
-            $auth,
-            $noLogin,
-            $noLogin,
-            'https://example.com',
+            auth: $auth,
+            google: $noLogin,
+            discord: $noLogin,
+            appUrl: 'https://example.com',
         );
     }
 
@@ -192,7 +188,7 @@ final class LoginControllerTest extends TestCase
         parse_str($queryString, $query);
 
         $response = new LoginController()->login(
-            new LoginRequest(new Request(
+            loginRequest: new LoginRequest(new Request(
                 method: HttpMethod::GET,
                 target: '/login?' . $queryString,
                 query: array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY),
@@ -200,9 +196,9 @@ final class LoginControllerTest extends TestCase
                 headers: [],
                 serverParams: [],
             )),
-            $this->viewRenderer,
-            $this->loginService,
-            $this->formTokenHandler,
+            viewRenderer: $this->viewRenderer,
+            loginService: $this->loginService,
+            formTokenHandler: $this->formTokenHandler,
         );
 
         $this->assertSame(200, $response->status);

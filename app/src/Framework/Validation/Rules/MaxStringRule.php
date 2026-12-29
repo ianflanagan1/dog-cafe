@@ -42,8 +42,8 @@ final readonly class MaxStringRule implements RuleInterface
                 : ' character';
 
             return Error::of(
-                ErrorCode::ParameterTooLong,
-                ['field' => $field, 'parameter' => $max],
+                code: ErrorCode::ParameterTooLong,
+                placeholders: ['field' => $field, 'parameter' => $max],
             );
         }
 

@@ -36,7 +36,7 @@ final class DatabaseTest extends TestCase
         $this->statementMock = $this->createMock(PDOStatement::class);
 
         $this->database = new Database(
-            [
+            config: [
             'driver' => 'sqlite',
             'host' => 'localhost',
             'port' => 0,
@@ -44,7 +44,7 @@ final class DatabaseTest extends TestCase
             'user' => 'user',
             'password' => 'pass',
         ],
-            fn (): MockObject&PDO => $this->pdoMock,
+            pdoFactory: fn (): MockObject&PDO => $this->pdoMock,
         );
     }
 

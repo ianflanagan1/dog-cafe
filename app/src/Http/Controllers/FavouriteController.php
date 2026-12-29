@@ -53,12 +53,12 @@ final readonly class FavouriteController extends Controller
         $validated = $listRequest->validate();
 
         ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
-            $favouriteSessionStore->getAll(),
-            $validated['page'],
-            self::PAGE_SIZE,
-            $validated['types'],
-            $validated['open_now'],
-            $validated['order_by'],
+            favourites: $favouriteSessionStore->getAll(),
+            page: $validated['page'],
+            pageSize: self::PAGE_SIZE,
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            venueOrderBy: $validated['order_by'],
         );
 
         $listPageUrls = ListPageUrls::from(
@@ -72,8 +72,8 @@ final readonly class FavouriteController extends Controller
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(
-            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
-            $venues,
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            array: $venues,
         );
 
         return $viewRenderer->render(
@@ -103,18 +103,18 @@ final readonly class FavouriteController extends Controller
         $validated = $listRequest->validate();
 
         ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
-            $favouriteSessionStore->getAll(),
-            $validated['page'],
-            self::PAGE_SIZE,
-            $validated['types'],
-            $validated['open_now'],
-            $validated['order_by'],
+            favourites: $favouriteSessionStore->getAll(),
+            page: $validated['page'],
+            pageSize: self::PAGE_SIZE,
+            types: $validated['types'],
+            openingFilter: $validated['open_now'],
+            venueOrderBy: $validated['order_by'],
         );
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(
-            fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
-            $venues,
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            array: $venues,
         );
 
         return Response::json(

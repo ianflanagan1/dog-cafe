@@ -105,10 +105,10 @@ final readonly class AppUserPictureService
             AppUserPictureChange::Unchanged => $existingFilename,
             AppUserPictureChange::Remove,
             AppUserPictureChange::Replace   => $this->replace(
-                $appUserId,
-                $existingFilename,
-                $newUrl,
-                $uniqueSuffix,
+                appUserId: $appUserId,
+                existingFilename: $existingFilename,
+                newUrl: $newUrl,
+                uniqueSuffix: $uniqueSuffix,
             ),
         };
     }
@@ -125,8 +125,8 @@ final readonly class AppUserPictureService
     private static function compare(string $filename, string $newUrl, string $uniqueSuffix): bool
     {
         return str_starts_with(
-            $filename,
-            self::createFilename($newUrl, $uniqueSuffix),
+            haystack: $filename,
+            needle: self::createFilename($newUrl, $uniqueSuffix),
         );
     }
 

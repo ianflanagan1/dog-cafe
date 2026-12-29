@@ -209,16 +209,16 @@ final class RouteRegistry
     {
         return self::isSegmentParameter($segments[0])
             ? self::withParameter(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes,
+                segments: $segments,
+                httpMethod: $httpMethod,
+                actionIndex: $actionIndex,
+                routes: $routes,
             )
             : self::withSegment(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes,
+                segments: $segments,
+                httpMethod: $httpMethod,
+                actionIndex: $actionIndex,
+                routes: $routes,
             );
     }
 
@@ -240,10 +240,10 @@ final class RouteRegistry
 
         $changed = $routes;
         $changed['par'] = self::withRest(
-            array_slice(array: $segments, offset: 1),
-            $httpMethod,
-            $actionIndex,
-            $par,
+            segments: array_slice(array: $segments, offset: 1),
+            httpMethod: $httpMethod,
+            actionIndex: $actionIndex,
+            routes: $par,
         );
 
         return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
@@ -259,10 +259,10 @@ final class RouteRegistry
     {
         $changed = $routes;
         $changed['seg'][$segments[0]] = self::withRest(
-            array_slice(array: $segments, offset: 1),
-            $httpMethod,
-            $actionIndex,
-            $routes['seg'][$segments[0]] ?? [],
+            segments: array_slice(array: $segments, offset: 1),
+            httpMethod: $httpMethod,
+            actionIndex: $actionIndex,
+            routes: $routes['seg'][$segments[0]] ?? [],
         );
 
         return $changed; // @phpstan-ignore return.type (the recursive routes tree is untyped below one level; see class docblock)
@@ -280,10 +280,10 @@ final class RouteRegistry
     {
         if ($segments !== []) {
             return self::withRoute(
-                $segments,
-                $httpMethod,
-                $actionIndex,
-                $routes, // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
+                segments: $segments,
+                httpMethod: $httpMethod,
+                actionIndex: $actionIndex,
+                routes: $routes, // @phpstan-ignore argument.type (the recursive routes tree is untyped below one level; see class docblock)
             );
         }
 
@@ -306,10 +306,10 @@ final class RouteRegistry
         // If it's a valid segment name, resolve it
         if (isset($routes['seg'][$segments[0]])) {
             return self::resolveSegment(
-                $segments,
-                $routes,
-                $httpMethod,
-                $parameters,
+                segments: $segments,
+                routes: $routes,
+                httpMethod: $httpMethod,
+                parameters: $parameters,
             );
         }
 
@@ -319,10 +319,10 @@ final class RouteRegistry
             $par = $routes['par'];
 
             return self::resolveParameter(
-                $segments,
-                $par,
-                $httpMethod,
-                $parameters,
+                segments: $segments,
+                par: $par,
+                httpMethod: $httpMethod,
+                parameters: $parameters,
             );
         }
 
@@ -345,10 +345,10 @@ final class RouteRegistry
         // If there are more segments, continue processing recursively
         if ($rest !== []) {
             return self::resolveRecursive(
-                $rest,
-                $segment,
-                $httpMethod,
-                $parameters,
+                segments: $rest,
+                routes: $segment,
+                httpMethod: $httpMethod,
+                parameters: $parameters,
             );
         }
 
@@ -380,10 +380,10 @@ final class RouteRegistry
         // If there are more segments, continue processing recursively
         if ($rest !== []) {
             return self::resolveRecursive(
-                $rest,
-                $par,
-                $httpMethod,
-                $withThis,
+                segments: $rest,
+                routes: $par,
+                httpMethod: $httpMethod,
+                parameters: $withThis,
             );
         }
 
@@ -420,10 +420,10 @@ final class RouteRegistry
                         $route = $routeAttribute->newInstance();
 
                         $routes = $this->withNewRoute(
-                            $route->path,
-                            $route->method,
-                            $actionIndex,
-                            $routes,
+                            route: $route->path,
+                            httpMethod: $route->method,
+                            actionIndex: $actionIndex,
+                            routes: $routes,
                         );
                     }
                 }
@@ -469,10 +469,10 @@ final class RouteRegistry
         }
 
         return self::withRoute(
-            $segments,
-            $httpMethod,
-            $actionIndex,
-            $routes,
+            segments: $segments,
+            httpMethod: $httpMethod,
+            actionIndex: $actionIndex,
+            routes: $routes,
         );
     }
 }

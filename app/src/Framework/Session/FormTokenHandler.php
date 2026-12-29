@@ -48,6 +48,6 @@ final readonly class FormTokenHandler
      */
     private function generateToken(): string
     {
-        return StringGenerator::hex(bytes: 32);
+        return StringGenerator::hex(32);
     }
 }

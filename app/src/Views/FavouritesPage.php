@@ -54,11 +54,11 @@ final readonly class FavouritesPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>Favourites</title>
                 {links}
                 HTML,
-            [
+            values: [
                 'links' => VenueList::headLinks($this->listPageUrls),
             ],
         );
@@ -68,7 +68,7 @@ final readonly class FavouritesPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <input type="hidden" id="currPageSetter" value="{page}" />
                 <input type="hidden" id="totalPagesSetter" value="{totalPages}" />
                   <div id="pageContent">
@@ -80,7 +80,7 @@ final readonly class FavouritesPage implements Page
                   </div>
                 </div>
                 HTML,
-            [
+            values: [
                 'page'       => $this->page,
                 'totalPages' => $this->totalPages,
                 'list'       => VenueList::html($this->page, $this->listPageUrls, $this->venues),

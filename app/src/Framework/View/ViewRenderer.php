@@ -49,12 +49,12 @@ final readonly class ViewRenderer
         $picture = $this->auth->picture();
 
         return Response::html(
-            $status,
-            $this->site->document(
-                $page,
-                $this->auth->loginState(),
-                $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
-                $this->assetTags($page->assetName()),
+            status: $status,
+            html: $this->site->document(
+                page: $page,
+                loginState: $this->auth->loginState(),
+                userPictureUrl: $picture !== null ? $this->mediaUrl->of(self::USER_PICTURE_FOLDER . '/' . $picture) : null,
+                html: $this->assetTags($page->assetName()),
             ),
         );
     }

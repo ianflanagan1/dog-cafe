@@ -72,8 +72,8 @@ final readonly class FavouriteSessionStore
         }
 
         $this->session->put(
-            self::SESSION_KEY,
-            array_diff($this->getAll(), [$venueId]),
+            key: self::SESSION_KEY,
+            value: array_diff($this->getAll(), [$venueId]),
         );
     }
 

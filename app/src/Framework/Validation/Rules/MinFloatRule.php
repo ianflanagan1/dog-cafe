@@ -25,8 +25,8 @@ final readonly class MinFloatRule implements RuleInterface
 
         if (FloatComparator::lessThan($value, $this->min)) {
             return Error::of(
-                ErrorCode::ParameterTooSmall,
-                ['field' => $field, 'parameter' => $this->min],
+                code: ErrorCode::ParameterTooSmall,
+                placeholders: ['field' => $field, 'parameter' => $this->min],
             );
         }
 

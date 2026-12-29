@@ -35,8 +35,8 @@ final readonly class AccessTokens
     public function forCode(#[SensitiveParameter] string $code, string $redirectUrl): Success|Failure
     {
         $answer = $this->jsonApi->postForm(
-            $this->tokenUrl,
-            [
+            url: $this->tokenUrl,
+            form: [
                 'code'          => $code,
                 'client_id'     => $this->clientId,
                 'client_secret' => $this->clientSecret,

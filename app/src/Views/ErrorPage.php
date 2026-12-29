@@ -46,11 +46,11 @@ final readonly class ErrorPage implements Page
     public function head(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                     <title>{status}</title>
                     <link rel="canonical" href="{canonical}" />
                 HTML,
-            [
+            values: [
                 'status'    => $this->status,
                 'canonical' => $this->canonical(),
             ],
@@ -61,13 +61,13 @@ final readonly class ErrorPage implements Page
     public function body(): SafeHtml
     {
         return SafeHtml::fill(
-            <<<'HTML'
+            template: <<<'HTML'
                 <div class="header"></div>
                 <div id="holder">
                     <div>{status}</div>
                 </div>
                 HTML,
-            [
+            values: [
                 'status' => $this->status,
             ],
         );
