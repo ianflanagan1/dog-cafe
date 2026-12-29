@@ -27,6 +27,10 @@ final class FavouriteRepositoryTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        new FavouriteRepository($database)->save(appUserId: 1, venueId: 2, venueExtId: 'venue');
+        new FavouriteRepository($database)->save(
+            appUserId: 1,
+            venueId: 2,
+            venueExtId: 'venue',
+        );
     }
 }

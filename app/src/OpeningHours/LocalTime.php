@@ -44,6 +44,10 @@ final readonly class LocalTime implements Value
      */
     public function hoursAndMinutes(): string
     {
-        return substr(string: $this->time, offset: 0, length: 5);
+        return substr(
+            string: $this->time,
+            offset: 0,
+            length: 5,
+        );
     }
 }

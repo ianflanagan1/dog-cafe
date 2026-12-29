@@ -109,7 +109,11 @@ final class RequestTest extends TestCase
                 serverParams: [],
             );
 
-            $this->assertSame(['b' => '2'], $request->inputs(), $method->value);
+            $this->assertSame(
+                ['b' => '2'],
+                $request->inputs(),
+                $method->value,
+            );
         }
     }
 

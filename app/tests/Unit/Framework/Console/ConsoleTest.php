@@ -99,7 +99,11 @@ final class ConsoleTest extends TestCase
      */
     private function console(array $commands): Console
     {
-        return new Console(new Container([]), $commands, $this->fakeOutput);
+        return new Console(
+            container: new Container([]),
+            commands: $commands,
+            output: $this->fakeOutput,
+        );
     }
 }
 

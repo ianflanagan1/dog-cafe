@@ -203,7 +203,11 @@ final readonly class ListVenuePageService
         LocalTime $localTime,
     ): int {
         // Check cache
-        $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
+        $cacheKey = $this->buildTotalPagesCacheKey(
+            townId: $townId,
+            pageSize: $pageSize,
+            types: $types,
+        );
         $totalPages = $this->cache->get($cacheKey);
 
         if (is_int($totalPages) && $totalPages >= 0) {
@@ -218,7 +222,11 @@ final readonly class ListVenuePageService
             localTime: $localTime,
         );
 
-        return $this->totalPagesRefreshCache($cacheKey, $pageSize, $sqlWhere);
+        return $this->totalPagesRefreshCache(
+            totalPageCacheKey: $cacheKey,
+            pageSize: $pageSize,
+            sqlWhere: $sqlWhere,
+        );
     }
 
     /**
@@ -297,7 +305,11 @@ final readonly class ListVenuePageService
         );
 
         $items = array_map(VenueHydrator::processTypes(...), $rows);
-        $this->cache->set($itemsCacheKey, json_encode($items), self::TTL);
+        $this->cache->set(
+            key: $itemsCacheKey,
+            value: json_encode($items),
+            ttl: self::TTL,
+        );
         return $items;
     }
 
@@ -312,7 +324,11 @@ final readonly class ListVenuePageService
         SqlWhere $sqlWhere,
     ): int {
         $totalPages = $this->venueRepository->getTotalPages($pageSize, $sqlWhere);
-        $this->cache->set($totalPageCacheKey, $totalPages, self::TTL);
+        $this->cache->set(
+            key: $totalPageCacheKey,
+            value: $totalPages,
+            ttl: self::TTL,
+        );
         return $totalPages;
     }
 }

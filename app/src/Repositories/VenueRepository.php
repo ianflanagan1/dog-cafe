@@ -236,7 +236,11 @@ final readonly class VenueRepository
      */
     public function getTotalPages(int $pageSize, SqlWhere $sqlWhere): int
     {
-        return $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
+        return $this->genericRepository->getTotalPages(
+            sqlWhere: $sqlWhere,
+            table: Venue::TABLE,
+            pageSize: $pageSize,
+        );
     }
 
     /**
@@ -259,7 +263,11 @@ final readonly class VenueRepository
             openingFilter: $openingFilter,
             localTime: $localTime,
         );
-        $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
+        $totalPages = $this->genericRepository->getTotalPages(
+            sqlWhere: $sqlWhere,
+            table: Venue::TABLE,
+            pageSize: $pageSize,
+        );
 
         $items = $this->fetch(
             page: $page,

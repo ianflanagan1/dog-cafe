@@ -39,7 +39,11 @@ final readonly class IpLocation implements Value
         return is_string($countryCode) && $countryCode !== '' && is_float($lat) && is_finite($lat) && is_float($lng) && is_finite(
             $lng,
         )
-            ? Success::of(new self($countryCode, $lat, $lng))
+            ? Success::of(new self(
+                countryCode: $countryCode,
+                lat: $lat,
+                lng: $lng,
+            ))
             : Failure::of(IpLocationError::Unknown);
     }
 }

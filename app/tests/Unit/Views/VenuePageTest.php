@@ -145,7 +145,11 @@ final class VenuePageTest extends TestCase
             loginState: LoginState::LoggedOut,
         )->body()->markup;
 
-        preg_match_all('#/images/mid/([^"]+)#', $body, $matches);
+        preg_match_all(
+            pattern: '#/images/mid/([^"]+)#',
+            subject: $body,
+            matches: $matches,
+        );
         $this->assertSame($images, $matches[1]);
         $this->assertSame(
             $doubleColumns,

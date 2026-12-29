@@ -24,7 +24,11 @@ final readonly class TownSearchService
      */
     public function search(string $query): array
     {
-        $letters = preg_replace(pattern: '/[^a-zA-Z]+/', replacement: '', subject: $query);
+        $letters = preg_replace(
+            pattern: '/[^a-zA-Z]+/',
+            replacement: '',
+            subject: $query,
+        );
         //  ^       Not
         //  a-zA-Z  Letter
         //  +       One or more such characters

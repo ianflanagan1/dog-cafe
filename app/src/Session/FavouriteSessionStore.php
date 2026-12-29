@@ -50,7 +50,11 @@ final readonly class FavouriteSessionStore
             return false;
         }
 
-        $this->favouriteRepository->save($appUserId, $venueId, $extId);
+        $this->favouriteRepository->save(
+            appUserId: $appUserId,
+            venueId: $venueId,
+            venueExtId: $extId,
+        );
 
         $favourites = $this->getAll();
         $favourites[] = $venueId;

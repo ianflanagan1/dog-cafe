@@ -132,7 +132,11 @@ final readonly class ListPage implements Page
                 'page'              => $this->page,
                 'totalPages'        => $this->totalPages,
                 'town'              => $this->town->name,
-                'list'              => VenueList::html($this->page, $this->listPageUrls, $this->venues),
+                'list'              => VenueList::html(
+                    page: $this->page,
+                    listPageUrls: $this->listPageUrls,
+                    venues: $this->venues,
+                ),
                 'cafeChecked'       => CheckedAttribute::ofType(VenueType::Cafe, $this->types),
                 'restaurantChecked' => CheckedAttribute::ofType(VenueType::Restaurant, $this->types),
                 'barChecked'        => CheckedAttribute::ofType(VenueType::Bar, $this->types),

@@ -96,13 +96,21 @@ final class VenueHydrator
             }
 
             /** @phpstan-var list<non-empty-string> */
-            $images = array_slice(array: $images, offset: 0, length: 7);
+            $images = array_slice(
+                array: $images,
+                offset: 0,
+                length: 7,
+            );
 
         } else {
             $images = [];
         }
 
-        $fav = in_array(needle: $venue['id'], haystack: $favourites, strict: true)
+        $fav = in_array(
+            needle: $venue['id'],
+            haystack: $favourites,
+            strict: true,
+        )
             ? 1
             : 0;
 

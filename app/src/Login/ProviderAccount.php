@@ -89,7 +89,11 @@ final readonly class ProviderAccount implements Value
         }
 
         return $verified === true
-            ? Success::of(new self($email, $name, $pictureUrl))
+            ? Success::of(new self(
+                email: $email,
+                name: $name,
+                pictureUrl: $pictureUrl,
+            ))
             : Failure::of(LoginProviderError::EmailNotVerified);
     }
 

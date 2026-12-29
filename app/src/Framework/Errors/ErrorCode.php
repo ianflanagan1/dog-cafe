@@ -37,11 +37,19 @@ enum ErrorCode: int
         };
 
         foreach ($placeholders as $key => $placeholder) {
-            $message = str_replace(":$key", (string) $placeholder, $message);
+            $message = str_replace(
+                search: ":$key",
+                replace: (string) $placeholder,
+                subject: $message,
+            );
         }
 
         // Check for missing placeholders
-        if (preg_match('/:[a-zA-Z0-9_]+/', $message, $matches) === 1) {
+        if (preg_match(
+            pattern: '/:[a-zA-Z0-9_]+/',
+            subject: $message,
+            matches: $matches,
+        ) === 1) {
             //  :           Literal (colon)
             //  a-zA-Z0-9   Alpha-numeric character
             //  _           Literal (underscore)

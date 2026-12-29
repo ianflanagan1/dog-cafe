@@ -106,7 +106,11 @@ final class Validator
             return $default;
         }
 
-        $value = filter_var($inputs[$field], $type, ['options' => $options]);
+        $value = filter_var(
+            value: $inputs[$field],
+            filter: $type,
+            options: ['options' => $options],
+        );
 
         if (!$value) {
             return $default;

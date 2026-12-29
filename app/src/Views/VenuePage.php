@@ -147,7 +147,11 @@ final readonly class VenuePage implements Page
 
         foreach ($columnSizes as $columnSize) {
             $columns[] = $this->imageColumn(
-                images: array_slice($images, $offset, $columnSize),
+                images: array_slice(
+                    array: $images,
+                    offset: $offset,
+                    length: $columnSize,
+                ),
                 gap: $gap,
             );
             $offset += $columnSize;

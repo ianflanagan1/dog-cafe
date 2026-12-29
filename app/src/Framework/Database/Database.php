@@ -218,6 +218,10 @@ final class Database
     private function error(PDOException $pdoException, string $sql): never
     {
         // Not the bound values, which may be sensitive: this is logged
-        throw new SystemException(message: 'The database refused: ' . $sql, code: 0, previous: $pdoException);
+        throw new SystemException(
+            message: 'The database refused: ' . $sql,
+            code: 0,
+            previous: $pdoException,
+        );
     }
 }

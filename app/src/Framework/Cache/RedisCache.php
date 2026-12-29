@@ -62,7 +62,11 @@ final class RedisCache implements CacheInterface
 
         $reply = $seconds === null
             ? $this->connection()->set(self::PREFIX . $key, serialize($value))
-            : $this->connection()->set(self::PREFIX . $key, serialize($value), ['EX' => $seconds]);
+            : $this->connection()->set(
+                key: self::PREFIX . $key,
+                value: serialize($value),
+                options: ['EX' => $seconds],
+            );
 
         return $reply === true;
     }

@@ -69,7 +69,11 @@ final class LoginControllerTest extends TestCase
         $database = UnconnectedDatabase::create();
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
-        $noLogin = new FakeLoginProvider('unused', 'unused', Failure::of(LoginProviderError::NoAnswer));
+        $noLogin = new FakeLoginProvider(
+            code: 'unused',
+            redirectUrl: 'unused',
+            answer: Failure::of(LoginProviderError::NoAnswer),
+        );
 
         $this->viewRenderer = new ViewRenderer(
             auth: $auth,
@@ -85,7 +89,11 @@ final class LoginControllerTest extends TestCase
             ],
             appUserRepository: $appUserRepository,
             session: $this->arraySession,
-            favouriteSessionStore: new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
+            favouriteSessionStore: new FavouriteSessionStore(
+                session: $this->arraySession,
+                favouriteRepository: new FavouriteRepository($database),
+                auth: $auth,
+            ),
             appUserPictureService: new AppUserPictureService(
                 appUserRepository: $appUserRepository,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
@@ -260,7 +268,11 @@ final class LoginControllerTest extends TestCase
             loginRequest: new LoginRequest(new Request(
                 method: HttpMethod::GET,
                 target: '/login?' . $queryString,
-                query: array_filter($query, is_string(...), ARRAY_FILTER_USE_KEY),
+                query: array_filter(
+                    array: $query,
+                    callback: is_string(...),
+                    mode: ARRAY_FILTER_USE_KEY,
+                ),
                 parsedBody: [],
                 headers: [],
                 serverParams: [],

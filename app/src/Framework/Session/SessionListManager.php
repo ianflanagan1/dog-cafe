@@ -58,13 +58,21 @@ final readonly class SessionListManager
     public function consumeValue(string $key, mixed $value): bool
     {
         $list = $this->getAllValues($key);
-        $index = array_search(needle: $value, haystack: $list, strict: true);
+        $index = array_search(
+            needle: $value,
+            haystack: $list,
+            strict: true,
+        );
 
         if ($index === false) {
             return false;
         }
 
-        array_splice(array: $list, offset: $index, length: 1);
+        array_splice(
+            array: $list,
+            offset: $index,
+            length: 1,
+        );
         $this->session->put($key, $list);
 
         return true;

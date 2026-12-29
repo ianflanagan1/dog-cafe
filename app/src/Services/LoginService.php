@@ -112,7 +112,11 @@ final readonly class LoginService
      */
     public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
-        return $this->logIn($this->google, $code, $route);
+        return $this->logIn(
+            loginProvider: $this->google,
+            code: $code,
+            route: $route,
+        );
     }
 
     /**
@@ -123,7 +127,11 @@ final readonly class LoginService
      */
     public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
-        return $this->logIn($this->discord, $code, $route);
+        return $this->logIn(
+            loginProvider: $this->discord,
+            code: $code,
+            route: $route,
+        );
     }
 
     /**
@@ -195,7 +203,11 @@ final readonly class LoginService
         $result = $loginProvider->account($code, $this->appUrl . $route);
 
         if ($result instanceof Failure) {
-            $this->log->record(LogEvent::of(LogLevel::Warning, 'A login failed', ['error' => $result->error->name]));
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Warning,
+                message: 'A login failed',
+                fields: ['error' => $result->error->name],
+            ));
             return $result;
         }
 
@@ -227,7 +239,11 @@ final readonly class LoginService
                 ? $this->appUserPictureService->save($pictureUrl, $providerAccount->email)
                 : null;
 
-            $id = $this->appUserRepository->save($providerAccount->email, $name, $pictureFilename);
+            $id = $this->appUserRepository->save(
+                email: $providerAccount->email,
+                name: $name,
+                picture: $pictureFilename,
+            );
         }
 
         $this->auth->login($id, $pictureFilename);

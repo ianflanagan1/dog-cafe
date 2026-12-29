@@ -54,7 +54,11 @@ final class LoginServiceTest extends TestCase
             ],
             appUserRepository: $appUserRepository,
             session: $this->arraySession,
-            favouriteSessionStore: new FavouriteSessionStore($this->arraySession, new FavouriteRepository($database), $auth),
+            favouriteSessionStore: new FavouriteSessionStore(
+                session: $this->arraySession,
+                favouriteRepository: new FavouriteRepository($database),
+                auth: $auth,
+            ),
             appUserPictureService: new AppUserPictureService(
                 appUserRepository: $appUserRepository,
                 filesystemOperator: self::createStub(FilesystemOperator::class),

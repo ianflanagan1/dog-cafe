@@ -51,7 +51,11 @@ final class Container implements ContainerInterface
 
         $reflectionMethod = new ReflectionMethod($instance, $method);
         $parameters = $reflectionMethod->getParameters();
-        $args = $this->buildDependencies($parameters, [$class], $provided);
+        $args = $this->buildDependencies(
+            parameters: $parameters,
+            loopTracker: [$class],
+            provided: $provided,
+        );
 
         return $reflectionMethod->invokeArgs($instance, $args);
     }
@@ -69,7 +73,11 @@ final class Container implements ContainerInterface
      */
     private function resolve(string $id, array $loopTracker): object
     {
-        if (in_array(needle: $id, haystack: $loopTracker, strict: true)) {
+        if (in_array(
+            needle: $id,
+            haystack: $loopTracker,
+            strict: true,
+        )) {
             throw new ContainerException('Circular dependency: ' . implode(' -> ', $loopTracker) . ' -> ' . $id);
         }
 
@@ -82,7 +90,11 @@ final class Container implements ContainerInterface
         $instruction = $this->instructions[$id];
 
         if ($instruction instanceof Closure) {
-            return $this->resolveClosure($id, $instruction, $resolving);
+            return $this->resolveClosure(
+                id: $id,
+                closure: $instruction,
+                loopTracker: $resolving,
+            );
         }
 
         if (is_object($instruction)) {

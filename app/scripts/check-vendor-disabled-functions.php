@@ -41,7 +41,11 @@ $allowed = require __DIR__ . '/vendor-disabled-function-calls.php';
 $found = [];
 
 foreach (productionPackages() as $package => $unshipped) {
-    foreach (calledFunctions($package, $unshipped, $disabled) as $function => $locations) {
+    foreach (calledFunctions(
+        package: $package,
+        unshipped: $unshipped,
+        functions: $disabled,
+    ) as $function => $locations) {
         $found[$package][$function] = $locations;
     }
 }
@@ -97,7 +101,11 @@ function contentsOf(string $path): string
  */
 function disabledFunctions(string $iniPath): array
 {
-    $ini = parse_ini_string(ini_string: contentsOf($iniPath), process_sections: false, scanner_mode: INI_SCANNER_RAW);
+    $ini = parse_ini_string(
+        ini_string: contentsOf($iniPath),
+        process_sections: false,
+        scanner_mode: INI_SCANNER_RAW,
+    );
     $list = is_array($ini) ? ($ini['disable_functions'] ?? '') : '';
 
     if (!is_string($list) || trim($list) === '') {
@@ -174,7 +182,11 @@ function calledFunctions(string $package, array $unshipped, array $functions): a
 {
     $calls = [];
 
-    foreach (phpFiles(packageDirectory: VENDOR_DIR . '/' . $package, within: '', unshipped: $unshipped) as $file) {
+    foreach (phpFiles(
+        packageDirectory: VENDOR_DIR . '/' . $package,
+        within: '',
+        unshipped: $unshipped,
+    ) as $file) {
         foreach (callLines(contentsOf(VENDOR_DIR . '/' . $package . '/' . $file), $functions) as $function => $lines) {
             foreach ($lines as $line) {
                 $calls[$function][] = $file . ':' . $line;
@@ -211,7 +223,11 @@ function phpFiles(string $packageDirectory, string $within, array $unshipped): a
         )) {
             array_push(
                 $files,
-                ...phpFiles($packageDirectory, $path . '/', $unshipped),
+                ...phpFiles(
+                    packageDirectory: $packageDirectory,
+                    within: $path . '/',
+                    unshipped: $unshipped,
+                ),
             );
         } elseif ($item->kind === DirectoryEntryKind::File && str_ends_with($item->name, '.php')) {
             $files[] = $path;

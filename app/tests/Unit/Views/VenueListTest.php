@@ -102,19 +102,35 @@ final class VenueListTest extends TestCase
 
         $this->assertStringContainsString(
             '<a href="/list?a=1&amp;page=2">Next page</a>',
-            VenueList::html(page: 1, listPageUrls: $first, venues: [])->markup,
+            VenueList::html(
+                page: 1,
+                listPageUrls: $first,
+                venues: [],
+            )->markup,
         );
         $this->assertStringNotContainsString(
             'Previous page',
-            VenueList::html(page: 1, listPageUrls: $first, venues: [])->markup,
+            VenueList::html(
+                page: 1,
+                listPageUrls: $first,
+                venues: [],
+            )->markup,
         );
         $this->assertStringContainsString(
             '<a href="/list">Previous page</a>',
-            VenueList::html(page: 2, listPageUrls: $last, venues: [])->markup,
+            VenueList::html(
+                page: 2,
+                listPageUrls: $last,
+                venues: [],
+            )->markup,
         );
         $this->assertStringNotContainsString(
             'Next page',
-            VenueList::html(page: 2, listPageUrls: $last, venues: [])->markup,
+            VenueList::html(
+                page: 2,
+                listPageUrls: $last,
+                venues: [],
+            )->markup,
         );
         $this->assertStringNotContainsString('rel="prev"', VenueList::headLinks($first)->markup);
         $this->assertStringNotContainsString('rel="next"', VenueList::headLinks($last)->markup);
@@ -122,15 +138,27 @@ final class VenueListTest extends TestCase
 
     public function test_only_later_pages_are_numbered(): void
     {
-        $listPageUrls = new ListPageUrls(canonical: SafeUrl::fromLiteral('/list'), prevPageUrl: null, nextPageUrl: null);
+        $listPageUrls = new ListPageUrls(
+            canonical: SafeUrl::fromLiteral('/list'),
+            prevPageUrl: null,
+            nextPageUrl: null,
+        );
 
         $this->assertStringNotContainsString(
             'page-title',
-            VenueList::html(page: 1, listPageUrls: $listPageUrls, venues: [])->markup,
+            VenueList::html(
+                page: 1,
+                listPageUrls: $listPageUrls,
+                venues: [],
+            )->markup,
         );
         $this->assertStringContainsString(
             '<div class="page-title">Page 2</div>',
-            VenueList::html(page: 2, listPageUrls: $listPageUrls, venues: [])->markup,
+            VenueList::html(
+                page: 2,
+                listPageUrls: $listPageUrls,
+                venues: [],
+            )->markup,
         );
     }
 }

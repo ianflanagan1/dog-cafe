@@ -49,7 +49,11 @@ final readonly class FormTokenHandler
             throw new LogicException('Randomness gave no bytes for a token');
         }
 
-        $this->sessionListManager->addValue(self::SESSION_PREFIX . $key, $token, self::MAX_TOKENS);
+        $this->sessionListManager->addValue(
+            key: self::SESSION_PREFIX . $key,
+            value: $token,
+            max: self::MAX_TOKENS,
+        );
 
         return $token;
     }

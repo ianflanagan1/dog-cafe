@@ -46,7 +46,11 @@ final readonly class AppUserPictureService
                 : AppUserPictureChange::Remove;
         }
 
-        return $existingFilename !== null && self::compare($existingFilename, $newUrl, $uniqueSuffix)
+        return $existingFilename !== null && self::compare(
+            filename: $existingFilename,
+            newUrl: $newUrl,
+            uniqueSuffix: $uniqueSuffix,
+        )
             ? AppUserPictureChange::Unchanged
             : AppUserPictureChange::Replace;
     }
@@ -103,7 +107,11 @@ final readonly class AppUserPictureService
      */
     public function updateIfChanged(int $appUserId, ?string $existingFilename, ?string $newUrl, string $uniqueSuffix): ?string
     {
-        return match (self::change($existingFilename, $newUrl, $uniqueSuffix)) {
+        return match (self::change(
+            existingFilename: $existingFilename,
+            newUrl: $newUrl,
+            uniqueSuffix: $uniqueSuffix,
+        )) {
             AppUserPictureChange::Unchanged => $existingFilename,
             AppUserPictureChange::Remove,
             AppUserPictureChange::Replace   => $this->replace(

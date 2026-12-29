@@ -13,7 +13,11 @@ final class SuggestPageTest extends TestCase
 {
     public function test_a_fresh_form_is_empty_and_shows_no_error(): void
     {
-        $body = new SuggestPage(formToken: 'token', suggestion: '', errors: [])->body()->markup;
+        $body = new SuggestPage(
+            formToken: 'token',
+            suggestion: '',
+            errors: [],
+        )->body()->markup;
 
         $this->assertStringContainsString('<p class="error"></p>', $body);
         $this->assertStringContainsString('<textarea name="suggest" id="suggest"></textarea>', $body);
@@ -45,7 +49,11 @@ final class SuggestPageTest extends TestCase
     {
         $this->assertStringContainsString(
             '<title>Suggest a feature</title>',
-            new SuggestPage(formToken: 'token', suggestion: '', errors: [])->head()->markup,
+            new SuggestPage(
+                formToken: 'token',
+                suggestion: '',
+                errors: [],
+            )->head()->markup,
         );
     }
 }

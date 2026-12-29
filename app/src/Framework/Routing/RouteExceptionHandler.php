@@ -61,7 +61,11 @@ final readonly class RouteExceptionHandler
             );
         }
 
-        return $this->error(request: $request, status: 401, errorCode: ErrorCode::NotLoggedIn);
+        return $this->error(
+            request: $request,
+            status: 401,
+            errorCode: ErrorCode::NotLoggedIn,
+        );
     }
 
     private function invalidInput(InputValidationException $inputValidationException, Request $request): Response
@@ -75,7 +79,11 @@ final readonly class RouteExceptionHandler
     {
         $this->log->record(LogEvent::fromThrowable("Can't answer a request", $throwable));
 
-        return $this->error(request: $request, status: 500, errorCode: ErrorCode::SystemError);
+        return $this->error(
+            request: $request,
+            status: 500,
+            errorCode: ErrorCode::SystemError,
+        );
     }
 
     /**

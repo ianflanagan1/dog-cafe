@@ -48,7 +48,11 @@ final readonly class AboutCommand implements CommandInterface
         $output->line('PHP:          ' . PHP_VERSION);
         $output->line('php.ini:      ' . ($iniFile === false ? '(none)' : $iniFile));
         $output->line(
-            'Other ini:    ' . ($scannedIniFiles === false ? '(none)' : str_replace(",\n", ', ', trim($scannedIniFiles))),
+            'Other ini:    ' . ($scannedIniFiles === false ? '(none)' : str_replace(
+                search: ",\n",
+                replace: ', ',
+                subject: trim($scannedIniFiles),
+            )),
         );
 
         return self::SUCCESS;

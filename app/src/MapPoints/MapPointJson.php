@@ -56,7 +56,11 @@ final readonly class MapPointJson
         $detail = self::item(json: $json, index: 3);
 
         if ($type === self::TYPE_SINGLE && is_string($detail) && $detail !== '') {
-            return SinglePoint::of($lat, $lng, $detail);
+            return SinglePoint::of(
+                lat: $lat,
+                lng: $lng,
+                extId: $detail,
+            );
         }
 
         if ($type === self::TYPE_CLUSTER && is_int($detail) && $detail > 0) {

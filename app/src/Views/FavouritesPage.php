@@ -76,7 +76,11 @@ final readonly class FavouritesPage implements Page
             values: [
                 'page'       => $this->page,
                 'totalPages' => $this->totalPages,
-                'list'       => VenueList::html($this->page, $this->listPageUrls, $this->venues),
+                'list'       => VenueList::html(
+                    page: $this->page,
+                    listPageUrls: $this->listPageUrls,
+                    venues: $this->venues,
+                ),
             ],
         );
     }

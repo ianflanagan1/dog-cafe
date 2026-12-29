@@ -22,7 +22,11 @@ final readonly class CheckedAttribute
      */
     public static function ofType(VenueType $venueType, array $chosen): ?SafeHtmlAttributes
     {
-        return in_array(needle: $venueType, haystack: $chosen, strict: true)
+        return in_array(
+            needle: $venueType,
+            haystack: $chosen,
+            strict: true,
+        )
             ? self::checked()
             : null;
     }

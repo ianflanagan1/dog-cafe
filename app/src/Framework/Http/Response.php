@@ -40,7 +40,11 @@ final readonly class Response
      */
     public static function html(int $status, SafeHtml $html): self
     {
-        return new self($status, ['content-type' => 'text/html; charset=utf-8'], $html->markup);
+        return new self(
+            status: $status,
+            headers: ['content-type' => 'text/html; charset=utf-8'],
+            body: $html->markup,
+        );
     }
 
     /**
@@ -80,12 +84,20 @@ final readonly class Response
      */
     public static function redirect(int $status, SafeUrl $url): self
     {
-        return new self(status: $status, headers: ['location' => $url->address], body: '');
+        return new self(
+            status: $status,
+            headers: ['location' => $url->address],
+            body: '',
+        );
     }
 
     public static function noContent(): self
     {
-        return new self(status: 204, headers: [], body: '');
+        return new self(
+            status: 204,
+            headers: [],
+            body: '',
+        );
     }
 
     public function withHeader(string $name, string $value): self
@@ -111,6 +123,10 @@ final readonly class Response
             );
         }
 
-        return new self($status, ['content-type' => 'application/json; charset=utf-8'], $body);
+        return new self(
+            status: $status,
+            headers: ['content-type' => 'application/json; charset=utf-8'],
+            body: $body,
+        );
     }
 }

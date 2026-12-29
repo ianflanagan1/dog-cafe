@@ -19,7 +19,11 @@ final class RuleFactory
 {
     public static function fromString(string $rule, string $type): RuleInterface
     {
-        $parts = explode(separator: ':', string: $rule, limit: 2);
+        $parts = explode(
+            separator: ':',
+            string: $rule,
+            limit: 2,
+        );
         $name = $parts[0];
         $parameter = $parts[1] ?? null;
 

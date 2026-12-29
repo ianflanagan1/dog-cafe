@@ -82,7 +82,11 @@ final readonly class Request
      */
     public function path(): string
     {
-        return explode(separator: '?', string: $this->target, limit: 2)[0];
+        return explode(
+            separator: '?',
+            string: $this->target,
+            limit: 2,
+        )[0];
     }
 
     public function header(string $name): ?string

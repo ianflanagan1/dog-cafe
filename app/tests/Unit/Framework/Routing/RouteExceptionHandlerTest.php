@@ -25,7 +25,11 @@ final class RouteExceptionHandlerTest extends TestCase
 
     public function test_a_visitor_to_a_page_for_users_logs_in_and_returns_to_its_exact_address(): void
     {
-        $response = $this->visitorsResponse(method: HttpMethod::GET, target: '/favs?page=2&open_now=', headers: []);
+        $response = $this->visitorsResponse(
+            method: HttpMethod::GET,
+            target: '/favs?page=2&open_now=',
+            headers: [],
+        );
 
         $this->assertSame(302, $response->status);
         $this->assertSame(['location' => '/login?location=%2Ffavs%3Fpage%3D2%26open_now%3D'], $response->headers);
@@ -33,7 +37,11 @@ final class RouteExceptionHandlerTest extends TestCase
 
     public function test_a_visitor_who_submits_a_form_for_users_logs_in_without_returning_to_its_address(): void
     {
-        $response = $this->visitorsResponse(method: HttpMethod::POST, target: '/logout', headers: []);
+        $response = $this->visitorsResponse(
+            method: HttpMethod::POST,
+            target: '/logout',
+            headers: [],
+        );
 
         $this->assertSame(302, $response->status);
         $this->assertSame(['location' => '/login'], $response->headers);
@@ -41,7 +49,11 @@ final class RouteExceptionHandlerTest extends TestCase
 
     public function test_a_visitor_asking_for_json_is_not_sent_to_the_login_page(): void
     {
-        $response = $this->visitorsResponse(HttpMethod::GET, '/settings', ['accept' => 'application/json']);
+        $response = $this->visitorsResponse(
+            method: HttpMethod::GET,
+            target: '/settings',
+            headers: ['accept' => 'application/json'],
+        );
 
         $this->assertSame(401, $response->status);
         $this->assertArrayNotHasKey('location', $response->headers);

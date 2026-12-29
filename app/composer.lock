@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-clock",
-                "reference": "2e6984d2e14c5da4c90134e9cf5d88a0aad9823c"
+                "reference": "50cb3d9a32627312b21bf094d7dfee5321d0593f"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -220,7 +220,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "61e5cc2719724358bef3c89bee6ebcd5a8ec9f2b"
+                "reference": "6934c163291354b515ff39ed5af11a0dc5015cb0"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -348,7 +348,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "56ffa73729aa970494fbdf8b399f2905a61fa1a9"
+                "reference": "74893dfda3da0ae640cf842dd0d262e99e7a91a8"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -383,7 +383,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-log",
-                "reference": "af9680182bf72ba15f79740800be048df6226e7e"
+                "reference": "280cd6c262e7fced93d990404976249deb1bc58c"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -423,7 +423,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-randomness",
-                "reference": "f9660a1f912aa7fa2eb5683a5ed5a1ac2b385ecb"
+                "reference": "3153ed1656648f6d5af7cc13b7f793317562a43e"
             },
             "require": {
                 "ianflanagan1/php-test-only": "dev-main",
@@ -457,7 +457,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "2efa25ca49979295172e78bdb63ab216530ad8f7"
+                "reference": "6be3b14985063cbeb9a1ad8fd511ba0f6184ca34"
             },
             "require": {
                 "php": "^8.5"
@@ -490,7 +490,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "8a582a84dff5a717cea0373b1e0ddd73a074dfd5"
+                "reference": "a3cb4a09d92033c1557f0c105748205a96170757"
             },
             "require": {
                 "php": "^8.5"
@@ -523,7 +523,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "bf0c42391285de54585ec4f5773b1806a615751e"
+                "reference": "d96c189bbe69e3ed418f0e9cd2d364456b8a8a2f"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -558,7 +558,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "bff0aa1882bc306041238926436f04bb4b2c45f8"
+                "reference": "36ec7c62294a0d019e3cabd50c2548ffdbca788d"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -2135,7 +2135,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-cs-fixer-rules/make-calls-single-or-multi-line",
-                "reference": "833eef7a7cb611ef1ea482c5b14de98187844959"
+                "reference": "0ad7cfc8d8f45a1a03ffd79501a5bdd39fd798a8"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "^3.95",
@@ -2290,7 +2290,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "a1458a8cb9fa50c4100bffe38507b7831371cdb9"
+                "reference": "be5c5f84e47f7228d58f25aa6ffdffae1cbe8e8f"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2348,8 +2348,8 @@
                 "ianflanagan1/phpstan-no-writable-properties": "dev-main",
                 "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": "^0.1",
                 "ianflanagan1/rector-add-override-attributes": "dev-main",
+                "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": "dev-main",
                 "ianflanagan1/rector-make-classes-final": "dev-main",
-                "ianflanagan1/rector-name-all-arguments": "dev-main",
                 "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": "dev-main",
                 "ianflanagan1/rector-name-result-variables": "dev-main",
                 "ianflanagan1/rector-remove-no-discard-attributes": "dev-main",
@@ -5898,6 +5898,54 @@
             }
         },
         {
+            "name": "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order",
+                "reference": "8e7c4b039b86f0e8d3900c6b37e20641b1752a62"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call, and puts them in parameter order.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/rector-make-classes-final",
             "version": "dev-main",
             "dist": {
@@ -5935,54 +5983,6 @@
                 }
             ],
             "description": "A Rector rule that makes every named class final unless it is abstract.",
-            "keywords": [
-                "rector",
-                "rector-extension",
-                "rector-rule",
-                "refactoring"
-            ],
-            "transport-options": {
-                "relative": false
-            }
-        },
-        {
-            "name": "ianflanagan1/rector-name-all-arguments",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "/Users/ian/projects/php/rector-rules/name-all-arguments",
-                "reference": "bdb6511cd170bf07b175a26b2e09403d96081292"
-            },
-            "require": {
-                "php": "^8.3",
-                "rector/rector": "^2.8"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.95",
-                "infection/infection": "^0.35",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^12.5"
-            },
-            "type": "rector-extension",
-            "autoload": {
-                "psr-4": {
-                    "IanFlanagan\\RectorRules\\NameAllArguments\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "IanFlanagan\\RectorRules\\NameAllArguments\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ian Flanagan"
-                }
-            ],
-            "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.",
             "keywords": [
                 "rector",
                 "rector-extension",

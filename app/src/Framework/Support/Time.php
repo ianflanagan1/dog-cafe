@@ -31,8 +31,16 @@ final class Time
      */
     public static function militaryToCivilianTime(string $time): string
     {
-        $hour = (int) substr(string: $time, offset: 0, length: 2) % 24;
-        $minutes = substr(string: $time, offset: 3, length: 2);
+        $hour = (int) substr(
+            string: $time,
+            offset: 0,
+            length: 2,
+        ) % 24;
+        $minutes = substr(
+            string: $time,
+            offset: 3,
+            length: 2,
+        );
 
         return match (true) {
             $minutes === '00' && $hour === 12 => 'midday',

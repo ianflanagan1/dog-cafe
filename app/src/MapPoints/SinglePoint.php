@@ -28,6 +28,10 @@ final readonly class SinglePoint implements MapPoint
      */
     public static function of(float $lat, float $lng, string $extId): self
     {
-        return new self($lat, $lng, $extId);
+        return new self(
+            lat: $lat,
+            lng: $lng,
+            extId: $extId,
+        );
     }
 }

@@ -40,7 +40,11 @@ final readonly class HttpPictureDownloads implements PictureDownloads
         $httpUrlResult = HttpUrl::parse($url);
 
         if ($httpUrlResult instanceof Failure) {
-            $this->log->record(LogEvent::of(LogLevel::Error, 'A picture has an invalid URL', ['url' => $url]));
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'A picture has an invalid URL',
+                fields: ['url' => $url],
+            ));
             return Failure::of(PictureError::NoAnswer);
         }
 
@@ -74,7 +78,11 @@ final readonly class HttpPictureDownloads implements PictureDownloads
         $pictureResult = Picture::fromBytes($sendResult->value->body);
 
         if ($pictureResult instanceof Failure) {
-            $this->log->record(LogEvent::of(LogLevel::Error, 'A picture is of no kind the site keeps', ['url' => $url]));
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'A picture is of no kind the site keeps',
+                fields: ['url' => $url],
+            ));
         }
 
         return $pictureResult;

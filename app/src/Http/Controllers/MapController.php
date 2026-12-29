@@ -34,7 +34,11 @@ final readonly class MapController extends Controller
 
         return $viewRenderer->render(
             status: 200,
-            page: new MapPage($town, $validated['types'], $validated['open_now']),
+            page: new MapPage(
+                town: $town,
+                types: $validated['types'],
+                openingFilter: $validated['open_now'],
+            ),
         );
     }
 

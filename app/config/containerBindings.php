@@ -235,10 +235,18 @@ return [
             : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
     },
     IpApiLocations::class => static fn (HttpClient $httpClient, Log $log): IpApiLocations => new IpApiLocations(
-        jsonApi: $jsonApi($httpClient, $log, 5_000), // A page waits for the answer
+        jsonApi: $jsonApi(
+            $httpClient,
+            $log,
+            5_000,
+        ), // A page waits for the answer
         log: $log,
     ),
-    JsonApi::class => static fn (HttpClient $httpClient, Log $log): JsonApi => $jsonApi($httpClient, $log, 10_000),
+    JsonApi::class => static fn (HttpClient $httpClient, Log $log): JsonApi => $jsonApi(
+        $httpClient,
+        $log,
+        10_000,
+    ),
     GoogleLogin::class => function (Config $config, JsonApi $jsonApi): GoogleLogin {
         /**
          * @var array{

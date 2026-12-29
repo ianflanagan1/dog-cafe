@@ -107,7 +107,11 @@ final class ListPageTest extends TestCase
      */
     private function ticked(string $markup): array
     {
-        preg_match_all('/name="(\w+)" checked \/>/', $markup, $matches);
+        preg_match_all(
+            pattern: '/name="(\w+)" checked \/>/',
+            subject: $markup,
+            matches: $matches,
+        );
 
         return $matches[1];
     }

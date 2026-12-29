@@ -55,7 +55,11 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->assertSame(
             AppUserPictureChange::Unchanged,
-            AppUserPictureService::change(existingFilename: null, newUrl: null, uniqueSuffix: self::SUFFIX),
+            AppUserPictureService::change(
+                existingFilename: null,
+                newUrl: null,
+                uniqueSuffix: self::SUFFIX,
+            ),
         );
     }
 
@@ -63,7 +67,11 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->assertSame(
             AppUserPictureChange::Replace,
-            AppUserPictureService::change(existingFilename: null, newUrl: self::URL, uniqueSuffix: self::SUFFIX),
+            AppUserPictureService::change(
+                existingFilename: null,
+                newUrl: self::URL,
+                uniqueSuffix: self::SUFFIX,
+            ),
         );
     }
 
@@ -71,7 +79,11 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->assertSame(
             AppUserPictureChange::Remove,
-            AppUserPictureService::change(existingFilename: 'abc.jpg', newUrl: null, uniqueSuffix: self::SUFFIX),
+            AppUserPictureService::change(
+                existingFilename: 'abc.jpg',
+                newUrl: null,
+                uniqueSuffix: self::SUFFIX,
+            ),
         );
     }
 
@@ -81,7 +93,11 @@ final class AppUserPictureServiceTest extends TestCase
 
         $this->assertSame(
             AppUserPictureChange::Unchanged,
-            AppUserPictureService::change($saved, self::URL, self::SUFFIX),
+            AppUserPictureService::change(
+                existingFilename: $saved,
+                newUrl: self::URL,
+                uniqueSuffix: self::SUFFIX,
+            ),
         );
     }
 
@@ -89,7 +105,11 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->assertSame(
             AppUserPictureChange::Replace,
-            AppUserPictureService::change('abc.jpg', self::URL, self::SUFFIX),
+            AppUserPictureService::change(
+                existingFilename: 'abc.jpg',
+                newUrl: self::URL,
+                uniqueSuffix: self::SUFFIX,
+            ),
         );
     }
 

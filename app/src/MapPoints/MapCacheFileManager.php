@@ -262,7 +262,11 @@ final readonly class MapCacheFileManager
             );
         }
 
-        $cacheFileTime = $this->getCacheFileTime($typesString, $localTime->day, $localTime->hoursAndMinutes());
+        $cacheFileTime = $this->getCacheFileTime(
+            typesString: $typesString,
+            day: $localTime->day,
+            currentTime: $localTime->hoursAndMinutes(),
+        );
 
         return $this->buildCacheFileBase(
             zoom: $zoom,

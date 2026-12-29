@@ -47,7 +47,11 @@ final readonly class MapPointsBuilder
     public static function generateSingleAndClusterPoints(array $venues, float $latClusterLimit, float $lngClusterLimit): array
     {
         $clusters = [];
-        $links = self::links($venues, $latClusterLimit, $lngClusterLimit);
+        $links = self::links(
+            venues: $venues,
+            latClusterLimit: $latClusterLimit,
+            lngClusterLimit: $lngClusterLimit,
+        );
         $members = self::largestGroup($links);
 
         while ($members !== []) {
@@ -73,7 +77,11 @@ final readonly class MapPointsBuilder
      */
     private static function links(array $venues, float $latClusterLimit, float $lngClusterLimit): array
     {
-        $links = array_fill(start_index: 0, count: count($venues), value: []);
+        $links = array_fill(
+            start_index: 0,
+            count: count($venues),
+            value: [],
+        );
 
         foreach ($venues as $i => $venue) {
             for ($j = $i + 1; $j < count($venues); ++$j) {
@@ -171,7 +179,11 @@ final readonly class MapPointsBuilder
      */
     private static function createSinglePoint(array $venue): SinglePoint
     {
-        return SinglePoint::of($venue['lat'], $venue['lng'], $venue['ext_id']);
+        return SinglePoint::of(
+            lat: $venue['lat'],
+            lng: $venue['lng'],
+            extId: $venue['ext_id'],
+        );
     }
 
     private static function format(float $degrees): float

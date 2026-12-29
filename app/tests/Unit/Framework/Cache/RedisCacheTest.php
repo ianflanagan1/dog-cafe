@@ -157,7 +157,11 @@ final class RedisCacheTest extends TestCase
     #[DataProvider('oneHourTtls')]
     public function test_an_item_set_with_a_ttl_expires_after_it(int|DateInterval $ttl): void
     {
-        $this->assertTrue($this->redisCache->set('key', 'value', $ttl));
+        $this->assertTrue($this->redisCache->set(
+            key: 'key',
+            value: 'value',
+            ttl: $ttl,
+        ));
 
         $this->assertSame('value', $this->redisCache->get('key'));
         $this->assertSame(['cache:key' => 3600], $this->expiries);
@@ -168,7 +172,11 @@ final class RedisCacheTest extends TestCase
     {
         $this->assertTrue($this->redisCache->set('key', 'old'));
 
-        $this->assertTrue($this->redisCache->set('key', 'new', $ttl));
+        $this->assertTrue($this->redisCache->set(
+            key: 'key',
+            value: 'new',
+            ttl: $ttl,
+        ));
 
         $this->assertFalse($this->redisCache->has('key'));
     }

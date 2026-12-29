@@ -59,6 +59,10 @@ final class FavouriteSessionStoreTest extends TestCase
         $auth->login(id: 7, picture: null);
         $session->put('appUserFavourites', $stored);
 
-        return new FavouriteSessionStore($session, new FavouriteRepository($database), $auth)->getAll();
+        return new FavouriteSessionStore(
+            session: $session,
+            favouriteRepository: new FavouriteRepository($database),
+            auth: $auth,
+        )->getAll();
     }
 }
