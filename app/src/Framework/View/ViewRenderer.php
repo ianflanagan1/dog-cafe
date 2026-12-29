@@ -80,18 +80,16 @@ final readonly class ViewRenderer
             throw new RuntimeException('No Vite manifest at ' . $this->assetManifestPath . ': build the frontend');
         }
 
-        $viteManifest = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $json);
+        $result = ViteManifest::parse(SafeUrl::fromLiteral(self::ASSET_BASE), $json);
 
-        if ($viteManifest instanceof Failure) {
-            throw new RuntimeException(
-                'Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $viteManifest->error->name,
-            );
+        if ($result instanceof Failure) {
+            throw new RuntimeException('Not a Vite manifest: ' . $this->assetManifestPath . ': ' . $result->error->name);
         }
 
         // COUPLED:vite-entries: view-renderer
         return SafeHtml::concat([
-            $this->entryTags($viteManifest->value, 'css/pages/' . $assetName . '.css'),
-            $this->entryTags($viteManifest->value, 'js/pages/' . $assetName . '.js'),
+            $this->entryTags($result->value, 'css/pages/' . $assetName . '.css'),
+            $this->entryTags($result->value, 'js/pages/' . $assetName . '.js'),
         ]);
     }
 

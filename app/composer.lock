@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69a85e34e7ca245df24a3842c2a5a909",
+    "content-hash": "251f5707150a99f2f312bcefa3b93890",
     "packages": [
         {
             "name": "async-aws/core",
@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "bac3a29a64e899f69d4bad544749d386931e6e76"
+                "reference": "04a8ea8cddbce588853974a109beeb23ae2f28ff"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -199,7 +199,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "bc1a47148e1d1263650db683aed5adb542db9c7c"
+                "reference": "59fae4d057bd477b96dd186ce215898971eb6ad0"
             },
             "require": {
                 "ext-curl": "*",
@@ -239,7 +239,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "0b2c62b22dfa42b2289fc0aed0f624a4879fce6e"
+                "reference": "afbf917e44bdb460cdd8b90303e0367b61214c2b"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -274,7 +274,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "dd3a78e7ac04b0da7f5ae7d79464083201522dd2"
+                "reference": "9c022920d37666ca1c1d486a079f23f6ac63e6c6"
             },
             "require": {
                 "php": "^8.5"
@@ -307,7 +307,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "8d3060b7ca01cb4b6e0ce56462b57d9ffd978226"
+                "reference": "742176cdade6c900d5b14b8f53377a1c54fae414"
             },
             "require": {
                 "php": "^8.5"
@@ -340,7 +340,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "3425c8f1092afe0b6d90b357a6252a0de5807ed8"
+                "reference": "3715d261e3d4fa36a463c749092aa62eab957c24"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -375,7 +375,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "150d917d84c125efccb7ed6ccf6d2f3226777ccc"
+                "reference": "d7238dab350f8d1b3c2d4d64faab8a002d03995c"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -2048,12 +2048,66 @@
             }
         },
         {
+            "name": "ianflanagan1/php-facts-method-kinds",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/facts/method-kinds",
+                "reference": "b6ef4c72c9b067ecd59a81acfaaa3356f5045e48"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsMethodKinds\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsMethodKinds\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Tells PHPStan and Rector rules whether a method is of a kind, such as a factory method",
+            "keywords": [
+                "factory method",
+                "phpstan",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-preset-ianf-strict-2",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "9786dd0d8662bd403397c7a62e51fef124784dd9"
+                "reference": "faaafad8d186a9573c3ebff6711024a6fa0aa01c"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2089,6 +2143,7 @@
                 "ianflanagan1/phpstan-no-malformed-value-classes": "^0.1",
                 "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": "^0.1",
                 "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "^0.1",
+                "ianflanagan1/phpstan-no-misnamed-result-variables": "^0.1",
                 "ianflanagan1/phpstan-no-mocking-libraries": "dev-main",
                 "ianflanagan1/phpstan-no-network-access": "^0.1",
                 "ianflanagan1/phpstan-no-objects-built-without-their-factory-methods": "dev-main",
@@ -2113,6 +2168,7 @@
                 "ianflanagan1/rector-make-classes-final": "dev-main",
                 "ianflanagan1/rector-name-all-arguments": "dev-main",
                 "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": "dev-main",
+                "ianflanagan1/rector-name-result-variables": "dev-main",
                 "ianflanagan1/rector-remove-no-discard-attributes": "dev-main",
                 "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": "dev-main",
                 "infection/infection": "0.35.15",
@@ -4116,9 +4172,10 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-malformed-value-classes",
-                "reference": "9b297f763829e1c3937ea6f554698cd0a1d36572"
+                "reference": "6576d3c1fac4185c04550ca6358a256204d7ca84"
             },
             "require": {
+                "ianflanagan1/php-facts-method-kinds": "^0.1",
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.4"
             },
@@ -4292,6 +4349,70 @@
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-misnamed-result-variables",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-misnamed-result-variables",
+                "reference": "eed7537c80b3aa0a839820eb8c802b6209b16a08"
+            },
+            "require": {
+                "ianflanagan1/php-facts-method-kinds": "^0.1",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedResultVariables\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedResultVariables\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a variable that holds a Success or Failure and isn't named a result, or is named one and holds something else",
+            "keywords": [
+                "naming",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "result",
                 "static analysis"
             ],
             "transport-options": {
@@ -5695,10 +5816,11 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties",
-                "reference": "3550b0c61acee97e77a6f21b71b6d54b59e93865"
+                "reference": "490902605212a5badb21f6a6d5031f0ac798b143"
             },
             "require": {
                 "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
+                "ianflanagan1/rector-variable-renames": "^0.1",
                 "php": "^8.3",
                 "rector/rector": "^2.8"
             },
@@ -5728,6 +5850,64 @@
                 }
             ],
             "description": "A Rector rule that names each foreach value for the singular of the plural variable or property it loops over.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-name-result-variables",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/name-result-variables",
+                "reference": "8a346ba1907016111efb6d0fd5428b91981dbedc"
+            },
+            "require": {
+                "ianflanagan1/phpstan-no-misnamed-result-variables": "^0.1",
+                "ianflanagan1/rector-variable-renames": "^0.1",
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameResultVariables\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameResultVariables\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/Source/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that names each variable that holds a Success or a Failure as a result.",
             "keywords": [
                 "rector",
                 "rector-extension",
@@ -5829,6 +6009,59 @@
                 "rector-extension",
                 "rector-rule",
                 "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-variable-renames",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-variable-renames",
+                "reference": "6a3fb532880ca74aa15705eb1bb8672746357a06"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorVariableRenames\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorVariableRenames\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Tells Rector rules where a function uses a variable, and whether renaming it is unsafe",
+            "keywords": [
+                "rector",
+                "refactoring",
+                "rename",
+                "static analysis"
             ],
             "transport-options": {
                 "relative": false

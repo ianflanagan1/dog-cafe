@@ -63,10 +63,10 @@ final class ProviderAccountTest extends TestCase
     #[DataProvider('googleUsersWithoutAnEmail')]
     public function test_a_google_user_without_an_email_is_nobody(array $user): void
     {
-        $account = ProviderAccount::fromGoogleUser($user);
+        $result = ProviderAccount::fromGoogleUser($user);
 
-        $this->assertInstanceOf(Failure::class, $account);
-        $this->assertSame(LoginProviderError::NoEmail, $account->error);
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame(LoginProviderError::NoEmail, $result->error);
     }
 
     public function test_a_discord_user_has_their_display_name_and_avatar(): void
@@ -100,19 +100,19 @@ final class ProviderAccountTest extends TestCase
     #[DataProvider('discordUsersNotNamed')]
     public function test_a_discord_user_without_an_id_or_email_is_nobody(array $user, LoginProviderError $loginProviderError): void
     {
-        $account = ProviderAccount::fromDiscordUser($user);
+        $result = ProviderAccount::fromDiscordUser($user);
 
-        $this->assertInstanceOf(Failure::class, $account);
-        $this->assertSame($loginProviderError, $account->error);
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame($loginProviderError, $result->error);
     }
 
     /**
-     * @param Success<ProviderAccount>|Failure<LoginProviderError> $account
+     * @param Success<ProviderAccount>|Failure<LoginProviderError> $result
      */
-    private function account(Success|Failure $account): ProviderAccount
+    private function account(Success|Failure $result): ProviderAccount
     {
-        return $account instanceof Success
-            ? $account->value
-            : self::fail($account->error->name);
+        return $result instanceof Success
+            ? $result->value
+            : self::fail($result->error->name);
     }
 }

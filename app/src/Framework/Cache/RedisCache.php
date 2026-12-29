@@ -60,11 +60,11 @@ final class RedisCache implements CacheInterface
             return $this->deleteRedisKeys([self::PREFIX . $key]);
         }
 
-        $result = $seconds === null
+        $reply = $seconds === null
             ? $this->connection()->set(self::PREFIX . $key, serialize($value))
             : $this->connection()->set(self::PREFIX . $key, serialize($value), ['EX' => $seconds]);
 
-        return $result === true;
+        return $reply === true;
     }
 
     #[Override]
@@ -145,7 +145,7 @@ final class RedisCache implements CacheInterface
             return $this->deleteRedisKeys(array_keys($serialized));
         }
 
-        $result = $this->connection()->mset($serialized) === true;
+        $isStored = $this->connection()->mset($serialized) === true;
 
         if ($seconds !== null) {
             foreach (array_keys($serialized) as $redisKey) {
@@ -153,7 +153,7 @@ final class RedisCache implements CacheInterface
             }
         }
 
-        return $result;
+        return $isStored;
     }
 
     #[Override]

@@ -23,16 +23,16 @@ final readonly class GoogleLogin implements LoginProvider
     #[Override]
     public function account(#[SensitiveParameter] string $code, string $redirectUrl): Success|Failure
     {
-        $accessToken = $this->accessTokens->forCode($code, $redirectUrl);
+        $forCodeResult = $this->accessTokens->forCode($code, $redirectUrl);
 
-        if ($accessToken instanceof Failure) {
-            return $accessToken;
+        if ($forCodeResult instanceof Failure) {
+            return $forCodeResult;
         }
 
-        $user = $this->jsonApi->getAuthorized(self::USER_URL, $accessToken->value);
+        $getAuthorizedResult = $this->jsonApi->getAuthorized(self::USER_URL, $forCodeResult->value);
 
-        return $user instanceof Success
-            ? ProviderAccount::fromGoogleUser($user->value)
+        return $getAuthorizedResult instanceof Success
+            ? ProviderAccount::fromGoogleUser($getAuthorizedResult->value)
             : Failure::of(LoginProviderError::NoAnswer);
     }
 }

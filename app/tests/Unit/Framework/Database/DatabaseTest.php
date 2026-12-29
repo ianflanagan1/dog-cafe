@@ -96,12 +96,12 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetch')->willReturn(['id' => 1, 'name' => 'test']);
 
-        $result = $this->database->fetch(sql: 'SELECT * FROM test', values: []);
+        $row = $this->database->fetch(sql: 'SELECT * FROM test', values: []);
 
-        $this->assertIsArray($result);
+        $this->assertIsArray($row);
         $this->assertSame(
             ['id' => 1, 'name' => 'test'],
-            $result,
+            $row,
         );
     }
 
@@ -111,9 +111,9 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetch')->willReturn(false);
 
-        $result = $this->database->fetch(sql: 'SELECT * FROM test', values: []);
+        $row = $this->database->fetch(sql: 'SELECT * FROM test', values: []);
 
-        $this->assertNull($result);
+        $this->assertNull($row);
     }
 
     public function test_fetch_all_returns_rows(): void
@@ -125,9 +125,9 @@ final class DatabaseTest extends TestCase
             ['id' => 2],
         ]);
 
-        $result = $this->database->fetchAll(sql: 'SELECT * FROM test', values: []);
+        $rows = $this->database->fetchAll(sql: 'SELECT * FROM test', values: []);
 
-        $this->assertCount(2, $result);
+        $this->assertCount(2, $rows);
     }
 
     public function test_fetch_column_returns_value(): void
@@ -136,9 +136,9 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetchColumn')->willReturn('value');
 
-        $result = $this->database->fetchColumn(sql: 'SELECT col FROM test', values: []);
+        $value = $this->database->fetchColumn(sql: 'SELECT col FROM test', values: []);
 
-        $this->assertSame('value', $result);
+        $this->assertSame('value', $value);
     }
 
     public function test_fetch_all_column_return_array(): void
@@ -147,11 +147,11 @@ final class DatabaseTest extends TestCase
         $this->statementMock->method('execute')->willReturn(true);
         $this->statementMock->method('fetchAll')->willReturn(['a', 'b']);
 
-        $result = $this->database->fetchAllColumn(sql: 'SELECT col FROM test', values: []);
+        $values = $this->database->fetchAllColumn(sql: 'SELECT col FROM test', values: []);
 
         $this->assertSame(
             ['a', 'b'],
-            $result,
+            $values,
         );
     }
 

@@ -24,19 +24,19 @@ final readonly class IpApiLocations implements IpLocations
     #[Override]
     public function locate(string $ip): Success|Failure
     {
-        $answer = $this->jsonApi->get('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS);
+        $getResult = $this->jsonApi->get('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS);
 
-        if ($answer instanceof Failure) {
+        if ($getResult instanceof Failure) {
             return Failure::of(IpLocationError::NoAnswer);
         }
 
-        $location = IpLocation::fromIpApi($answer->value);
+        $ipLocationResult = IpLocation::fromIpApi($getResult->value);
 
-        if ($location instanceof Failure && !$this->isDevRequestIp($ip)) {
-            Log::warningWithValue('IP location failed', $answer->value);
+        if ($ipLocationResult instanceof Failure && !$this->isDevRequestIp($ip)) {
+            Log::warningWithValue('IP location failed', $getResult->value);
         }
 
-        return $location;
+        return $ipLocationResult;
     }
 
     /**

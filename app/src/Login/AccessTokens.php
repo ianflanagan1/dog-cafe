@@ -34,7 +34,7 @@ final readonly class AccessTokens
      */
     public function forCode(#[SensitiveParameter] string $code, string $redirectUrl): Success|Failure
     {
-        $answer = $this->jsonApi->postForm(
+        $result = $this->jsonApi->postForm(
             url: $this->tokenUrl,
             form: [
                 'code'          => $code,
@@ -45,11 +45,11 @@ final readonly class AccessTokens
             ],
         );
 
-        if ($answer instanceof Failure) {
+        if ($result instanceof Failure) {
             return Failure::of(LoginProviderError::NoAnswer);
         }
 
-        $accessToken = $answer->value['access_token'] ?? null;
+        $accessToken = $result->value['access_token'] ?? null;
 
         return is_string($accessToken) && $accessToken !== ''
             ? Success::of($accessToken)

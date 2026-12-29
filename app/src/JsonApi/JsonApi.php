@@ -41,7 +41,7 @@ final readonly class JsonApi
         return $this->send(
             method: HttpMethod::Get,
             url: $url,
-            header: null,
+            headerResult: null,
             body: '',
         );
     }
@@ -56,7 +56,7 @@ final readonly class JsonApi
         return $this->send(
             method: HttpMethod::Get,
             url: $url,
-            header: HttpHeader::parse('authorization', 'Bearer ' . $accessToken),
+            headerResult: HttpHeader::parse('authorization', 'Bearer ' . $accessToken),
             body: '',
         );
     }
@@ -72,51 +72,51 @@ final readonly class JsonApi
         return $this->send(
             method: HttpMethod::Post,
             url: $url,
-            header: HttpHeader::parse('content-type', 'application/x-www-form-urlencoded'),
+            headerResult: HttpHeader::parse('content-type', 'application/x-www-form-urlencoded'),
             body: http_build_query($form),
         );
     }
 
     /**
-     * @param Success<HttpHeader>|Failure<HttpHeaderError>|null $header What the request has besides its user agent, if anything
+     * @param Success<HttpHeader>|Failure<HttpHeaderError>|null $headerResult What the request has besides its user agent, if anything
      * @return Success<array<mixed>>|Failure<JsonApiError>
      */
-    private function send(HttpMethod $method, string $url, #[SensitiveParameter] Success|Failure|null $header, #[SensitiveParameter] string $body): Success|Failure
+    private function send(HttpMethod $method, string $url, #[SensitiveParameter] Success|Failure|null $headerResult, #[SensitiveParameter] string $body): Success|Failure
     {
-        $httpUrl = HttpUrl::parse($url);
+        $httpUrlResult = HttpUrl::parse($url);
 
-        if ($httpUrl instanceof Failure || $header instanceof Failure) {
+        if ($httpUrlResult instanceof Failure || $headerResult instanceof Failure) {
             Log::error("Invalid URL or header for: {$url}");
             return Failure::of(JsonApiError::RequestInvalid);
         }
 
-        $response = $this->httpClient->send(HttpRequest::of(
+        $sendResult = $this->httpClient->send(HttpRequest::of(
             method: $method,
-            url: $httpUrl->value,
+            url: $httpUrlResult->value,
             headers: ImmutableList::fromArray(
-                $header === null
+                $headerResult === null
                     ? [$this->userAgent]
-                    : [$this->userAgent, $header->value],
+                    : [$this->userAgent, $headerResult->value],
             ),
             body: $body,
             timeout: $this->httpTimeout,
             responseLimit: $this->httpResponseLimit,
         ));
 
-        if ($response instanceof Failure) {
-            Log::error("No response from {$url}: {$response->error->message}");
+        if ($sendResult instanceof Failure) {
+            Log::error("No response from {$url}: {$sendResult->error->message}");
             return Failure::of(JsonApiError::NoResponse);
         }
 
-        $answer = JsonAnswer::read($response->value);
+        $readResult = JsonAnswer::read($sendResult->value);
 
-        if ($answer instanceof Failure) {
+        if ($readResult instanceof Failure) {
             Log::errorWithValue(
-                message: "{$answer->error->name}: HTTP {$response->value->status} from {$url}",
-                value: $response->value->body,
+                message: "{$readResult->error->name}: HTTP {$sendResult->value->status} from {$url}",
+                value: $sendResult->value->body,
             );
         }
 
-        return $answer;
+        return $readResult;
     }
 }

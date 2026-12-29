@@ -289,8 +289,8 @@ final readonly class ListVenuePageService
         int $pageSize,
         SqlWhere $sqlWhere,
     ): int {
-        $result = $this->venueRepository->getTotalPages($pageSize, $sqlWhere);
-        $this->cache->set($totalPageCacheKey, $result, self::TTL);
-        return $result;
+        $totalPages = $this->venueRepository->getTotalPages($pageSize, $sqlWhere);
+        $this->cache->set($totalPageCacheKey, $totalPages, self::TTL);
+        return $totalPages;
     }
 }

@@ -26,8 +26,8 @@ final readonly class ActionExecutor
     public function handle(array $actionable): Response
     {
         /** @var Response */
-        $result = $this->container->call($actionable['class'], $actionable['method'], $actionable['parameters']);
+        $response = $this->container->call($actionable['class'], $actionable['method'], $actionable['parameters']);
 
-        return $result;
+        return $response;
     }
 }

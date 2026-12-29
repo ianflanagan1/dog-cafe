@@ -42,16 +42,16 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use Psr\SimpleCache\CacheInterface;
 
 $jsonApi = static function (HttpClient $httpClient, int $timeoutMilliseconds): JsonApi {
-    $timeout = HttpTimeout::fromMilliseconds($timeoutMilliseconds);
-    $responseLimit = HttpResponseLimit::fromBytes(1_000_000);
-    $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
+    $httpTimeoutResult = HttpTimeout::fromMilliseconds($timeoutMilliseconds);
+    $httpResponseLimitResult = HttpResponseLimit::fromBytes(1_000_000);
+    $httpHeaderResult = HttpHeader::parse('user-agent', 'DogCafe/1.0');
 
-    return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
+    return $httpTimeoutResult instanceof Success && $httpResponseLimitResult instanceof Success && $httpHeaderResult instanceof Success
         ? new JsonApi(
             httpClient: $httpClient,
-            httpTimeout: $timeout->value,
-            httpResponseLimit: $responseLimit->value,
-            userAgent: $userAgent->value,
+            httpTimeout: $httpTimeoutResult->value,
+            httpResponseLimit: $httpResponseLimitResult->value,
+            userAgent: $httpHeaderResult->value,
         )
         : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
 };
@@ -207,16 +207,16 @@ return [
         return $router;
     },
     HttpPictureDownloads::class => static function (HttpClient $httpClient): HttpPictureDownloads {
-        $timeout = HttpTimeout::fromMilliseconds(30_000);
-        $responseLimit = HttpResponseLimit::fromBytes(5_000_000); // Held in memory, within php.ini's memory_limit
-        $userAgent = HttpHeader::parse('user-agent', 'DogCafe/1.0');
+        $httpTimeoutResult = HttpTimeout::fromMilliseconds(30_000);
+        $httpResponseLimitResult = HttpResponseLimit::fromBytes(5_000_000); // Held in memory, within php.ini's memory_limit
+        $httpHeaderResult = HttpHeader::parse('user-agent', 'DogCafe/1.0');
 
-        return $timeout instanceof Success && $responseLimit instanceof Success && $userAgent instanceof Success
+        return $httpTimeoutResult instanceof Success && $httpResponseLimitResult instanceof Success && $httpHeaderResult instanceof Success
             ? new HttpPictureDownloads(
                 httpClient: $httpClient,
-                httpTimeout: $timeout->value,
-                httpResponseLimit: $responseLimit->value,
-                userAgent: $userAgent->value,
+                httpTimeout: $httpTimeoutResult->value,
+                httpResponseLimit: $httpResponseLimitResult->value,
+                userAgent: $httpHeaderResult->value,
             )
             : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
     },

@@ -29,27 +29,27 @@ final class JsonAnswerTest extends TestCase
 
     public function test_a_successful_response_gives_its_json(): void
     {
-        $answer = JsonAnswer::read($this->response(status: 200, body: '{"access_token":"abc"}'));
+        $result = JsonAnswer::read($this->response(status: 200, body: '{"access_token":"abc"}'));
 
-        $this->assertInstanceOf(Success::class, $answer);
-        $this->assertSame(['access_token' => 'abc'], $answer->value);
+        $this->assertInstanceOf(Success::class, $result);
+        $this->assertSame(['access_token' => 'abc'], $result->value);
     }
 
     #[DataProvider('responsesWithoutAnAnswer')]
     public function test_any_other_response_gives_no_answer(int $status, string $body, JsonApiError $jsonApiError): void
     {
-        $answer = JsonAnswer::read($this->response($status, $body));
+        $result = JsonAnswer::read($this->response($status, $body));
 
-        $this->assertInstanceOf(Failure::class, $answer);
-        $this->assertSame($jsonApiError, $answer->error);
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame($jsonApiError, $result->error);
     }
 
     private function response(int $status, string $body): HttpResponse
     {
-        $response = HttpResponse::parse("HTTP/1.1 {$status} Any\r\ncontent-type: application/json\r\n\r\n", $body);
+        $result = HttpResponse::parse("HTTP/1.1 {$status} Any\r\ncontent-type: application/json\r\n\r\n", $body);
 
-        return $response instanceof Success
-            ? $response->value
+        return $result instanceof Success
+            ? $result->value
             : self::fail('The response is not valid');
     }
 }

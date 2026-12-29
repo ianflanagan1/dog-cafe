@@ -44,19 +44,19 @@ final class MaxStringRuleTest extends TestCase
     #[DataProvider('cases_to_test_rule_passes')]
     public function test_rule_passes(int $limit, string $value): void
     {
-        $result = MaxStringRule::of($limit)->validate(self::FIELD, $value);
+        $error = MaxStringRule::of($limit)->validate(self::FIELD, $value);
 
-        $this->assertNull($result);
+        $this->assertNull($error);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]
     public function test_rule_fails(int $limit, string $value): void
     {
-        $result = MaxStringRule::of($limit)->validate(self::FIELD, $value);
+        $error = MaxStringRule::of($limit)->validate(self::FIELD, $value);
 
-        $this->assertInstanceOf(Error::class, $result);
-        $this->assertSame(ErrorCode::ParameterTooLong, $result->code);
-        $this->assertStringContainsString(self::FIELD, $result->message);
-        $this->assertStringContainsString((string) $limit, $result->message);
+        $this->assertInstanceOf(Error::class, $error);
+        $this->assertSame(ErrorCode::ParameterTooLong, $error->code);
+        $this->assertStringContainsString(self::FIELD, $error->message);
+        $this->assertStringContainsString((string) $limit, $error->message);
     }
 }

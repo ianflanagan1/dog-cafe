@@ -44,18 +44,18 @@ final class MightBeExtIdRuleTest extends TestCase
     #[DataProvider('cases_to_test_rule_passes')]
     public function test_rule_passes(string $value): void
     {
-        $result = new MightBeExtIdRule()->validate(self::FIELD, $value);
+        $error = new MightBeExtIdRule()->validate(self::FIELD, $value);
 
-        $this->assertNull($result);
+        $this->assertNull($error);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]
     public function test_rule_fails(string $value): void
     {
-        $result = new MightBeExtIdRule()->validate(self::FIELD, $value);
+        $error = new MightBeExtIdRule()->validate(self::FIELD, $value);
 
-        $this->assertInstanceOf(Error::class, $result);
-        $this->assertSame(ErrorCode::ParameterInvalidValue, $result->code);
-        $this->assertStringContainsString(self::FIELD, $result->message);
+        $this->assertInstanceOf(Error::class, $error);
+        $this->assertSame(ErrorCode::ParameterInvalidValue, $error->code);
+        $this->assertStringContainsString(self::FIELD, $error->message);
     }
 }

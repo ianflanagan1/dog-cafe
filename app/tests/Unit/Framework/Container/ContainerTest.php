@@ -261,11 +261,11 @@ final class ContainerTest extends TestCase
             },
         ]);
 
-        $result = $container->get(stdClass::class);
-        $this->assertInstanceOf(stdClass::class, $result);
-        $this->assertInstanceOf(AutowiringD::class, $result->d);
-        $this->assertSame(4, $result->d->int);
-        $this->assertSame('d', $result->d->string);
+        $object = $container->get(stdClass::class);
+        $this->assertInstanceOf(stdClass::class, $object);
+        $this->assertInstanceOf(AutowiringD::class, $object->d);
+        $this->assertSame(4, $object->d->int);
+        $this->assertSame('d', $object->d->string);
     }
 
     public function test_get_throws_exception_for_autowiring_without_defaults(): void

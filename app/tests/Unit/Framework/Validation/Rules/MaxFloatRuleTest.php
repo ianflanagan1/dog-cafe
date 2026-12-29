@@ -96,19 +96,19 @@ final class MaxFloatRuleTest extends TestCase
     #[DataProvider('cases_to_test_rule_passes')]
     public function test_rule_passes(float $limit, float $value): void
     {
-        $result = new MaxFloatRule($limit)->validate(self::FIELD, $value);
+        $error = new MaxFloatRule($limit)->validate(self::FIELD, $value);
 
-        $this->assertNull($result);
+        $this->assertNull($error);
     }
 
     #[DataProvider('cases_to_test_rule_fails')]
     public function test_rule_fails(float $limit, float $value): void
     {
-        $result = new MaxFloatRule($limit)->validate(self::FIELD, $value);
+        $error = new MaxFloatRule($limit)->validate(self::FIELD, $value);
 
-        $this->assertInstanceOf(Error::class, $result);
-        $this->assertSame(ErrorCode::ParameterTooLarge, $result->code);
-        $this->assertStringContainsString(self::FIELD, $result->message);
-        $this->assertStringContainsString((string) $limit, $result->message);
+        $this->assertInstanceOf(Error::class, $error);
+        $this->assertSame(ErrorCode::ParameterTooLarge, $error->code);
+        $this->assertStringContainsString(self::FIELD, $error->message);
+        $this->assertStringContainsString((string) $limit, $error->message);
     }
 }

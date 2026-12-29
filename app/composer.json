@@ -63,6 +63,14 @@
         },
         {
             "type": "path",
+            "url": "$HOME/projects/php/facts/method-kinds"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/rector-variable-renames"
+        },
+        {
+            "type": "path",
             "url": "$HOME/projects/php/php-cs-fixer-rules/*"
         },
         {

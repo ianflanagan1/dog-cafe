@@ -204,10 +204,10 @@ final readonly class VenuePage implements Page
      */
     private function website(): ?SafeHtml
     {
-        $url = SafeUrl::parseWebAddress($this->venue['website'] ?? '');
+        $result = SafeUrl::parseWebAddress($this->venue['website'] ?? '');
 
-        return $url instanceof Success
-            ? SafeHtml::fill('<a href="{url}">Website</a>', ['url' => $url->value])
+        return $result instanceof Success
+            ? SafeHtml::fill('<a href="{url}">Website</a>', ['url' => $result->value])
             : null;
     }
 

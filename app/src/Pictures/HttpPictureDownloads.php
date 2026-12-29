@@ -34,38 +34,38 @@ final readonly class HttpPictureDownloads implements PictureDownloads
     public function download(string $url): Success|Failure
     {
         // Refuses anything else, such as file://, which would let curl read local files
-        $httpUrl = HttpUrl::parse($url);
+        $httpUrlResult = HttpUrl::parse($url);
 
-        if ($httpUrl instanceof Failure) {
+        if ($httpUrlResult instanceof Failure) {
             Log::error("Invalid URL for a picture: {$url}");
             return Failure::of(PictureError::NoAnswer);
         }
 
-        $response = $this->httpClient->send(HttpRequest::of(
+        $sendResult = $this->httpClient->send(HttpRequest::of(
             method: HttpMethod::Get,
-            url: $httpUrl->value,
+            url: $httpUrlResult->value,
             headers: ImmutableList::fromArray([$this->userAgent]),
             body: '',
             timeout: $this->httpTimeout,
             responseLimit: $this->httpResponseLimit,
         ));
 
-        if ($response instanceof Failure) {
-            Log::error("No picture from {$url}: {$response->error->message}");
+        if ($sendResult instanceof Failure) {
+            Log::error("No picture from {$url}: {$sendResult->error->message}");
             return Failure::of(PictureError::NoAnswer);
         }
 
-        if ($response->value->status !== 200) {
-            Log::error("No picture from {$url}: HTTP {$response->value->status}");
+        if ($sendResult->value->status !== 200) {
+            Log::error("No picture from {$url}: HTTP {$sendResult->value->status}");
             return Failure::of(PictureError::NoAnswer);
         }
 
-        $picture = Picture::fromBytes($response->value->body);
+        $pictureResult = Picture::fromBytes($sendResult->value->body);
 
-        if ($picture instanceof Failure) {
+        if ($pictureResult instanceof Failure) {
             Log::error("Not a picture the site keeps: {$url}");
         }
 
-        return $picture;
+        return $pictureResult;
     }
 }

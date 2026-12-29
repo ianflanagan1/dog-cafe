@@ -125,13 +125,13 @@ final readonly class LoginService
      */
     public function storePreLoginLocation(?string $location): void
     {
-        $url = SafeUrl::parseLocalPath($location ?? '');
+        $result = SafeUrl::parseLocalPath($location ?? '');
 
-        if (!$url instanceof Success) {
+        if (!$result instanceof Success) {
             return;
         }
 
-        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $url->value->address);
+        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $result->value->address);
     }
 
     /**
@@ -142,9 +142,9 @@ final readonly class LoginService
         $location = $this->session->get(self::SESSION_KEY_PRE_LOGIN_LOCATION);
 
         // Checked again, as a session from before locations were checked may hold any address
-        $url = SafeUrl::parseLocalPath(is_string($location) ? $location : '');
+        $result = SafeUrl::parseLocalPath(is_string($location) ? $location : '');
 
-        return $url instanceof Success ? $url->value : SafeUrl::fromLiteral('/');
+        return $result instanceof Success ? $result->value : SafeUrl::fromLiteral('/');
     }
 
     /**
@@ -157,14 +157,14 @@ final readonly class LoginService
             return;
         }
 
-        $account = $loginProvider->account($code, $this->appUrl . $route);
+        $result = $loginProvider->account($code, $this->appUrl . $route);
 
-        if ($account instanceof Failure) {
-            Log::error("Login failed: {$account->error->name}");
+        if ($result instanceof Failure) {
+            Log::error("Login failed: {$result->error->name}");
             return;
         }
 
-        $this->logInAs($account->value);
+        $this->logInAs($result->value);
     }
 
     private function logInAs(ProviderAccount $providerAccount): void

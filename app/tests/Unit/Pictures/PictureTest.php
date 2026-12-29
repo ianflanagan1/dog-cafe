@@ -40,19 +40,19 @@ final class PictureTest extends TestCase
     #[DataProvider('pictures')]
     public function test_the_bytes_themselves_say_what_type_a_picture_is(string $bytes, PictureType $pictureType): void
     {
-        $picture = Picture::fromBytes($bytes);
+        $result = Picture::fromBytes($bytes);
 
-        $this->assertInstanceOf(Success::class, $picture);
-        $this->assertSame($pictureType, $picture->value->pictureType);
-        $this->assertSame($bytes, $picture->value->bytes);
+        $this->assertInstanceOf(Success::class, $result);
+        $this->assertSame($pictureType, $result->value->pictureType);
+        $this->assertSame($bytes, $result->value->bytes);
     }
 
     #[DataProvider('otherBytes')]
     public function test_other_bytes_are_no_picture(string $bytes): void
     {
-        $picture = Picture::fromBytes($bytes);
+        $result = Picture::fromBytes($bytes);
 
-        $this->assertInstanceOf(Failure::class, $picture);
-        $this->assertSame(PictureError::UnknownType, $picture->error);
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame(PictureError::UnknownType, $result->error);
     }
 }

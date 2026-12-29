@@ -65,12 +65,12 @@ final readonly class TownResolver
         }
 
         // Otherwise, for UK users, try to get IP address and return closest town
-        $location = $ip !== null
+        $result = $ip !== null
             ? $this->ipLocations->locate($ip)
             : null;
 
-        if ($location instanceof Success && ServedArea::includes($location->value->countryCode)) {
-            $town = $this->townGeoService->getClosestTown($location->value->lat, $location->value->lng);
+        if ($result instanceof Success && ServedArea::includes($result->value->countryCode)) {
+            $town = $this->townGeoService->getClosestTown($result->value->lat, $result->value->lng);
             $this->townSessionStore->saveIpTown($town);
             return $town;
         }

@@ -23,10 +23,10 @@ final readonly class BuiltUrl
      */
     public static function of(string $address): SafeUrl
     {
-        $url = SafeUrl::parse($address);
+        $result = SafeUrl::parse($address);
 
-        return $url instanceof Success
-            ? $url->value
+        return $result instanceof Success
+            ? $result->value
             : throw new InvalidArgumentException('Neither an http(s) address nor an absolute path: ' . $address);
     }
 }

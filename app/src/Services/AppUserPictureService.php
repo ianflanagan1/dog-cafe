@@ -60,16 +60,16 @@ final readonly class AppUserPictureService
      */
     public function save(string $url, string $uniqueSuffix): ?string
     {
-        $picture = $this->pictureDownloads->download($url);
+        $result = $this->pictureDownloads->download($url);
 
-        if ($picture instanceof Failure) {
+        if ($result instanceof Failure) {
             return null;
         }
 
-        $filename = self::createFilename($url, $uniqueSuffix) . '.' . $picture->value->pictureType->value;
+        $filename = self::createFilename($url, $uniqueSuffix) . '.' . $result->value->pictureType->value;
 
         try {
-            $this->filesystemOperator->write($this->path($filename), $picture->value->bytes);
+            $this->filesystemOperator->write($this->path($filename), $result->value->bytes);
         } catch (FilesystemException $filesystemException) {
             Log::error("Failed to store picture {$filename}: {$filesystemException->getMessage()}");
             return null;
