@@ -11,25 +11,31 @@ use App\Venues\ListedVenueJson;
 use App\Venues\VenueListPage;
 use IanFlanagan\PhpClock\FakeClock;
 use Iterator;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\SimpleCache\CacheInterface;
+use Tests\Fakes\FakeCachedTexts;
 use Tests\Fakes\FakeVenues;
 use Tests\Fakes\Instants;
 use Tests\Fixtures\StoredVenue;
 
 final class ListVenuePageServiceTest extends TestCase
 {
-    /** @var array<string, mixed> What the cache holds */
-    private array $cached = [];
+    private FakeCachedTexts $fakeCachedTexts;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->fakeCachedTexts = new FakeCachedTexts([]);
+    }
 
     /**
-     * @return Iterator<non-empty-string, array{mixed}>
+     * @return Iterator<non-empty-string, array{string}>
      */
     public static function unusableEntries(): Iterator
     {
         yield 'not JSON' => ['['];
-        yield 'not text' => [5.5];
+        yield 'a value as an earlier version kept it' => ['i:5;'];
         yield 'a venue as an earlier version kept it' => ['[{"ext_id":"a","name":"A","image":null,"types":[{"value":1}],"open_0":null}]'];
     }
 
@@ -83,11 +89,11 @@ final class ListVenuePageServiceTest extends TestCase
                 column_key: 'change_time',
             ),
         );
-        $this->assertSame([], $this->cached);
+        $this->assertSame([], $this->fakeCachedTexts->texts);
     }
 
     #[DataProvider('unusableEntries')]
-    public function test_a_cache_entry_that_holds_no_venues_is_replaced(mixed $entry): void
+    public function test_a_cache_entry_that_holds_no_venues_is_replaced(string $entry): void
     {
         $fakeVenues = $this->threeVenues();
         $this->assertCount(
@@ -98,7 +104,7 @@ final class ListVenuePageServiceTest extends TestCase
                 openingFilter: OpeningFilter::AnyTime,
             )->venues,
         );
-        $this->cached = array_fill_keys(array_keys($this->cached), $entry);
+        $this->fakeCachedTexts->replaceAll($entry);
 
         $this->assertCount(
             2,
@@ -108,7 +114,7 @@ final class ListVenuePageServiceTest extends TestCase
                 openingFilter: OpeningFilter::AnyTime,
             )->venues,
         );
-        $this->assertNotContains($entry, $this->cached);
+        $this->assertNotContains($entry, $this->fakeCachedTexts->texts);
     }
 
     /**
@@ -116,15 +122,8 @@ final class ListVenuePageServiceTest extends TestCase
      */
     private function page(FakeVenues $fakeVenues, int $page, OpeningFilter $openingFilter): VenueListPage
     {
-        $cache = self::createStub(CacheInterface::class);
-        $cache->method('get')->willReturnCallback(fn (string $key): mixed => $this->cached[$key] ?? null);
-        $cache->method('set')->willReturnCallback(function (string $key, mixed $value): bool {
-            $this->cached[$key] = $value;
-            return true;
-        });
-
         return new ListVenuePageService(
-            cache: $cache,
+            cachedTexts: $this->fakeCachedTexts,
             venues: $fakeVenues,
             clock: new FakeClock(Instants::utc('2026-01-09 14:30:15')),
         )->get(

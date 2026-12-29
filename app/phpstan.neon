@@ -283,8 +283,3 @@ parameters:
             path: tests/*
             message: '#^Calling ini_set\(\) is forbidden#'
             reportUnmatched: false
-        # PSR-16 types $values as a bare iterable, which level 9 rejects as missing a value type, so it has to be restated
-        -
-            identifier: phpDoc.redundantInherited
-            path: src/Framework/Cache/RedisCache.php
-            message: '#\$values repeats the type inherited from Psr\\SimpleCache\\CacheInterface::setMultiple\(\)#'

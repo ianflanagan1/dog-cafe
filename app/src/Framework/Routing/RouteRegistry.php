@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Framework\Routing;
 
+use App\CachedTexts\CachedTexts;
 use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Framework\Routing\Attributes\Route;
 use App\Framework\Support\StandardTypes;
-use Psr\SimpleCache\CacheInterface;
 use ReflectionAttribute;
 use ReflectionClass;
 
@@ -129,6 +129,8 @@ final class RouteRegistry
      */
     private const string SEGMENT_ALLOWED = '[A-Za-z0-9._~-]+';
 
+    private const int CACHE_SECONDS = 31_536_000; // 1 year
+
     /** @var RouteSegment */
     private array $routes = ['seg' => []];
 
@@ -136,7 +138,7 @@ final class RouteRegistry
     private array $actions = [];
 
     public function __construct(
-        private readonly CacheInterface $cache,
+        private readonly CachedTexts $cachedTexts,
     ) {
     }
 
@@ -176,8 +178,8 @@ final class RouteRegistry
      */
     public function start(array $controllers): void
     {
-        $routesCache = $this->cache->get(self::CACHE_KEY_ROUTES);
-        $actionsCache = $this->cache->get(self::CACHE_KEY_ACTIONS);
+        $routesCache = $this->cachedTexts->find(self::CACHE_KEY_ROUTES);
+        $actionsCache = $this->cachedTexts->find(self::CACHE_KEY_ACTIONS);
 
         if (is_string($routesCache) && is_string($actionsCache)) {
             $routesCache = json_decode(
@@ -457,13 +459,15 @@ final class RouteRegistry
         $this->routes = $routes;
         $this->actions = $actions;
 
-        $this->cache->set(
+        $this->cachedTexts->keep(
             key: self::CACHE_KEY_ROUTES,
-            value: json_encode($routes, JSON_THROW_ON_ERROR),
+            text: json_encode($routes, JSON_THROW_ON_ERROR),
+            seconds: self::CACHE_SECONDS,
         );
-        $this->cache->set(
+        $this->cachedTexts->keep(
             key: self::CACHE_KEY_ACTIONS,
-            value: json_encode($actions, JSON_THROW_ON_ERROR),
+            text: json_encode($actions, JSON_THROW_ON_ERROR),
+            seconds: self::CACHE_SECONDS,
         );
     }
 

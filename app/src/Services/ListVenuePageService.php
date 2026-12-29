@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\CachedTexts\CachedTexts;
 use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
@@ -19,7 +20,6 @@ use App\Venues\VenueSearch;
 use App\Venues\VenueSummary;
 use App\Venues\VenueSummaryJson;
 use IanFlanagan\PhpClock\Clock;
-use Psr\SimpleCache\CacheInterface;
 
 /**
  * Lists the venues of a town, a page at a time. The cache holds how many pages there are and the venues on each, but
@@ -36,7 +36,7 @@ final readonly class ListVenuePageService
     private const int TTL = 604800; // 1 week
 
     public function __construct(
-        private CacheInterface $cache,
+        private CachedTexts $cachedTexts,
         private Venues $venues,
         private Clock $clock,
     ) {
@@ -159,17 +159,17 @@ final readonly class ListVenuePageService
      */
     private function cachedTotalPages(string $key, VenueSearch $venueSearch, int $pageSize): int
     {
-        $cached = $this->cache->get($key);
+        $cached = $this->cachedTexts->find($key) ?? '';
 
-        if (is_int($cached) && $cached >= 0) {
-            return $cached;
+        if (ctype_digit($cached)) {
+            return max(0, (int) $cached);
         }
 
         $totalPages = $this->countPages($venueSearch, $pageSize);
-        $this->cache->set(
+        $this->cachedTexts->keep(
             key: $key,
-            value: $totalPages,
-            ttl: self::TTL,
+            text: (string) $totalPages,
+            seconds: self::TTL,
         );
 
         return $totalPages;
@@ -183,8 +183,8 @@ final readonly class ListVenuePageService
      */
     private function cachedVenues(string $key, VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): array
     {
-        $cached = $this->cache->get($key);
-        $venues = is_string($cached) ? VenueSummaryJson::decode($cached) : null;
+        $cached = $this->cachedTexts->find($key);
+        $venues = $cached !== null ? VenueSummaryJson::decode($cached) : null;
 
         if ($venues !== null) {
             return $venues;
@@ -196,10 +196,10 @@ final readonly class ListVenuePageService
             page: $page,
             pageSize: $pageSize,
         );
-        $this->cache->set(
+        $this->cachedTexts->keep(
             key: $key,
-            value: VenueSummaryJson::encode($read),
-            ttl: self::TTL,
+            text: VenueSummaryJson::encode($read),
+            seconds: self::TTL,
         );
 
         return $read;

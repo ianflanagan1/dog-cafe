@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use App\CachedTexts\CachedTexts;
+use App\CachedTexts\RedisCachedTexts;
 use App\Favourites\Favourites;
 use App\Favourites\SqlFavourites;
-use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
@@ -52,12 +53,15 @@ use IanFlanagan\PhpLog\ConsoleLog;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpRandomness\Randomness;
 use IanFlanagan\PhpRandomness\SystemRandomness;
+use IanFlanagan\PhpRedis\ConnectionSettings as RedisSettings;
+use IanFlanagan\PhpRedis\Encryption as RedisEncryption;
+use IanFlanagan\PhpRedis\RedisDatabase;
+use IanFlanagan\PhpRedis\Timeout;
 use IanFlanagan\PhpResultType\Success;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use Psr\SimpleCache\CacheInterface;
 
 $jsonApi = static function (HttpClient $httpClient, Log $log, int $timeoutMilliseconds): JsonApi {
     $httpTimeoutResult = HttpTimeout::fromMilliseconds($timeoutMilliseconds);
@@ -75,9 +79,24 @@ $jsonApi = static function (HttpClient $httpClient, Log $log, int $timeoutMillis
         : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
 };
 
+$redisDatabase = static function (string $host, int $port, #[SensitiveParameter] string $password): RedisDatabase {
+    $result = Timeout::fromMilliseconds(2_500);
+
+    return $result instanceof Success
+        ? RedisDatabase::at(RedisSettings::of(
+            host: $host,
+            port: $port,
+            password: $password,
+            encryption: RedisEncryption::None, // The server is on a private network (README.md, Production)
+            connectTimeout: $result->value,
+            readTimeout: $result->value,
+        ))
+        : throw new RuntimeException("Redis's timeout is not valid");
+};
+
 return [
     // assign concrete class to calls for interfaces
-    CacheInterface::class => RedisCache::class,
+    CachedTexts::class => RedisCachedTexts::class,
     SessionInterface::class => Session::class,
     IpLocations::class => IpApiLocations::class,
     PictureDownloads::class => HttpPictureDownloads::class,
@@ -138,7 +157,7 @@ return [
             cookieSender: $cookieSender,
         );
     },
-    RedisCache::class => function (Config $config): RedisCache {
+    RedisCachedTexts::class => function (Config $config) use ($redisDatabase): RedisCachedTexts {
         /**
          * @var array{
          *      host: non-empty-string,
@@ -148,14 +167,11 @@ return [
          */
         $redisConfig = $config->get('redis');
 
-        $redisFactory = function () use ($redisConfig): Redis {
-            $redis = new Redis();
-            $redis->connect($redisConfig['host'], $redisConfig['port']);
-            $redis->auth($redisConfig['password']);
-            return $redis;
-        };
-
-        return new RedisCache($redisFactory);
+        return new RedisCachedTexts($redisDatabase(
+            host: $redisConfig['host'],
+            port: $redisConfig['port'],
+            password: $redisConfig['password'],
+        ));
     },
     // Media storage: local disk in dev, an S3 bucket in production (config/app.php `media`)
     FilesystemOperator::class => function (Config $config): FilesystemOperator {
@@ -198,11 +214,11 @@ return [
         localFiles: $localFiles,
         assetManifestPath: ASSET_MANIFEST_PATH,
     ),
-    RouteRegistry::class => function (CacheInterface $cache): RouteRegistry {
+    RouteRegistry::class => function (CachedTexts $cachedTexts): RouteRegistry {
         /** @var list<class-string> */
         $controllers = require CONFIG_PATH . '/routerRegisterFromAttributes.php';
 
-        $router = new RouteRegistry($cache);
+        $router = new RouteRegistry($cachedTexts);
         $router->start($controllers);
         return $router;
     },

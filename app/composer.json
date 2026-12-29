@@ -3,7 +3,6 @@
     "type": "project",
     "require": {
         "php": "^8.5",
-        "psr/simple-cache": "^3",
         "psr/container": "^2.0",
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
@@ -16,6 +15,7 @@
         "ianflanagan1/php-http-messages": "dev-main",
         "ianflanagan1/php-log": "dev-main",
         "ianflanagan1/php-randomness": "dev-main",
+        "ianflanagan1/php-redis": "dev-main",
         "ianflanagan1/php-result-type": "dev-main",
         "ianflanagan1/php-value-collections": "dev-main"
     },
@@ -66,6 +66,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-randomness"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-redis"
         },
         {
             "type": "path",
@@ -146,6 +150,9 @@
     "config": {
         "allow-plugins": {
             "infection/extension-installer": false
+        },
+        "platform": {
+            "ext-redis": "6.3.0"
         }
     }
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "59a9472196c245ee22f6b3cea092b0d4",
+    "content-hash": "a30830a4f98149222f6c97a9a0728b95",
     "packages": [
         {
             "name": "async-aws/core",
@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-clock",
-                "reference": "859dd7a265da7f044fa3b05abddf5ce0ec0488ef"
+                "reference": "4a71d8555cec08b5cfc13d78e0840ead22c4424e"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -186,7 +186,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-console",
-                "reference": "af07299f9dea4423ef78f6aaf9f8acf737c581e1"
+                "reference": "35633db7d382af68cae9c8dc6a3ff2656b2379fd"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -222,7 +222,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-database",
-                "reference": "eabd5ed6051a8202df1cd30a26707887172a1c66"
+                "reference": "b1980f763a9703dfdfa6ca78295e07548118366f"
             },
             "require": {
                 "ext-pdo": "*",
@@ -260,7 +260,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "7aa134a6bd693e37abc58063d84d45c75c14787a"
+                "reference": "29d45c7aea2f06660382374d71f82023874bcc61"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -311,7 +311,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-files",
-                "reference": "2175c40545ad9a34099e1b244ffec8ce6bd6838c"
+                "reference": "7ae7697885c62e28ad332243514d961de369c28d"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -350,7 +350,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "a76fb952d4cdb30ebfa283453f8b0a22aedac01d"
+                "reference": "e1ac195abeba2115cf448ba641b0f94cb57fad0a"
             },
             "require": {
                 "ext-curl": "*",
@@ -391,7 +391,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "b1ce69c866f01ffbd1539ae78a413f0399ea1aea"
+                "reference": "bc9c5fac732bd2188202d68480eacbc0374d11b3"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -427,7 +427,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-log",
-                "reference": "fbfb451cbefa3e2163ac452be88026f5bd722f52"
+                "reference": "9e2e20b76e3b9640216ff098ec179700f85dd044"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -468,7 +468,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-randomness",
-                "reference": "8c133d816512b58cdba0207b8110e5c484f3de7e"
+                "reference": "f285afddb42ca893ad2cfa953ec28ff3c1d37711"
             },
             "require": {
                 "ianflanagan1/php-test-only": "dev-main",
@@ -498,12 +498,49 @@
             }
         },
         {
+            "name": "ianflanagan1/php-redis",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-redis",
+                "reference": "e107f506b326250349182674cd3b8a1f38f3de44"
+            },
+            "require": {
+                "ext-redis": "^6.3",
+                "ianflanagan1/php-result-type": "dev-main",
+                "php": "^8.5",
+                "php-64bit": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpRedis\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpRedis\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Stores strings in Redis: reads, writes with a time to live, and writes that happen only if nothing changed meanwhile",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-result-type",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "4982f2b7c4f12b9c7d696fa78a012f3574ea6568"
+                "reference": "d31d17035a772769661bdfdacb01ce9cbfd57f50"
             },
             "require": {
                 "php": "^8.5",
@@ -537,7 +574,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "f126fab92bf34b5289f25d4c687d0c3995835f38"
+                "reference": "e4a8e7a5d8ecdb5c2dd5cb5e1fe63bb2914eb9dd"
             },
             "require": {
                 "php": "^8.5",
@@ -571,12 +608,13 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "32063bfdb6ab89a49aaabadd58df09b0ca416921"
+                "reference": "c245fb0060009aba5bc294eada8d78907921910e"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
                 "ianflanagan1/php-value-equality": "dev-main",
-                "php": "^8.5"
+                "php": "^8.5",
+                "php-64bit": "^8.5"
             },
             "require-dev": {
                 "ianflanagan1/php-preset-ianf-strict-2": "dev-main"
@@ -606,12 +644,13 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "fd329247c3f75f7b016fa8b7cef115d97d5c1579"
+                "reference": "ee3865849ec4ea47ac65a08c89fe5366f044a772"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
                 "ianflanagan1/php-test-only": "dev-main",
-                "php": "^8.5"
+                "php": "^8.5",
+                "php-64bit": "^8.5"
             },
             "conflict": {
                 "phpunit/phpunit": "<12.5 || >=13.0"
@@ -1039,57 +1078,6 @@
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
             "time": "2024-09-11T13:17:53+00:00"
-        },
-        {
-            "name": "psr/simple-cache",
-            "version": "3.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-fig/simple-cache.git",
-                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/simple-cache/zipball/764e0b3939f5ca87cb904f570ef9be2d78a07865",
-                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.0.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "3.0.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psr\\SimpleCache\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "PHP-FIG",
-                    "homepage": "https://www.php-fig.org/"
-                }
-            ],
-            "description": "Common interfaces for simple caching",
-            "keywords": [
-                "cache",
-                "caching",
-                "psr",
-                "psr-16",
-                "simple-cache"
-            ],
-            "support": {
-                "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
-            },
-            "time": "2021-10-29T13:26:27+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -2338,7 +2326,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "b4da507c1ea2c7b01d5cbd210316229ea31a39e1"
+                "reference": "2a0145464946d97f9f27f7c6b73459ab9c60d05b"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2358,10 +2346,12 @@
                 "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces": "^0.1",
                 "ianflanagan1/phpstan-no-console-output-buffer-or-log-access": "^0.1",
                 "ianflanagan1/phpstan-no-database-access": "^0.1",
+                "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run": "dev-main",
                 "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "^0.1",
                 "ianflanagan1/phpstan-no-dependency-injection-containers": "dev-main",
                 "ianflanagan1/phpstan-no-dropped-return-values": "^0.1",
                 "ianflanagan1/phpstan-no-empty-branches": "^0.1",
+                "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects": "dev-main",
                 "ianflanagan1/phpstan-no-eval-or-call-user-func": "dev-main",
                 "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": "^0.1",
                 "ianflanagan1/phpstan-no-false-in-union-return-types": "^0.1",
@@ -2383,6 +2373,7 @@
                 "ianflanagan1/phpstan-no-process-control": "^0.1",
                 "ianflanagan1/phpstan-no-randomness": "^0.1",
                 "ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference": "^0.1",
+                "ianflanagan1/phpstan-no-references-in-arrays": "dev-main",
                 "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline": "dev-main",
                 "ianflanagan1/phpstan-no-renamed-parameters-on-closures": "dev-main",
                 "ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods": "dev-main",
@@ -2397,6 +2388,7 @@
                 "ianflanagan1/phpstan-no-web-request-access": "^0.1",
                 "ianflanagan1/phpstan-no-writable-properties": "dev-main",
                 "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": "^0.1",
+                "ianflanagan1/phpstan-require-64-bit-php": "dev-main",
                 "ianflanagan1/phpstan-verified-built-in-result-types": "dev-main",
                 "ianflanagan1/rector-add-override-attributes": "dev-main",
                 "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": "dev-main",
@@ -2407,6 +2399,7 @@
                 "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": "dev-main",
                 "infection/infection": "0.35.15",
                 "php": "^8.5",
+                "php-64bit": "^8.5",
                 "phpstan/phpstan": "2.4.0",
                 "phpunit/phpunit": "12.5.48",
                 "rector/rector": "2.9.4"
@@ -3474,6 +3467,70 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-declarations-that-depend-on-what-has-run",
+                "reference": "e75064a6c3f0ebaec20aada4fb088d61d5d29773"
+            },
+            "require": {
+                "ianflanagan1/phpstan-name-bans": "^0.1@dev",
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoDeclarationsThatDependOnWhatHasRun\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoDeclarationsThatDependOnWhatHasRun\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/calls.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting a function or class whose meaning depends on which code has run",
+            "keywords": [
+                "class_alias",
+                "declarations",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-dependency-cycles-between-classes",
             "version": "dev-main",
             "dist": {
@@ -3773,6 +3830,68 @@
             "description": "PHPStan rule reporting an if, elseif, else or catch that does nothing",
             "keywords": [
                 "branches",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-error-handlers-that-hold-arrays-or-objects",
+                "reference": "5205e2f7f31dc492e1fc4d7a6b3517b8d4e6eeeb"
+            },
+            "require": {
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoErrorHandlersThatHoldArraysOrObjects\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoErrorHandlersThatHoldArraysOrObjects\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting an error handler that holds an array or an object",
+            "keywords": [
+                "error-handler",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
@@ -5153,6 +5272,70 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-references-in-arrays",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-references-in-arrays",
+                "reference": "c045ee28bb59cecc060bfce32cd047a911973941"
+            },
+            "require": {
+                "ianflanagan1/phpstan-name-bans": "^0.1@dev",
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoReferencesInArrays\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoReferencesInArrays\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting code that leaves a reference inside an array",
+            "keywords": [
+                "arrays",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "references",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline",
             "version": "dev-main",
             "dist": {
@@ -6016,6 +6199,67 @@
             "description": "PHPStan rule reporting a constructor that does anything but promote its parameters to properties",
             "keywords": [
                 "constructors",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-require-64-bit-php",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/require-64-bit-php",
+                "reference": "3e69637904e97000f2ce5fc9e68b34ce48b74366"
+            },
+            "require": {
+                "php": "^8.4",
+                "php-64bit": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\Require64BitPhp\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\Require64BitPhp\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a composer.json that does not require 64-bit PHP",
+            "keywords": [
+                "64-bit",
+                "composer",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
@@ -11776,6 +12020,7 @@
         "ianflanagan1/php-log": 20,
         "ianflanagan1/php-preset-ianf-strict-2": 20,
         "ianflanagan1/php-randomness": 20,
+        "ianflanagan1/php-redis": 20,
         "ianflanagan1/php-result-type": 20,
         "ianflanagan1/php-value-collections": 20
     },
@@ -11785,5 +12030,8 @@
         "php": "^8.5"
     },
     "platform-dev": {},
+    "platform-overrides": {
+        "ext-redis": "6.3.0"
+    },
     "plugin-api-version": "2.9.0"
 }

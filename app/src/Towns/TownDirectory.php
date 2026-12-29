@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Towns;
 
-use Psr\SimpleCache\CacheInterface;
+use App\CachedTexts\CachedTexts;
 use RuntimeException;
 
 /**
@@ -16,11 +16,13 @@ final readonly class TownDirectory
 
     private const string CACHE_KEY_DEFAULT_TOWN = 'defaultTown';
 
+    private const int CACHE_SECONDS = 31_536_000; // 1 year
+
     private const int DEFAULT_ID = 3719; // London
 
     public function __construct(
         private Towns $towns,
-        private CacheInterface $cache,
+        private CachedTexts $cachedTexts,
     ) {
     }
 
@@ -84,8 +86,8 @@ final readonly class TownDirectory
      */
     private function cached(string $key): array
     {
-        $cached = $this->cache->get($key);
-        $json = is_string($cached)
+        $cached = $this->cachedTexts->find($key);
+        $json = $cached !== null
             ? json_decode(
                 json: $cached,
                 associative: true,
@@ -118,12 +120,13 @@ final readonly class TownDirectory
      */
     private function save(string $key, array $towns): void
     {
-        $this->cache->set(
+        $this->cachedTexts->keep(
             key: $key,
-            value: json_encode(
+            text: json_encode(
                 value: array_map(TownJson::encode(...), $towns),
                 flags: JSON_THROW_ON_ERROR,
             ),
+            seconds: self::CACHE_SECONDS,
         );
     }
 }

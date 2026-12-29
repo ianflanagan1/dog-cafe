@@ -14,11 +14,9 @@ use App\Framework\Routing\RouteRegistry;
 use Exception;
 use Iterator;
 use Override;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\SimpleCache\CacheInterface;
+use Tests\Fakes\FakeCachedTexts;
 use Tests\Fixtures\Routing\LongRouteController;
 use Tests\Fixtures\Routing\ParameterRouteMethodWithMultipleRoutesController;
 use Tests\Fixtures\Routing\SegmentRouteMethodWithMultipleRoutesController;
@@ -29,27 +27,30 @@ use Tests\PrivateConstant;
  * @phpstan-import-type Actionable from ActionExecutor
  * @phpstan-import-type ControllerAction from RouteRegistry
  */
-#[AllowMockObjectsWithoutExpectations]
 final class RouteRegistryTest extends TestCase
 {
     private RouteRegistry $routeRegistry;
 
-    private MockObject&CacheInterface $cacheMock;
+    private FakeCachedTexts $fakeCachedTexts;
 
+    /** @var non-empty-string */
     private string $CACHE_KEY_ROUTES;
 
+    /** @var non-empty-string */
     private string $CACHE_KEY_ACTIONS;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->cacheMock = $this->createMock(CacheInterface::class);
-        $this->routeRegistry = new RouteRegistry($this->cacheMock);
+        $this->fakeCachedTexts = new FakeCachedTexts([]);
+        $this->routeRegistry = new RouteRegistry($this->fakeCachedTexts);
 
         $routesKey = PrivateConstant::value(RouteRegistry::class, 'CACHE_KEY_ROUTES');
         $actionsKey = PrivateConstant::value(RouteRegistry::class, 'CACHE_KEY_ACTIONS');
         $this->assertIsString($routesKey);
         $this->assertIsString($actionsKey);
+        $this->assertNotSame('', $routesKey);
+        $this->assertNotSame('', $actionsKey);
 
         $this->CACHE_KEY_ROUTES = $routesKey;
         $this->CACHE_KEY_ACTIONS = $actionsKey;
@@ -459,45 +460,15 @@ final class RouteRegistryTest extends TestCase
 
     public function test_resolving_non_existent_route_without_cache_throws(): void
     {
-        // Simulate empty cache to force route registration
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, null],
-            ]);
-
-        // Assert that routes and actions will be cached
-        $routesKey = $this->CACHE_KEY_ROUTES;
-        $actionsKey = $this->CACHE_KEY_ACTIONS;
-
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('set')
-            ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey): bool {
-                $expected = [
-                    $routesKey => json_encode(['seg' => []], JSON_THROW_ON_ERROR),
-                    $actionsKey => json_encode(value: [], flags: JSON_THROW_ON_ERROR),
-                ];
-
-                if (! array_key_exists($key, $expected)) {
-                    self::fail("Cache key not expected: {$key}");
-                }
-
-                if ($value !== $expected[$key]) {
-                    self::fail(
-                        "Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(
-                            value: $expected[$key],
-                            return: true,
-                        ),
-                    );
-                }
-
-                return true;
-            });
-
         $this->routeRegistry->start([]);
+
+        $this->assertSame(
+            [
+                $this->CACHE_KEY_ROUTES => json_encode(['seg' => []], JSON_THROW_ON_ERROR),
+                $this->CACHE_KEY_ACTIONS => json_encode(value: [], flags: JSON_THROW_ON_ERROR),
+            ],
+            $this->fakeCachedTexts->texts,
+        );
         $this->expectException(RouteNotFoundException::class);
         self::fail(
             'It gave ' . get_debug_type($this->routeRegistry->resolve(new Request(
@@ -513,14 +484,16 @@ final class RouteRegistryTest extends TestCase
 
     public function test_resolving_non_existent_route_from_cache_throws(): void
     {
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode(value: [], flags: JSON_THROW_ON_ERROR)],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode(value: [], flags: JSON_THROW_ON_ERROR)],
-            ]);
-
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ROUTES,
+            text: '[]',
+            seconds: 60,
+        );
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ACTIONS,
+            text: '[]',
+            seconds: 60,
+        );
         $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
@@ -537,15 +510,6 @@ final class RouteRegistryTest extends TestCase
 
     public function test_resolve_existing_route_with_wrong_method_without_cache_throws(): void
     {
-        // Simulate empty cache to force route registration
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, null],
-            ]);
-
         $this->routeRegistry->start([SingleMethodWithMultipleMethodsController::class]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
@@ -572,13 +536,16 @@ final class RouteRegistryTest extends TestCase
 
         $actions = [['class' => SingleMethodWithMultipleMethodsController::class, 'method' => 'get']];
 
-        $this->cacheMock->expects($this->atLeast(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode($routes, JSON_THROW_ON_ERROR)],
-                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions, JSON_THROW_ON_ERROR)],
-            ]);
-
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ROUTES,
+            text: json_encode($routes, JSON_THROW_ON_ERROR),
+            seconds: 60,
+        );
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ACTIONS,
+            text: json_encode($actions, JSON_THROW_ON_ERROR),
+            seconds: 60,
+        );
         $this->routeRegistry->start([]);
         $this->expectException(RouteNotFoundException::class);
         self::fail(
@@ -606,45 +573,15 @@ final class RouteRegistryTest extends TestCase
     #[DataProvider('cases_to_test_valid_routes')]
     public function test_valid_routes_are_registered_and_resolved_without_cache(array $controllers, array $routes, array $actions, array $routesToResolve): void
     {
-        // Simulate empty cache to force route registration
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, null],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, null],
-            ]);
-
-        // Assert that routes and actions will be cached
-        $routesKey = $this->CACHE_KEY_ROUTES;
-        $actionsKey = $this->CACHE_KEY_ACTIONS;
-
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('set')
-            ->willReturnCallback(function (string $key, mixed $value) use ($routesKey, $actionsKey, $routes, $actions): bool {
-                $expected = [
-                    $routesKey => json_encode($routes, JSON_THROW_ON_ERROR),
-                    $actionsKey => json_encode($actions, JSON_THROW_ON_ERROR),
-                ];
-
-                if (! array_key_exists($key, $expected)) {
-                    self::fail("Cache key not expected: {$key}");
-                }
-
-                if ($value !== $expected[$key]) {
-                    self::fail(
-                        "Unexpected value for `{$key}`: ".var_export(value: $value, return: true).' instead of '.var_export(
-                            value: $expected[$key],
-                            return: true,
-                        ),
-                    );
-                }
-
-                return true;
-            });
-
         $this->routeRegistry->start($controllers);
+
+        $this->assertSame(
+            [
+                $this->CACHE_KEY_ROUTES => json_encode($routes, JSON_THROW_ON_ERROR),
+                $this->CACHE_KEY_ACTIONS => json_encode($actions, JSON_THROW_ON_ERROR),
+            ],
+            $this->fakeCachedTexts->texts,
+        );
 
         // Test routes
         foreach ($routesToResolve as $routeToResolve) {
@@ -681,15 +618,16 @@ final class RouteRegistryTest extends TestCase
     #[DataProvider('cases_to_test_valid_routes')]
     public function test_valid_routes_are_resolved_from_cache(array $controllers, array $routes, array $actions, array $routesToResolve): void
     {
-        // Simulate cache retrieval
-        $this->cacheMock
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->willReturnMap([
-                [$this->CACHE_KEY_ROUTES, null, json_encode($routes, JSON_THROW_ON_ERROR)],      // $key, $default, return value
-                [$this->CACHE_KEY_ACTIONS, null, json_encode($actions, JSON_THROW_ON_ERROR)],
-            ]);
-
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ROUTES,
+            text: json_encode($routes, JSON_THROW_ON_ERROR),
+            seconds: 60,
+        );
+        $this->fakeCachedTexts->keep(
+            key: $this->CACHE_KEY_ACTIONS,
+            text: json_encode($actions, JSON_THROW_ON_ERROR),
+            seconds: 60,
+        );
         // Pass empty $controllers array to ensure successful cache retrieval overrules passed $controllers array
         $this->routeRegistry->start([]);
 

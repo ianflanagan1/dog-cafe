@@ -13,7 +13,7 @@ use App\Services\ListVenuePageService;
 use App\Towns\TownDirectory;
 use IanFlanagan\PhpClock\FakeClock;
 use PHPUnit\Framework\TestCase;
-use Psr\SimpleCache\CacheInterface;
+use Tests\Fakes\FakeCachedTexts;
 use Tests\Fakes\FakeTowns;
 use Tests\Fakes\FakeVenues;
 use Tests\Fakes\Instants;
@@ -23,7 +23,7 @@ final class ListControllerTest extends TestCase
 {
     public function test_the_json_list_for_an_unknown_town_is_not_found(): void
     {
-        $cache = self::createStub(CacheInterface::class);
+        $fakeCachedTexts = new FakeCachedTexts([]);
 
         $this->expectException(NotFoundException::class);
 
@@ -39,10 +39,10 @@ final class ListControllerTest extends TestCase
                 )),
                 townDirectory: new TownDirectory(
                     towns: new FakeTowns([TownBuilder::named(id: 1, name: 'Bath')->build()]),
-                    cache: $cache,
+                    cachedTexts: $fakeCachedTexts,
                 ),
                 listVenuePageService: new ListVenuePageService(
-                    cache: $cache,
+                    cachedTexts: $fakeCachedTexts,
                     venues: new FakeVenues([]),
                     clock: new FakeClock(Instants::utc('2026-01-09 14:30:15')),
                 ),
