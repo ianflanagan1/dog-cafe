@@ -248,7 +248,11 @@ final class RouteRegistry
 
         $changed = $routes;
         $changed['par'] = self::withRest(
-            segments: array_slice(array: $segments, offset: 1),
+            segments: array_slice(
+                array: $segments,
+                offset: 1,
+                preserve_keys: false,
+            ),
             httpMethod: $httpMethod,
             actionIndex: $actionIndex,
             routes: $par,
@@ -267,7 +271,11 @@ final class RouteRegistry
     {
         $changed = $routes;
         $changed['seg'][$segments[0]] = self::withRest(
-            segments: array_slice(array: $segments, offset: 1),
+            segments: array_slice(
+                array: $segments,
+                offset: 1,
+                preserve_keys: false,
+            ),
             httpMethod: $httpMethod,
             actionIndex: $actionIndex,
             routes: $routes['seg'][$segments[0]] ?? [],
@@ -348,7 +356,11 @@ final class RouteRegistry
     {
         /** @var RouteSegment */
         $segment = $routes['seg'][$segments[0]];
-        $rest = array_slice(array: $segments, offset: 1);
+        $rest = array_slice(
+            array: $segments,
+            offset: 1,
+            preserve_keys: false,
+        );
 
         // If there are more segments, continue processing recursively
         if ($rest !== []) {
@@ -383,7 +395,11 @@ final class RouteRegistry
     private static function resolveParameter(array $segments, array $par, HttpMethod $httpMethod, array $parameters): ?array
     {
         $withThis = [...$parameters, $par['name'] => $segments[0]];
-        $rest = array_slice(array: $segments, offset: 1);
+        $rest = array_slice(
+            array: $segments,
+            offset: 1,
+            preserve_keys: false,
+        );
 
         // If there are more segments, continue processing recursively
         if ($rest !== []) {

@@ -159,7 +159,7 @@ function productionPackages(): array
         }
     }
 
-    ksort($packages);
+    ksort($packages, SORT_STRING);
 
     return $packages;
 }

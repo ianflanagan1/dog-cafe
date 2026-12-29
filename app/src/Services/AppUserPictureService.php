@@ -147,7 +147,7 @@ final readonly class AppUserPictureService
      */
     private static function createFilename(string $url, string $uniqueSuffix): string
     {
-        return sha1($url . $uniqueSuffix); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
+        return sha1(string: $url . $uniqueSuffix, binary: false); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
     }
 
     /**

@@ -31,4 +31,8 @@ $console = new Console(
 
 // One of the app's two exits (phpstan.neon): the shell sees the command's exit code.
 // The CLI always sets $argv, whatever register_argc_argv says; PHPStan can't know this file only runs there
-exit($console->run(array_slice(array: $argv ?? [], offset: 1)));
+exit($console->run(array_slice(
+    array: $argv ?? [],
+    offset: 1,
+    preserve_keys: false,
+)));

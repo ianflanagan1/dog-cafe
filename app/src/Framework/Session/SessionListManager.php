@@ -46,7 +46,11 @@ final readonly class SessionListManager
 
         // If exceeds $max, trim oldest values
         if (count($list) > $max) {
-            $list = array_slice($list, -$max);
+            $list = array_slice(
+                array: $list,
+                offset: -$max,
+                preserve_keys: false,
+            );
         }
 
         $this->session->put($key, $list);

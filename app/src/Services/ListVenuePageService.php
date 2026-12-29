@@ -124,7 +124,7 @@ final readonly class ListVenuePageService
     private function buildTotalPagesCacheKey(int $townId, int $pageSize, array $types): string
     {
         $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
-        sort($typeValues);
+        sort($typeValues, SORT_NUMERIC);
         $typesStr = implode('_', $typeValues);
 
         return "venueListTotalPages.{$townId}.{$typesStr}.{$pageSize}";
@@ -140,7 +140,7 @@ final readonly class ListVenuePageService
     private function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $venueOrderBy): string
     {
         $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
-        sort($typeValues);
+        sort($typeValues, SORT_NUMERIC);
         $typesStr = implode('_', $typeValues);
 
         return "venueListItems.{$townId}.{$typesStr}.{$venueOrderBy->value}.{$pageSize}.{$page}";

@@ -40,7 +40,11 @@ final class MapPointJsonTest extends TestCase
     #[DataProvider('points')]
     public function test_a_point_is_written_as_it_was_read(string $json): void
     {
-        $mapPoint = MapPointJson::decode(json_decode(json: $json, flags: JSON_THROW_ON_ERROR));
+        $mapPoint = MapPointJson::decode(json_decode(
+            json: $json,
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        ));
 
         $this->assertSame(
             $json,
@@ -56,6 +60,12 @@ final class MapPointJsonTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
 
-        self::fail('It gave ' . get_debug_type(MapPointJson::decode(json_decode(json: $json, flags: JSON_THROW_ON_ERROR))));
+        self::fail(
+            'It gave ' . get_debug_type(MapPointJson::decode(json_decode(
+                json: $json,
+                associative: true,
+                flags: JSON_THROW_ON_ERROR,
+            ))),
+        );
     }
 }

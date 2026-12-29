@@ -83,6 +83,7 @@ final class MapPageTest extends TestCase
             pattern: '/name="(\w+)" checked \/>/',
             subject: $markup,
             matches: $matches,
+            flags: PREG_PATTERN_ORDER,
         );
 
         return $matches[1];

@@ -151,6 +151,7 @@ final readonly class VenuePage implements Page
                     array: $images,
                     offset: $offset,
                     length: $columnSize,
+                    preserve_keys: false,
                 ),
                 gap: $gap,
             );

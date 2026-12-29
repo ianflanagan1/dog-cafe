@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-clock",
-                "reference": "23c9815a407a58604c3ef89893cd6d92c89a333f"
+                "reference": "d223dc245717fa6c1237c9fc4dc8dc0c0b292db3"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -185,7 +185,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-console",
-                "reference": "5971b7d464b5e7dd492cc8c0baca53d1cf25f192"
+                "reference": "14b80d066b1c7b4b565d352465ac23a9cfc8db7f"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -220,7 +220,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "df0dbc374be4a9de8863ee9fcd50d5bc28546f5f"
+                "reference": "c5eacfe20f4b3fcf95376d85ac619007fc111156"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -270,7 +270,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-files",
-                "reference": "94581fcd7c09f965654669497b63bdde1884b158"
+                "reference": "dc7659a42169b92c63bb66ce1d904e1b4cc3f95e"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -308,7 +308,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "4f20fa94e5742a395c2eb9ad13ae01a9b49922ee"
+                "reference": "15109c114cb2ade3ad895e36c53618b1b445145e"
             },
             "require": {
                 "ext-curl": "*",
@@ -348,7 +348,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "850c8f57187337c9e22967c8c9d9281637070eea"
+                "reference": "b043fea85db4d2d55bc27b6ede959ed74b1e5167"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -383,7 +383,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-log",
-                "reference": "0969327724195f070035aa88fb80b7e4a56e262e"
+                "reference": "f3f0bbc58e0f0c71190d59a4ba02914c7d26bc0a"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -423,7 +423,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-randomness",
-                "reference": "f128ac1babdad9ec253a7db91ced442144acd8ec"
+                "reference": "7bf10f1b1d97902a4e264ba04824b6a66fe4092a"
             },
             "require": {
                 "ianflanagan1/php-test-only": "dev-main",
@@ -457,7 +457,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "09198a329ddf22a7bbec882d4d3ea8b31dd65149"
+                "reference": "dbc63fcc06cb887f2ecf997b8bc4a4b42e4d9cb7"
             },
             "require": {
                 "php": "^8.5"
@@ -490,7 +490,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "5d8554c8418cd5e394888686cbef99b441c11863"
+                "reference": "a650d246757693c83b974b48066cfdf57d02ab5e"
             },
             "require": {
                 "php": "^8.5"
@@ -523,7 +523,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "6b4ff3cb923bff4e39e3915852976a7e2e16b9fb"
+                "reference": "e0abf426d2b5d92cc4c551137050d6de2e99d19b"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -558,7 +558,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "7e17af5ee45cc4291f641989abdc2e74214c0729"
+                "reference": "a53232121bd4a76e594723be0d36367f55b10639"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -2290,7 +2290,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "f706f3b3736cad1b0be87a05c2e1fb5b621f5fa2"
+                "reference": "a07995d526b95edc10776686aecff9ce1de36523"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2302,7 +2302,7 @@
                 "ianflanagan1/phpstan-no-boolean-parameters-or-properties": "^0.1",
                 "ianflanagan1/phpstan-no-building-objects-by-unserializing-database-fetches-or-reflection": "dev-main",
                 "ianflanagan1/phpstan-no-callable-type": "^0.1",
-                "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults": "dev-main",
+                "ianflanagan1/phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults": "dev-main",
                 "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "^0.1",
                 "ianflanagan1/phpstan-no-clock-reads": "dev-main",
                 "ianflanagan1/phpstan-no-closure-captures-by-reference": "dev-main",
@@ -2348,6 +2348,7 @@
                 "ianflanagan1/phpstan-no-web-request-access": "^0.1",
                 "ianflanagan1/phpstan-no-writable-properties": "dev-main",
                 "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": "^0.1",
+                "ianflanagan1/phpstan-verified-built-in-result-types": "dev-main",
                 "ianflanagan1/rector-add-override-attributes": "dev-main",
                 "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": "dev-main",
                 "ianflanagan1/rector-make-non-abstract-classes-final": "dev-main",
@@ -2919,12 +2920,12 @@
             }
         },
         {
-            "name": "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults",
+            "name": "ianflanagan1/phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
             "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-php-defaults",
-                "reference": "f39c8e8e7206e8da2ca11bde2826ec8737467041"
+                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
+                "reference": "d95a9427e2c75b3a8f6fc71c7ba4d9cd42811ed4"
             },
             "require": {
                 "php": "^8.3",
@@ -2949,12 +2950,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\": "src/"
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafeOrUnclearStandardLibraryDefaults\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\Tests\\": "tests/"
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafeOrUnclearStandardLibraryDefaults\\Tests\\": "tests/"
                 },
                 "classmap": [
                     "tests/data/"
@@ -2968,7 +2969,7 @@
                     "name": "Ian Flanagan"
                 }
             ],
-            "description": "PHPStan rule reporting a call that leaves a PHP function to an unsafe default",
+            "description": "PHPStan rule reporting a call that leaves a standard-library function to an unsafe or unclear default",
             "keywords": [
                 "default arguments",
                 "phpstan",
@@ -5907,6 +5908,65 @@
                 "phpstan-extension",
                 "phpstan-rule",
                 "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-verified-built-in-result-types",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/verified-built-in-result-types",
+                "reference": "a40bb662668f705bcf92656996ca5ec9422ca1f2"
+            },
+            "require": {
+                "php": "^8.5",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5",
+                "symfony/yaml": "^7.4 || ^8.0"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanVerifiedBuiltInResultTypes\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanVerifiedBuiltInResultTypes\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A PHPStan extension giving calls of PHP's own functions the result types that were verified against PHP itself",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "static analysis",
+                "types"
             ],
             "transport-options": {
                 "relative": false

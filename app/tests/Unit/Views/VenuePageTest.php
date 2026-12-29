@@ -149,6 +149,7 @@ final class VenuePageTest extends TestCase
             pattern: '#/images/mid/([^"]+)#',
             subject: $body,
             matches: $matches,
+            flags: PREG_PATTERN_ORDER,
         );
         $this->assertSame($images, $matches[1]);
         $this->assertSame(

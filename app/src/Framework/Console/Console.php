@@ -47,7 +47,11 @@ final readonly class Console
             $command = $this->container->get($this->commands[$name]);
 
             return $command->run(
-                args: array_slice(array: $args, offset: 1),
+                args: array_slice(
+                    array: $args,
+                    offset: 1,
+                    preserve_keys: false,
+                ),
                 output: $this->output,
             );
         } catch (Throwable $throwable) {
@@ -66,7 +70,7 @@ final readonly class Console
             $descriptions[$name] = $command::description();
         }
 
-        ksort($descriptions);
+        ksort($descriptions, SORT_STRING);
         $width = max(array_map(strlen(...), array_keys($descriptions)));
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
@@ -74,7 +78,11 @@ final readonly class Console
         $this->output->line('Commands:');
 
         foreach ($descriptions as $name => $description) {
-            $this->output->line('  ' . str_pad($name, $width) . '  ' . $description);
+            $this->output->line('  ' . str_pad(
+                string: $name,
+                length: $width,
+                pad_type: STR_PAD_RIGHT,
+            ) . '  ' . $description);
         }
     }
 }
