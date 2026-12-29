@@ -20,7 +20,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
 ## Unpublished packages
 
-`app/composer.json` takes my own packages from their local checkouts, as none is published yet: `php-clock`, `php-console`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-log`, `php-randomness`, `php-result-type`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
+`app/composer.json` takes my own packages from their local checkouts, as none is published yet: `php-clock`, `php-console`, `php-database`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-log`, `php-randomness`, `php-result-type`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
 
 `task build:php-prod` copies them into the image as they are on disk, and refuses while any has uncommitted changes. The image therefore holds the commits checked out when it was built, not ones that `composer.lock` pins.
 
@@ -103,6 +103,7 @@ task rector
 ```
 task test:unit
 task test:unit -- tests/Unit/ContainerTest.php
+task test:integration   # runs the SQL on a Postgres server of its own, started for the tests and then deleted
 ```
 
 ## Code Style
@@ -177,7 +178,7 @@ Production runs the prod images (`task build:php-prod`, `task build:nginx-prod`)
 | | |
 |---|---|
 | Environment | The variables in `app/.env.example`, with `APP_URL` set to the public URL |
-| Database | Postgres with the production schema and data |
+| Database | Postgres with the production schema and data, on a private network, since php connects to it without TLS. Its `lc_messages` must be English, such as `C` or `en_US.UTF-8`: php reads the name of a broken constraint from the message |
 | Map cache | The pre-built map cache, read-only at `/app/shared-backend/cache` in php |
 | Venue images | `small/` and `mid/` at `/static/images/small` and `/static/images/mid` in nginx |
 | Media | An S3 bucket (or S3-compatible store) that php can write and browsers can read, set by the `MEDIA_*` variables. Add the bucket's host to `img-src` in nginx.conf's Content-Security-Policy |

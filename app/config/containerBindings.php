@@ -29,10 +29,15 @@ use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
+use App\Suggestions\SqlSuggestions;
+use App\Suggestions\Suggestions;
 use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
 use IanFlanagan\PhpClock\Clock;
 use IanFlanagan\PhpClock\SystemClock;
+use IanFlanagan\PhpDatabase\ConnectionSettings;
+use IanFlanagan\PhpDatabase\Encryption;
+use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
@@ -76,6 +81,7 @@ return [
     Log::class => ConsoleLog::class,
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
+    Suggestions::class => SqlSuggestions::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -132,6 +138,27 @@ return [
             return $pdo;
         };
         return new Database($dbConfig, $pdoFactory);
+    },
+    PostgresDatabase::class => function (Config $config): PostgresDatabase {
+        /**
+         * @var array{
+         *      port: int,
+         *      host: non-empty-string,
+         *      database: non-empty-string,
+         *      user: non-empty-string,
+         *      password: non-empty-string,
+         * }
+         */
+        $dbConfig = $config->get('dbCore');
+
+        return PostgresDatabase::open(ConnectionSettings::of(
+            host: $dbConfig['host'],
+            port: $dbConfig['port'],
+            database: $dbConfig['database'],
+            user: $dbConfig['user'],
+            password: $dbConfig['password'],
+            encryption: Encryption::None, // The server is on a private network (README.md, Production)
+        ));
     },
     Session::class => function (Config $config, CookieSenderInterface $cookieSender): Session {
         /**

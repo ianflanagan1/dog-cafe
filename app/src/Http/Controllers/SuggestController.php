@@ -9,12 +9,13 @@ use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
+use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokenHandler;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\SuggestRequest;
-use App\Repositories\SuggestRepository;
+use App\Suggestions\Suggestions;
 use App\Views\SuggestPage;
 use App\Views\SuggestSuccessPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
@@ -52,7 +53,8 @@ final readonly class SuggestController extends Controller
         SuggestRequest $suggestRequest,
         ViewRenderer $viewRenderer,
         FormTokenHandler $formTokenHandler,
-        SuggestRepository $suggestRepository,
+        Suggestions $suggestions,
+        Auth $auth,
     ): Response {
         if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $suggestRequest->formToken('form_token'))) {
             return Response::redirect(status: 303, url: SafeUrl::fromLiteral(self::SUGGEST_ROUTE));
@@ -72,7 +74,7 @@ final readonly class SuggestController extends Controller
             );
         }
 
-        $suggestRepository->add($validated['suggest']);
+        $suggestions->add($validated['suggest'], $auth->id());
 
         return $viewRenderer->render(status: 201, page: new SuggestSuccessPage());
     }

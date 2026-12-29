@@ -193,11 +193,20 @@ tasks:
     cmds:
       - php ./vendor/bin/phpunit --configuration phpunit.xml --testdox {{.CLI_ARGS}}
 
+  test:integration:
+    desc: Run the tests that need Postgres, with a server started for them
+    dir: '{{.PHP_DIRECTORY}}'
+    vars: *php_ini_vars
+    env: *phpunit_env
+    cmds:
+      - sh tests/with-postgres.sh php ./vendor/bin/phpunit --configuration phpunit.xml --testsuite integration --testdox {{.CLI_ARGS}}
+
   test:all:
-    desc: Run every test; PHPUnit's one suite is all there is
+    desc: Run every test
     aliases: [test]
     cmds:
       - task: test:unit
+      - task: test:integration
 
   phpstan:
     desc: Run PHPStan
@@ -396,6 +405,8 @@ tasks:
         msg: 'php-clock is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-clock'
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-console' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-console' status --porcelain)"
         msg: 'php-console is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-console'
+      - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-database' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-database' status --porcelain)"
+        msg: 'php-database is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-database'
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates' status --porcelain)"
         msg: 'php-escaped-html-templates is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates'
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-files' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-files' status --porcelain)"
@@ -417,7 +428,7 @@ tasks:
       - sh: test -d '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality' && test -z "$(git -C '{{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality' status --porcelain)"
         msg: 'php-value-equality is missing or has uncommitted changes: {{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality'
     cmds:
-      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --build-context php-clock={{.LOCAL_PACKAGES_DIRECTORY}}/php-clock --build-context php-console={{.LOCAL_PACKAGES_DIRECTORY}}/php-console --build-context php-escaped-html-templates={{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates --build-context php-files={{.LOCAL_PACKAGES_DIRECTORY}}/php-files --build-context php-http-client={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client --build-context php-http-messages={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages --build-context php-log={{.LOCAL_PACKAGES_DIRECTORY}}/php-log --build-context php-randomness={{.LOCAL_PACKAGES_DIRECTORY}}/php-randomness --build-context php-result-type={{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type --build-context php-test-only={{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only --build-context php-value-collections={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections --build-context php-value-equality={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality --build-arg LOCAL_PACKAGES_DIRECTORY={{.LOCAL_PACKAGES_DIRECTORY}} --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
+      - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target prod --build-context deploy=./{{.DEPLOY_DIRECTORY}} --build-context frontend=./frontend --build-context php-clock={{.LOCAL_PACKAGES_DIRECTORY}}/php-clock --build-context php-console={{.LOCAL_PACKAGES_DIRECTORY}}/php-console --build-context php-database={{.LOCAL_PACKAGES_DIRECTORY}}/php-database --build-context php-escaped-html-templates={{.LOCAL_PACKAGES_DIRECTORY}}/php-escaped-html-templates --build-context php-files={{.LOCAL_PACKAGES_DIRECTORY}}/php-files --build-context php-http-client={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-client --build-context php-http-messages={{.LOCAL_PACKAGES_DIRECTORY}}/php-http-messages --build-context php-log={{.LOCAL_PACKAGES_DIRECTORY}}/php-log --build-context php-randomness={{.LOCAL_PACKAGES_DIRECTORY}}/php-randomness --build-context php-result-type={{.LOCAL_PACKAGES_DIRECTORY}}/php-result-type --build-context php-test-only={{.LOCAL_PACKAGES_DIRECTORY}}/php-test-only --build-context php-value-collections={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-collections --build-context php-value-equality={{.LOCAL_PACKAGES_DIRECTORY}}/php-value-equality --build-arg LOCAL_PACKAGES_DIRECTORY={{.LOCAL_PACKAGES_DIRECTORY}} --tag {{.PHP_PROD_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:nginx-dev:
     desc: Build the nginx dev image

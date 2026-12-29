@@ -104,6 +104,11 @@ relations = ["dev = xdebug", "minimal-dev = xdebug"]
 select = { dev = 'mkdir (\S+)', minimal-dev = 'mkdir (\S+)' }
 why = "Xdebug writes its profiles to the directory each dev image creates and gives www-data"
 
+["COUPLED:postgres-version:"]
+relations = ["devbox = compose"]
+select = { devbox = '"([\d.]+)"', compose = 'postgres:([\d.]+)' }
+why = "the integration tests run the SQL on the Postgres release the dev stack runs"
+
 # Written by coupled --update: each group as it was last reviewed. Don't edit below this line.
 
 [reviewed."COUPLED:dev-origin:"]
@@ -188,6 +193,11 @@ definition = "b9446ce2947830b8"
 definition = "a6fbfa7abd4e1ae3"
 "COUPLED:php-version: builder" = {}
 "COUPLED:php-version: minimal-base" = {}
+
+[reviewed."COUPLED:postgres-version:"]
+definition = "f085d3e2c2419acb"
+"COUPLED:postgres-version: compose" = {}
+"COUPLED:postgres-version: devbox" = {}
 
 [reviewed."COUPLED:public-domain:"]
 definition = "a9ef15eaffcfacf9"

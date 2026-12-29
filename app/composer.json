@@ -9,6 +9,7 @@
         "league/flysystem-async-aws-s3": "^3",
         "ianflanagan1/php-clock": "dev-main",
         "ianflanagan1/php-console": "dev-main",
+        "ianflanagan1/php-database": "dev-main",
         "ianflanagan1/php-escaped-html-templates": "dev-main",
         "ianflanagan1/php-files": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
@@ -37,6 +38,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-console"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-database"
         },
         {
             "type": "path",
