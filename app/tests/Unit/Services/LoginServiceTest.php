@@ -10,7 +10,6 @@ use App\Login\LoginProviderError;
 use App\Login\ProviderAccount;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
-use App\Session\FavouriteSessionStore;
 use App\Users\AppUser;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
@@ -24,7 +23,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
 use Tests\Fakes\FakeAppUsers;
-use Tests\Fakes\FakeFavourites;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
 use Uri\Rfc3986\Uri;
@@ -54,11 +52,6 @@ final class LoginServiceTest extends TestCase
             ],
             appUsers: $this->fakeAppUsers,
             session: $this->arraySession,
-            favouriteSessionStore: new FavouriteSessionStore(
-                session: $this->arraySession,
-                favourites: new FakeFavourites(),
-                auth: $auth,
-            ),
             appUserPictureService: new AppUserPictureService(
                 appUsers: $this->fakeAppUsers,
                 filesystemOperator: self::createStub(FilesystemOperator::class),

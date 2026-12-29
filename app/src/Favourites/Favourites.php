@@ -21,11 +21,12 @@ interface Favourites
     public function add(int $appUserId, int $venueId, string $venueExtId): void;
 
     /**
+     * One that isn't a favourite stays that way.
+     *
      * @param PosInt $appUserId
      * @param PosInt $venueId
-     * @return bool Whether it was one of the user's favourites
      */
-    public function remove(int $appUserId, int $venueId): bool;
+    public function remove(int $appUserId, int $venueId): void;
 
     /**
      * The IDs of the venues the user has saved, in the order they saved them.

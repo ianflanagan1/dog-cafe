@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\Locality;
+use App\Favourites\Favourites;
 use App\Favourites\FavouriteState;
 use App\Framework\Errors\NotFoundException;
 use App\Framework\Http\Controller;
@@ -15,7 +16,6 @@ use App\Framework\Session\Auth;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\VenueShortRequest;
 use App\OpeningHours\LocalTime;
-use App\Session\FavouriteSessionStore;
 use App\Venues\ListedVenue;
 use App\Venues\ListedVenueJson;
 use App\Venues\VenueDetails;
@@ -65,7 +65,7 @@ final readonly class VenueController extends Controller
         ViewRenderer $viewRenderer,
         Auth $auth,
         Venues $venues,
-        FavouriteSessionStore $favouriteSessionStore,
+        Favourites $favourites,
         string $venueReference,
     ): Response {
         $venueDetails = match (true) {
@@ -78,9 +78,10 @@ final readonly class VenueController extends Controller
             throw new RouteNotFoundException();
         }
 
-        $isFavourite = in_array(
+        $appUserId = $auth->id();
+        $isFavourite = $appUserId !== null && in_array(
             needle: $venueDetails->id,
-            haystack: $favouriteSessionStore->getAll(),
+            haystack: $favourites->venueIdsOf($appUserId),
             strict: true,
         );
 

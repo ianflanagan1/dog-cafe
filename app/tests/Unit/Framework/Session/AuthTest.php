@@ -61,4 +61,19 @@ final class AuthTest extends TestCase
 
         new Auth(new ArraySession())->guard(VisitorResponse::LoginPage);
     }
+
+    public function test_a_visitor_has_no_user_for_a_page_to_be_for(): void
+    {
+        $this->expectException(UnauthenticatedException::class);
+
+        self::fail('It gave ' . new Auth(new ArraySession())->guardedId(VisitorResponse::Unauthorized));
+    }
+
+    public function test_a_page_for_users_is_told_which_user_it_is_for(): void
+    {
+        $auth = new Auth(new ArraySession());
+        $auth->login(id: 7, picture: null);
+
+        $this->assertSame(7, $auth->guardedId(VisitorResponse::LoginPage));
+    }
 }

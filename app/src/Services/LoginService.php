@@ -12,7 +12,6 @@ use App\Login\LoginProvider;
 use App\Login\LoginProviderError;
 use App\Login\NotGiven;
 use App\Login\ProviderAccount;
-use App\Session\FavouriteSessionStore;
 use App\Users\AppUser;
 use App\Users\AppUsers;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
@@ -48,7 +47,6 @@ final readonly class LoginService
         private array $config,
         private AppUsers $appUsers,
         private SessionInterface $session,
-        private FavouriteSessionStore $favouriteSessionStore,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,
         private LoginProvider $google,
@@ -247,7 +245,6 @@ final readonly class LoginService
         }
 
         $this->auth->login($id, $pictureFilename);
-        $this->favouriteSessionStore->refresh($id);
     }
 
     /**

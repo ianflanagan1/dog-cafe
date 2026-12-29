@@ -28,7 +28,6 @@ use App\Pictures\HttpPictureDownloads;
 use App\Pictures\PictureDownloads;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
-use App\Session\FavouriteSessionStore;
 use App\Suggestions\SqlSuggestions;
 use App\Suggestions\Suggestions;
 use App\Towns\SqlTowns;
@@ -292,7 +291,6 @@ return [
         Config $config,
         AppUsers $appUsers,
         SessionInterface $session,
-        FavouriteSessionStore $favouriteSessionStore,
         AppUserPictureService $appUserPictureService,
         Auth $auth,
         GoogleLogin $googleLogin,
@@ -318,7 +316,6 @@ return [
             config: $loginProvidersConfig,
             appUsers: $appUsers,
             session: $session,
-            favouriteSessionStore: $favouriteSessionStore,
             appUserPictureService: $appUserPictureService,
             auth: $auth,
             google: $googleLogin,

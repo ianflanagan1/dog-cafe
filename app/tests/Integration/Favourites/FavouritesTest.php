@@ -63,7 +63,7 @@ final class FavouritesTest extends TestCase
      * @param Closure(): Favourites $implementation
      */
     #[DataProvider('implementations')]
-    public function test_a_venue_is_removed_once_and_only_from_its_users_favourites(Closure $implementation): void
+    public function test_a_venue_is_removed_only_from_its_users_favourites(Closure $implementation): void
     {
         $favourites = $implementation();
         $favourites->add(
@@ -72,10 +72,13 @@ final class FavouritesTest extends TestCase
             venueExtId: self::EXT_ID,
         );
 
-        $this->assertFalse($favourites->remove(appUserId: 2, venueId: 9));
-        $this->assertFalse($favourites->remove(appUserId: 1, venueId: 8));
-        $this->assertTrue($favourites->remove(appUserId: 1, venueId: 9));
-        $this->assertFalse($favourites->remove(appUserId: 1, venueId: 9));
+        $favourites->remove(appUserId: 2, venueId: 9);
+        $favourites->remove(appUserId: 1, venueId: 8);
+        $this->assertSame([9], $favourites->venueIdsOf(1));
+
+        $favourites->remove(appUserId: 1, venueId: 9);
+        $favourites->remove(appUserId: 1, venueId: 9);
+        $this->assertSame([], $favourites->venueIdsOf(1));
     }
 
     /**
@@ -96,7 +99,7 @@ final class FavouritesTest extends TestCase
             venueExtId: self::EXT_ID,
         );
 
-        $this->assertTrue($favourites->remove(appUserId: 1, venueId: 9));
+        $favourites->remove(appUserId: 1, venueId: 9);
         $this->assertSame([3], $favourites->venueIdsOf(1));
 
         $favourites->add(

@@ -18,7 +18,6 @@ use App\Http\FormRequests\LoginRequest;
 use App\Login\LoginProviderError;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
-use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use Closure;
 use IanFlanagan\PhpFiles\LocalFiles;
@@ -32,7 +31,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
 use Tests\Fakes\FakeAppUsers;
-use Tests\Fakes\FakeFavourites;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
 
@@ -86,11 +84,6 @@ final class LoginControllerTest extends TestCase
             ],
             appUsers: $fakeAppUsers,
             session: $this->arraySession,
-            favouriteSessionStore: new FavouriteSessionStore(
-                session: $this->arraySession,
-                favourites: new FakeFavourites(),
-                auth: $auth,
-            ),
             appUserPictureService: new AppUserPictureService(
                 appUsers: $fakeAppUsers,
                 filesystemOperator: self::createStub(FilesystemOperator::class),

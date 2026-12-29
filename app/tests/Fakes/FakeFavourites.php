@@ -22,12 +22,9 @@ final class FakeFavourites implements Favourites
     }
 
     #[Override]
-    public function remove(int $appUserId, int $venueId): bool
+    public function remove(int $appUserId, int $venueId): void
     {
-        $before = $this->venueIdsOf($appUserId);
-        $this->venueIds[$appUserId] = array_values(array_diff($before, [$venueId]));
-
-        return $this->venueIds[$appUserId] !== $before;
+        $this->venueIds[$appUserId] = array_values(array_diff($this->venueIdsOf($appUserId), [$venueId]));
     }
 
     #[Override]

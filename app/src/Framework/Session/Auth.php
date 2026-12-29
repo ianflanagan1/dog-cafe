@@ -57,6 +57,16 @@ final readonly class Auth
     }
 
     /**
+     * The ID of the user who is logged in. Throws UnauthenticatedException when nobody is.
+     *
+     * @return PosInt
+     */
+    public function guardedId(VisitorResponse $visitorResponse): int
+    {
+        return $this->id() ?? throw new UnauthenticatedException($visitorResponse);
+    }
+
+    /**
      * @param PosInt $id
      * @param ?non-empty-string $picture
      */

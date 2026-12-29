@@ -33,16 +33,16 @@ final readonly class SqlFavourites implements Favourites
     }
 
     #[Override]
-    public function remove(int $appUserId, int $venueId): bool
+    public function remove(int $appUserId, int $venueId): void
     {
         $result = $this->postgresDatabase->execute(Statement::of(
             sql: 'UPDATE favourite SET active = false WHERE active AND app_user_id = :user AND venue_id = :venue',
             parameters: ['user' => $appUserId, 'venue' => $venueId],
         ));
 
-        return $result instanceof Failure
-            ? throw new RuntimeException("A favourite broke the constraint {$result->error->constraint}")
-            : $result->value > 0;
+        if ($result instanceof Failure) {
+            throw new RuntimeException("A favourite broke the constraint {$result->error->constraint}");
+        }
     }
 
     #[Override]

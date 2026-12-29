@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\Locality;
+use App\Favourites\Favourites;
 use App\Framework\Errors\NotFoundException;
-use App\Framework\Errors\SystemException;
 use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Delete;
@@ -19,7 +19,6 @@ use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\FavRequest;
 use App\Http\FormRequests\ListRequest;
 use App\OpeningHours\LocalTime;
-use App\Session\FavouriteSessionStore;
 use App\Venues\Among;
 use App\Venues\ListedVenue;
 use App\Venues\ListedVenueJson;
@@ -53,17 +52,17 @@ final readonly class FavouriteController extends Controller
         ViewRenderer $viewRenderer,
         Auth $auth,
         Venues $venues,
-        FavouriteSessionStore $favouriteSessionStore,
+        Favourites $favourites,
         Clock $clock,
     ): Response {
-        $auth->guard(VisitorResponse::LoginPage);
+        $appUserId = $auth->guardedId(VisitorResponse::LoginPage);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
         $venueListPage = $this->page(
             validated: $validated,
-            favourites: $favouriteSessionStore->getAll(),
+            favourites: $favourites->venueIdsOf($appUserId),
             venues: $venues,
             clock: $clock,
         );
@@ -96,17 +95,17 @@ final readonly class FavouriteController extends Controller
         ListRequest $listRequest,
         Auth $auth,
         Venues $venues,
-        FavouriteSessionStore $favouriteSessionStore,
+        Favourites $favourites,
         Clock $clock,
     ): Response {
-        $auth->guard(VisitorResponse::Unauthorized);
+        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
 
         $venueListPage = $this->page(
             validated: $validated,
-            favourites: $favouriteSessionStore->getAll(),
+            favourites: $favourites->venueIdsOf($appUserId),
             venues: $venues,
             clock: $clock,
         );
@@ -128,10 +127,10 @@ final readonly class FavouriteController extends Controller
     public function favAdd(
         FavRequest $favRequest,
         Auth $auth,
-        FavouriteSessionStore $favouriteSessionStore,
+        Favourites $favourites,
         Venues $venues,
     ): Response {
-        $auth->guard(VisitorResponse::Unauthorized);
+        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
 
         /** @var FavValidated */
         $validated = $favRequest->validate();
@@ -141,9 +140,11 @@ final readonly class FavouriteController extends Controller
             throw new NotFoundException();
         }
 
-        if (!$favouriteSessionStore->add($id, $validated['ext_id'])) {
-            throw new SystemException();
-        }
+        $favourites->add(
+            appUserId: $appUserId,
+            venueId: $id,
+            venueExtId: $validated['ext_id'],
+        );
 
         return Response::json(status: 201, content: ['success' => true]);
     }
@@ -154,11 +155,11 @@ final readonly class FavouriteController extends Controller
      */
     public function favDel(
         Auth $auth,
-        FavouriteSessionStore $favouriteSessionStore,
+        Favourites $favourites,
         Venues $venues,
         string $extId,
     ): Response {
-        $auth->guard(VisitorResponse::Unauthorized);
+        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
 
         if (!VenueReference::mightBeExtId($extId)) {
             throw new NotFoundException();
@@ -170,7 +171,7 @@ final readonly class FavouriteController extends Controller
             throw new NotFoundException();
         }
 
-        $favouriteSessionStore->delete($id);
+        $favourites->remove($appUserId, $id);
 
         return Response::noContent();
     }
