@@ -171,7 +171,7 @@ final class DatabaseTest extends TestCase
     {
         $this->pdoMock->method('prepare')->willThrowException(new PDOException('fail'));
 
-        $this->expectException(SystemException::class);
+        $this->expectExceptionObject(new SystemException('The database refused: DELETE FROM test'));
 
         self::fail('It gave ' . get_debug_type($this->database->action(sql: 'DELETE FROM test', values: [])));
     }

@@ -24,6 +24,7 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use Closure;
+use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Failure;
 use Iterator;
@@ -87,11 +88,13 @@ final class LoginControllerTest extends TestCase
                 appUserRepository: $appUserRepository,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
                 pictureDownloads: new FakePictureDownloads([]),
+                log: new FakeLog(),
             ),
             auth: $auth,
             google: $noLogin,
             discord: $noLogin,
             appUrl: 'https://example.com',
+            log: new FakeLog(),
         );
     }
 

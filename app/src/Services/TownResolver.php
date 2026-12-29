@@ -10,6 +10,9 @@ use App\IpLocation\ServedArea;
 use App\Models\Town;
 use App\Repositories\TownRepository;
 use App\Session\TownSessionStore;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Success;
 
 final readonly class TownResolver
@@ -19,6 +22,7 @@ final readonly class TownResolver
         private TownRepository $townRepository,
         private TownSessionStore $townSessionStore,
         private IpLocations $ipLocations,
+        private Log $log,
     ) {
     }
 
@@ -62,6 +66,14 @@ final readonly class TownResolver
 
         if ($town instanceof Town) {
             return $town;
+        }
+
+        if ($ip === null) {
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Warning,
+                message: 'A request has no client address',
+                fields: [],
+            ));
         }
 
         // Otherwise, for UK users, try to get IP address and return closest town

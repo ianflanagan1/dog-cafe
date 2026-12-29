@@ -8,6 +8,7 @@ use App\Framework\Database\GenericRepository;
 use App\Repositories\AppUserRepository;
 use App\Services\AppUserPictureChange;
 use App\Services\AppUserPictureService;
+use IanFlanagan\PhpLog\FakeLog;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
@@ -40,6 +41,7 @@ final class AppUserPictureServiceTest extends TestCase
                 self::URL => self::GIF,
                 'https://example.test/page' => '<html></html>',
             ]),
+            log: new FakeLog(),
         );
     }
 

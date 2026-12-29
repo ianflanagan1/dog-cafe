@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "21e5f5f22db6b0158e0f4521a3bce172",
+    "content-hash": "be7288777950cdeb3664e11f7788103d",
     "packages": [
         {
             "name": "async-aws/core",
@@ -180,6 +180,41 @@
             }
         },
         {
+            "name": "ianflanagan1/php-console",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-console",
+                "reference": "d6fad8e70e8b1f01dcf64f3e54624611cff45904"
+            },
+            "require": {
+                "ianflanagan1/php-result-type": "dev-main",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpConsole\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpConsole\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Writes a text to standard output or standard error, and reads standard input, whole or line by line",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-escaped-html-templates",
             "version": "dev-main",
             "dist": {
@@ -300,6 +335,46 @@
                 "proprietary"
             ],
             "description": "The parts of an HTTP message that a client and a server share, as values: a header and a method",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-log",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-log",
+                "reference": "af9680182bf72ba15f79740800be048df6226e7e"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "ianflanagan1/php-clock": "dev-main",
+                "ianflanagan1/php-console": "dev-main",
+                "ianflanagan1/php-result-type": "dev-main",
+                "ianflanagan1/php-test-only": "dev-main",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ext-pdo_sqlite": "*",
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpLog\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpLog\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The log port that records an event, its adapter that writes each one as a line of JSON to standard error, and a fake for tests",
             "transport-options": {
                 "relative": false
             }
@@ -11419,9 +11494,11 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "ianflanagan1/php-clock": 20,
+        "ianflanagan1/php-console": 20,
         "ianflanagan1/php-escaped-html-templates": 20,
         "ianflanagan1/php-http-client": 20,
         "ianflanagan1/php-http-messages": 20,
+        "ianflanagan1/php-log": 20,
         "ianflanagan1/php-preset-ianf-strict-2": 20,
         "ianflanagan1/php-randomness": 20,
         "ianflanagan1/php-result-type": 20,

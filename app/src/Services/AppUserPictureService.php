@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Pictures\PictureDownloads;
 use App\Repositories\AppUserRepository;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpResultType\Failure;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
@@ -26,6 +27,7 @@ final readonly class AppUserPictureService
         private AppUserRepository $appUserRepository,
         private FilesystemOperator $filesystemOperator,
         private PictureDownloads $pictureDownloads,
+        private Log $log,
     ) {
     }
 
@@ -71,7 +73,7 @@ final readonly class AppUserPictureService
         try {
             $this->filesystemOperator->write($this->path($filename), $result->value->bytes);
         } catch (FilesystemException $filesystemException) {
-            Log::error("Failed to store picture {$filename}: {$filesystemException->getMessage()}");
+            $this->log->record(LogEvent::fromThrowable("Can't store a picture", $filesystemException));
             return null;
         }
 
@@ -88,7 +90,7 @@ final readonly class AppUserPictureService
         try {
             $this->filesystemOperator->delete($this->path($filename));
         } catch (FilesystemException $filesystemException) {
-            Log::error("Failed to delete picture {$filename}: {$filesystemException->getMessage()}");
+            $this->log->record(LogEvent::fromThrowable("Can't delete a picture", $filesystemException));
         }
     }
 

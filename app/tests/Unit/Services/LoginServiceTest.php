@@ -16,6 +16,7 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpResultType\Failure;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
@@ -35,10 +36,13 @@ final class LoginServiceTest extends TestCase
 
     private ArraySession $arraySession;
 
+    private FakeLog $fakeLog;
+
     #[Override]
     protected function setUp(): void
     {
         $this->arraySession = new ArraySession();
+        $this->fakeLog = new FakeLog();
         $database = UnconnectedDatabase::create();
         $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
         $auth = new Auth($this->arraySession);
@@ -55,6 +59,7 @@ final class LoginServiceTest extends TestCase
                 appUserRepository: $appUserRepository,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
                 pictureDownloads: new FakePictureDownloads([]),
+                log: $this->fakeLog,
             ),
             auth: $auth,
             google: new FakeLoginProvider(
@@ -68,6 +73,7 @@ final class LoginServiceTest extends TestCase
                 answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com', 'verified' => true]),
             ),
             appUrl: 'https://example.com',
+            log: $this->fakeLog,
         );
     }
 
@@ -109,6 +115,19 @@ final class LoginServiceTest extends TestCase
         }
 
         $this->assertSame(LoginState::LoggedOut, new Auth($this->arraySession)->loginState());
+    }
+
+    #[DataProvider('codesOfNobody')]
+    public function test_a_failed_login_is_logged_with_its_reason_and_without_its_code(mixed $code, LoginProviderError $loginProviderError): void
+    {
+        $this->assertInstanceOf(
+            Failure::class,
+            $this->loginService->processLoginGoogle($code, '/redirect-login'),
+        );
+
+        $this->assertCount(1, $this->fakeLog->events);
+        $this->assertSame('A login failed', $this->fakeLog->events[0]->message);
+        $this->assertSame(['error' => $loginProviderError->name], $this->fakeLog->events[0]->fields);
     }
 
     public function test_a_user_google_names_is_looked_up(): void

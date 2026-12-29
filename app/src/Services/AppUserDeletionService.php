@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Session\Auth;
-use App\Framework\Support\Log;
 use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 
 /**
  * Service responsible for handling self-service user account deletion and anonymisation.
@@ -18,6 +20,7 @@ final readonly class AppUserDeletionService
         private Auth $auth,
         private AppUserRepository $appUserRepository,
         private AppUserPictureService $appUserPictureService,
+        private Log $log,
     ) {
     }
 
@@ -26,14 +29,22 @@ final readonly class AppUserDeletionService
         $appUserId = $this->auth->id();
 
         if ($appUserId === null) {
-            Log::error('$appUserId is null');
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'Nobody is logged in to delete',
+                fields: [],
+            ));
             return false;
         }
 
         $appUser = $this->appUserRepository->findById($appUserId);
 
         if (!$appUser instanceof AppUser) {
-            Log::error('$appUser is null');
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'The user to delete does not exist',
+                fields: ['user' => $appUserId],
+            ));
             return false;
         }
 
@@ -42,7 +53,11 @@ final readonly class AppUserDeletionService
         }
 
         if (!$this->appUserRepository->anonymise($appUserId)) {
-            Log::error("No user {$appUserId} to anonymise");
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'The user to delete was not anonymised',
+                fields: ['user' => $appUserId],
+            ));
             return false;
         }
 

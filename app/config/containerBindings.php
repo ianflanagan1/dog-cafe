@@ -36,6 +36,8 @@ use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
+use IanFlanagan\PhpLog\ConsoleLog;
+use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpRandomness\Randomness;
 use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Success;
@@ -45,7 +47,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Psr\SimpleCache\CacheInterface;
 
-$jsonApi = static function (HttpClient $httpClient, int $timeoutMilliseconds): JsonApi {
+$jsonApi = static function (HttpClient $httpClient, Log $log, int $timeoutMilliseconds): JsonApi {
     $httpTimeoutResult = HttpTimeout::fromMilliseconds($timeoutMilliseconds);
     $httpResponseLimitResult = HttpResponseLimit::fromBytes(1_000_000);
     $httpHeaderResult = HttpHeader::parse('user-agent', 'DogCafe/1.0');
@@ -56,6 +58,7 @@ $jsonApi = static function (HttpClient $httpClient, int $timeoutMilliseconds): J
             httpTimeout: $httpTimeoutResult->value,
             httpResponseLimit: $httpResponseLimitResult->value,
             userAgent: $httpHeaderResult->value,
+            log: $log,
         )
         : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
 };
@@ -68,6 +71,7 @@ return [
     PictureDownloads::class => HttpPictureDownloads::class,
     Randomness::class => SystemRandomness::class,
     Clock::class => SystemClock::class,
+    Log::class => ConsoleLog::class,
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
 
@@ -212,7 +216,7 @@ return [
         $router->start($controllers);
         return $router;
     },
-    HttpPictureDownloads::class => static function (HttpClient $httpClient): HttpPictureDownloads {
+    HttpPictureDownloads::class => static function (HttpClient $httpClient, Log $log): HttpPictureDownloads {
         $httpTimeoutResult = HttpTimeout::fromMilliseconds(30_000);
         $httpResponseLimitResult = HttpResponseLimit::fromBytes(5_000_000); // Held in memory, within php.ini's memory_limit
         $httpHeaderResult = HttpHeader::parse('user-agent', 'DogCafe/1.0');
@@ -223,13 +227,15 @@ return [
                 httpTimeout: $httpTimeoutResult->value,
                 httpResponseLimit: $httpResponseLimitResult->value,
                 userAgent: $httpHeaderResult->value,
+                log: $log,
             )
             : throw new RuntimeException('The timeout, the response limit or the user agent is not valid');
     },
-    IpApiLocations::class => static fn (HttpClient $httpClient): IpApiLocations => new IpApiLocations(
-        $jsonApi($httpClient, 5_000), // A page waits for the answer
+    IpApiLocations::class => static fn (HttpClient $httpClient, Log $log): IpApiLocations => new IpApiLocations(
+        jsonApi: $jsonApi($httpClient, $log, 5_000), // A page waits for the answer
+        log: $log,
     ),
-    JsonApi::class => static fn (HttpClient $httpClient): JsonApi => $jsonApi($httpClient, 10_000),
+    JsonApi::class => static fn (HttpClient $httpClient, Log $log): JsonApi => $jsonApi($httpClient, $log, 10_000),
     GoogleLogin::class => function (Config $config, JsonApi $jsonApi): GoogleLogin {
         /**
          * @var array{
@@ -277,6 +283,7 @@ return [
         Auth $auth,
         GoogleLogin $googleLogin,
         DiscordLogin $discordLogin,
+        Log $log,
     ): LoginService {
         /**
          * @var array{
@@ -303,6 +310,7 @@ return [
             google: $googleLogin,
             discord: $discordLogin,
             appUrl: $appConfig['url'],
+            log: $log,
         );
     },
     MapPointsService::class => function (VenueRepository $venueRepository, Config $config, Clock $clock): MapPointsService {

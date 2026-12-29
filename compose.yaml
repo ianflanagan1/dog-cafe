@@ -76,9 +76,11 @@ services:
       # The unpublished packages, which Composer links from app/vendor/ to their checkouts (app/composer.json's
       # repositories), so each is at the path its link names
       - ${HOME}/projects/php/php-clock/:${HOME}/projects/php/php-clock/:ro
+      - ${HOME}/projects/php/php-console/:${HOME}/projects/php/php-console/:ro
       - ${HOME}/projects/php/php-escaped-html-templates/:${HOME}/projects/php/php-escaped-html-templates/:ro
       - ${HOME}/projects/php/php-http-client/:${HOME}/projects/php/php-http-client/:ro
       - ${HOME}/projects/php/php-http-messages/:${HOME}/projects/php/php-http-messages/:ro
+      - ${HOME}/projects/php/php-log/:${HOME}/projects/php/php-log/:ro
       - ${HOME}/projects/php/php-randomness/:${HOME}/projects/php/php-randomness/:ro
       - ${HOME}/projects/php/php-result-type/:${HOME}/projects/php/php-result-type/:ro
       - ${HOME}/projects/php/php-test-only/:${HOME}/projects/php/php-test-only/:ro

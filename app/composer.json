@@ -8,9 +8,11 @@
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
         "ianflanagan1/php-clock": "dev-main",
+        "ianflanagan1/php-console": "dev-main",
         "ianflanagan1/php-escaped-html-templates": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
         "ianflanagan1/php-http-messages": "dev-main",
+        "ianflanagan1/php-log": "dev-main",
         "ianflanagan1/php-randomness": "dev-main",
         "ianflanagan1/php-result-type": "dev-main",
         "ianflanagan1/php-value-collections": "dev-main"
@@ -33,6 +35,10 @@
         },
         {
             "type": "path",
+            "url": "$HOME/projects/php/php-console"
+        },
+        {
+            "type": "path",
             "url": "$HOME/projects/php/php-escaped-html-templates"
         },
         {
@@ -42,6 +48,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-http-messages"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-log"
         },
         {
             "type": "path",

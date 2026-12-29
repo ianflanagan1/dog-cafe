@@ -10,11 +10,12 @@ use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Session\UnauthenticatedException;
 use App\Framework\Session\VisitorResponse;
-use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
 use Throwable;
 
 /**
@@ -22,8 +23,10 @@ use Throwable;
  */
 final readonly class RouteExceptionHandler
 {
-    public function __construct(private ViewRenderer $viewRenderer)
-    {
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private Log $log,
+    ) {
     }
 
     public function handle(Throwable $throwable, Request $request): Response
@@ -62,7 +65,7 @@ final readonly class RouteExceptionHandler
 
     private function systemError(Throwable $throwable, Request $request): Response
     {
-        Log::exception($throwable);
+        $this->log->record(LogEvent::fromThrowable("Can't answer a request", $throwable));
 
         return $this->error(request: $request, status: 500, errorCode: ErrorCode::SystemError);
     }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Framework\Database;
 
 use App\Framework\Errors\SystemException;
-use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use Closure;
 use PDO;
@@ -218,8 +217,7 @@ final class Database
      */
     private function error(PDOException $pdoException, string $sql): never
     {
-        // Note: Don't Log bound values (potentially sensitive)
-        Log::error('Database error:' . $pdoException->getMessage() . ' - ' . $sql);
-        throw new SystemException();
+        // Not the bound values, which may be sensitive: this is logged
+        throw new SystemException(message: 'The database refused: ' . $sql, code: 0, previous: $pdoException);
     }
 }

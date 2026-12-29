@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pictures;
 
-use App\Framework\Support\Log;
 use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpRequest;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
@@ -12,6 +11,9 @@ use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpClient\HttpUrl;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
 use IanFlanagan\PhpHttpMessages\HttpMethod;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpValueCollections\ImmutableList;
@@ -27,6 +29,7 @@ final readonly class HttpPictureDownloads implements PictureDownloads
         private HttpTimeout $httpTimeout,
         private HttpResponseLimit $httpResponseLimit,
         private HttpHeader $userAgent,
+        private Log $log,
     ) {
     }
 
@@ -37,7 +40,7 @@ final readonly class HttpPictureDownloads implements PictureDownloads
         $httpUrlResult = HttpUrl::parse($url);
 
         if ($httpUrlResult instanceof Failure) {
-            Log::error("Invalid URL for a picture: {$url}");
+            $this->log->record(LogEvent::of(LogLevel::Error, 'A picture has an invalid URL', ['url' => $url]));
             return Failure::of(PictureError::NoAnswer);
         }
 
@@ -51,19 +54,27 @@ final readonly class HttpPictureDownloads implements PictureDownloads
         ));
 
         if ($sendResult instanceof Failure) {
-            Log::error("No picture from {$url}: {$sendResult->error->message}");
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'A picture could not be downloaded',
+                fields: ['url' => $url, 'reason' => $sendResult->error->message],
+            ));
             return Failure::of(PictureError::NoAnswer);
         }
 
         if ($sendResult->value->status !== 200) {
-            Log::error("No picture from {$url}: HTTP {$sendResult->value->status}");
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'A picture could not be downloaded',
+                fields: ['url' => $url, 'status' => $sendResult->value->status],
+            ));
             return Failure::of(PictureError::NoAnswer);
         }
 
         $pictureResult = Picture::fromBytes($sendResult->value->body);
 
         if ($pictureResult instanceof Failure) {
-            Log::error("Not a picture the site keeps: {$url}");
+            $this->log->record(LogEvent::of(LogLevel::Error, 'A picture is of no kind the site keeps', ['url' => $url]));
         }
 
         return $pictureResult;

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\IpLocation;
 
-use App\Framework\Support\Log;
 use App\JsonApi\JsonApi;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use Override;
@@ -17,8 +19,10 @@ final readonly class IpApiLocations implements IpLocations
 {
     private const string FIELDS = 'countryCode,lat,lon'; // Note: lon, not lng
 
-    public function __construct(private JsonApi $jsonApi)
-    {
+    public function __construct(
+        private JsonApi $jsonApi,
+        private Log $log,
+    ) {
     }
 
     #[Override]
@@ -33,7 +37,11 @@ final readonly class IpApiLocations implements IpLocations
         $ipLocationResult = IpLocation::fromIpApi($getResult->value);
 
         if ($ipLocationResult instanceof Failure && !$this->isDevRequestIp($ip)) {
-            Log::warningWithValue('IP location failed', $getResult->value);
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Warning,
+                message: 'An IP address has no location',
+                fields: ['answer' => (string) json_encode($getResult->value)],
+            ));
         }
 
         return $ipLocationResult;

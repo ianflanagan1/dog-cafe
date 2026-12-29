@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
 use App\Framework\Support\BuiltUrl;
-use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Login\LoginProvider;
 use App\Login\LoginProviderError;
@@ -17,6 +16,9 @@ use App\Models\AppUser;
 use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use SensitiveParameter;
@@ -52,6 +54,7 @@ final readonly class LoginService
         private LoginProvider $google,
         private LoginProvider $discord,
         private string $appUrl,
+        private Log $log,
     ) {
     }
 
@@ -181,14 +184,18 @@ final readonly class LoginService
     private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] mixed $code, string $route): Success|Failure
     {
         if (!is_string($code) || $code === '') {
-            Log::warning('Login failed: ' . LoginProviderError::NoCode->name);
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Warning,
+                message: 'A login failed',
+                fields: ['error' => LoginProviderError::NoCode->name],
+            ));
             return Failure::of(LoginProviderError::NoCode);
         }
 
         $result = $loginProvider->account($code, $this->appUrl . $route);
 
         if ($result instanceof Failure) {
-            Log::error("Login failed: {$result->error->name}");
+            $this->log->record(LogEvent::of(LogLevel::Warning, 'A login failed', ['error' => $result->error->name]));
             return $result;
         }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Framework\Http;
 
-use App\Framework\Support\Log;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Str;
 use RequestParseBodyException;
@@ -92,18 +91,15 @@ final readonly class Request
     }
 
     /**
+     * The client's address, or null when the web server gave none.
+     *
      * @return ?non-empty-string
      */
     public function ip(): ?string
     {
         $ip = $this->serverParams['REMOTE_ADDR'] ?? null;
 
-        if (!is_string($ip)) {
-            Log::warning('`REMOTE_ADDR` not set');
-            return null;
-        }
-
-        return Str::nullIfEmpty($ip);
+        return is_string($ip) ? Str::nullIfEmpty($ip) : null;
     }
 
     public function wantsJson(): bool

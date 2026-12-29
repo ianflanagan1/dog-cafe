@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\JsonApi;
 
-use App\Framework\Support\Log;
 use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpRequest;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
@@ -13,6 +12,9 @@ use IanFlanagan\PhpHttpClient\HttpUrl;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
 use IanFlanagan\PhpHttpMessages\HttpHeaderError;
 use IanFlanagan\PhpHttpMessages\HttpMethod;
+use IanFlanagan\PhpLog\Log;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpValueCollections\ImmutableList;
@@ -28,6 +30,7 @@ final readonly class JsonApi
         private HttpTimeout $httpTimeout,
         private HttpResponseLimit $httpResponseLimit,
         private HttpHeader $userAgent,
+        private Log $log,
     ) {
     }
 
@@ -86,7 +89,11 @@ final readonly class JsonApi
         $httpUrlResult = HttpUrl::parse($url);
 
         if ($httpUrlResult instanceof Failure || $headerResult instanceof Failure) {
-            Log::error("Invalid URL or header for: {$url}");
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'An API request has an invalid URL or header',
+                fields: ['url' => $url],
+            ));
             return Failure::of(JsonApiError::RequestInvalid);
         }
 
@@ -104,17 +111,27 @@ final readonly class JsonApi
         ));
 
         if ($sendResult instanceof Failure) {
-            Log::error("No response from {$url}: {$sendResult->error->message}");
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'An API gave no response',
+                fields: ['url' => $url, 'reason' => $sendResult->error->message],
+            ));
             return Failure::of(JsonApiError::NoResponse);
         }
 
         $readResult = JsonAnswer::read($sendResult->value);
 
         if ($readResult instanceof Failure) {
-            Log::errorWithValue(
-                message: "{$readResult->error->name}: HTTP {$sendResult->value->status} from {$url}",
-                value: $sendResult->value->body,
-            );
+            $this->log->record(LogEvent::of(
+                level: LogLevel::Error,
+                message: 'An API gave no usable answer',
+                fields: [
+                    'url'    => $url,
+                    'error'  => $readResult->error->name,
+                    'status' => $sendResult->value->status,
+                    'body'   => $sendResult->value->body,
+                ],
+            ));
         }
 
         return $readResult;

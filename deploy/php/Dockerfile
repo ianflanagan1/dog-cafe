@@ -70,12 +70,16 @@ COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/compose
 ARG LOCAL_PACKAGES_DIRECTORY
 COPY --from=php-clock composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-clock/
 COPY --from=php-clock src/ ${LOCAL_PACKAGES_DIRECTORY}/php-clock/src/
+COPY --from=php-console composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-console/
+COPY --from=php-console src/ ${LOCAL_PACKAGES_DIRECTORY}/php-console/src/
 COPY --from=php-escaped-html-templates composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/
 COPY --from=php-escaped-html-templates src/ ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/src/
 COPY --from=php-http-client composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-http-client/
 COPY --from=php-http-client src/ ${LOCAL_PACKAGES_DIRECTORY}/php-http-client/src/
 COPY --from=php-http-messages composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-http-messages/
 COPY --from=php-http-messages src/ ${LOCAL_PACKAGES_DIRECTORY}/php-http-messages/src/
+COPY --from=php-log composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-log/
+COPY --from=php-log src/ ${LOCAL_PACKAGES_DIRECTORY}/php-log/src/
 COPY --from=php-randomness composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-randomness/
 COPY --from=php-randomness src/ ${LOCAL_PACKAGES_DIRECTORY}/php-randomness/src/
 COPY --from=php-result-type composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-result-type/
