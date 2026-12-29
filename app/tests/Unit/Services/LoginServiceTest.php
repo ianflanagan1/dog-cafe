@@ -4,30 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Framework\Database\GenericRepository;
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
 use App\Login\LoginProviderError;
 use App\Login\ProviderAccount;
-use App\Repositories\AppUserRepository;
-use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
+use App\Users\AppUser;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpResultType\Success;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
-use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
+use Tests\Fakes\FakeAppUsers;
+use Tests\Fakes\FakeFavourites;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
-use Tests\Fakes\UnconnectedDatabase;
 use Uri\Rfc3986\Uri;
 
 final class LoginServiceTest extends TestCase
@@ -38,13 +37,14 @@ final class LoginServiceTest extends TestCase
 
     private FakeLog $fakeLog;
 
+    private FakeAppUsers $fakeAppUsers;
+
     #[Override]
     protected function setUp(): void
     {
         $this->arraySession = new ArraySession();
         $this->fakeLog = new FakeLog();
-        $database = UnconnectedDatabase::create();
-        $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
+        $this->fakeAppUsers = new FakeAppUsers();
         $auth = new Auth($this->arraySession);
 
         $this->loginService = new LoginService(
@@ -52,15 +52,15 @@ final class LoginServiceTest extends TestCase
                 'googleClientId'        => 'google-client',
                 'discordClientId'       => 'discord-client',
             ],
-            appUserRepository: $appUserRepository,
+            appUsers: $this->fakeAppUsers,
             session: $this->arraySession,
             favouriteSessionStore: new FavouriteSessionStore(
                 session: $this->arraySession,
-                favouriteRepository: new FavouriteRepository($database),
+                favourites: new FakeFavourites(),
                 auth: $auth,
             ),
             appUserPictureService: new AppUserPictureService(
-                appUserRepository: $appUserRepository,
+                appUsers: $this->fakeAppUsers,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
                 pictureDownloads: new FakePictureDownloads([]),
                 log: $this->fakeLog,
@@ -107,6 +107,21 @@ final class LoginServiceTest extends TestCase
         yield 'no code' => [null, LoginProviderError::NoCode];
     }
 
+    /**
+     * @return Iterator<non-empty-string, array{Closure(LoginService): (Success<null>|Failure<LoginProviderError>)}>
+     */
+    public static function logins(): Iterator
+    {
+        yield 'Google' => [static fn (LoginService $loginService): Success|Failure => $loginService->processLoginGoogle(
+            code: 'google-code',
+            route: '/redirect-login',
+        )];
+        yield 'Discord' => [static fn (LoginService $loginService): Success|Failure => $loginService->processLoginDiscord(
+            code: 'discord-code',
+            route: '/redirect-login',
+        )];
+    }
+
     #[DataProvider('codesOfNobody')]
     public function test_nobody_is_logged_in_by_a_code_of_nobody(mixed $code, LoginProviderError $loginProviderError): void
     {
@@ -134,18 +149,45 @@ final class LoginServiceTest extends TestCase
         $this->assertSame(['error' => $loginProviderError->name], $this->fakeLog->events[0]->fields);
     }
 
-    public function test_a_user_google_names_is_looked_up(): void
+    /**
+     * @param Closure(LoginService): (Success<null>|Failure<LoginProviderError>) $login
+     */
+    #[DataProvider('logins')]
+    public function test_someone_new_is_given_an_account_and_logged_in_as_its_user(Closure $login): void
     {
-        $this->expectException(LogicException::class);
+        $this->assertInstanceOf(Success::class, $login($this->loginService));
 
-        self::fail('It gave ' . $this->loginService->processLoginGoogle('google-code', '/redirect-login')::class);
+        $appUser = $this->fakeAppUsers->findByEmail('me@example.com');
+        $this->assertInstanceOf(AppUser::class, $appUser);
+        $this->assertSame($appUser->id, new Auth($this->arraySession)->id());
     }
 
-    public function test_a_user_discord_names_is_looked_up(): void
+    /**
+     * @param Closure(LoginService): (Success<null>|Failure<LoginProviderError>) $login
+     */
+    #[DataProvider('logins')]
+    public function test_someone_with_an_account_is_logged_in_as_its_user(Closure $login): void
     {
-        $this->expectException(LogicException::class);
+        $this->assertSame(
+            1,
+            $this->fakeAppUsers->add(
+                email: 'other@example.com',
+                name: null,
+                picture: null,
+            ),
+        );
+        $this->assertSame(
+            2,
+            $this->fakeAppUsers->add(
+                email: 'me@example.com',
+                name: null,
+                picture: null,
+            ),
+        );
 
-        self::fail('It gave ' . $this->loginService->processLoginDiscord('discord-code', '/redirect-login')::class);
+        $this->assertInstanceOf(Success::class, $login($this->loginService));
+
+        $this->assertSame(2, new Auth($this->arraySession)->id());
     }
 
     #[DataProvider('providers')]

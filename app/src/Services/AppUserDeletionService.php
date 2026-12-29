@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Session\Auth;
-use App\Models\AppUser;
-use App\Repositories\AppUserRepository;
+use App\Users\AppUser;
+use App\Users\AppUsers;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
@@ -18,7 +18,7 @@ final readonly class AppUserDeletionService
 {
     public function __construct(
         private Auth $auth,
-        private AppUserRepository $appUserRepository,
+        private AppUsers $appUsers,
         private AppUserPictureService $appUserPictureService,
         private Log $log,
     ) {
@@ -37,7 +37,7 @@ final readonly class AppUserDeletionService
             return false;
         }
 
-        $appUser = $this->appUserRepository->findById($appUserId);
+        $appUser = $this->appUsers->findById($appUserId);
 
         if (!$appUser instanceof AppUser) {
             $this->log->record(LogEvent::of(
@@ -48,11 +48,11 @@ final readonly class AppUserDeletionService
             return false;
         }
 
-        if ($appUser->picture !== null) {
+        if (is_string($appUser->picture)) {
             $this->appUserPictureService->delete($appUser->picture);
         }
 
-        if (!$this->appUserRepository->anonymise($appUserId)) {
+        if (!$this->appUsers->anonymise($appUserId)) {
             $this->log->record(LogEvent::of(
                 level: LogLevel::Error,
                 message: 'The user to delete was not anonymised',

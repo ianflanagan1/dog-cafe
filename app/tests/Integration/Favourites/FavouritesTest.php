@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration\Favourites;
+
+use App\Favourites\Favourites;
+use App\Favourites\SqlFavourites;
+use Closure;
+use Iterator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Tests\Fakes\FakeFavourites;
+use Tests\Integration\TestDatabase;
+
+/**
+ * What every Favourites promises.
+ */
+final class FavouritesTest extends TestCase
+{
+    private const string EXT_ID = 'eef4d94e4a779554c6a3b9';
+
+    /**
+     * @return Iterator<non-empty-string, array{Closure(): Favourites}>
+     */
+    public static function implementations(): Iterator
+    {
+        yield 'SQL' => [static fn (): Favourites => new SqlFavourites(TestDatabase::withEmptyTables())];
+        yield 'fake' => [static fn (): Favourites => new FakeFavourites()];
+    }
+
+    /**
+     * @param Closure(): Favourites $implementation
+     */
+    #[DataProvider('implementations')]
+    public function test_a_users_favourites_are_theirs_alone_in_the_order_they_were_saved(Closure $implementation): void
+    {
+        $favourites = $implementation();
+        $favourites->add(
+            appUserId: 1,
+            venueId: 9,
+            venueExtId: self::EXT_ID,
+        );
+        $favourites->add(
+            appUserId: 2,
+            venueId: 5,
+            venueExtId: self::EXT_ID,
+        );
+        $favourites->add(
+            appUserId: 1,
+            venueId: 3,
+            venueExtId: self::EXT_ID,
+        );
+
+        $this->assertSame(
+            [9, 3],
+            $favourites->venueIdsOf(1),
+        );
+        $this->assertSame([], $favourites->venueIdsOf(3));
+    }
+
+    /**
+     * @param Closure(): Favourites $implementation
+     */
+    #[DataProvider('implementations')]
+    public function test_a_venue_is_removed_once_and_only_from_its_users_favourites(Closure $implementation): void
+    {
+        $favourites = $implementation();
+        $favourites->add(
+            appUserId: 1,
+            venueId: 9,
+            venueExtId: self::EXT_ID,
+        );
+
+        $this->assertFalse($favourites->remove(appUserId: 2, venueId: 9));
+        $this->assertFalse($favourites->remove(appUserId: 1, venueId: 8));
+        $this->assertTrue($favourites->remove(appUserId: 1, venueId: 9));
+        $this->assertFalse($favourites->remove(appUserId: 1, venueId: 9));
+    }
+}

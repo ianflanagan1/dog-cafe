@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Framework\Support\StandardTypes;
 use App\Pictures\PictureDownloads;
-use App\Repositories\AppUserRepository;
+use App\Users\AppUsers;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpResultType\Failure;
@@ -24,7 +24,7 @@ final readonly class AppUserPictureService
     private const string FOLDER = 'user';
 
     public function __construct(
-        private AppUserRepository $appUserRepository,
+        private AppUsers $appUsers,
         private FilesystemOperator $filesystemOperator,
         private PictureDownloads $pictureDownloads,
         private Log $log,
@@ -165,7 +165,7 @@ final readonly class AppUserPictureService
             ? null
             : $this->save($newUrl, $uniqueSuffix);
 
-        $this->appUserRepository->updatePicture($appUserId, $filename);
+        $this->appUsers->updatePicture($appUserId, $filename);
 
         if ($existingFilename !== null) {
             $this->delete($existingFilename);

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Framework\Database\GenericRepository;
-use App\Repositories\AppUserRepository;
 use App\Services\AppUserPictureChange;
 use App\Services\AppUserPictureService;
 use IanFlanagan\PhpLog\FakeLog;
@@ -13,8 +11,8 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\FakeAppUsers;
 use Tests\Fakes\FakePictureDownloads;
-use Tests\Fakes\UnconnectedDatabase;
 
 final class AppUserPictureServiceTest extends TestCase
 {
@@ -33,9 +31,8 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . bin2hex(random_bytes(8));
         $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
-        $database = UnconnectedDatabase::create();
         $this->appUserPictureService = new AppUserPictureService(
-            appUserRepository: new AppUserRepository($database, new GenericRepository($database)),
+            appUsers: new FakeAppUsers(),
             filesystemOperator: $this->filesystem,
             pictureDownloads: new FakePictureDownloads([
                 self::URL => self::GIF,

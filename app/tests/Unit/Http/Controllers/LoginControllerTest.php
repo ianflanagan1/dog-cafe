@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controllers;
 
-use App\Framework\Database\GenericRepository;
 use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Framework\Http\Response;
@@ -17,8 +16,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
 use App\Login\LoginProviderError;
-use App\Repositories\AppUserRepository;
-use App\Repositories\FavouriteRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
@@ -34,9 +31,10 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
+use Tests\Fakes\FakeAppUsers;
+use Tests\Fakes\FakeFavourites;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
-use Tests\Fakes\UnconnectedDatabase;
 
 /**
  * No login succeeds here, as that needs the database, so the tests ask LoginService where one would return to.
@@ -66,8 +64,7 @@ final class LoginControllerTest extends TestCase
             randomness: new SystemRandomness(),
         );
 
-        $database = UnconnectedDatabase::create();
-        $appUserRepository = new AppUserRepository($database, new GenericRepository($database));
+        $fakeAppUsers = new FakeAppUsers();
         $auth = new Auth($this->arraySession);
         $noLogin = new FakeLoginProvider(
             code: 'unused',
@@ -87,15 +84,15 @@ final class LoginControllerTest extends TestCase
                 'googleClientId'        => 'google-client',
                 'discordClientId'       => 'discord-client',
             ],
-            appUserRepository: $appUserRepository,
+            appUsers: $fakeAppUsers,
             session: $this->arraySession,
             favouriteSessionStore: new FavouriteSessionStore(
                 session: $this->arraySession,
-                favouriteRepository: new FavouriteRepository($database),
+                favourites: new FakeFavourites(),
                 auth: $auth,
             ),
             appUserPictureService: new AppUserPictureService(
-                appUserRepository: $appUserRepository,
+                appUsers: $fakeAppUsers,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
                 pictureDownloads: new FakePictureDownloads([]),
                 log: new FakeLog(),

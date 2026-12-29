@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Session;
 
+use App\Favourites\Favourites;
 use App\Framework\Session\Auth;
 use App\Framework\Session\SessionInterface;
 use App\Framework\Support\StandardTypes;
-use App\Repositories\FavouriteRepository;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
- * @phpstan-import-type FavouritesArray from FavouriteRepository
  */
 final readonly class FavouriteSessionStore
 {
@@ -19,13 +18,13 @@ final readonly class FavouriteSessionStore
 
     public function __construct(
         private SessionInterface $session,
-        private FavouriteRepository $favouriteRepository,
+        private Favourites $favourites,
         private Auth $auth,
     ) {
     }
 
     /**
-     * @return FavouritesArray
+     * @return list<PosInt>
      */
     public function getAll(): array
     {
@@ -50,7 +49,7 @@ final readonly class FavouriteSessionStore
             return false;
         }
 
-        $this->favouriteRepository->save(
+        $this->favourites->add(
             appUserId: $appUserId,
             venueId: $venueId,
             venueExtId: $extId,
@@ -71,7 +70,7 @@ final readonly class FavouriteSessionStore
         $appUserId = $this->auth->id();
 
         // A venue that isn't a favourite needs no change
-        if ($appUserId === null || !$this->favouriteRepository->delete($appUserId, $venueId)) {
+        if ($appUserId === null || !$this->favourites->remove($appUserId, $venueId)) {
             return;
         }
 
@@ -86,13 +85,13 @@ final readonly class FavouriteSessionStore
      */
     public function refresh(int $appUserId): void
     {
-        $this->session->put(self::SESSION_KEY, $this->favouriteRepository->fetchForUser($appUserId));
+        $this->session->put(self::SESSION_KEY, $this->favourites->venueIdsOf($appUserId));
     }
 
     /**
      * The venue IDs a session holds, or null when what it holds is no list of them.
      *
-     * @return ?FavouritesArray
+     * @return ?list<PosInt>
      */
     private static function parse(mixed $stored): ?array
     {
@@ -109,11 +108,11 @@ final readonly class FavouriteSessionStore
 
     /**
      * @param PosInt $appUserId
-     * @return FavouritesArray
+     * @return list<PosInt>
      */
     private function load(int $appUserId): array
     {
-        $favourites = $this->favouriteRepository->fetchForUser($appUserId);
+        $favourites = $this->favourites->venueIdsOf($appUserId);
         $this->session->put(self::SESSION_KEY, $favourites);
 
         return $favourites;

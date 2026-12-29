@@ -12,9 +12,9 @@ use App\Login\LoginProvider;
 use App\Login\LoginProviderError;
 use App\Login\NotGiven;
 use App\Login\ProviderAccount;
-use App\Models\AppUser;
-use App\Repositories\AppUserRepository;
 use App\Session\FavouriteSessionStore;
+use App\Users\AppUser;
+use App\Users\AppUsers;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
@@ -46,7 +46,7 @@ final readonly class LoginService
      */
     public function __construct(
         private array $config,
-        private AppUserRepository $appUserRepository,
+        private AppUsers $appUsers,
         private SessionInterface $session,
         private FavouriteSessionStore $favouriteSessionStore,
         private AppUserPictureService $appUserPictureService,
@@ -220,7 +220,7 @@ final readonly class LoginService
     {
         $name = $providerAccount->name === NotGiven::ByProvider ? null : $providerAccount->name;
         $pictureUrl = $providerAccount->pictureUrl === NotGiven::ByProvider ? null : $providerAccount->pictureUrl;
-        $appUser = $this->appUserRepository->findByEmail($providerAccount->email);
+        $appUser = $this->appUsers->findByEmail($providerAccount->email);
 
         // Existing user
         if ($appUser instanceof AppUser) {
@@ -228,7 +228,7 @@ final readonly class LoginService
 
             $pictureFilename = $this->appUserPictureService->updateIfChanged(
                 appUserId: $id,
-                existingFilename: $appUser->picture,
+                existingFilename: is_string($appUser->picture) ? $appUser->picture : null,
                 newUrl: $pictureUrl,
                 uniqueSuffix: $providerAccount->email,
             );
@@ -239,7 +239,7 @@ final readonly class LoginService
                 ? $this->appUserPictureService->save($pictureUrl, $providerAccount->email)
                 : null;
 
-            $id = $this->appUserRepository->save(
+            $id = $this->appUsers->add(
                 email: $providerAccount->email,
                 name: $name,
                 picture: $pictureFilename,

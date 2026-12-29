@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Session;
 
-use App\Framework\Database\Database;
 use App\Framework\Session\Auth;
-use App\Repositories\FavouriteRepository;
 use App\Session\FavouriteSessionStore;
-use PDO;
-use PDOStatement;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\ArraySession;
+use Tests\Fakes\FakeFavourites;
 
 final class FavouriteSessionStoreTest extends TestCase
 {
@@ -44,14 +41,16 @@ final class FavouriteSessionStoreTest extends TestCase
      */
     private function favouritesWithSessionValue(mixed $stored): array
     {
-        $statement = self::createStub(PDOStatement::class);
-        $statement->method('execute')->willReturn(true);
-        $statement->method('fetchAll')->willReturn([1, 2]);
-        $pdo = self::createStub(PDO::class);
-        $pdo->method('prepare')->willReturn($statement);
-        $database = new Database(
-            config: ['driver' => 'pgsql', 'host' => 'localhost', 'port' => 0, 'database' => 'test', 'user' => 'user', 'password' => 'pass'],
-            pdoFactory: static fn (): PDO => $pdo,
+        $fakeFavourites = new FakeFavourites();
+        $fakeFavourites->add(
+            appUserId: 7,
+            venueId: 1,
+            venueExtId: 'one',
+        );
+        $fakeFavourites->add(
+            appUserId: 7,
+            venueId: 2,
+            venueExtId: 'two',
         );
 
         $session = new ArraySession();
@@ -61,7 +60,7 @@ final class FavouriteSessionStoreTest extends TestCase
 
         return new FavouriteSessionStore(
             session: $session,
-            favouriteRepository: new FavouriteRepository($database),
+            favourites: $fakeFavourites,
             auth: $auth,
         )->getAll();
     }

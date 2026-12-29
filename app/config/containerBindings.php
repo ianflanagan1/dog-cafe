@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Favourites\Favourites;
+use App\Favourites\SqlFavourites;
 use App\Framework\Cache\RedisCache;
 use App\Framework\Config\Config;
 use App\Framework\Database\Database;
@@ -24,13 +26,14 @@ use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPointsService;
 use App\Pictures\HttpPictureDownloads;
 use App\Pictures\PictureDownloads;
-use App\Repositories\AppUserRepository;
 use App\Repositories\VenueRepository;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Suggestions\SqlSuggestions;
 use App\Suggestions\Suggestions;
+use App\Users\AppUsers;
+use App\Users\SqlAppUsers;
 use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
 use IanFlanagan\PhpClock\Clock;
@@ -82,6 +85,8 @@ return [
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
     Suggestions::class => SqlSuggestions::class,
+    AppUsers::class => SqlAppUsers::class,
+    Favourites::class => SqlFavourites::class,
 
     // complex class setup
     Config::class => function (): Config {
@@ -314,7 +319,7 @@ return [
     },
     LoginService::class => function (
         Config $config,
-        AppUserRepository $appUserRepository,
+        AppUsers $appUsers,
         SessionInterface $session,
         FavouriteSessionStore $favouriteSessionStore,
         AppUserPictureService $appUserPictureService,
@@ -340,7 +345,7 @@ return [
 
         return new LoginService(
             config: $loginProvidersConfig,
-            appUserRepository: $appUserRepository, // TODO: try relying on defaults
+            appUsers: $appUsers,
             session: $session,
             favouriteSessionStore: $favouriteSessionStore,
             appUserPictureService: $appUserPictureService,
