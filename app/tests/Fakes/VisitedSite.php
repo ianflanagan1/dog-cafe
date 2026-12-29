@@ -23,6 +23,7 @@ use App\Login\LoginAttempts;
 use App\Login\ProviderAccount;
 use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPointsService;
+use App\MapPoints\ZoomedOutPoints;
 use App\Services\AppUserDeletionService;
 use App\Services\AppUserPictureService;
 use App\Services\ListVenuePageService;
@@ -172,17 +173,6 @@ final readonly class VisitedSite
             log: $fakeLog,
         );
 
-        /**
-         * @var array<int<0, 22>, array{
-         *      latClusterLimit: float,
-         *      lngClusterLimit: float,
-         *      latChunkSize: float,
-         *      lngChunkSize: float,
-         *      chunkDecimals: int<1, max>,
-         * }>
-         */
-        $zoomLevelProperties = require __DIR__ . '/../../config/mapZoomLevelProperties.php';
-
         return new Website(
             accountManagementController: new AccountManagementController(
                 viewRenderer: $viewRenderer,
@@ -250,8 +240,7 @@ final readonly class VisitedSite
                 townResolver: $townResolver,
                 townCookie: $townCookie,
                 mapPointsService: new MapPointsService(
-                    config: ['app_env' => 'local'],
-                    zoomLevelProperties: $zoomLevelProperties,
+                    zoomedOutPoints: ZoomedOutPoints::FromDatabase,
                     venues: $fakeVenues,
                     clock: $fakeClock,
                     mapCacheFileManager: new MapCacheFileManager($localFiles, __DIR__ . '/no-cache'),

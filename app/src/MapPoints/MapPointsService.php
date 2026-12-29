@@ -39,26 +39,8 @@ final readonly class MapPointsService
 
     private const int CLUSTERING_ZOOM_MAX = 15;
 
-    /**
-     * Configuration array for spacial clustering of points at each level of zoom (0-22)
-     *
-     * Calculating the distance between two points is expensive, so `latClusterLimit` and `lngClusterLimit` are used
-     * pre-filter points.
-     *
-     * @param array{
-     *      app_env: non-empty-string,
-     * } $config
-     * @param array<MapZoom, array{
-     *      latClusterLimit: float,
-     *      lngClusterLimit: float,
-     *      latChunkSize: float,
-     *      lngChunkSize: float,
-     *      chunkDecimals: PosInt,
-     * }> $zoomLevelProperties
-     */
     public function __construct(
-        private array $config,
-        private array $zoomLevelProperties,
+        private ZoomedOutPoints $zoomedOutPoints,
         private Venues $venues,
         private Clock $clock,
         private MapCacheFileManager $mapCacheFileManager,
@@ -74,8 +56,8 @@ final readonly class MapPointsService
     {
         $shownZoom = max($zoom, self::ZOOM_MIN);
 
-        // If zoom level is low enough (and not dev environment), read from cache files
-        if ($shownZoom <= self::CACHED_ZOOM_MAX && $this->config['app_env'] !== 'local') {
+        // If zoom level is low enough, read from cache files
+        if ($shownZoom <= self::CACHED_ZOOM_MAX && $this->zoomedOutPoints === ZoomedOutPoints::FromCacheFiles) {
             return $this->getFromCacheFiles(
                 lat1: $lat1,
                 lat2: $lat2,
@@ -106,7 +88,7 @@ final readonly class MapPointsService
      */
     private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
     {
-        $properties = $this->zoomLevelProperties[$zoom];
+        $zoomLevel = ZoomLevel::at($zoom);
 
         return $this->mapCacheFileManager->getPoints(
             lat1: $lat1,
@@ -117,9 +99,9 @@ final readonly class MapPointsService
             openingFilter: $openingFilter,
             localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
             zoom: $zoom,
-            latChunkSize: $properties['latChunkSize'],
-            lngChunkSize: $properties['lngChunkSize'],
-            chunkDecimals: $properties['chunkDecimals'],
+            latChunkSize: $zoomLevel->latChunkSize,
+            lngChunkSize: $zoomLevel->lngChunkSize,
+            chunkDecimals: $zoomLevel->chunkDecimals,
         );
     }
 
@@ -146,7 +128,7 @@ final readonly class MapPointsService
             return [];
         }
 
-        $properties = $this->zoomLevelProperties[$zoom];
+        $zoomLevel = ZoomLevel::at($zoom);
 
         // If zoom level is high enough, disable clustering
         if ($zoom >= self::CLUSTERING_ZOOM_MAX) {
@@ -156,8 +138,8 @@ final readonly class MapPointsService
         // Otherwise, cluster nearby points
         return MapPointsBuilder::generateSingleAndClusterPoints(
             venues: $venues,
-            latClusterLimit: $properties['latClusterLimit'],
-            lngClusterLimit: $properties['lngClusterLimit'],
+            latClusterLimit: $zoomLevel->latClusterLimit,
+            lngClusterLimit: $zoomLevel->lngClusterLimit,
         );
     }
 }

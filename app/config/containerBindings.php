@@ -20,6 +20,7 @@ use App\Login\DiscordLogin;
 use App\Login\GoogleLogin;
 use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPointsService;
+use App\MapPoints\ZoomedOutPoints;
 use App\Pictures\HttpPictureDownloads;
 use App\Pictures\PictureDownloads;
 use App\Services\AppUserPictureService;
@@ -368,20 +369,8 @@ return [
          */
         $appConfig = $config->get('app');
 
-        /**
-         * @var array<int<0, 22>, array{
-         *      latClusterLimit: float,
-         *      lngClusterLimit: float,
-         *      latChunkSize: float,
-         *      lngChunkSize: float,
-         *      chunkDecimals: int<1, max>,
-         * }>
-         */
-        $zoomLevelProperties = require CONFIG_PATH . '/mapZoomLevelProperties.php';
-
         return new MapPointsService(
-            config: $appConfig,
-            zoomLevelProperties: $zoomLevelProperties,
+            zoomedOutPoints: $appConfig['app_env'] === 'local' ? ZoomedOutPoints::FromDatabase : ZoomedOutPoints::FromCacheFiles,
             venues: $venues,
             clock: $clock,
             mapCacheFileManager: new MapCacheFileManager($localFiles, CACHE_FILE_PATH),
