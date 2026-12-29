@@ -165,7 +165,8 @@ function productionPackages(): array
 }
 
 /**
- * The development tools and tests of a package that Composer links to its checkout on this machine. None for others.
+ * The development tools, their caches and the tests of a package that Composer links to its checkout on this machine.
+ * None for others.
  *
  * @param array<mixed> $package
  * @return list<string>
@@ -173,7 +174,7 @@ function productionPackages(): array
 function unshippedDirectories(array $package): array
 {
     return is_array($package['dist'] ?? null) && ($package['dist']['type'] ?? null) === 'path'
-        ? ['vendor', 'tests']
+        ? ['cache', 'tests', 'vendor']
         : [];
 }
 
