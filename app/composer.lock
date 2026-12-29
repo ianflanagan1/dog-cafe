@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "910398414b8a3cd3aa6b0e250dc6af87",
+    "content-hash": "21e5f5f22db6b0158e0f4521a3bce172",
     "packages": [
         {
             "name": "async-aws/core",
@@ -142,6 +142,42 @@
                 }
             ],
             "time": "2026-09-09T11:10:02+00:00"
+        },
+        {
+            "name": "ianflanagan1/php-clock",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-clock",
+                "reference": "2e6984d2e14c5da4c90134e9cf5d88a0aad9823c"
+            },
+            "require": {
+                "ianflanagan1/php-result-type": "dev-main",
+                "ianflanagan1/php-test-only": "dev-main",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpClock\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpClock\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The time as a value, the clock port that reads it, the system clock and a fake for tests",
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "ianflanagan1/php-escaped-html-templates",
@@ -11382,6 +11418,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
+        "ianflanagan1/php-clock": 20,
         "ianflanagan1/php-escaped-html-templates": 20,
         "ianflanagan1/php-http-client": 20,
         "ianflanagan1/php-http-messages": 20,

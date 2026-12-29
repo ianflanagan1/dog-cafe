@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\MapPoints;
 
+use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Models\Venue;
+use App\OpeningHours\LocalTime;
 use App\Repositories\VenueRepository;
+use IanFlanagan\PhpClock\Clock;
 
 /**
  * Service responsible for producing map point data of Venues within a given map rectangle.
@@ -57,6 +60,7 @@ final readonly class MapPointsService
         private array $config,
         private array $zoomLevelProperties,
         private VenueRepository $venueRepository,
+        private Clock $clock,
     ) {
     }
 
@@ -110,6 +114,7 @@ final readonly class MapPointsService
             lng2: $lng2,
             types: $types,
             openingFilter: $openingFilter,
+            localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
             zoom: $zoom,
             latChunkSize: $properties['latChunkSize'],
             lngChunkSize: $properties['lngChunkSize'],
@@ -131,6 +136,7 @@ final readonly class MapPointsService
             lng2: $lng2,
             types: $types,
             openingFilter: $openingFilter,
+            localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
         );
 
         if ($venues === []) {

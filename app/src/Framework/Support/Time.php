@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Framework\Support;
 
-use DateTime;
-
 final class Time
 {
     /**
@@ -26,27 +24,20 @@ final class Time
     }
 
     /**
-     * @param non-empty-string $time
+     * A time of day as a 12-hour clock has it: "5:30 pm", "midday" or "midnight".
+     *
+     * @param non-empty-string $time Such as 17:30 or 17:30:00
      * @return non-empty-string
      */
     public static function militaryToCivilianTime(string $time): string
     {
-        $civilian = new DateTime($time)->format('g:i a');
+        $hour = (int) substr(string: $time, offset: 0, length: 2) % 24;
+        $minutes = substr(string: $time, offset: 3, length: 2);
 
-        // g - 12-hour format of an hour (1 to 12)
-        // G - 24-hour format of an hour (0 to 23)
-        // h - 12-hour format of an hour (01 to 12)
-        // H - 24-hour format of an hour (00 to 23)
-        // i - Minutes with leading zeros (00 to 59)
-        // a - am / pm
-
-        if ($civilian === '12:00 pm') {
-            $civilian = 'midday';
-
-        } elseif ($civilian === '12:00 am') {
-            $civilian = 'midnight';
-        }
-
-        return $civilian;
+        return match (true) {
+            $minutes === '00' && $hour === 12 => 'midday',
+            $minutes === '00' && $hour === 0  => 'midnight',
+            default => ($hour % 12 === 0 ? 12 : $hour % 12) . ':' . $minutes . ($hour < 12 ? ' am' : ' pm'),
+        };
     }
 }

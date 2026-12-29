@@ -30,6 +30,8 @@ use App\Services\LoginService;
 use App\Session\FavouriteSessionStore;
 use App\Views\DogCafeSite;
 use AsyncAws\S3\S3Client;
+use IanFlanagan\PhpClock\Clock;
+use IanFlanagan\PhpClock\SystemClock;
 use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
@@ -65,6 +67,7 @@ return [
     IpLocations::class => IpApiLocations::class,
     PictureDownloads::class => HttpPictureDownloads::class,
     Randomness::class => SystemRandomness::class,
+    Clock::class => SystemClock::class,
     CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
 
@@ -302,7 +305,7 @@ return [
             appUrl: $appConfig['url'],
         );
     },
-    MapPointsService::class => function (VenueRepository $venueRepository, Config $config): MapPointsService {
+    MapPointsService::class => function (VenueRepository $venueRepository, Config $config, Clock $clock): MapPointsService {
         /**
          * @var array{
          *      app_env: non-empty-string,
@@ -321,6 +324,11 @@ return [
          */
         $zoomLevelProperties = require CONFIG_PATH . '/mapZoomLevelProperties.php';
 
-        return new MapPointsService($appConfig, $zoomLevelProperties, $venueRepository);
+        return new MapPointsService(
+            config: $appConfig,
+            zoomLevelProperties: $zoomLevelProperties,
+            venueRepository: $venueRepository,
+            clock: $clock,
+        );
     }
 ];

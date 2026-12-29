@@ -7,6 +7,7 @@
         "psr/container": "^2.0",
         "league/flysystem": "^3",
         "league/flysystem-async-aws-s3": "^3",
+        "ianflanagan1/php-clock": "dev-main",
         "ianflanagan1/php-escaped-html-templates": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
         "ianflanagan1/php-http-messages": "dev-main",
@@ -26,6 +27,10 @@
         "shipmonk/dead-code-detector": "^1.4"
     },
     "repositories": [
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-clock"
+        },
         {
             "type": "path",
             "url": "$HOME/projects/php/php-escaped-html-templates"

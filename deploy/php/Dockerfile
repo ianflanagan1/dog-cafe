@@ -68,6 +68,8 @@ COPY --from=docker.io/library/composer:latest /usr/bin/composer /usr/bin/compose
 # The unpublished packages, each from a named context (Taskfile.yml build:php-prod --build-context), at the path that
 # composer.lock has for its checkout
 ARG LOCAL_PACKAGES_DIRECTORY
+COPY --from=php-clock composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-clock/
+COPY --from=php-clock src/ ${LOCAL_PACKAGES_DIRECTORY}/php-clock/src/
 COPY --from=php-escaped-html-templates composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/
 COPY --from=php-escaped-html-templates src/ ${LOCAL_PACKAGES_DIRECTORY}/php-escaped-html-templates/src/
 COPY --from=php-http-client composer.json ${LOCAL_PACKAGES_DIRECTORY}/php-http-client/

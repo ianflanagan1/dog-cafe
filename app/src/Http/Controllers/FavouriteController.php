@@ -19,10 +19,12 @@ use App\Http\DTOs\ListPageUrls;
 use App\Http\FormRequests\FavRequest;
 use App\Http\FormRequests\ListRequest;
 use App\Models\Venue;
+use App\OpeningHours\LocalTime;
 use App\Repositories\VenueHydrator;
 use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
 use App\Views\FavouritesPage;
+use IanFlanagan\PhpClock\Clock;
 
 /**
  * @phpstan-import-type ListValidated from ListRequest
@@ -46,11 +48,14 @@ final readonly class FavouriteController extends Controller
         Auth $auth,
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
+        Clock $clock,
     ): Response {
         $auth->guard(VisitorResponse::LoginPage);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
+
+        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
 
         ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
             favourites: $favouriteSessionStore->getAll(),
@@ -59,6 +64,7 @@ final readonly class FavouriteController extends Controller
             types: $validated['types'],
             openingFilter: $validated['open_now'],
             venueOrderBy: $validated['order_by'],
+            localTime: $localTime,
         );
 
         $listPageUrls = ListPageUrls::from(
@@ -72,7 +78,7 @@ final readonly class FavouriteController extends Controller
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
             array: $venues,
         );
 
@@ -96,11 +102,14 @@ final readonly class FavouriteController extends Controller
         Auth $auth,
         VenueRepository $venueRepository,
         FavouriteSessionStore $favouriteSessionStore,
+        Clock $clock,
     ): Response {
         $auth->guard(VisitorResponse::Unauthorized);
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
+
+        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
 
         ['total_pages' => $totalPages, 'venues' => $rows] = $venueRepository->getVenuePageRawForFavs(
             favourites: $favouriteSessionStore->getAll(),
@@ -109,11 +118,12 @@ final readonly class FavouriteController extends Controller
             types: $validated['types'],
             openingFilter: $validated['open_now'],
             venueOrderBy: $validated['order_by'],
+            localTime: $localTime,
         );
 
         $venues = array_map(VenueHydrator::processTypes(...), $rows);
         $venues = array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
             array: $venues,
         );
 

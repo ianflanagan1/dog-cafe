@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\MapPoints;
 
-use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
+use App\OpeningHours\LocalTime;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -55,6 +55,7 @@ final class MapCacheFileManager
         float $lng2,
         array $types,
         OpeningFilter $openingFilter,
+        LocalTime $localTime,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
@@ -67,6 +68,7 @@ final class MapCacheFileManager
             lng2: $lng2,
             types: $types,
             openingFilter: $openingFilter,
+            localTime: $localTime,
             zoom: $zoom,
             latChunkSize: $latChunkSize,
             lngChunkSize: $lngChunkSize,
@@ -114,6 +116,7 @@ final class MapCacheFileManager
         float $lng2,
         array $types,
         OpeningFilter $openingFilter,
+        LocalTime $localTime,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
@@ -125,7 +128,7 @@ final class MapCacheFileManager
             zoom: $zoom,
             types: $types,
             openingFilter: $openingFilter,
-            locality: Locality::UnitedKingdom,
+            localTime: $localTime,
         );
 
         $mapBounds = self::determineChunkBounds(
@@ -223,7 +226,7 @@ final class MapCacheFileManager
      * @param MapZoom $zoom
      * @return non-empty-string
      */
-    private static function determineCacheFileBase(int $zoom, array $types, OpeningFilter $openingFilter, Locality $locality): string
+    private static function determineCacheFileBase(int $zoom, array $types, OpeningFilter $openingFilter, LocalTime $localTime): string
     {
         $typesString = VenueType::typesToString($types);
 
@@ -237,16 +240,13 @@ final class MapCacheFileManager
             );
         }
 
-        $now = $locality->now();
-        $day = (int) $now->format('w');     // 0 - 6
-        $currentTime = $now->format('H:i'); // 09:05
-        $cacheFileTime = self::getCacheFileTime($typesString, $day, $currentTime);
+        $cacheFileTime = self::getCacheFileTime($typesString, $localTime->day, $localTime->hoursAndMinutes());
 
         return self::buildCacheFileBase(
             zoom: $zoom,
             typesString: $typesString,
             openingFilter: OpeningFilter::OpenNow,
-            day: $day,
+            day: $localTime->day,
             time: $cacheFileTime,
         );
     }
@@ -272,7 +272,6 @@ final class MapCacheFileManager
      *
      * @param non-empty-string $typesString
      * @param DayOfWeek $day
-     * @param non-empty-string $currentTime
      * @return non-empty-string
      */
     private static function getCacheFileTime(string $typesString, int $day, string $currentTime): string

@@ -6,7 +6,7 @@ namespace App\Framework\Cache;
 
 use Closure;
 use DateInterval;
-use DateTime;
+use DateTimeImmutable;
 use Override;
 use Psr\SimpleCache\CacheInterface;
 use Redis;
@@ -227,7 +227,7 @@ final class RedisCache implements CacheInterface
     private function seconds(null|int|DateInterval $ttl): ?int
     {
         return $ttl instanceof DateInterval
-            ? new DateTime('@0')->add($ttl)->getTimestamp()
+            ? DateTimeImmutable::createFromTimestamp(0)->add($ttl)->getTimestamp()
             : $ttl;
     }
 

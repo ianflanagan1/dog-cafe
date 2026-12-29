@@ -14,10 +14,12 @@ use App\Framework\Session\Auth;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\VenueShortRequest;
 use App\Models\Venue;
+use App\OpeningHours\LocalTime;
 use App\Repositories\VenueHydrator;
 use App\Repositories\VenueRepository;
 use App\Session\FavouriteSessionStore;
 use App\Views\VenuePage;
+use IanFlanagan\PhpClock\Clock;
 
 /**
  * @phpstan-import-type VenueShortValidated from VenueShortRequest
@@ -29,7 +31,7 @@ final readonly class VenueController extends Controller
     /**
      * Return the minimal details of a venue, when the user selects a Venue on the map.
      */
-    public function venueMinimal(VenueShortRequest $venueShortRequest, VenueRepository $venueRepository): Response
+    public function venueMinimal(VenueShortRequest $venueShortRequest, VenueRepository $venueRepository, Clock $clock): Response
     {
         /** @var VenueShortValidated */
         $validated = $venueShortRequest->validate();
@@ -41,7 +43,10 @@ final readonly class VenueController extends Controller
         }
 
         $venue = VenueHydrator::processTypes($row);
-        $venue = VenueHydrator::processOpeningTimes($venue, Locality::UnitedKingdom);
+        $venue = VenueHydrator::processOpeningTimes(
+            venue: $venue,
+            localTime: LocalTime::at($clock->now(), Locality::UnitedKingdom),
+        );
 
         return Response::json(
             status: 200,

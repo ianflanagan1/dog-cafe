@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Repositories;
 
+use App\Enums\Locality;
+use App\OpeningHours\LocalTime;
 use App\Repositories\VenueHydrator;
-use DateTimeImmutable;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\Instants;
 
 final class VenueHydratorTest extends TestCase
 {
@@ -51,7 +53,10 @@ final class VenueHydratorTest extends TestCase
     {
         $this->assertSame(
             ['open' => $open, 'change_time' => $changeTime],
-            VenueHydrator::openingAt(self::VENUE, new DateTimeImmutable($dateTime)),
+            VenueHydrator::openingAt(
+                venue: self::VENUE,
+                localTime: LocalTime::at(Instants::utc($dateTime), Locality::UnitedKingdom),
+            ),
         );
     }
 
@@ -61,7 +66,10 @@ final class VenueHydratorTest extends TestCase
 
         $this->assertSame(
             ['open' => false, 'change_time' => 'Monday 9:00 am'],
-            VenueHydrator::openingAt($venue, new DateTimeImmutable('2026-01-05 18:00')),
+            VenueHydrator::openingAt(
+                venue: $venue,
+                localTime: LocalTime::at(Instants::utc('2026-01-05 18:00'), Locality::UnitedKingdom),
+            ),
         );
     }
 
@@ -71,7 +79,10 @@ final class VenueHydratorTest extends TestCase
 
         $this->assertSame(
             ['open' => false, 'change_time' => '-'],
-            VenueHydrator::openingAt($venue, new DateTimeImmutable('2026-01-05 12:00')),
+            VenueHydrator::openingAt(
+                venue: $venue,
+                localTime: LocalTime::at(Instants::utc('2026-01-05 12:00'), Locality::UnitedKingdom),
+            ),
         );
     }
 }

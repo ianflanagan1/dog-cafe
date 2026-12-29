@@ -12,8 +12,10 @@ use App\Framework\Database\GenericRepository;
 use App\Framework\Database\SqlWhere;
 use App\Framework\Support\StandardTypes;
 use App\Models\Venue;
+use App\OpeningHours\LocalTime;
 use App\Repositories\VenueHydrator;
 use App\Repositories\VenueRepository;
+use IanFlanagan\PhpClock\Clock;
 use Psr\SimpleCache\CacheInterface;
 
 /**
@@ -39,6 +41,7 @@ final readonly class ListVenuePageService
     public function __construct(
         private CacheInterface $cache,
         private VenueRepository $venueRepository,
+        private Clock $clock,
     ) {
     }
 
@@ -70,6 +73,8 @@ final readonly class ListVenuePageService
         OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): array {
+        $localTime = LocalTime::at($this->clock->now(), Locality::UnitedKingdom);
+
         // "Dynamic" queries depend on variables lke current day/time etc.
         if ($openingFilter === OpeningFilter::OpenNow) {
             return $this->getForDynamicState(
@@ -79,6 +84,7 @@ final readonly class ListVenuePageService
                 types: $types,
                 openingFilter: $openingFilter,
                 venueOrderBy: $venueOrderBy,
+                localTime: $localTime,
             );
         }
 
@@ -87,6 +93,7 @@ final readonly class ListVenuePageService
             pageSize: $pageSize,
             types: $types,
             openingFilter: $openingFilter,
+            localTime: $localTime,
         );
 
         // If we already know there are no items, return empty
@@ -102,6 +109,7 @@ final readonly class ListVenuePageService
             types: $types,
             openingFilter: $openingFilter,
             venueOrderBy: $venueOrderBy,
+            localTime: $localTime,
         );
 
         return ['total_pages' => $totalPages, 'venues' => $items];
@@ -159,6 +167,7 @@ final readonly class ListVenuePageService
         array $types,
         OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
+        LocalTime $localTime,
     ): array {
 
         ['total_pages' => $totalPages, 'venues' => $items] = $this->venueRepository->getVenuePageRawForList(
@@ -168,11 +177,12 @@ final readonly class ListVenuePageService
             types: $types,
             openingFilter: $openingFilter,
             venueOrderBy: $venueOrderBy,
+            localTime: $localTime,
         );
 
         $processed = array_map(VenueHydrator::processTypes(...), $items);
         $processed = array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
             array: $processed,
         );
 
@@ -190,6 +200,7 @@ final readonly class ListVenuePageService
         int $pageSize,
         array $types,
         OpeningFilter $openingFilter,
+        LocalTime $localTime,
     ): int {
         // Check cache
         $cacheKey = $this->buildTotalPagesCacheKey($townId, $pageSize, $types);
@@ -200,7 +211,12 @@ final readonly class ListVenuePageService
         }
 
         // Otherwise, get from database and save to cache
-        $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
+        $sqlWhere = VenueRepository::getWhereForList(
+            townId: $townId,
+            types: $types,
+            openingFilter: $openingFilter,
+            localTime: $localTime,
+        );
 
         return $this->totalPagesRefreshCache($cacheKey, $pageSize, $sqlWhere);
     }
@@ -219,6 +235,7 @@ final readonly class ListVenuePageService
         array $types,
         OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
+        LocalTime $localTime,
     ): array {
         // Check cache
         $cacheKey = $this->buildItemsCacheKey(
@@ -236,7 +253,12 @@ final readonly class ListVenuePageService
 
             // Otherwise, get from database and save to cache
         } else {
-            $sqlWhere = VenueRepository::getWhereForList($townId, $types, $openingFilter);
+            $sqlWhere = VenueRepository::getWhereForList(
+                townId: $townId,
+                types: $types,
+                openingFilter: $openingFilter,
+                localTime: $localTime,
+            );
 
             $items = $this->itemsRefreshCache(
                 itemsCacheKey: $cacheKey,
@@ -249,7 +271,7 @@ final readonly class ListVenuePageService
 
         // Determine "open" status and "opening at" or "closing at" message
         return array_map(
-            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, Locality::UnitedKingdom),
+            callback: fn (array $v): array => VenueHydrator::processOpeningTimes($v, $localTime),
             array: $items,
         );
     }

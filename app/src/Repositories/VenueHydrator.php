@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use App\Enums\Locality;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Time;
 use App\Models\Venue;
-use DateTimeInterface;
+use App\OpeningHours\LocalTime;
 use UnexpectedValueException;
 
 /**
@@ -40,14 +39,14 @@ final class VenueHydrator
      * @param VenueMinimalForCache $venue
      * @return VenueMinimalForHtml
      */
-    public static function processOpeningTimes(array $venue, Locality $locality): array
+    public static function processOpeningTimes(array $venue, LocalTime $localTime): array
     {
         return [
             'ext_id'      => $venue['ext_id'],
             'name'        => $venue['name'],
             'image'       => $venue['image'],
             'types'       => $venue['types'],
-            ...self::openingAt($venue, $locality->now()),
+            ...self::openingAt($venue, $localTime),
         ];
     }
 
@@ -58,10 +57,10 @@ final class VenueHydrator
      * @param VenueMinimalForCache $venue
      * @return array{open: bool, change_time: non-empty-string}
      */
-    public static function openingAt(array $venue, DateTimeInterface $dateTime): array
+    public static function openingAt(array $venue, LocalTime $localTime): array
     {
-        $time  = $dateTime->format('H:i');      // Hour with zero, minute with zero
-        $today = (int) $dateTime->format('w');  // Day of week: 0 (Sunday) to 6 (Saturday)
+        $time  = $localTime->hoursAndMinutes();
+        $today = $localTime->day;
 
         $openTime = $venue[Venue::COLUMN_PREFIX_OPEN_TIME . $today];
         $closeTime = $venue[Venue::COLUMN_PREFIX_CLOSE_TIME . $today];

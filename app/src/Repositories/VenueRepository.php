@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
@@ -12,6 +11,7 @@ use App\Framework\Database\GenericRepository;
 use App\Framework\Database\SqlWhere;
 use App\Framework\Support\StandardTypes;
 use App\Models\Venue;
+use App\OpeningHours\LocalTime;
 use UnexpectedValueException;
 
 /**
@@ -51,7 +51,7 @@ final readonly class VenueRepository
     /**
      * @param list<VenueType> $types
      */
-    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter): SqlWhere
+    public static function getWhereForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, LocalTime $localTime): SqlWhere
     {
         $sqlWhere = new SqlWhere(
             statements: ['active = true', 'lat BETWEEN ? AND ?', 'lng BETWEEN ? AND ?'],
@@ -62,7 +62,7 @@ final readonly class VenueRepository
             sqlWhere: $sqlWhere,
             types: $types,
             openingFilter: $openingFilter,
-            locality: Locality::UnitedKingdom,
+            localTime: $localTime,
             townId: null,
         );
     }
@@ -71,14 +71,14 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    public static function getWhereForList(?int $townId, array $types, OpeningFilter $openingFilter): SqlWhere
+    public static function getWhereForList(?int $townId, array $types, OpeningFilter $openingFilter, LocalTime $localTime): SqlWhere
     {
         $sqlWhere = new SqlWhere(statements: ['active = true'], parameters: []);
         return self::commonWhereStatements(
             sqlWhere: $sqlWhere,
             types: $types,
             openingFilter: $openingFilter,
-            locality: Locality::UnitedKingdom,
+            localTime: $localTime,
             townId: $townId,
         );
     }
@@ -90,7 +90,7 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    public static function getWhereForFavs(array $favourites, ?int $townId, array $types, OpeningFilter $openingFilter): SqlWhere
+    public static function getWhereForFavs(array $favourites, ?int $townId, array $types, OpeningFilter $openingFilter, LocalTime $localTime): SqlWhere
     {
         $sqlWhere = new SqlWhere(
             statements: $favourites === [] ? [] : ['(id = ' . implode(' OR id = ', $favourites) . ')'],
@@ -101,7 +101,7 @@ final readonly class VenueRepository
             sqlWhere: $sqlWhere,
             types: $types,
             openingFilter: $openingFilter,
-            locality: Locality::UnitedKingdom,
+            localTime: $localTime,
             townId: $townId,
         );
     }
@@ -205,8 +205,14 @@ final readonly class VenueRepository
         array $types,
         OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
+        LocalTime $localTime,
     ): array {
-        $sqlWhere = self::getWhereForList($townId, $types, $openingFilter);
+        $sqlWhere = self::getWhereForList(
+            townId: $townId,
+            types: $types,
+            openingFilter: $openingFilter,
+            localTime: $localTime,
+        );
         $totalPages = $this->getTotalPages($pageSize, $sqlWhere);
 
         if (!GenericRepository::pageHasItems($totalPages, $page)) {
@@ -240,7 +246,7 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @return VenuePageRaw
      */
-    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, OpeningFilter $openingFilter, VenueOrderBy $venueOrderBy): array
+    public function getVenuePageRawForFavs(array $favourites, int $page, int $pageSize, array $types, OpeningFilter $openingFilter, VenueOrderBy $venueOrderBy, LocalTime $localTime): array
     {
         if ($favourites === []) {
             return ['total_pages' => 0, 'venues' => []];
@@ -251,6 +257,7 @@ final readonly class VenueRepository
             townId: null,
             types: $types,
             openingFilter: $openingFilter,
+            localTime: $localTime,
         );
         $totalPages = $this->genericRepository->getTotalPages($sqlWhere, Venue::TABLE, $pageSize);
 
@@ -268,7 +275,7 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @return list<VenueMapRaw>
      */
-    public function fetchForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter): array
+    public function fetchForMap(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, LocalTime $localTime): array
     {
         /**
          * @phpstan-var list<array{
@@ -288,6 +295,7 @@ final readonly class VenueRepository
                 lng2: $lng2,
                 types: $types,
                 openingFilter: $openingFilter,
+                localTime: $localTime,
             ),
             orderBy: 'lat DESC',
             limit: 0,
@@ -314,7 +322,7 @@ final readonly class VenueRepository
      * @param list<VenueType> $types
      * @param ?PosInt $townId
      */
-    private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, OpeningFilter $openingFilter, Locality $locality, ?int $townId): SqlWhere
+    private static function commonWhereStatements(SqlWhere $sqlWhere, array $types, OpeningFilter $openingFilter, LocalTime $localTime, ?int $townId): SqlWhere
     {
         $common = $sqlWhere;
 
@@ -332,12 +340,10 @@ final readonly class VenueRepository
         }
 
         if ($openingFilter === OpeningFilter::OpenNow) {
-            $now    = $locality->now();
-            $day    = (int) $now->format('w');
-            $open   = Venue::COLUMN_PREFIX_OPEN_TIME . $day;
-            $close  = Venue::COLUMN_PREFIX_CLOSE_TIME . $day;
+            $open   = Venue::COLUMN_PREFIX_OPEN_TIME . $localTime->day;
+            $close  = Venue::COLUMN_PREFIX_CLOSE_TIME . $localTime->day;
 
-            $common = $common->with("CAST(? AS TIME) BETWEEN {$open} AND {$close}", [$now->format('H:i:s')]);
+            $common = $common->with("CAST(? AS TIME) BETWEEN {$open} AND {$close}", [$localTime->time]);
         }
 
         return $common;

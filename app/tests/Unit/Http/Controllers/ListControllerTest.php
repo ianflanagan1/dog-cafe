@@ -14,10 +14,12 @@ use App\Http\FormRequests\ListRequest;
 use App\Repositories\TownRepository;
 use App\Repositories\VenueRepository;
 use App\Services\ListVenuePageService;
+use IanFlanagan\PhpClock\FakeClock;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
+use Tests\Fakes\Instants;
 
 final class ListControllerTest extends TestCase
 {
@@ -47,7 +49,11 @@ final class ListControllerTest extends TestCase
                     serverParams: [],
                 )),
                 townRepository: new TownRepository($genericRepository, $cache),
-                listVenuePageService: new ListVenuePageService($cache, new VenueRepository($genericRepository)),
+                listVenuePageService: new ListVenuePageService(
+                    cache: $cache,
+                    venueRepository: new VenueRepository($genericRepository),
+                    clock: new FakeClock(Instants::utc('2026-01-09 14:30:15')),
+                ),
                 townStr: 'nowhere',
             )),
         );
