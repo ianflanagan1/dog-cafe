@@ -31,33 +31,33 @@ return [
         'host'      => trim($env('DB_CORE_HOST', 'dog-cafe-postgres')),
         'database'  => trim($env('POSTGRES_DB', 'admin')),
         'user'      => trim($env('POSTGRES_USER', 'admin')),
-        'password'  => trim($env('POSTGRES_PASSWORD', '')),
+        'password'  => trim($env(name: 'POSTGRES_PASSWORD', default: '')),
     ],
     'redis' => [
         'host'      => trim($env('REDIS_HOST', 'dog-cafe-cache')),
         'port'      => (int) trim($env('REDIS_PORT', '6379')),
-        'password'  => trim($env('REDIS_PASSWORD', '')),
+        'password'  => trim($env(name: 'REDIS_PASSWORD', default: '')),
     ],
     // Sessions have a server of their own, since the cache's deletes keys when it is full
     'sessionRedis' => [
         'host'      => $requiredEnv('SESSION_REDIS_HOST'),
         'port'      => (int) trim($env('SESSION_REDIS_PORT', '6379')),
-        'password'  => trim($env('SESSION_REDIS_PASSWORD', '')),
+        'password'  => trim($env(name: 'SESSION_REDIS_PASSWORD', default: '')),
     ],
     'session' => require __DIR__ . '/session.php',
     // Runtime files, such as profile pictures: on local disk (MEDIA_PATH) in dev, in an S3 bucket in production
     'media' => [
         'driver'     => $requiredEnv('MEDIA_DRIVER'),
         'url'        => rtrim($requiredEnv('MEDIA_URL'), '/'),
-        's3Bucket'   => trim($env('MEDIA_S3_BUCKET', '')),
-        's3Region'   => trim($env('MEDIA_S3_REGION', '')),
+        's3Bucket'   => trim($env(name: 'MEDIA_S3_BUCKET', default: '')),
+        's3Region'   => trim($env(name: 'MEDIA_S3_REGION', default: '')),
         // For an S3-compatible service other than AWS, e.g. Cloudflare R2. Empty means AWS
-        's3Endpoint' => trim($env('MEDIA_S3_ENDPOINT', '')),
+        's3Endpoint' => trim($env(name: 'MEDIA_S3_ENDPOINT', default: '')),
     ],
     'loginProviders' => [
-        'googleClientId'        => trim($env('GOOGLE_OAUTH_CLIENT_ID', '')),
-        'googleClientSecret'    => trim($env('GOOGLE_OAUTH_CLIENT_SECRET', '')),
-        'discordClientId'       => trim($env('DISCORD_CLIENT_ID', '')),
-        'discordClientSecret'   => trim($env('DISCORD_CLIENT_SECRET', '')),
+        'googleClientId'        => trim($env(name: 'GOOGLE_OAUTH_CLIENT_ID', default: '')),
+        'googleClientSecret'    => trim($env(name: 'GOOGLE_OAUTH_CLIENT_SECRET', default: '')),
+        'discordClientId'       => trim($env(name: 'DISCORD_CLIENT_ID', default: '')),
+        'discordClientSecret'   => trim($env(name: 'DISCORD_CLIENT_SECRET', default: '')),
     ],
 ];

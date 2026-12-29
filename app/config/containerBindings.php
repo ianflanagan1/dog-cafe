@@ -236,16 +236,16 @@ return [
     },
     IpApiLocations::class => static fn (HttpClient $httpClient, Log $log): IpApiLocations => new IpApiLocations(
         jsonApi: $jsonApi(
-            $httpClient,
-            $log,
-            5_000,
+            httpClient: $httpClient,
+            log: $log,
+            timeoutMilliseconds: 5_000,
         ), // A page waits for the answer
         log: $log,
     ),
     JsonApi::class => static fn (HttpClient $httpClient, Log $log): JsonApi => $jsonApi(
-        $httpClient,
-        $log,
-        10_000,
+        httpClient: $httpClient,
+        log: $log,
+        timeoutMilliseconds: 10_000,
     ),
     GoogleLogin::class => function (Config $config, JsonApi $jsonApi): GoogleLogin {
         /**
