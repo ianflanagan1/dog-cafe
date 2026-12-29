@@ -19,6 +19,7 @@ final readonly class TownBuilder
         private int $id,
         private string $name,
         private int $venueCount,
+        private float $lat,
     ) {
     }
 
@@ -32,6 +33,7 @@ final readonly class TownBuilder
             id: $id,
             name: $name,
             venueCount: 1,
+            lat: 51.0,
         );
     }
 
@@ -41,6 +43,17 @@ final readonly class TownBuilder
             id: $this->id,
             name: $this->name,
             venueCount: $venueCount,
+            lat: $this->lat,
+        );
+    }
+
+    public function withLat(float $lat): self
+    {
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            venueCount: $this->venueCount,
+            lat: $lat,
         );
     }
 
@@ -54,7 +67,7 @@ final readonly class TownBuilder
             nameSearch: strtolower($this->name),
             county: 'Somerset',
             venueCount: $this->venueCount,
-            lat: 51.0,
+            lat: $this->lat,
             lng: -2.359167,
         );
     }

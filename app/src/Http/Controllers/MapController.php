@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Framework\Http\Controller;
+use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
@@ -13,6 +14,7 @@ use App\Http\FormRequests\SearchMapRequest;
 use App\MapPoints\MapPointJson;
 use App\MapPoints\MapPointsService;
 use App\Services\TownResolver;
+use App\Towns\TownCookie;
 use App\Views\MapPage;
 
 /**
@@ -25,14 +27,19 @@ final readonly class MapController extends Controller
     /**
      * Render map page, starting centred on the resolved town.
      */
-    public function map(MapRequest $mapRequest, ViewRenderer $viewRenderer, TownResolver $townResolver, string $townStr): Response
+    public function map(Request $request, MapRequest $mapRequest, ViewRenderer $viewRenderer, TownResolver $townResolver, TownCookie $townCookie, string $townStr): Response
     {
-        $town = $townResolver->resolve($townStr, $mapRequest->ip());
+        $rememberedTownId = $townCookie->townIdIn($request);
+        $town = $townResolver->resolve(
+            townStr: $townStr,
+            rememberedTownId: $rememberedTownId,
+            ip: $request->ip(),
+        );
 
         /** @var MapValidated */
         $validated = $mapRequest->validate();
 
-        return $viewRenderer->render(
+        $response = $viewRenderer->render(
             status: 200,
             page: new MapPage(
                 town: $town,
@@ -40,6 +47,10 @@ final readonly class MapController extends Controller
                 openingFilter: $validated['open_now'],
             ),
         );
+
+        return $town->id === $rememberedTownId
+            ? $response
+            : $response->withCookie($townCookie->holding($town));
     }
 
     #[Get(path: '/api/v1/search-map')]

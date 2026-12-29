@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Towns;
 
 use App\CachedTexts\CachedTexts;
+use App\Framework\Support\StandardTypes;
 use RuntimeException;
 
 /**
  * Looks up the towns with a venue, which it keeps in the cache.
+ *
+ * @phpstan-import-type PosInt from StandardTypes
  */
 final readonly class TownDirectory
 {
@@ -34,6 +37,14 @@ final readonly class TownDirectory
         $nameUrlLower = strtolower($nameUrl);
 
         return array_find($this->getAll(), static fn (Town $town): bool => $town->nameUrlLower === $nameUrlLower);
+    }
+
+    /**
+     * @param PosInt $id
+     */
+    public function findById(int $id): ?Town
+    {
+        return array_find($this->getAll(), static fn (Town $town): bool => $town->id === $id);
     }
 
     /**

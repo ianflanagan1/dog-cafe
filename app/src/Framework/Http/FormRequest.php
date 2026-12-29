@@ -34,14 +34,6 @@ abstract readonly class FormRequest
     }
 
     /**
-     * @return ?non-empty-string
-     */
-    public function ip(): ?string
-    {
-        return $this->request->ip();
-    }
-
-    /**
      * @param non-empty-string $key
      * @return ?non-empty-string
      */

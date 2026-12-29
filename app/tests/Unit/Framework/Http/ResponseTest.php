@@ -6,9 +6,12 @@ namespace Tests\Unit\Framework\Http;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Http\Response;
+use App\Towns\TownCookie;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\CookieTransport;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\TownBuilder;
 
 final class ResponseTest extends TestCase
 {
@@ -56,6 +59,19 @@ final class ResponseTest extends TestCase
 
         $this->assertSame(204, $response->status);
         $this->assertSame('', $response->body);
+    }
+
+    public function test_each_cookie_it_is_given_is_kept(): void
+    {
+        $townCookie = new TownCookie(CookieTransport::HttpsOnly);
+        $bath = $townCookie->holding(TownBuilder::named(id: 2, name: 'Bath')->build());
+        $york = $townCookie->holding(TownBuilder::named(id: 3, name: 'York')->build());
+
+        $this->assertSame(
+            [$bath, $york],
+            Response::noContent()->withCookie($bath)->withCookie($york)->cookies,
+        );
+        $this->assertSame([], Response::noContent()->cookies);
     }
 
     public function test_with_header_returns_new_instance_with_lowercase_name(): void

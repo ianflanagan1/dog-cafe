@@ -43,6 +43,14 @@ return [
         'port'      => (int) trim($env('SESSION_REDIS_PORT', '6379')),
         'password'  => trim($env(name: 'SESSION_REDIS_PASSWORD', default: '')),
     ],
+    'cookies' => [
+        // An empty domain keeps the session's cookie to the host that set it
+        'domain'    => trim($env(name: 'SESSION_DOMAIN', default: '')),
+        'httpsOnly' => filter_var(
+            value: $env('SESSION_SECURE_COOKIE', 'true'),
+            filter: FILTER_VALIDATE_BOOL,
+        ),
+    ],
     'session' => require __DIR__ . '/session.php',
     // Runtime files, such as profile pictures: on local disk (MEDIA_PATH) in dev, in an S3 bucket in production
     'media' => [

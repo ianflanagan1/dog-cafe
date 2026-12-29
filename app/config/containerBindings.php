@@ -31,6 +31,7 @@ use App\Services\LoginService;
 use App\Suggestions\SqlSuggestions;
 use App\Suggestions\Suggestions;
 use App\Towns\SqlTowns;
+use App\Towns\TownCookie;
 use App\Towns\Towns;
 use App\Users\AppUsers;
 use App\Users\SqlAppUsers;
@@ -48,6 +49,7 @@ use IanFlanagan\PhpHttpClient\HttpClient;
 use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
+use IanFlanagan\PhpHttpServer\CookieTransport;
 use IanFlanagan\PhpLog\ConsoleLog;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpRandomness\Randomness;
@@ -92,6 +94,10 @@ $redisDatabase = static function (string $host, int $port, #[SensitiveParameter]
         ))
         : throw new RuntimeException("Redis's timeout is not valid");
 };
+
+$cookieTransport = static fn (Config $config): CookieTransport => $config->get('cookies')['httpsOnly'] === false
+    ? CookieTransport::HttpsAndHttp
+    : CookieTransport::HttpsOnly;
 
 return [
     // assign concrete class to calls for interfaces
@@ -172,6 +178,7 @@ return [
             password: $redisConfig['password'],
         ));
     },
+    TownCookie::class => static fn (Config $config): TownCookie => new TownCookie($cookieTransport($config)),
     // Media storage: local disk in dev, an S3 bucket in production (config/app.php `media`)
     FilesystemOperator::class => function (Config $config): FilesystemOperator {
         $mediaConfig = $config->get('media');

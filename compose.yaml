@@ -82,6 +82,7 @@ services:
       - ${HOME}/projects/php/php-files/:${HOME}/projects/php/php-files/:ro
       - ${HOME}/projects/php/php-http-client/:${HOME}/projects/php/php-http-client/:ro
       - ${HOME}/projects/php/php-http-messages/:${HOME}/projects/php/php-http-messages/:ro
+      - ${HOME}/projects/php/php-http-server/:${HOME}/projects/php/php-http-server/:ro
       - ${HOME}/projects/php/php-log/:${HOME}/projects/php/php-log/:ro
       - ${HOME}/projects/php/php-randomness/:${HOME}/projects/php/php-randomness/:ro
       - ${HOME}/projects/php/php-redis/:${HOME}/projects/php/php-redis/:ro

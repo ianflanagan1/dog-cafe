@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Routing\RouteNotFoundException;
+use App\Framework\Support\StandardTypes;
 use App\IpLocation\IpLocations;
 use App\IpLocation\ServedArea;
-use App\Session\TownSessionStore;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
 use IanFlanagan\PhpLog\Log;
@@ -15,12 +15,14 @@ use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Success;
 
+/**
+ * @phpstan-import-type PosInt from StandardTypes
+ */
 final readonly class TownResolver
 {
     public function __construct(
         private TownGeoService $townGeoService,
         private TownDirectory $townDirectory,
-        private TownSessionStore $townSessionStore,
         private IpLocations $ipLocations,
         private Log $log,
     ) {
@@ -31,38 +33,23 @@ final readonly class TownResolver
      *
      * Selection order:
      * 1. The town specified in the request URL
-     * 2. The last town specified by the user (in List or Map views)
+     * 2. The town the visitor's browser remembers: the last one specified, or else the last this gave them
      * 3. The town closest to the user's IP address (UK only)
      * 4. The default town (London)
      *
      * @param string $townStr Town name from the request URL, or empty if none
+     * @param ?PosInt $rememberedTownId Used for step 2
      * @param ?non-empty-string $ip Client IP address, used for step 3
      * @throws RouteNotFoundException If $townStr is not empty and matches no town
      */
-    public function resolve(string $townStr, ?string $ip): Town
+    public function resolve(string $townStr, ?int $rememberedTownId, ?string $ip): Town
     {
-        // If a town was specified in the request, return it
+        // An invalid town is a 404
         if ($townStr !== '') {
-            $town = $this->townDirectory->findByNameUrlLower($townStr);
-
-            if ($town instanceof Town) {
-                $this->townSessionStore->saveLastSpecifiedTown($town);
-                return $town;
-            }
-
-            // If an invalid town was specified, return 404
-            throw new RouteNotFoundException();
+            return $this->townDirectory->findByNameUrlLower($townStr) ?? throw new RouteNotFoundException();
         }
 
-        // Otherwise, from cache, try to return the town last specified by the user
-        $town = $this->townSessionStore->findLastSpecifiedTown();
-
-        if ($town instanceof Town) {
-            return $town;
-        }
-
-        // Otherwise, from cache, try to return the closest town to the user's IP address
-        $town = $this->townSessionStore->findIpTown();
+        $town = $rememberedTownId !== null ? $this->townDirectory->findById($rememberedTownId) : null;
 
         if ($town instanceof Town) {
             return $town;
@@ -82,15 +69,10 @@ final readonly class TownResolver
             : null;
 
         if ($result instanceof Success && ServedArea::includes($result->value->countryCode)) {
-            $town = $this->townGeoService->getClosestTown($result->value->lat, $result->value->lng);
-            $this->townSessionStore->saveIpTown($town);
-            return $town;
+            return $this->townGeoService->getClosestTown($result->value->lat, $result->value->lng);
         }
 
         // Otherwise, return default town (London)
-        $town = $this->townDirectory->getDefault();
-        $this->townSessionStore->saveIpTown($town);
-
-        return $town;
+        return $this->townDirectory->getDefault();
     }
 }

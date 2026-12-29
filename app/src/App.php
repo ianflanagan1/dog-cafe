@@ -45,6 +45,10 @@ final readonly class App
             header(header: $name . ': ' . $header, replace: true);
         }
 
+        foreach ($response->cookies as $cookie) {
+            header(header: 'set-cookie: ' . $cookie->text, replace: false);
+        }
+
         echo $response->body;
     }
 }

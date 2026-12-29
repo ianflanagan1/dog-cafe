@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Framework\Errors\NotFoundException;
 use App\Framework\Http\Controller;
+use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\View\ViewRenderer;
@@ -14,6 +15,7 @@ use App\Http\FormRequests\ListRequest;
 use App\Services\ListVenuePageService;
 use App\Services\TownResolver;
 use App\Towns\Town;
+use App\Towns\TownCookie;
 use App\Towns\TownDirectory;
 use App\Venues\ListedVenueJson;
 use App\Views\ListPage;
@@ -35,13 +37,20 @@ final readonly class ListController extends Controller
      * Render a page showing a list of Venues in a particular town according to specified filters.
      */
     public function listHtml(
+        Request $request,
         ListRequest $listRequest,
         ViewRenderer $viewRenderer,
         TownResolver $townResolver,
+        TownCookie $townCookie,
         ListVenuePageService $listVenuePageService,
         string $townStr,
     ): Response {
-        $town = $townResolver->resolve($townStr, $listRequest->ip());
+        $rememberedTownId = $townCookie->townIdIn($request);
+        $town = $townResolver->resolve(
+            townStr: $townStr,
+            rememberedTownId: $rememberedTownId,
+            ip: $request->ip(),
+        );
 
         /** @var ListValidated */
         $validated = $listRequest->validate();
@@ -65,7 +74,7 @@ final readonly class ListController extends Controller
             townNameUrl: $town->nameUrl,
         );
 
-        return $viewRenderer->render(
+        $response = $viewRenderer->render(
             status: 200,
             page: new ListPage(
                 town: $town,
@@ -77,6 +86,10 @@ final readonly class ListController extends Controller
                 openingFilter: $validated['open_now'],
             ),
         );
+
+        return $town->id === $rememberedTownId
+            ? $response
+            : $response->withCookie($townCookie->holding($town));
     }
 
     #[Get(path: self::API_ROUTE . '/:townStr')]

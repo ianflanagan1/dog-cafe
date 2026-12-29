@@ -9,6 +9,7 @@ use App\Framework\Errors\ErrorCode;
 use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use JsonException;
 use RuntimeException;
 
@@ -27,10 +28,12 @@ final readonly class Response
     /**
      * @param PosInt $status
      * @param array<string, string> $headers Lowercase, hyphenated names, e.g. `content-type`
+     * @param list<Cookie> $cookies Those to set
      */
     private function __construct(
         public int $status,
         public array $headers,
+        public array $cookies,
         public string $body,
     ) {
     }
@@ -43,6 +46,7 @@ final readonly class Response
         return new self(
             status: $status,
             headers: ['content-type' => 'text/html; charset=utf-8'],
+            cookies: [],
             body: $html->markup,
         );
     }
@@ -87,6 +91,7 @@ final readonly class Response
         return new self(
             status: $status,
             headers: ['location' => $url->address],
+            cookies: [],
             body: '',
         );
     }
@@ -96,6 +101,7 @@ final readonly class Response
         return new self(
             status: 204,
             headers: [],
+            cookies: [],
             body: '',
         );
     }
@@ -104,6 +110,13 @@ final readonly class Response
     {
         return clone($this, [
             'headers' => [...$this->headers, strtolower($name) => $value],
+        ]);
+    }
+
+    public function withCookie(Cookie $cookie): self
+    {
+        return clone($this, [
+            'cookies' => [...$this->cookies, $cookie],
         ]);
     }
 
@@ -126,6 +139,7 @@ final readonly class Response
         return new self(
             status: $status,
             headers: ['content-type' => 'application/json; charset=utf-8'],
+            cookies: [],
             body: $body,
         );
     }

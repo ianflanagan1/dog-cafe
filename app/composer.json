@@ -13,6 +13,7 @@
         "ianflanagan1/php-files": "dev-main",
         "ianflanagan1/php-http-client": "dev-main",
         "ianflanagan1/php-http-messages": "dev-main",
+        "ianflanagan1/php-http-server": "dev-main",
         "ianflanagan1/php-log": "dev-main",
         "ianflanagan1/php-randomness": "dev-main",
         "ianflanagan1/php-redis": "dev-main",
@@ -58,6 +59,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-http-messages"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-http-server"
         },
         {
             "type": "path",

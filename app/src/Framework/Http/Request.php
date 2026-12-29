@@ -6,6 +6,7 @@ namespace App\Framework\Http;
 
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Str;
+use IanFlanagan\PhpHttpServer\RequestFields;
 use RequestParseBodyException;
 use UnexpectedValueException;
 
@@ -104,6 +105,16 @@ final readonly class Request
         $ip = $this->serverParams['REMOTE_ADDR'] ?? null;
 
         return is_string($ip) ? Str::nullIfEmpty($ip) : null;
+    }
+
+    /**
+     * The value of the cookie, as it was sent. Null when the request has none with that name.
+     *
+     * @param non-empty-string $name
+     */
+    public function cookie(string $name): ?string
+    {
+        return RequestFields::fromCookieHeader($this->header('cookie') ?? '')->first($name);
     }
 
     public function wantsJson(): bool

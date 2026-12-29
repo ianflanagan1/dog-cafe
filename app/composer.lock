@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a30830a4f98149222f6c97a9a0728b95",
+    "content-hash": "2e50f091a7b0bbc44a6c4bc8525561e4",
     "packages": [
         {
             "name": "async-aws/core",
@@ -417,6 +417,46 @@
                 "proprietary"
             ],
             "description": "The parts of an HTTP message that a client and a server share, as values: a header and a method",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-http-server",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-http-server",
+                "reference": "21b7b8fb6dc3b2764dbaf10dac0a0658cfb5a303"
+            },
+            "require": {
+                "ianflanagan1/php-escaped-html-templates": "dev-main",
+                "ianflanagan1/php-http-messages": "dev-main",
+                "ianflanagan1/php-result-type": "dev-main",
+                "ianflanagan1/php-value-collections": "dev-main",
+                "php": "^8.5",
+                "php-64bit": "^8.5"
+            },
+            "require-dev": {
+                "ext-session": "*",
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpHttpServer\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpHttpServer\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The web request that PHP is answering as a value, and the response to it, sent by the one class that does",
             "transport-options": {
                 "relative": false
             }
@@ -12017,6 +12057,7 @@
         "ianflanagan1/php-files": 20,
         "ianflanagan1/php-http-client": 20,
         "ianflanagan1/php-http-messages": 20,
+        "ianflanagan1/php-http-server": 20,
         "ianflanagan1/php-log": 20,
         "ianflanagan1/php-preset-ianf-strict-2": 20,
         "ianflanagan1/php-randomness": 20,
