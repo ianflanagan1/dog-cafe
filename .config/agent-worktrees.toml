@@ -18,3 +18,10 @@ prepare = ["task setup"]
 [[lockfiles]]
 path = "devbox.lock"
 run = "devbox install"
+
+# Each lockfile whose command a land runs in the checkout it lands on, when
+# the land changed it. The dev stack serves the app from that checkout's
+# app/vendor, so a package missing there is a 500.
+[[workspace_lockfiles]]
+path = "app/composer.lock"
+run = "task composer:install"
