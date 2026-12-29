@@ -3,10 +3,8 @@
 A platform that lists 10,000+ dog-friendly cafes, restaurants and bars.
 
 A personal challenge to build framework components from scratch:
-- URI router
 - Dependency injection container with autowiring
 - CSRF tokens
-- Input validator and rules
 - Views as classes, whose values are escaped and type-checked
 
 Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
@@ -125,10 +123,10 @@ task cs-fixer
 ```
 app/            PHP application (Docker build context for the PHP image)
   src/
-    Framework/  Hand-built framework: container, routing, HTTP, views, validation, sessions, database
+    Framework/  Hand-built framework: container, views, sessions, database
     Views/      The site's layout, and one class per page
     ...         Dog Cafe domain: controllers, models, repositories, services
-  config/       Application config (routes, container bindings)
+  config/       Application config (container bindings)
   database/     01-schema.sql (tables), 02-seed.sql (dev data); run in order on first Postgres start
   public/       PHP entry point
   storage/      Logs, and media in dev (profile pictures)

@@ -70,7 +70,7 @@ parameters:
 
     # Exceptions are never checked. Expected failures, the ones some caller should decide on, are
     # returned as sentinels (?T) or Result objects, which level 10 forces callers to handle.
-    # Every throw is meant to reach RouteExceptionHandler (or the vendor-boundary catch that translates it), so @throws tags
+    # Every throw is meant to reach App's catch-all (or the vendor-boundary catch that translates it), so @throws tags
     # would only say "this can fail" everywhere. Hence:
     # exceptions:
     #     check:
@@ -269,14 +269,7 @@ parameters:
             - tests/*
 
     ignoreErrors:
-        # shipmonk/dead-code-detector can't see #[Get]/#[Post]/... routing, so every action looks unused
-        -
-            identifier: shipmonk.deadMethod
-            path: src/Http/Controllers/*
-        # Test fixtures exist to be reflected on (routing, autowiring), not called or read
-        -
-            identifier: shipmonk.deadMethod
-            path: tests/Fixtures/*
+        # Test fixtures exist to be reflected on (autowiring), not called or read
         -
             identifier: shipmonk.deadProperty.neverRead
             path: tests/Fixtures/*

@@ -102,7 +102,7 @@ final readonly class LoginService
      * @param non-empty-string $route
      * @return Success<null>|Failure<LoginProviderError>
      */
-    public function processLoginGoogle(#[SensitiveParameter] mixed $code, string $route): Success|Failure
+    public function processLoginGoogle(#[SensitiveParameter] string $code, string $route): Success|Failure
     {
         return $this->logIn(
             loginProvider: $this->google,
@@ -117,7 +117,7 @@ final readonly class LoginService
      * @param non-empty-string $route
      * @return Success<null>|Failure<LoginProviderError>
      */
-    public function processLoginDiscord(#[SensitiveParameter] mixed $code, string $route): Success|Failure
+    public function processLoginDiscord(#[SensitiveParameter] string $code, string $route): Success|Failure
     {
         return $this->logIn(
             loginProvider: $this->discord,
@@ -130,9 +130,9 @@ final readonly class LoginService
      * @param non-empty-string $route
      * @return Success<null>|Failure<LoginProviderError>
      */
-    private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] mixed $code, string $route): Success|Failure
+    private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] string $code, string $route): Success|Failure
     {
-        if (!is_string($code) || $code === '') {
+        if ($code === '') {
             $this->log->record(LogEvent::of(
                 level: LogLevel::Warning,
                 message: 'A login failed',

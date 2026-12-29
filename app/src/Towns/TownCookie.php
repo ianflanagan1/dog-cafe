@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Towns;
 
-use App\Framework\Http\Request;
 use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\CookieSameSite;
 use IanFlanagan\PhpHttpServer\CookieTransport;
 use IanFlanagan\PhpHttpServer\CookieVisibility;
+use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpResultType\Success;
 use LogicException;
 
@@ -33,9 +33,9 @@ final readonly class TownCookie
      *
      * @return ?PosInt
      */
-    public function townIdIn(Request $request): ?int
+    public function townIdIn(WebRequest $webRequest): ?int
     {
-        $text = $request->cookie(self::NAME) ?? '';
+        $text = $webRequest->cookies()->first(self::NAME) ?? '';
         $id = ctype_digit($text) ? (int) $text : 0;
 
         return $id > 0 ? $id : null;

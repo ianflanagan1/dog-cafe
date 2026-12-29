@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Towns;
 
-use App\Framework\Http\HttpMethod;
-use App\Framework\Http\Request;
 use App\Towns\TownCookie;
 use IanFlanagan\PhpHttpServer\CookieTransport;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\Requests;
 use Tests\Fixtures\TownBuilder;
 
 final class TownCookieTest extends TestCase
 {
     /**
-     * @return Iterator<non-empty-string, array{array<string, string>, ?int}>
+     * @return Iterator<non-empty-string, array{array<non-empty-string, string>, ?int}>
      */
     public static function headers(): Iterator
     {
@@ -30,21 +29,14 @@ final class TownCookieTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $headers
+     * @param array<non-empty-string, string> $headers
      */
     #[DataProvider('headers')]
     public function test_a_requests_town_is_read_from_its_cookie(array $headers, ?int $townId): void
     {
         $this->assertSame(
             $townId,
-            new TownCookie(CookieTransport::HttpsOnly)->townIdIn(new Request(
-                method: HttpMethod::GET,
-                target: '/',
-                query: [],
-                parsedBody: [],
-                headers: $headers,
-                serverParams: [],
-            )),
+            new TownCookie(CookieTransport::HttpsOnly)->townIdIn(Requests::get('/', $headers)),
         );
     }
 

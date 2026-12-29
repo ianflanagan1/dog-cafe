@@ -4,79 +4,94 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Framework\Http\Controller;
-use App\Framework\Http\Request;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Get;
+use App\Framework\Support\Str;
 use App\Framework\View\ViewRenderer;
-use App\Http\FormRequests\MapRequest;
-use App\Http\FormRequests\SearchMapRequest;
+use App\Http\ApiResponse;
+use App\Http\ErrorResponses;
+use App\Input\InputNumber;
 use App\MapPoints\MapPointJson;
 use App\MapPoints\MapPointsService;
+use App\MapPoints\MapQuery;
 use App\Services\TownResolver;
+use App\Towns\Town;
 use App\Towns\TownCookie;
+use App\Venues\VenueFilters;
 use App\Views\MapPage;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpResultType\Failure;
 
-/**
- * @phpstan-import-type MapValidated from MapRequest
- * @phpstan-import-type SearchMapValidated from SearchMapRequest
- */
-final readonly class MapController extends Controller
+final readonly class MapController
 {
-    #[Get(path: '/map/:townStr')]
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private TownResolver $townResolver,
+        private TownCookie $townCookie,
+        private MapPointsService $mapPointsService,
+    ) {
+    }
+
     /**
      * Render map page, starting centred on the resolved town.
      */
-    public function map(Request $request, MapRequest $mapRequest, ViewRenderer $viewRenderer, TownResolver $townResolver, TownCookie $townCookie, string $townStr): Response
+    public function map(WebRequest $webRequest, string $townStr): WebResponse
     {
-        $rememberedTownId = $townCookie->townIdIn($request);
-        $town = $townResolver->resolve(
+        $rememberedTownId = $this->townCookie->townIdIn($webRequest);
+        $town = $this->townResolver->resolve(
             townStr: $townStr,
             rememberedTownId: $rememberedTownId,
-            ip: $request->ip(),
+            ip: Str::nullIfEmpty($webRequest->peerAddress),
         );
 
-        /** @var MapValidated */
-        $validated = $mapRequest->validate();
+        if (!$town instanceof Town) {
+            return $this->errorResponses->notFound($webRequest);
+        }
 
-        $response = $viewRenderer->render(
-            status: 200,
+        $venueFilters = VenueFilters::in($webRequest->query());
+        $webResponse = $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
             page: new MapPage(
                 town: $town,
-                types: $validated['types'],
-                openingFilter: $validated['open_now'],
+                types: $venueFilters->types,
+                openingFilter: $venueFilters->openingFilter,
             ),
         );
 
         return $town->id === $rememberedTownId
-            ? $response
-            : $response->withCookie($townCookie->holding($town));
+            ? $webResponse
+            : $webResponse->withCookie($this->townCookie->holding($town));
     }
 
-    #[Get(path: '/api/v1/search-map')]
     /**
      * Return Venues (single and clustered points) for a given map rectangle and filters.
      */
-    public function searchMap(SearchMapRequest $searchMapRequest, MapPointsService $mapPointsService): Response
+    public function searchMap(WebRequest $webRequest): WebResponse
     {
-        /** @var SearchMapValidated */
-        $validated = $searchMapRequest->validate();
+        $requestFields = $webRequest->query();
+        $result = MapQuery::parse($requestFields);
 
-        $points = $mapPointsService->get(
-            lat1: $validated['lat1'],
-            lat2: $validated['lat2'],
-            lng1: $validated['lng1'],
-            lng2: $validated['lng2'],
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-            zoom: $validated['zoom'],
+        if ($result instanceof Failure) {
+            return $this->errorResponses->invalidInput($webRequest, $result->error);
+        }
+
+        $mapQuery = $result->value;
+        $points = $this->mapPointsService->get(
+            lat1: $mapQuery->lat1,
+            lat2: $mapQuery->lat2,
+            lng1: $mapQuery->lng1,
+            lng2: $mapQuery->lng2,
+            types: $mapQuery->venueFilters->types,
+            openingFilter: $mapQuery->venueFilters->openingFilter,
+            zoom: $mapQuery->zoom,
         );
 
-        return Response::json(
-            status: 200,
+        return ApiResponse::of(
+            responseStatus: ResponseStatus::Ok,
             content: [
                 'points'    => array_map(MapPointJson::encode(...), $points),
-                'timestamp' => $validated['timestamp'],
+                'timestamp' => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],
         );
     }

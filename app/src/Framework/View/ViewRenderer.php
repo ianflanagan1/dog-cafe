@@ -4,24 +4,22 @@ declare(strict_types=1);
 
 namespace App\Framework\View;
 
-use App\Framework\Http\Response;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
-use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpEscapedHtmlTemplates\ViteManifest;
 use IanFlanagan\PhpFiles\LocalFiles;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
 use RuntimeException;
 
 /**
- * Renders a page inside the site's layout, into an HTML Response.
+ * Renders a page inside the site's layout, into an HTML response.
  *
  * Gives the layout what every page needs: whether the current request is logged in, the user's picture, and the tags that
  * load the page's stylesheet and script from the frontend build.
- *
- * @phpstan-import-type PosInt from StandardTypes
  */
 final readonly class ViewRenderer
 {
@@ -43,15 +41,12 @@ final readonly class ViewRenderer
     ) {
     }
 
-    /**
-     * @param PosInt $status
-     */
-    public function render(int $status, Page $page): Response
+    public function render(ResponseStatus $responseStatus, Page $page): WebResponse
     {
         $picture = $this->auth->picture();
 
-        return Response::html(
-            status: $status,
+        return WebResponse::html(
+            status: $responseStatus,
             html: $this->site->document(
                 page: $page,
                 loginState: $this->auth->loginState(),
@@ -61,12 +56,9 @@ final readonly class ViewRenderer
         );
     }
 
-    /**
-     * @param PosInt $status
-     */
-    public function error(int $status): Response
+    public function error(ResponseStatus $responseStatus): WebResponse
     {
-        return $this->render($status, $this->site->errorPage($status));
+        return $this->render($responseStatus, $this->site->errorPage($responseStatus->value));
     }
 
     /**

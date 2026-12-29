@@ -48,26 +48,6 @@ final readonly class Auth
     }
 
     /**
-     * Throws UnauthenticatedException when nobody is logged in.
-     */
-    public function guard(VisitorResponse $visitorResponse): void
-    {
-        if ($this->loginState() === LoginState::LoggedOut) {
-            throw new UnauthenticatedException($visitorResponse);
-        }
-    }
-
-    /**
-     * The ID of the user who is logged in. Throws UnauthenticatedException when nobody is.
-     *
-     * @return PosInt
-     */
-    public function guardedId(VisitorResponse $visitorResponse): int
-    {
-        return $this->id() ?? throw new UnauthenticatedException($visitorResponse);
-    }
-
-    /**
      * Gives the visitor a new session, so that an ID known before is worthless, and nothing of another user of the
      * browser is left.
      *

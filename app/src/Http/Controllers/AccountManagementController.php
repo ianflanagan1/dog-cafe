@@ -4,68 +4,74 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Framework\Http\Controller;
-use App\Framework\Http\Request;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Delete;
-use App\Framework\Routing\Attributes\Get;
-use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokens;
-use App\Framework\Session\VisitorResponse;
+use App\Framework\Session\LoginState;
 use App\Framework\View\ViewRenderer;
+use App\Http\ErrorResponses;
+use App\Input\FormFields;
 use App\Services\AppUserDeletionService;
 use App\Views\SettingsPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\EmptyStatus;
+use IanFlanagan\PhpHttpServer\RedirectStatus;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
 
-final readonly class AccountManagementController extends Controller
+final readonly class AccountManagementController
 {
-    #[Get(path: '/settings')]
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private Auth $auth,
+        private FormTokens $formTokens,
+        private AppUserDeletionService $appUserDeletionService,
+    ) {
+    }
+
     /**
      * Render account management page.
      */
-    public function settings(ViewRenderer $viewRenderer, Auth $auth, FormTokens $formTokens): Response
+    public function settings(WebRequest $webRequest): WebResponse
     {
-        $auth->guard(VisitorResponse::LoginPage);
+        if ($this->auth->loginState() === LoginState::LoggedOut) {
+            return $this->errorResponses->logInFirst($webRequest);
+        }
 
-        return $viewRenderer->render(
-            status: 200,
-            page: new SettingsPage($formTokens->forPage(), $formTokens->forPage()),
+        return $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
+            page: new SettingsPage($this->formTokens->forPage(), $this->formTokens->forPage()),
         );
     }
 
-    #[Post(path: '/logout')]
-    public function logout(Request $request, ViewRenderer $viewRenderer, Auth $auth, FormTokens $formTokens): Response
+    public function logout(WebRequest $webRequest): WebResponse
     {
-        $auth->guard(VisitorResponse::LoginPage);
-
-        if (!$formTokens->accept($request->formToken('logout_form_token'))) {
-            return $viewRenderer->error(403);
+        if ($this->auth->loginState() === LoginState::LoggedOut) {
+            return $this->errorResponses->logInFirst($webRequest);
         }
 
-        $auth->logout();
+        if (!$this->formTokens->accept(FormFields::in($webRequest)->first('logout_form_token'))) {
+            return $this->errorResponses->forbidden();
+        }
 
-        return Response::redirect(status: 303, url: SafeUrl::fromLiteral('/'));
+        $this->auth->logout();
+
+        return WebResponse::redirect(RedirectStatus::SeeOther, SafeUrl::fromLiteral('/'));
     }
 
-    #[Delete(path: '/account')]
-    public function deleteAccount(
-        Request $request,
-        ViewRenderer $viewRenderer,
-        Auth $auth,
-        FormTokens $formTokens,
-        AppUserDeletionService $appUserDeletionService,
-    ): Response {
-        $auth->guard(VisitorResponse::LoginPage);
-
-        if (!$formTokens->accept($request->formToken('delete_form_token'))) {
-            return $viewRenderer->error(403);
+    public function deleteAccount(WebRequest $webRequest): WebResponse
+    {
+        if ($this->auth->loginState() === LoginState::LoggedOut) {
+            return $this->errorResponses->logInFirst($webRequest);
         }
 
-        if (!$appUserDeletionService->handle()) {
-            return $viewRenderer->error(500);
+        if (!$this->formTokens->accept(FormFields::in($webRequest)->first('delete_form_token'))) {
+            return $this->errorResponses->forbidden();
         }
 
-        return Response::noContent();
+        return $this->appUserDeletionService->handle()
+            ? WebResponse::empty(EmptyStatus::NoContent)
+            : $this->errorResponses->systemError($webRequest);
     }
 }

@@ -6,8 +6,6 @@ namespace Tests\Unit\Framework\Session;
 
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
-use App\Framework\Session\UnauthenticatedException;
-use App\Framework\Session\VisitorResponse;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -73,29 +71,5 @@ final class AuthTest extends TestCase
         $visitorSession->replace($entries);
 
         $this->assertSame(LoginState::LoggedOut, new Auth($visitorSession)->loginState());
-    }
-
-    public function test_a_page_for_users_is_refused_to_a_visitor(): void
-    {
-        $this->expectException(UnauthenticatedException::class);
-
-        new Auth(Browser::withoutCookies()->request())->guard(VisitorResponse::LoginPage);
-    }
-
-    public function test_a_visitor_has_no_user_for_a_page_to_be_for(): void
-    {
-        $this->expectException(UnauthenticatedException::class);
-
-        self::fail(
-            'It gave ' . new Auth(Browser::withoutCookies()->request())->guardedId(VisitorResponse::Unauthorized),
-        );
-    }
-
-    public function test_a_page_for_users_is_told_which_user_it_is_for(): void
-    {
-        $auth = new Auth(Browser::withoutCookies()->request());
-        $auth->login(id: 7, picture: null);
-
-        $this->assertSame(7, $auth->guardedId(VisitorResponse::LoginPage));
     }
 }

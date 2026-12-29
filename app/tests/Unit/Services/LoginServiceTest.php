@@ -90,14 +90,12 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{mixed, LoginProviderError}>
+     * @return Iterator<non-empty-string, array{string, LoginProviderError}>
      */
     public static function codesOfNobody(): Iterator
     {
         yield 'a code the provider does not know' => ['another-code', LoginProviderError::NoAnswer];
         yield 'an empty code' => ['', LoginProviderError::NoCode];
-        yield 'a list of codes' => [['google-code', 'discord-code'], LoginProviderError::NoCode];
-        yield 'no code' => [null, LoginProviderError::NoCode];
     }
 
     /**
@@ -116,7 +114,7 @@ final class LoginServiceTest extends TestCase
     }
 
     #[DataProvider('codesOfNobody')]
-    public function test_nobody_is_logged_in_by_a_code_of_nobody(mixed $code, LoginProviderError $loginProviderError): void
+    public function test_nobody_is_logged_in_by_a_code_of_nobody(string $code, LoginProviderError $loginProviderError): void
     {
         foreach ([
             $this->loginService->processLoginGoogle($code, '/redirect-login'),
@@ -130,7 +128,7 @@ final class LoginServiceTest extends TestCase
     }
 
     #[DataProvider('codesOfNobody')]
-    public function test_a_failed_login_is_logged_with_its_reason_and_without_its_code(mixed $code, LoginProviderError $loginProviderError): void
+    public function test_a_failed_login_is_logged_with_its_reason_and_without_its_code(string $code, LoginProviderError $loginProviderError): void
     {
         $this->assertInstanceOf(
             Failure::class,

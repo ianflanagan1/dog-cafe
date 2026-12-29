@@ -6,22 +6,20 @@ namespace App\Http\Controllers;
 
 use App\Enums\Locality;
 use App\Favourites\Favourites;
-use App\Framework\Errors\NotFoundException;
-use App\Framework\Http\Controller;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Delete;
-use App\Framework\Routing\Attributes\Get;
-use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
-use App\Framework\Session\VisitorResponse;
+use App\Framework\Support\StandardTypes;
 use App\Framework\View\ViewRenderer;
+use App\Http\ApiResponse;
 use App\Http\DTOs\ListPageUrls;
-use App\Http\FormRequests\FavRequest;
-use App\Http\FormRequests\ListRequest;
+use App\Http\ErrorResponses;
+use App\Input\FormFields;
+use App\Input\InputErrors;
+use App\Input\InputNumber;
 use App\OpeningHours\LocalTime;
 use App\Venues\Among;
 use App\Venues\ListedVenue;
 use App\Venues\ListedVenueJson;
+use App\Venues\ListQuery;
 use App\Venues\Pages;
 use App\Venues\VenueListPage;
 use App\Venues\VenueReference;
@@ -30,56 +28,61 @@ use App\Venues\VenueSearch;
 use App\Venues\VenueSummary;
 use App\Views\FavouritesPage;
 use IanFlanagan\PhpClock\Clock;
+use IanFlanagan\PhpHttpServer\EmptyStatus;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpResultType\Failure;
 
 /**
- * @phpstan-import-type ListValidated from ListRequest
- * @phpstan-import-type FavValidated from FavRequest
+ * @phpstan-import-type PosInt from StandardTypes
  */
-final readonly class FavouriteController extends Controller
+final readonly class FavouriteController
 {
-    public const int PAGE_SIZE = 20;
+    public const string HTML_ROUTE = '/favs';
 
-    private const string HTML_ROUTE = '/favs';
+    private const int PAGE_SIZE = 20;
 
-    private const string API_ROUTE = '/api/v1/search-favs';
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private Auth $auth,
+        private Venues $venues,
+        private Favourites $favourites,
+        private Clock $clock,
+    ) {
+    }
 
-    #[Get(path: self::HTML_ROUTE)]
     /**
      * Render a page showing a list of Venues favourited by the logged-in user.
      */
-    public function favsHtml(
-        ListRequest $listRequest,
-        ViewRenderer $viewRenderer,
-        Auth $auth,
-        Venues $venues,
-        Favourites $favourites,
-        Clock $clock,
-    ): Response {
-        $appUserId = $auth->guardedId(VisitorResponse::LoginPage);
+    public function favsHtml(WebRequest $webRequest): WebResponse
+    {
+        $appUserId = $this->auth->id();
 
-        /** @var ListValidated */
-        $validated = $listRequest->validate();
+        if ($appUserId === null) {
+            return $this->errorResponses->logInFirst($webRequest);
+        }
 
-        $venueListPage = $this->page(
-            validated: $validated,
-            favourites: $favourites->venueIdsOf($appUserId),
-            venues: $venues,
-            clock: $clock,
-        );
-
+        $listQuery = ListQuery::in($webRequest->query());
+        $venueListPage = $this->page($listQuery, $appUserId);
         $listPageUrls = ListPageUrls::from(
             base: self::HTML_ROUTE,
             totalPages: $venueListPage->totalPages,
-            page: $validated['page'],
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
+            page: $listQuery->page,
+            types: $listQuery->venueFilters->types,
+            openingFilter: $listQuery->venueFilters->openingFilter,
             townNameUrl: null,
         );
 
-        return $viewRenderer->render(
-            status: 200,
+        if (!$listPageUrls instanceof ListPageUrls) {
+            return $this->errorResponses->notFound($webRequest);
+        }
+
+        return $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
             page: new FavouritesPage(
-                page: $validated['page'],
+                page: $listQuery->page,
                 totalPages: $venueListPage->totalPages,
                 listPageUrls: $listPageUrls,
                 venues: $venueListPage->venues,
@@ -87,117 +90,105 @@ final readonly class FavouriteController extends Controller
         );
     }
 
-    #[Get(path: self::API_ROUTE)]
     /**
      * Return list of Venues for lazy-loading the Favourites page for the logged-in user.
      */
-    public function fansJson(
-        ListRequest $listRequest,
-        Auth $auth,
-        Venues $venues,
-        Favourites $favourites,
-        Clock $clock,
-    ): Response {
-        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
+    public function favsJson(WebRequest $webRequest): WebResponse
+    {
+        $appUserId = $this->auth->id();
 
-        /** @var ListValidated */
-        $validated = $listRequest->validate();
+        if ($appUserId === null) {
+            return $this->errorResponses->notLoggedIn($webRequest);
+        }
 
-        $venueListPage = $this->page(
-            validated: $validated,
-            favourites: $favourites->venueIdsOf($appUserId),
-            venues: $venues,
-            clock: $clock,
-        );
+        $requestFields = $webRequest->query();
+        $venueListPage = $this->page(ListQuery::in($requestFields), $appUserId);
 
-        return Response::json(
-            status: 200,
+        return ApiResponse::of(
+            responseStatus: ResponseStatus::Ok,
             content: [
                 'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
                 'totalPages'    => $venueListPage->totalPages,
-                'timestamp'     => $validated['timestamp'],
+                'timestamp'     => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],
         );
     }
 
-    #[Post(path: '/api/v1/favs')]
     /**
      * Add a favourite Venue for the logged-in user.
      */
-    public function favAdd(
-        FavRequest $favRequest,
-        Auth $auth,
-        Favourites $favourites,
-        Venues $venues,
-    ): Response {
-        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
+    public function favAdd(WebRequest $webRequest): WebResponse
+    {
+        $appUserId = $this->auth->id();
 
-        /** @var FavValidated */
-        $validated = $favRequest->validate();
-        $id = $venues->findId($validated['ext_id']);
-
-        if ($id === null) {
-            throw new NotFoundException();
+        if ($appUserId === null) {
+            return $this->errorResponses->notLoggedIn($webRequest);
         }
 
-        $favourites->add(
+        $result = VenueReference::extIdIn(FormFields::in($webRequest));
+
+        if ($result instanceof Failure) {
+            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
+        }
+
+        $id = $this->venues->findId($result->value);
+
+        if ($id === null) {
+            return $this->errorResponses->notFound($webRequest);
+        }
+
+        $this->favourites->add(
             appUserId: $appUserId,
             venueId: $id,
-            venueExtId: $validated['ext_id'],
+            venueExtId: $result->value,
         );
 
-        return Response::json(status: 201, content: ['success' => true]);
+        return ApiResponse::of(ResponseStatus::Created, ['success' => true]);
     }
 
-    #[Delete(path: '/api/v1/favs/:extId')]
     /**
      * Delete a favourite Venue for the logged-in user.
      */
-    public function favDel(
-        Auth $auth,
-        Favourites $favourites,
-        Venues $venues,
-        string $extId,
-    ): Response {
-        $appUserId = $auth->guardedId(VisitorResponse::Unauthorized);
+    public function favDel(WebRequest $webRequest, string $extId): WebResponse
+    {
+        $appUserId = $this->auth->id();
 
-        if (!VenueReference::mightBeExtId($extId)) {
-            throw new NotFoundException();
+        if ($appUserId === null) {
+            return $this->errorResponses->notLoggedIn($webRequest);
         }
 
-        $id = $venues->findId($extId);
+        $id = VenueReference::mightBeExtId($extId) ? $this->venues->findId($extId) : null;
 
         if ($id === null) {
-            throw new NotFoundException();
+            return $this->errorResponses->notFound($webRequest);
         }
 
-        $favourites->remove($appUserId, $id);
+        $this->favourites->remove($appUserId, $id);
 
-        return Response::noContent();
+        return WebResponse::empty(EmptyStatus::NoContent);
     }
 
     /**
-     * @param ListValidated $validated
-     * @param list<int<1, max>> $favourites
+     * @param PosInt $appUserId
      */
-    private function page(array $validated, array $favourites, Venues $venues, Clock $clock): VenueListPage
+    private function page(ListQuery $listQuery, int $appUserId): VenueListPage
     {
-        $localTime = LocalTime::at($clock->now(), Locality::UnitedKingdom);
+        $localTime = LocalTime::at($this->clock->now(), Locality::UnitedKingdom);
         $venueSearch = VenueSearch::of(
-            venueArea: Among::of($favourites),
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
+            venueArea: Among::of($this->favourites->venueIdsOf($appUserId)),
+            types: $listQuery->venueFilters->types,
+            openingFilter: $listQuery->venueFilters->openingFilter,
             localTime: $localTime,
         );
 
         return VenueListPage::of(
-            totalPages: Pages::count($venues->count($venueSearch), self::PAGE_SIZE),
+            totalPages: Pages::count($this->venues->count($venueSearch), self::PAGE_SIZE),
             venues: array_map(
                 callback: static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime),
-                array: $venues->page(
+                array: $this->venues->page(
                     venueSearch: $venueSearch,
-                    venueOrderBy: $validated['order_by'],
-                    page: $validated['page'],
+                    venueOrderBy: $listQuery->venueOrderBy,
+                    page: $listQuery->page,
                     pageSize: self::PAGE_SIZE,
                 ),
             ),

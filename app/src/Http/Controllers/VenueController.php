@@ -7,14 +7,11 @@ namespace App\Http\Controllers;
 use App\Enums\Locality;
 use App\Favourites\Favourites;
 use App\Favourites\FavouriteState;
-use App\Framework\Errors\NotFoundException;
-use App\Framework\Http\Controller;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Get;
-use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Session\Auth;
 use App\Framework\View\ViewRenderer;
-use App\Http\FormRequests\VenueShortRequest;
+use App\Http\ApiResponse;
+use App\Http\ErrorResponses;
+use App\Input\InputErrors;
 use App\OpeningHours\LocalTime;
 use App\Venues\ListedVenue;
 use App\Venues\ListedVenueJson;
@@ -24,73 +21,79 @@ use App\Venues\Venues;
 use App\Venues\VenueSummary;
 use App\Views\VenuePage;
 use IanFlanagan\PhpClock\Clock;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpResultType\Failure;
 
-/**
- * @phpstan-import-type VenueShortValidated from VenueShortRequest
- */
-
-final readonly class VenueController extends Controller
+final readonly class VenueController
 {
-    #[Get(path: '/api/v1/venue-short')]
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private Auth $auth,
+        private Venues $venues,
+        private Favourites $favourites,
+        private Clock $clock,
+    ) {
+    }
+
     /**
      * Return the minimal details of a venue, when the user selects a Venue on the map.
      */
-    public function venueMinimal(VenueShortRequest $venueShortRequest, Venues $venues, Clock $clock): Response
+    public function venueMinimal(WebRequest $webRequest): WebResponse
     {
-        /** @var VenueShortValidated */
-        $validated = $venueShortRequest->validate();
+        $result = VenueReference::extIdIn($webRequest->query());
 
-        $venueSummary = $venues->findSummary($validated['ext_id']);
-
-        if (!$venueSummary instanceof VenueSummary) {
-            throw new NotFoundException();
+        if ($result instanceof Failure) {
+            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
         }
 
-        return Response::json(
-            status: 200,
+        $venueSummary = $this->venues->findSummary($result->value);
+
+        if (!$venueSummary instanceof VenueSummary) {
+            return $this->errorResponses->notFound($webRequest);
+        }
+
+        return ApiResponse::of(
+            responseStatus: ResponseStatus::Ok,
             content: [
                 'venue' => ListedVenueJson::encode(ListedVenue::at(
                     venueSummary: $venueSummary,
-                    localTime: LocalTime::at($clock->now(), Locality::UnitedKingdom),
+                    localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
                 )),
             ],
         );
     }
 
-    #[Get(path: '/venue/:venueReference')]
     /**
      * Render a details page for a particular Venue.
      */
-    public function venueFull(
-        ViewRenderer $viewRenderer,
-        Auth $auth,
-        Venues $venues,
-        Favourites $favourites,
-        string $venueReference,
-    ): Response {
+    public function venueFull(WebRequest $webRequest, string $venueReference): WebResponse
+    {
         $venueDetails = match (true) {
-            VenueReference::mightBeExtId($venueReference)    => $venues->findDetailsByExtId($venueReference),
-            VenueReference::mightBeHumanUrl($venueReference) => $venues->findDetailsByHumanUrl($venueReference),
+            VenueReference::mightBeExtId($venueReference)    => $this->venues->findDetailsByExtId($venueReference),
+            VenueReference::mightBeHumanUrl($venueReference) => $this->venues->findDetailsByHumanUrl($venueReference),
             default                                          => null,
         };
 
         if (!$venueDetails instanceof VenueDetails) {
-            throw new RouteNotFoundException();
+            return $this->errorResponses->notFound($webRequest);
         }
 
-        $appUserId = $auth->id();
+        $appUserId = $this->auth->id();
         $isFavourite = $appUserId !== null && in_array(
             needle: $venueDetails->id,
-            haystack: $favourites->venueIdsOf($appUserId),
+            haystack: $this->favourites->venueIdsOf($appUserId),
             strict: true,
         );
 
-        return $viewRenderer->render(
-            status: 200,
+        return $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
             page: new VenuePage(
                 venue: $venueDetails,
                 favouriteState: $isFavourite ? FavouriteState::Saved : FavouriteState::NotSaved,
-                loginState: $auth->loginState(),
+                loginState: $this->auth->loginState(),
             ),
         );
     }

@@ -4,76 +4,73 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controllers;
 
-use App\Framework\Http\HttpMethod;
-use App\Framework\Http\Request;
-use App\Framework\Http\Response;
-use App\Framework\Media\MediaUrl;
-use App\Framework\Session\Auth;
-use App\Framework\Session\FormTokens;
-use App\Framework\Session\VisitorSession;
-use App\Framework\View\ViewRenderer;
-use App\Http\Controllers\SuggestController;
-use App\Http\FormRequests\SuggestRequest;
-use App\Views\DogCafeSite;
-use IanFlanagan\PhpFiles\LocalFiles;
+use IanFlanagan\PhpHttpMessages\HttpMethod;
+use IanFlanagan\PhpHttpServer\WebResponse;
 use Override;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\Browser;
-use Tests\Fakes\FakeSuggestions;
+use Tests\Fakes\VisitedSite;
+use Tests\Fixtures\Headers;
+use Tests\Fixtures\Requests;
 
 final class SuggestControllerTest extends TestCase
 {
-    private Browser $browser;
-
-    private FakeSuggestions $fakeSuggestions;
+    private VisitedSite $visitedSite;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->browser = Browser::withoutCookies();
-        $this->fakeSuggestions = new FakeSuggestions();
+        $this->visitedSite = VisitedSite::open();
     }
 
     public function test_a_visitor_can_suggest_something_and_is_thanked_on_a_page_that_can_be_reloaded(): void
     {
-        $response = $this->send(suggestion: 'More cats', formToken: '');
+        $webResponse = $this->send(suggestion: 'More cats', formToken: '');
 
-        $this->assertSame(['nobody: More cats'], $this->fakeSuggestions->made);
-        $this->assertSame(303, $response->status);
-        $this->assertSame(['location' => '/suggest?sent=1'], $response->headers);
-        $this->assertStringContainsString('Thank you!', $this->open(['sent' => '1'])->body);
+        $this->assertSame(['nobody: More cats'], $this->visitedSite->fakeSuggestions->made);
+        $this->assertSame(303, $webResponse->status);
+        $this->assertSame(
+            '/suggest?sent=1',
+            Headers::first($webResponse, 'location'),
+        );
+        $this->assertStringContainsString(
+            'Thank you!',
+            $this->visitedSite->answer(Requests::get(target: '/suggest?sent=1', headers: []))->body,
+        );
     }
 
     public function test_a_users_suggestion_is_theirs(): void
     {
-        $this->logIn();
+        $id = $this->visitedSite->logIn();
 
         $this->assertSame(
             303,
-            $this->send('More cats', new FormTokens($this->browser->request())->forPage())->status,
+            $this->send('More cats', $this->visitedSite->formToken())->status,
         );
-        $this->assertSame(['7: More cats'], $this->fakeSuggestions->made);
+        $this->assertSame(["{$id}: More cats"], $this->visitedSite->fakeSuggestions->made);
     }
 
     public function test_the_page_holds_the_token_that_a_users_form_is_to_send(): void
     {
-        $this->logIn();
+        $this->assertGreaterThan(0, $this->visitedSite->logIn());
 
         $this->assertStringContainsString(
-            'name="form_token" value="' . new FormTokens($this->browser->request())->forPage() . '"',
-            $this->open([])->body,
+            'name="form_token" value="' . $this->visitedSite->formToken() . '"',
+            $this->visitedSite->answer(Requests::get(target: '/suggest', headers: []))->body,
         );
     }
 
     public function test_a_form_that_another_site_sent_in_a_users_name_is_refused(): void
     {
-        $this->logIn();
+        $this->assertGreaterThan(0, $this->visitedSite->logIn());
 
         $this->assertSame(
-            ['location' => '/suggest'],
-            $this->send('More cats', 'forged')->headers,
+            '/suggest',
+            Headers::first(
+                webResponse: $this->send('More cats', 'forged'),
+                name: 'location',
+            ),
         );
-        $this->assertSame([], $this->fakeSuggestions->made);
+        $this->assertSame([], $this->visitedSite->fakeSuggestions->made);
     }
 
     public function test_an_empty_suggestion_is_refused(): void
@@ -82,65 +79,35 @@ final class SuggestControllerTest extends TestCase
             422,
             $this->send(suggestion: '', formToken: '')->status,
         );
-        $this->assertSame([], $this->fakeSuggestions->made);
+        $this->assertSame([], $this->visitedSite->fakeSuggestions->made);
     }
 
-    private static function viewRenderer(VisitorSession $visitorSession): ViewRenderer
+    public function test_a_suggestion_that_is_too_long_is_refused_and_kept_in_the_form(): void
     {
-        return new ViewRenderer(
-            auth: new Auth($visitorSession),
-            mediaUrl: new MediaUrl('/media'),
-            site: new DogCafeSite(),
-            localFiles: new LocalFiles(),
-            assetManifestPath: __DIR__ . '/../../../Fixtures/View/manifest.json',
+        $suggestion = str_repeat(string: 'a', times: 10_001);
+        $webResponse = $this->send(suggestion: $suggestion, formToken: '');
+
+        $this->assertSame(422, $webResponse->status);
+        $this->assertStringContainsString('longer than 10000 characters', $webResponse->body);
+        $this->assertStringContainsString($suggestion, $webResponse->body);
+        $this->assertSame([], $this->visitedSite->fakeSuggestions->made);
+    }
+
+    public function test_a_suggestion_of_zero_is_a_suggestion(): void
+    {
+        $this->assertSame(
+            303,
+            $this->send(suggestion: '0', formToken: '')->status,
         );
+        $this->assertSame(['nobody: 0'], $this->visitedSite->fakeSuggestions->made);
     }
 
-    private function logIn(): void
+    private function send(string $suggestion, string $formToken): WebResponse
     {
-        $visitorSession = $this->browser->request();
-        new Auth($visitorSession)->login(id: 7, picture: null);
-        $this->browser->receive($visitorSession);
-    }
-
-    /**
-     * @param array<string, string> $query
-     */
-    private function open(array $query): Response
-    {
-        $visitorSession = $this->browser->request();
-
-        return new SuggestController()->suggestGet(
-            request: new Request(
-                method: HttpMethod::GET,
-                target: '/suggest',
-                query: $query,
-                parsedBody: [],
-                headers: [],
-                serverParams: [],
-            ),
-            viewRenderer: self::viewRenderer($visitorSession),
-            formTokens: new FormTokens($visitorSession),
-        );
-    }
-
-    private function send(string $suggestion, string $formToken): Response
-    {
-        $visitorSession = $this->browser->request();
-
-        return new SuggestController()->suggestPost(
-            suggestRequest: new SuggestRequest(new Request(
-                method: HttpMethod::POST,
-                target: '/suggest',
-                query: [],
-                parsedBody: ['suggest' => $suggestion, 'form_token' => $formToken],
-                headers: [],
-                serverParams: [],
-            )),
-            viewRenderer: self::viewRenderer($visitorSession),
-            formTokens: new FormTokens($visitorSession),
-            suggestions: $this->fakeSuggestions,
-            auth: new Auth($visitorSession),
-        );
+        return $this->visitedSite->answer(Requests::form(
+            httpMethod: HttpMethod::Post,
+            target: '/suggest',
+            fields: ['suggest' => $suggestion, 'form_token' => $formToken],
+        ));
     }
 }

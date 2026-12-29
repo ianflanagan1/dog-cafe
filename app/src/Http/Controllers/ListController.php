@@ -4,127 +4,127 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Framework\Errors\NotFoundException;
-use App\Framework\Http\Controller;
-use App\Framework\Http\Request;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Get;
+use App\Framework\Support\Str;
 use App\Framework\View\ViewRenderer;
+use App\Http\ApiResponse;
 use App\Http\DTOs\ListPageUrls;
-use App\Http\FormRequests\ListRequest;
+use App\Http\ErrorResponses;
+use App\Input\InputNumber;
 use App\Services\ListVenuePageService;
 use App\Services\TownResolver;
 use App\Towns\Town;
 use App\Towns\TownCookie;
 use App\Towns\TownDirectory;
 use App\Venues\ListedVenueJson;
+use App\Venues\ListQuery;
+use App\Venues\VenueListPage;
 use App\Views\ListPage;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
 
-/**
- * @phpstan-import-type ListValidated from ListRequest
- */
-final readonly class ListController extends Controller
+final readonly class ListController
 {
-    public const int PAGE_SIZE = 20;
+    private const int PAGE_SIZE = 20;
 
     private const string HTML_ROUTE = '/list';
 
-    private const string API_ROUTE = '/api/v1/search-list';
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private TownResolver $townResolver,
+        private TownCookie $townCookie,
+        private TownDirectory $townDirectory,
+        private ListVenuePageService $listVenuePageService,
+    ) {
+    }
 
-    #[Get(path: '/:townStr')]
-    #[Get(path: self::HTML_ROUTE . '/:townStr')]
     /**
      * Render a page showing a list of Venues in a particular town according to specified filters.
      */
-    public function listHtml(
-        Request $request,
-        ListRequest $listRequest,
-        ViewRenderer $viewRenderer,
-        TownResolver $townResolver,
-        TownCookie $townCookie,
-        ListVenuePageService $listVenuePageService,
-        string $townStr,
-    ): Response {
-        $rememberedTownId = $townCookie->townIdIn($request);
-        $town = $townResolver->resolve(
+    public function listHtml(WebRequest $webRequest, string $townStr): WebResponse
+    {
+        $rememberedTownId = $this->townCookie->townIdIn($webRequest);
+        $town = $this->townResolver->resolve(
             townStr: $townStr,
             rememberedTownId: $rememberedTownId,
-            ip: $request->ip(),
+            ip: Str::nullIfEmpty($webRequest->peerAddress),
         );
 
-        /** @var ListValidated */
-        $validated = $listRequest->validate();
+        if (!$town instanceof Town) {
+            return $this->errorResponses->notFound($webRequest);
+        }
 
-        $venueListPage = $listVenuePageService->get(
-            townId: $town->id,
-            page: $validated['page'],
-            pageSize: self::PAGE_SIZE,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-            venueOrderBy: $validated['order_by'],
-        );
+        $listQuery = ListQuery::in($webRequest->query());
+        $venueListPage = $this->page($town, $listQuery);
 
         // Generate "current", "next", and "prev" URLs for pagination
         $listPageUrls = ListPageUrls::from(
             base: self::HTML_ROUTE,
             totalPages: $venueListPage->totalPages,
-            page: $validated['page'],
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
+            page: $listQuery->page,
+            types: $listQuery->venueFilters->types,
+            openingFilter: $listQuery->venueFilters->openingFilter,
             townNameUrl: $town->nameUrl,
         );
 
-        $response = $viewRenderer->render(
-            status: 200,
+        if (!$listPageUrls instanceof ListPageUrls) {
+            return $this->errorResponses->notFound($webRequest);
+        }
+
+        $webResponse = $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
             page: new ListPage(
                 town: $town,
-                page: $validated['page'],
+                page: $listQuery->page,
                 totalPages: $venueListPage->totalPages,
                 listPageUrls: $listPageUrls,
                 venues: $venueListPage->venues,
-                types: $validated['types'],
-                openingFilter: $validated['open_now'],
+                types: $listQuery->venueFilters->types,
+                openingFilter: $listQuery->venueFilters->openingFilter,
             ),
         );
 
         return $town->id === $rememberedTownId
-            ? $response
-            : $response->withCookie($townCookie->holding($town));
+            ? $webResponse
+            : $webResponse->withCookie($this->townCookie->holding($town));
     }
 
-    #[Get(path: self::API_ROUTE . '/:townStr')]
     /**
      * Return list of Venues for lazy-loading the Venues list page.
      */
-    public function listJson(ListRequest $listRequest, TownDirectory $townDirectory, ListVenuePageService $listVenuePageService, string $townStr): Response
+    public function listJson(WebRequest $webRequest, string $townStr): WebResponse
     {
         $town = $townStr === ''
             ? null
-            : $townDirectory->findByNameUrlLower($townStr);
+            : $this->townDirectory->findByNameUrlLower($townStr);
 
         if (!$town instanceof Town) {
-            throw new NotFoundException();
+            return $this->errorResponses->notFound($webRequest);
         }
 
-        /** @var ListValidated */
-        $validated = $listRequest->validate();
+        $requestFields = $webRequest->query();
+        $venueListPage = $this->page($town, ListQuery::in($requestFields));
 
-        $venueListPage = $listVenuePageService->get(
-            townId: $town->id,
-            page: $validated['page'],
-            pageSize: self::PAGE_SIZE,
-            types: $validated['types'],
-            openingFilter: $validated['open_now'],
-            venueOrderBy: $validated['order_by'],
-        );
-
-        return Response::json(
-            status: 200,
+        return ApiResponse::of(
+            responseStatus: ResponseStatus::Ok,
             content: [
                 'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
                 'totalPages'    => $venueListPage->totalPages,
-                'timestamp'     => $validated['timestamp'],
+                'timestamp'     => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],
+        );
+    }
+
+    private function page(Town $town, ListQuery $listQuery): VenueListPage
+    {
+        return $this->listVenuePageService->get(
+            townId: $town->id,
+            page: $listQuery->page,
+            pageSize: self::PAGE_SIZE,
+            types: $listQuery->venueFilters->types,
+            openingFilter: $listQuery->venueFilters->openingFilter,
+            venueOrderBy: $listQuery->venueOrderBy,
         );
     }
 }

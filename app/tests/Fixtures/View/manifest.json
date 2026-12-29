@@ -1,10 +1,6 @@
 {
     "css/pages/error.css": { "file": "assets/error-a1.css", "isEntry": true },
     "css/pages/login.css": { "file": "assets/login-a1.css", "isEntry": true },
-    "css/pages/suggest.css": { "file": "assets/suggest-a1.css", "isEntry": true },
-    "css/pages/suggestSuccess.css": { "file": "assets/suggestSuccess-a1.css", "isEntry": true },
     "js/pages/error.js": { "file": "assets/error-b2.js", "isEntry": true },
-    "js/pages/login.js": { "file": "assets/login-b2.js", "isEntry": true },
-    "js/pages/suggest.js": { "file": "assets/suggest-b2.js", "isEntry": true },
-    "js/pages/suggestSuccess.js": { "file": "assets/suggestSuccess-b2.js", "isEntry": true }
+    "js/pages/login.js": { "file": "assets/login-b2.js", "isEntry": true }
 }

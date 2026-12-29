@@ -12,9 +12,11 @@ use App\Views\LoginPage;
 use App\Views\SettingsPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpFiles\LocalFiles;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\Browser;
+use Tests\Fixtures\Headers;
 
 final class ViewRendererTest extends TestCase
 {
@@ -23,19 +25,22 @@ final class ViewRendererTest extends TestCase
     public function test_a_page_is_an_html_response_with_the_given_status(): void
     {
         $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->render(
-            status: 201,
+            responseStatus: ResponseStatus::Created,
             page: $this->page(),
         );
 
         $this->assertSame(201, $response->status);
-        $this->assertSame(['content-type' => 'text/html; charset=utf-8'], $response->headers);
+        $this->assertSame(
+            'text/html; charset=utf-8',
+            Headers::first($response, 'content-type'),
+        );
         $this->assertStringContainsString('<title>Login</title>', $response->body);
     }
 
     public function test_the_pages_own_stylesheet_and_script_are_loaded(): void
     {
         $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->render(
-            status: 200,
+            responseStatus: ResponseStatus::Ok,
             page: $this->page(),
         );
 
@@ -50,14 +55,16 @@ final class ViewRendererTest extends TestCase
         $auth = new Auth(Browser::withoutCookies()->request());
         $auth->login(id: 1, picture: 'me.jpg');
 
-        $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(status: 200, page: $this->page());
+        $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(ResponseStatus::Ok, $this->page());
 
         $this->assertStringContainsString('src="/media/user/me.jpg"', $response->body);
     }
 
     public function test_an_error_is_the_sites_error_page_with_the_errors_status(): void
     {
-        $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->error(404);
+        $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->error(
+            ResponseStatus::NotFound,
+        );
 
         $this->assertSame(404, $response->status);
         $this->assertStringContainsString('<title>404</title>', $response->body);
@@ -69,7 +76,7 @@ final class ViewRendererTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: $this->page())));
+        self::fail('It gave ' . get_debug_type($viewRenderer->render(ResponseStatus::Ok, $this->page())));
     }
 
     public function test_a_manifest_that_is_not_vites_is_refused(): void
@@ -79,7 +86,7 @@ final class ViewRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('NotAJsonObject');
 
-        self::fail('It gave ' . get_debug_type($viewRenderer->render(status: 200, page: $this->page())));
+        self::fail('It gave ' . get_debug_type($viewRenderer->render(ResponseStatus::Ok, $this->page())));
     }
 
     public function test_a_page_the_frontend_build_has_no_files_for_is_refused(): void
@@ -91,7 +98,7 @@ final class ViewRendererTest extends TestCase
 
         self::fail(
             'It gave ' . get_debug_type($viewRenderer->render(
-                status: 200,
+                responseStatus: ResponseStatus::Ok,
                 page: new SettingsPage('a-token', 'another-token'),
             )),
         );

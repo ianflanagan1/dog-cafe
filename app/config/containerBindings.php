@@ -7,9 +7,7 @@ use App\CachedTexts\RedisCachedTexts;
 use App\Favourites\Favourites;
 use App\Favourites\SqlFavourites;
 use App\Framework\Config\Config;
-use App\Framework\Http\Request;
 use App\Framework\Media\MediaUrl;
-use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
 use App\Framework\Session\VisitorSession;
 use App\Framework\View\Site;
@@ -48,6 +46,7 @@ use IanFlanagan\PhpHttpClient\HttpResponseLimit;
 use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
 use IanFlanagan\PhpHttpServer\CookieTransport;
+use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpLog\ConsoleLog;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpRandomness\Randomness;
@@ -186,13 +185,13 @@ return [
         );
     },
     VisitorSession::class => static function (
-        Request $request,
+        WebRequest $webRequest,
         Sessions $sessions,
         SessionCookie $sessionCookie,
         Clock $clock,
         Randomness $randomness,
     ): VisitorSession {
-        $text = $request->cookie($sessionCookie->name);
+        $text = $webRequest->cookies()->first($sessionCookie->name);
 
         return new VisitorSession(
             sessions: $sessions,
@@ -260,14 +259,6 @@ return [
         localFiles: $localFiles,
         assetManifestPath: ASSET_MANIFEST_PATH,
     ),
-    RouteRegistry::class => function (CachedTexts $cachedTexts): RouteRegistry {
-        /** @var list<class-string> */
-        $controllers = require CONFIG_PATH . '/routerRegisterFromAttributes.php';
-
-        $router = new RouteRegistry($cachedTexts);
-        $router->start($controllers);
-        return $router;
-    },
     HttpPictureDownloads::class => static function (HttpClient $httpClient, Log $log): HttpPictureDownloads {
         $httpTimeoutResult = HttpTimeout::fromMilliseconds(30_000);
         $httpResponseLimitResult = HttpResponseLimit::fromBytes(5_000_000); // Held in memory, within php.ini's memory_limit

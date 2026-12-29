@@ -4,34 +4,49 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Framework\Http\Controller;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Get;
-use App\Http\FormRequests\SearchTownRequest;
+use App\Http\ApiResponse;
+use App\Http\ErrorResponses;
+use App\Input\InputErrors;
+use App\Input\InputText;
 use App\Services\TownSearchService;
 use App\Towns\Town;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpResultType\Failure;
 
-/**
- * @phpstan-import-type SearchTownValidated from SearchTownRequest
- */
-final readonly class TownController extends Controller
+final readonly class TownController
 {
-    #[Get(path: '/api/v1/search-town')]
+    private const int LONGEST_SEARCH = 100;
+
+    public function __construct(
+        private ErrorResponses $errorResponses,
+        private TownSearchService $townSearchService,
+    ) {
+    }
+
     /**
      * Return a list of towns matching a text search query.
      */
-    public function searchTown(SearchTownRequest $searchTownRequest, TownSearchService $townSearchService): Response
+    public function searchTown(WebRequest $webRequest): WebResponse
     {
-        /** @var SearchTownValidated */
-        $validated = $searchTownRequest->validate();
+        $result = InputText::required(
+            requestFields: $webRequest->query(),
+            name: 'search',
+            longest: self::LONGEST_SEARCH,
+        );
 
-        return Response::json(
-            status: 200,
+        if ($result instanceof Failure) {
+            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
+        }
+
+        return ApiResponse::of(
+            responseStatus: ResponseStatus::Ok,
             content: [
                 // Name in URLs, name, county, venue count
                 'results' => array_map(
                     callback: static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
-                    array: $townSearchService->search($validated['search']),
+                    array: $this->townSearchService->search($result->value),
                 ),
             ],
         );

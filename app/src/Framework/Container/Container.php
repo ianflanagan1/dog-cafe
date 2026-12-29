@@ -42,25 +42,6 @@ final class Container implements ContainerInterface
     }
 
     /**
-     * @param class-string $class
-     * @param array<string, mixed> $provided
-     */
-    public function call(string $class, string $method, array $provided): mixed
-    {
-        $instance = $this->get($class);
-
-        $reflectionMethod = new ReflectionMethod($instance, $method);
-        $parameters = $reflectionMethod->getParameters();
-        $args = $this->buildDependencies(
-            parameters: $parameters,
-            loopTracker: [$class],
-            provided: $provided,
-        );
-
-        return $reflectionMethod->invokeArgs($instance, $args);
-    }
-
-    /**
      * Resolve a string identifier to an object.
      *
      * If the identifier maps to an instantiated object, it returns the object (singleton).
@@ -110,11 +91,7 @@ final class Container implements ContainerInterface
      */
     private function resolveClosure(string $id, Closure $closure, array $loopTracker): object
     {
-        $args = $this->buildDependencies(
-            parameters: new ReflectionFunction($closure)->getParameters(),
-            loopTracker: $loopTracker,
-            provided: [],
-        );
+        $args = $this->buildDependencies(new ReflectionFunction($closure)->getParameters(), $loopTracker);
         $instance = $closure(...$args);
 
         if (!is_object($instance)) {
@@ -160,7 +137,6 @@ final class Container implements ContainerInterface
         $this->instructions[$id] = $reflectionClass->newInstanceArgs($this->buildDependencies(
             parameters: $parameters,
             loopTracker: $loopTracker,
-            provided: [],
         ));
         return $this->instructions[$id];
     }
@@ -168,17 +144,15 @@ final class Container implements ContainerInterface
     /**
      * @param list<ReflectionParameter> $parameters
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
-     * @param array<string, mixed> $provided
      * @return list<mixed>
      */
-    private function buildDependencies(array $parameters, array $loopTracker, array $provided): array
+    private function buildDependencies(array $parameters, array $loopTracker): array
     {
         /** @var list<mixed> */
         return array_map(
             callback: fn (ReflectionParameter $reflectionParameter): mixed => $this->buildDependency(
                 reflectionParameter: $reflectionParameter,
                 loopTracker: $loopTracker,
-                provided: $provided,
             ),
             array: array_values(array_filter(
                 array: $parameters,
@@ -189,15 +163,10 @@ final class Container implements ContainerInterface
 
     /**
      * @param list<string> $loopTracker Tracks already-resolving IDs to detect circular dependencies.
-     * @param array<string, mixed> $provided
      */
-    private function buildDependency(ReflectionParameter $reflectionParameter, array $loopTracker, array $provided): mixed
+    private function buildDependency(ReflectionParameter $reflectionParameter, array $loopTracker): mixed
     {
         $name = $reflectionParameter->getName();
-
-        if (array_key_exists($name, $provided)) {
-            return $provided[$name];
-        }
 
         $type = $reflectionParameter->getType();
 

@@ -6,7 +6,6 @@ namespace App\Http\DTOs;
 
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
-use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\StandardTypes;
 use App\Services\VenueRouteBuilderService;
@@ -29,6 +28,8 @@ final readonly class ListPageUrls
     }
 
     /**
+     * The addresses of the page and its neighbours. Null when there is no such page.
+     *
      * @param non-empty-string $base
      * @param NonNegInt $totalPages
      * @param PosInt $page
@@ -42,7 +43,7 @@ final readonly class ListPageUrls
         array $types,
         OpeningFilter $openingFilter,
         ?string $townNameUrl,
-    ): self {
+    ): ?self {
         $canonical = VenueRouteBuilderService::build(
             base: $base,
             totalPages: $totalPages,
@@ -53,7 +54,7 @@ final readonly class ListPageUrls
         );
 
         if ($canonical === null) {
-            throw new RouteNotFoundException();
+            return null;
         }
 
         $prev = VenueRouteBuilderService::build(

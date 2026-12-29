@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Framework\Routing\RouteNotFoundException;
 use App\Framework\Support\StandardTypes;
 use App\IpLocation\IpLocations;
 use App\IpLocation\ServedArea;
@@ -29,7 +28,7 @@ final readonly class TownResolver
     }
 
     /**
-     * Return a town for the List or Map views.
+     * The town for the List or Map views. Null when the request URL names one that does not exist.
      *
      * Selection order:
      * 1. The town specified in the request URL
@@ -40,13 +39,11 @@ final readonly class TownResolver
      * @param string $townStr Town name from the request URL, or empty if none
      * @param ?PosInt $rememberedTownId Used for step 2
      * @param ?non-empty-string $ip Client IP address, used for step 3
-     * @throws RouteNotFoundException If $townStr is not empty and matches no town
      */
-    public function resolve(string $townStr, ?int $rememberedTownId, ?string $ip): Town
+    public function resolve(string $townStr, ?int $rememberedTownId, ?string $ip): ?Town
     {
-        // An invalid town is a 404
         if ($townStr !== '') {
-            return $this->townDirectory->findByNameUrlLower($townStr) ?? throw new RouteNotFoundException();
+            return $this->townDirectory->findByNameUrlLower($townStr);
         }
 
         $town = $rememberedTownId !== null ? $this->townDirectory->findById($rememberedTownId) : null;

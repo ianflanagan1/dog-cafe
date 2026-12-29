@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Framework\Errors;
 
+use IanFlanagan\PhpResultType\ResultErrorInterface;
+
 /**
  * An error to show a user, with a code that a program can tell it by.
  */
-final readonly class Error
+final readonly class Error implements ResultErrorInterface
 {
     private function __construct(
         public ErrorCode $code,

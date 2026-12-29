@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Framework\Routing\RouteNotFoundException;
 use App\IpLocation\IpLocation;
 use App\Services\TownGeoService;
 use App\Services\TownResolver;
+use App\Towns\Town;
 use App\Towns\TownDirectory;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpResultType\Success;
@@ -53,20 +53,19 @@ final class TownResolverTest extends TestCase
                 townStr: $townStr,
                 rememberedTownId: $rememberedTownId,
                 ip: $ip,
-            )->name,
+            )?->name,
         );
     }
 
     public function test_a_town_that_does_not_exist_is_not_found(): void
     {
-        $this->expectException(RouteNotFoundException::class);
-
-        self::fail(
-            'It gave ' . $this->townResolver()->resolve(
+        $this->assertNotInstanceOf(
+            Town::class,
+            $this->townResolver()->resolve(
                 townStr: 'nowhere',
                 rememberedTownId: 2,
                 ip: self::BRITISH_IP,
-            )->name,
+            ),
         );
     }
 

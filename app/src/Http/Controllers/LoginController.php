@@ -4,100 +4,88 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Framework\Http\Controller;
-use App\Framework\Http\Response;
-use App\Framework\Routing\Attributes\Get;
 use App\Framework\Support\BuiltUrl;
 use App\Framework\View\ViewRenderer;
-use App\Http\FormRequests\LoginRedirectRequest;
-use App\Http\FormRequests\LoginRequest;
+use App\Http\ErrorResponses;
 use App\Login\LoginAttempts;
 use App\Login\LoginProviderError;
 use App\Services\LoginService;
 use App\Views\LoginPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\RedirectStatus;
+use IanFlanagan\PhpHttpServer\ResponseStatus;
+use IanFlanagan\PhpHttpServer\WebRequest;
+use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 
-/**
- * @phpstan-import-type LoginValidated from LoginRequest
- * @phpstan-import-type LoginRedirectValidated from LoginRedirectRequest
- */
-final readonly class LoginController extends Controller
+final readonly class LoginController
 {
     // COUPLED:oauth-redirect-paths: login-controller
     // COUPLED:google-redirect-path: login-controller
-    private const string REDIRECT_ROUTE_GOOGLE  = '/redirect-google-login';
+    public const string REDIRECT_GOOGLE  = '/redirect-google-login';
 
     // COUPLED:discord-redirect-path: login-controller
-    private const string REDIRECT_ROUTE_DISCORD = '/redirect-discord-login';
+    public const string REDIRECT_DISCORD = '/redirect-discord-login';
 
     // COUPLED:oauth-redirect-paths:END
 
-    #[Get(path: '/login')]
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private ErrorResponses $errorResponses,
+        private LoginService $loginService,
+        private LoginAttempts $loginAttempts,
+    ) {
+    }
+
     /**
      * Render login page.
      */
-    public function login(LoginRequest $loginRequest, ViewRenderer $viewRenderer, LoginService $loginService, LoginAttempts $loginAttempts): Response
+    public function login(WebRequest $webRequest): WebResponse
     {
-        /** @var LoginValidated */
-        $validated = $loginRequest->validate();
+        $loginProviderError = $this->loginAttempts->takeFailure();
+        $state = $this->loginAttempts->begin($webRequest->query()->first('location'));
 
-        $loginProviderError = $loginAttempts->takeFailure();
-        $state = $loginAttempts->begin($validated['location']);
-
-        return $viewRenderer->render(
-            status: 200,
+        return $this->viewRenderer->render(
+            responseStatus: ResponseStatus::Ok,
             page: new LoginPage(
-                urlGoogle: $loginService->getLoginUrlGoogle(self::REDIRECT_ROUTE_GOOGLE, $state),
-                urlDiscord: $loginService->getLoginUrlDiscord(self::REDIRECT_ROUTE_DISCORD, $state),
+                urlGoogle: $this->loginService->getLoginUrlGoogle(self::REDIRECT_GOOGLE, $state),
+                urlDiscord: $this->loginService->getLoginUrlDiscord(self::REDIRECT_DISCORD, $state),
                 loginProviderError: $loginProviderError,
             ),
         );
     }
 
-    #[Get(path: self::REDIRECT_ROUTE_GOOGLE)]
     /**
      * Handle to callback from Google OAuth.
      */
-    public function redirectGoogleLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, LoginAttempts $loginAttempts): Response
+    public function redirectGoogleLogin(WebRequest $webRequest): WebResponse
     {
-        $returnUrl = $loginAttempts->finish($loginRedirectRequest->formToken('state') ?? '');
+        $requestFields = $webRequest->query();
+        $returnUrl = $this->loginAttempts->finish($requestFields->first('state') ?? '');
 
-        if (!$returnUrl instanceof SafeUrl) {
-            return $viewRenderer->error(403);
-        }
-
-        /** @var LoginRedirectValidated */
-        $validated = $loginRedirectRequest->validate();
-
-        return $this->afterLogin(
-            result: $loginService->processLoginGoogle($validated['code'], self::REDIRECT_ROUTE_GOOGLE),
-            loginAttempts: $loginAttempts,
-            returnUrl: $returnUrl,
-        );
+        return $returnUrl instanceof SafeUrl
+            ? $this->afterLogin(
+                result: $this->loginService->processLoginGoogle($requestFields->first('code') ?? '', self::REDIRECT_GOOGLE),
+                returnUrl: $returnUrl,
+            )
+            : $this->errorResponses->forbidden();
     }
 
-    #[Get(path: self::REDIRECT_ROUTE_DISCORD)]
     /**
      * Handle to callback from Discord OAuth.
      */
-    public function redirectDiscordLogin(LoginRedirectRequest $loginRedirectRequest, ViewRenderer $viewRenderer, LoginService $loginService, LoginAttempts $loginAttempts): Response
+    public function redirectDiscordLogin(WebRequest $webRequest): WebResponse
     {
-        $returnUrl = $loginAttempts->finish($loginRedirectRequest->formToken('state') ?? '');
+        $requestFields = $webRequest->query();
+        $returnUrl = $this->loginAttempts->finish($requestFields->first('state') ?? '');
 
-        if (!$returnUrl instanceof SafeUrl) {
-            return $viewRenderer->error(403);
-        }
-
-        /** @var LoginRedirectValidated */
-        $validated = $loginRedirectRequest->validate();
-
-        return $this->afterLogin(
-            result: $loginService->processLoginDiscord($validated['code'], self::REDIRECT_ROUTE_DISCORD),
-            loginAttempts: $loginAttempts,
-            returnUrl: $returnUrl,
-        );
+        return $returnUrl instanceof SafeUrl
+            ? $this->afterLogin(
+                result: $this->loginService->processLoginDiscord($requestFields->first('code') ?? '', self::REDIRECT_DISCORD),
+                returnUrl: $returnUrl,
+            )
+            : $this->errorResponses->forbidden();
     }
 
     /**
@@ -106,17 +94,17 @@ final readonly class LoginController extends Controller
      *
      * @param Success<null>|Failure<LoginProviderError> $result
      */
-    private function afterLogin(Success|Failure $result, LoginAttempts $loginAttempts, SafeUrl $returnUrl): Response
+    private function afterLogin(Success|Failure $result, SafeUrl $returnUrl): WebResponse
     {
         if ($result instanceof Failure) {
-            $loginAttempts->keepFailure($result->error);
+            $this->loginAttempts->keepFailure($result->error);
 
-            return Response::redirect(
-                status: 303,
+            return WebResponse::redirect(
+                status: RedirectStatus::SeeOther,
                 url: BuiltUrl::of('/login?location=' . urlencode($returnUrl->address)),
             );
         }
 
-        return Response::redirect(status: 303, url: $returnUrl);
+        return WebResponse::redirect(RedirectStatus::SeeOther, $returnUrl);
     }
 }
