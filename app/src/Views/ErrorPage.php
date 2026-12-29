@@ -31,12 +31,6 @@ final readonly class ErrorPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return BuiltUrl::of('/' . $this->status);
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return false;
@@ -71,5 +65,10 @@ final readonly class ErrorPage implements Page
                 'status' => $this->status,
             ],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return BuiltUrl::of('/' . $this->status);
     }
 }

@@ -29,12 +29,6 @@ final readonly class LoginPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return SafeUrl::fromLiteral('/login');
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return false;
@@ -98,6 +92,11 @@ final readonly class LoginPage implements Page
             LoginProviderError::NoEmail => 'The account you chose has no email address, which we need to sign you in. Add one to it, or choose another account.',
             LoginProviderError::EmailNotVerified => 'The email address of the account you chose isn’t verified. Verify it with that provider, then try again.',
         };
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return SafeUrl::fromLiteral('/login');
     }
 
     private function failure(): SafeHtml

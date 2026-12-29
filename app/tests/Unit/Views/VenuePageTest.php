@@ -89,7 +89,7 @@ final class VenuePageTest extends TestCase
         $body = $venuePage->body()->markup;
 
         $this->assertStringContainsString('<title>Dog &amp; Duck - Dog Cafe</title>', $venuePage->head()->markup);
-        $this->assertSame('/venue/dog-duck', $venuePage->canonical()->address);
+        $this->assertStringContainsString('<link rel="canonical" href="/venue/dog-duck" />', $venuePage->head()->markup);
         $this->assertStringContainsString('<div>Dog &amp; Duck</div>', $body);
         $this->assertStringContainsString('<div class="cafe">Cafe</div>', $body);
         $this->assertStringContainsString('<div id="street">1 High St</div>', $body);

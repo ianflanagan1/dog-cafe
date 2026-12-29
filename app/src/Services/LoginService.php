@@ -127,7 +127,8 @@ final readonly class LoginService
     }
 
     /**
-     * Stores the page to return to after login. A location that isn't a path on this site is ignored, as a missing one is.
+     * Stores the page to return to after login, in place of any stored earlier. Without a location, or with one that isn't
+     * a path on this site, the login returns to the home page.
      *
      * @param ?string $location As Request gives it, already decoded
      */
@@ -135,11 +136,10 @@ final readonly class LoginService
     {
         $result = SafeUrl::parseLocalPath($location ?? '');
 
-        if (!$result instanceof Success) {
-            return;
-        }
-
-        $this->session->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $result->value->address);
+        $this->session->put(
+            key: self::SESSION_KEY_PRE_LOGIN_LOCATION,
+            value: $result instanceof Success ? $result->value->address : null,
+        );
     }
 
     /**

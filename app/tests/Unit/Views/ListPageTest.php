@@ -63,12 +63,12 @@ final class ListPageTest extends TestCase
 
     public function test_the_canonical_page_keeps_the_page_number(): void
     {
-        $this->assertSame(
-            '/list/Bath_Wells?page=2',
+        $this->assertStringContainsString(
+            '<link rel="canonical" href="/list/Bath_Wells?page=2" />',
             $this->page(
                 types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
                 openingFilter: OpeningFilter::AnyTime,
-            )->canonical()->address,
+            )->head()->markup,
         );
     }
 

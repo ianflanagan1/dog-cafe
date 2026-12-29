@@ -6,10 +6,12 @@ namespace App\Framework\Routing;
 
 use App\Framework\Errors\ErrorCode;
 use App\Framework\Errors\NotFoundException;
+use App\Framework\Http\HttpMethod;
 use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Session\UnauthenticatedException;
 use App\Framework\Session\VisitorResponse;
+use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
@@ -50,7 +52,13 @@ final readonly class RouteExceptionHandler
     private function visitorResponse(VisitorResponse $visitorResponse, Request $request): Response
     {
         if ($visitorResponse === VisitorResponse::LoginPage && !$request->wantsJson()) {
-            return Response::redirect(status: 302, url: SafeUrl::fromLiteral('/login'));
+            return Response::redirect(
+                status: 302,
+                // Only a page can be returned to, not a form's submission
+                url: $request->method === HttpMethod::GET
+                    ? BuiltUrl::of('/login?location=' . urlencode($request->target))
+                    : SafeUrl::fromLiteral('/login'),
+            );
         }
 
         return $this->error(request: $request, status: 401, errorCode: ErrorCode::NotLoggedIn);

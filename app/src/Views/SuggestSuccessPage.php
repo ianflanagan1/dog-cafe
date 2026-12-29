@@ -18,12 +18,6 @@ final readonly class SuggestSuccessPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return SafeUrl::fromLiteral(SuggestPage::PATH);
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return false;
@@ -57,5 +51,10 @@ final readonly class SuggestSuccessPage implements Page
                 HTML,
             values: [],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return SafeUrl::fromLiteral(SuggestPage::PATH);
     }
 }

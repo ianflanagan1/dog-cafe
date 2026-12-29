@@ -175,12 +175,12 @@ final class LoginControllerTest extends TestCase
 
     #[DataProvider('queriesWithoutALocation')]
     #[DataProvider('queriesWithAnAddressElsewhere')]
-    public function test_a_login_without_a_usable_location_keeps_the_one_stored_earlier(string $queryString): void
+    public function test_a_login_without_a_usable_location_forgets_the_one_stored_earlier(string $queryString): void
     {
         $this->visitLogin('location=%2Fvenue%2Fdog-duck');
         $this->visitLogin($queryString);
 
-        $this->assertALoginReturnsTo('/venue/dog-duck');
+        $this->assertALoginReturnsTo('/');
     }
 
     #[DataProvider('queriesWithAnAddressElsewhere')]
@@ -208,7 +208,7 @@ final class LoginControllerTest extends TestCase
         $response = $this->comeBack($callback, ['code' => 'a-code']);
 
         $this->assertSame(303, $response->status);
-        $this->assertSame(['location' => '/login'], $response->headers);
+        $this->assertSame(['location' => '/login?location=%2F'], $response->headers);
         $this->assertStringContainsString('Try again in a few minutes', $this->loginPage('')->body);
         $this->assertStringNotContainsString('role="alert"', $this->loginPage('')->body);
     }
@@ -221,20 +221,25 @@ final class LoginControllerTest extends TestCase
     {
         $response = $this->comeBack($callback, ['error' => 'access_denied']);
 
-        $this->assertSame(['location' => '/login'], $response->headers);
+        $this->assertSame(['location' => '/login?location=%2F'], $response->headers);
         $this->assertStringContainsString('sign-in wasn’t finished', $this->loginPage('')->body);
     }
 
-    public function test_a_login_after_a_failed_one_still_returns_to_the_page_it_was_started_from(): void
+    /**
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response $callback
+     */
+    #[DataProvider('callbacks')]
+    public function test_a_login_after_a_failed_one_still_returns_to_the_page_it_was_started_from(Closure $callback): void
     {
-        $this->visitLogin('location=%2Fvenue%2Fdog-duck');
-        $this->assertSame(
-            303,
-            $this->comeBack(callback: new LoginController()->redirectGoogleLogin(...), query: [])->status,
-        );
-        $this->visitLogin('');
+        $this->visitLogin('location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D');
 
-        $this->assertALoginReturnsTo('/venue/dog-duck');
+        $response = $this->comeBack(callback: $callback, query: []);
+
+        $this->assertSame(['location' => '/login?location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D'], $response->headers);
+
+        $this->visitLogin('location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D');
+
+        $this->assertALoginReturnsTo('/list/Bath?page=2&open_now=');
     }
 
     public function test_an_unusable_failure_in_the_session_is_not_shown(): void

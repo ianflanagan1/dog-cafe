@@ -28,13 +28,13 @@ final class DogCafeSiteTest extends TestCase
         $this->assertStringEndsWith($errorPage->body()->markup . "\n  </body>\n</html>", $markup);
     }
 
-    public function test_a_visitor_can_log_in_and_return_to_the_page(): void
+    public function test_a_visitors_login_link_names_no_page_to_return_to(): void
     {
         $markup = $this->document(page: new ErrorPage(404), loginState: LoginState::LoggedOut, userPictureUrl: null);
 
         $this->assertSame(
             2,
-            substr_count($markup, '<a href="/login?location=%2F404">Login</a>'),
+            substr_count($markup, '<a href="/login">Login</a>'),
         );
         $this->assertStringNotContainsString('/settings', $markup);
     }

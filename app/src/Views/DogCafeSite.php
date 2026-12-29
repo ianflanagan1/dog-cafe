@@ -16,10 +16,7 @@ final readonly class DogCafeSite implements Site
     #[Override]
     public function document(Page $page, LoginState $loginState, ?SafeUrl $userPictureUrl, SafeHtml $html): SafeHtml
     {
-        $loginLink = SafeHtml::fill(
-            template: '<a href="/login?location={location}">Login</a>',
-            values: ['location' => urlencode($page->canonical()->address)],
-        );
+        $loginLink = SafeHtml::fill(template: '<a href="/login">Login</a>', values: []);
 
         return SafeHtml::fill(
             template: <<<'HTML'

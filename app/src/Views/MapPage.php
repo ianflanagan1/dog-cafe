@@ -31,12 +31,6 @@ final readonly class MapPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return SafeUrl::fromLiteral('/map');
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return true;
@@ -124,5 +118,10 @@ final readonly class MapPage implements Page
                 'openNowChecked'    => CheckedAttribute::ofOpenNow($this->openingFilter),
             ],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return SafeUrl::fromLiteral('/map');
     }
 }

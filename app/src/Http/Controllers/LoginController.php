@@ -8,13 +8,13 @@ use App\Framework\Http\Controller;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\Session\FormTokenHandler;
+use App\Framework\Support\BuiltUrl;
 use App\Framework\View\ViewRenderer;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
 use App\Login\LoginProviderError;
 use App\Services\LoginService;
 use App\Views\LoginPage;
-use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 
@@ -98,7 +98,8 @@ final readonly class LoginController extends Controller
     }
 
     /**
-     * Sends the person to the page they came from, or after a failure back to the login page, which says why.
+     * Sends the person to the page that prompted the login, or the home page when none did. After a failure, sends them
+     * back to the login page, which says why.
      *
      * @param Success<null>|Failure<LoginProviderError> $result
      */
@@ -106,7 +107,12 @@ final readonly class LoginController extends Controller
     {
         if ($result instanceof Failure) {
             $loginService->storeFailure($result->error);
-            return Response::redirect(status: 303, url: SafeUrl::fromLiteral('/login'));
+
+            // The login page forgets a location it isn't given
+            return Response::redirect(
+                status: 303,
+                url: BuiltUrl::of('/login?location=' . urlencode($loginService->getPreLoginLocation()->address)),
+            );
         }
 
         return Response::redirect(status: 303, url: $loginService->getPreLoginLocation());

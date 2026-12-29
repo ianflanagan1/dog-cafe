@@ -33,12 +33,6 @@ final readonly class SuggestPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return SafeUrl::fromLiteral(self::PATH);
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return false;
@@ -85,5 +79,10 @@ final readonly class SuggestPage implements Page
                 'suggestion' => $this->suggestion,
             ],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return SafeUrl::fromLiteral(self::PATH);
     }
 }

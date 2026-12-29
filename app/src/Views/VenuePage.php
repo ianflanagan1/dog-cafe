@@ -35,12 +35,6 @@ final readonly class VenuePage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return BuiltUrl::of('/venue/' . $this->venue['human_url']);
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return true;
@@ -118,6 +112,11 @@ final readonly class VenuePage implements Page
                 'openingTimes' => $this->openingTimes(),
             ],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return BuiltUrl::of('/venue/' . $this->venue['human_url']);
     }
 
     private function images(): ?SafeHtml

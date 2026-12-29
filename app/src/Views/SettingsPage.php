@@ -28,12 +28,6 @@ final readonly class SettingsPage implements Page
     }
 
     #[Override]
-    public function canonical(): SafeUrl
-    {
-        return SafeUrl::fromLiteral('/settings');
-    }
-
-    #[Override]
     public function hasSearch(): bool
     {
         return false;
@@ -82,5 +76,10 @@ final readonly class SettingsPage implements Page
                 'deleteFormToken' => $this->deleteFormToken,
             ],
         );
+    }
+
+    private function canonical(): SafeUrl
+    {
+        return SafeUrl::fromLiteral('/settings');
     }
 }

@@ -9,7 +9,6 @@ use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
 use App\Models\Venue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
-use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use Override;
 
 /**
@@ -36,12 +35,6 @@ final readonly class FavouritesPage implements Page
     public function assetName(): string
     {
         return 'favs';
-    }
-
-    #[Override]
-    public function canonical(): SafeUrl
-    {
-        return $this->listPageUrls->canonical;
     }
 
     #[Override]
