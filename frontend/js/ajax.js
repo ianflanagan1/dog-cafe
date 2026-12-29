@@ -5,13 +5,7 @@ export function get(url, callback)
 
 export function post(url, parameters, callback)
 {
-    let formData = new FormData();
-
-    for ( var key in parameters ) {
-        formData.append(key, parameters[key]);
-    }
-
-    xhr(url, callback, 'POST', formData);
+    xhr(url, callback, 'POST', new URLSearchParams(parameters));
 }
 
 export function del(url, callback, body = null)
