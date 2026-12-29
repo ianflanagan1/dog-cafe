@@ -11,8 +11,7 @@ use IanFlanagan\PhpConsole\Console as StandardConsole;
 
 // No web server serves bin/, only public/. In case one is ever misconfigured to
 if (PHP_SAPI !== 'cli') {
-    http_response_code(404);
-    return;
+    throw new RuntimeException('This runs only on the command line');
 }
 
 require __DIR__ . '/../vendor/autoload.php';
