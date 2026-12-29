@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/ianf-stack-worktrees.v1.json
+#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v1.json
 
 # Each stack worktree's own HTTPS hostname, .env and stack, for stack-worktrees: <worktree>.dogcafe.<domain>,
 # where the domain is each machine's own. See ~/projects/cli/stack-worktrees.
