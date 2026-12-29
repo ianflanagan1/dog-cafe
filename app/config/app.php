@@ -51,7 +51,6 @@ return [
             filter: FILTER_VALIDATE_BOOL,
         ),
     ],
-    'session' => require __DIR__ . '/session.php',
     // Runtime files, such as profile pictures: on local disk (MEDIA_PATH) in dev, in an S3 bucket in production
     'media' => [
         'driver'     => $requiredEnv('MEDIA_DRIVER'),

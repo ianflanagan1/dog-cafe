@@ -69,6 +69,20 @@ final class AppConfigTest extends TestCase
         $this->assertSame('/media', $this->configWithEnv('MEDIA_URL= /media/ ')['media']['url']);
     }
 
+    public function test_the_sessions_cookie_is_kept_to_the_requested_host_unless_a_domain_is_given(): void
+    {
+        $this->assertSame('', $this->configWithEnv('SESSION_DOMAIN')['cookies']['domain']);
+        $this->assertSame('', $this->configWithEnv('SESSION_DOMAIN=')['cookies']['domain']);
+        $this->assertSame('example.test', $this->configWithEnv('SESSION_DOMAIN=example.test')['cookies']['domain']);
+    }
+
+    public function test_cookies_are_sent_only_over_https_unless_allowed_over_http(): void
+    {
+        $this->assertTrue($this->configWithEnv('SESSION_SECURE_COOKIE')['cookies']['httpsOnly']);
+        $this->assertTrue($this->configWithEnv('SESSION_SECURE_COOKIE=')['cookies']['httpsOnly']);
+        $this->assertFalse($this->configWithEnv('SESSION_SECURE_COOKIE=false')['cookies']['httpsOnly']);
+    }
+
     /**
      * @return array<string, array<string, ?scalar>>
      */

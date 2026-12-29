@@ -15,7 +15,7 @@ use App\Http\FormRequests\ListRequest;
 use IanFlanagan\PhpClock\FakeClock;
 use Override;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 use Tests\Fakes\FakeFavourites;
 use Tests\Fakes\FakeVenues;
 use Tests\Fakes\Instants;
@@ -34,7 +34,7 @@ final class FavouriteControllerTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->auth = new Auth(new ArraySession());
+        $this->auth = new Auth(Browser::withoutCookies()->request());
         $this->auth->login(id: self::USER, picture: null);
         $this->fakeFavourites = new FakeFavourites();
         $this->fakeVenues = new FakeVenues([StoredVenue::numbered(1), StoredVenue::numbered(2)]);

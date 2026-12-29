@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Framework\Session\Auth;
-use App\Framework\Session\SessionInterface;
 use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\StandardTypes;
 use App\Login\LoginProvider;
@@ -32,10 +31,6 @@ final readonly class LoginService
 
     private const string DISCORD_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
 
-    private const string SESSION_KEY_PRE_LOGIN_LOCATION = 'loginLocation';
-
-    private const string SESSION_KEY_FAILURE = 'loginFailure';
-
     /**
      * @param array{
      *      googleClientId: non-empty-string,
@@ -46,7 +41,6 @@ final readonly class LoginService
     public function __construct(
         private array $config,
         private AppUsers $appUsers,
-        private SessionInterface $session,
         private AppUserPictureService $appUserPictureService,
         private Auth $auth,
         private LoginProvider $google,
@@ -60,7 +54,7 @@ final readonly class LoginService
      * Generates the full Google OAuth2 login URL for use on the login page.
      *
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
-     * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
+     * @param string $state Single-use token the callback must return, to reject forged logins.
      */
     public function getLoginUrlGoogle(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
@@ -84,7 +78,7 @@ final readonly class LoginService
      * Generates the full Discord OAuth2 login URL for use on the login page.
      *
      * @param non-empty-string $route Relative path for the OAuth2 redirect_uri.
-     * @param non-empty-string $state Single-use token the callback must return, to reject forged logins.
+     * @param string $state Single-use token the callback must return, to reject forged logins.
      */
     public function getLoginUrlDiscord(string $route, #[SensitiveParameter] string $state): SafeUrl
     {
@@ -130,57 +124,6 @@ final readonly class LoginService
             code: $code,
             route: $route,
         );
-    }
-
-    /**
-     * Stores the page to return to after login, in place of any stored earlier. Without a location, or with one that isn't
-     * a path on this site, the login returns to the home page.
-     *
-     * @param ?string $location As Request gives it, already decoded
-     */
-    public function storePreLoginLocation(?string $location): void
-    {
-        $result = SafeUrl::parseLocalPath($location ?? '');
-
-        $this->session->put(
-            key: self::SESSION_KEY_PRE_LOGIN_LOCATION,
-            value: $result instanceof Success ? $result->value->address : null,
-        );
-    }
-
-    /**
-     * The page to return to after login: the stored one, or the home page.
-     */
-    public function getPreLoginLocation(): SafeUrl
-    {
-        $location = $this->session->get(self::SESSION_KEY_PRE_LOGIN_LOCATION);
-
-        // Checked again, as a session from before locations were checked may hold any address
-        $result = SafeUrl::parseLocalPath(is_string($location) ? $location : '');
-
-        return $result instanceof Success ? $result->value : SafeUrl::fromLiteral('/');
-    }
-
-    /**
-     * Keeps why a login failed, for the login page to say.
-     */
-    public function storeFailure(LoginProviderError $loginProviderError): void
-    {
-        $this->session->put(self::SESSION_KEY_FAILURE, $loginProviderError->value);
-    }
-
-    /**
-     * Why the last login failed, given once. Null when none has failed since.
-     */
-    public function takeFailure(): ?LoginProviderError
-    {
-        $stored = $this->session->get(self::SESSION_KEY_FAILURE);
-
-        if ($stored !== null) {
-            $this->session->put(key: self::SESSION_KEY_FAILURE, value: null);
-        }
-
-        return is_string($stored) ? LoginProviderError::tryFrom($stored) : null;
     }
 
     /**

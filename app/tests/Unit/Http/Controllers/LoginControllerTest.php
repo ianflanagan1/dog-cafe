@@ -9,97 +9,48 @@ use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Session\Auth;
-use App\Framework\Session\FormTokenHandler;
-use App\Framework\Session\SessionListManager;
+use App\Framework\Session\VisitorSession;
 use App\Framework\View\ViewRenderer;
 use App\Http\Controllers\LoginController;
 use App\Http\FormRequests\LoginRedirectRequest;
 use App\Http\FormRequests\LoginRequest;
-use App\Login\LoginProviderError;
+use App\Login\LoginAttempts;
+use App\Login\ProviderAccount;
 use App\Services\AppUserPictureService;
 use App\Services\LoginService;
 use App\Views\DogCafeSite;
 use Closure;
+use IanFlanagan\PhpClock\FakeClock;
 use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpRandomness\SystemRandomness;
-use IanFlanagan\PhpResultType\Failure;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 use Tests\Fakes\FakeAppUsers;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
+use Tests\Fakes\Instants;
 
-/**
- * No login succeeds here, as that needs the database, so the tests ask LoginService where one would return to.
- */
 final class LoginControllerTest extends TestCase
 {
     private const string MANIFEST_PATH = __DIR__ . '/../../../Fixtures/View/manifest.json';
 
-    private const string OAUTH_STATE_KEY = 'oauthState';
+    private const string CODE = 'a-good-code';
 
-    private const string SESSION_KEY_PRE_LOGIN_LOCATION = 'loginLocation';
-
-    private ArraySession $arraySession;
-
-    private FormTokenHandler $formTokenHandler;
-
-    private LoginService $loginService;
-
-    private ViewRenderer $viewRenderer;
+    private Browser $browser;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->arraySession = new ArraySession();
-        $this->formTokenHandler = new FormTokenHandler(
-            sessionListManager: new SessionListManager($this->arraySession),
-            randomness: new SystemRandomness(),
-        );
-
-        $fakeAppUsers = new FakeAppUsers();
-        $auth = new Auth($this->arraySession);
-        $noLogin = new FakeLoginProvider(
-            code: 'unused',
-            redirectUrl: 'unused',
-            answer: Failure::of(LoginProviderError::NoAnswer),
-        );
-
-        $this->viewRenderer = new ViewRenderer(
-            auth: $auth,
-            mediaUrl: new MediaUrl('/media'),
-            site: new DogCafeSite(),
-            localFiles: new LocalFiles(),
-            assetManifestPath: self::MANIFEST_PATH,
-        );
-        $this->loginService = new LoginService(
-            config: [
-                'googleClientId'        => 'google-client',
-                'discordClientId'       => 'discord-client',
-            ],
-            appUsers: $fakeAppUsers,
-            session: $this->arraySession,
-            appUserPictureService: new AppUserPictureService(
-                appUsers: $fakeAppUsers,
-                filesystemOperator: self::createStub(FilesystemOperator::class),
-                pictureDownloads: new FakePictureDownloads([]),
-                log: new FakeLog(),
-            ),
-            auth: $auth,
-            google: $noLogin,
-            discord: $noLogin,
-            appUrl: 'https://example.com',
-            log: new FakeLog(),
-        );
+        $this->browser = Browser::withoutCookies();
     }
 
     /**
-     * @return Iterator<non-empty-string, array{Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response}>
+     * @return Iterator<non-empty-string, array{Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response}>
      */
     public static function callbacks(): Iterator
     {
@@ -145,65 +96,74 @@ final class LoginControllerTest extends TestCase
         yield 'a list of locations' => ['location[]=/venue/dog-duck'];
     }
 
-    /**
-     * @return Iterator<non-empty-string, array{mixed}>
-     */
-    public static function unusableSessionValues(): Iterator
-    {
-        yield 'another site' => ['https://evil.example'];
-        yield 'another site, without a scheme' => ['//evil.example'];
-        yield 'a script' => ['javascript:alert(1)'];
-    }
-
     #[DataProvider('pagesOnThisSite')]
     public function test_a_login_returns_to_the_exact_page_it_was_started_from(string $address): void
     {
-        $this->visitLogin('location=' . urlencode($address));
-
-        $this->assertALoginReturnsTo($address);
-    }
-
-    #[DataProvider('queriesWithoutALocation')]
-    public function test_a_login_without_a_location_returns_home(string $queryString): void
-    {
-        $this->visitLogin($queryString);
-
-        $this->assertALoginReturnsTo('/');
+        $this->assertALoginReturnsTo($address, 'location=' . urlencode($address));
     }
 
     #[DataProvider('queriesWithoutALocation')]
     #[DataProvider('queriesWithAnAddressElsewhere')]
-    public function test_a_login_without_a_usable_location_forgets_the_one_stored_earlier(string $queryString): void
+    public function test_a_login_without_a_usable_location_returns_home_and_never_leaves_this_site(string $queryString): void
     {
-        $this->visitLogin('location=%2Fvenue%2Fdog-duck');
-        $this->visitLogin($queryString);
-
-        $this->assertALoginReturnsTo('/');
-    }
-
-    #[DataProvider('queriesWithAnAddressElsewhere')]
-    public function test_a_login_never_leaves_this_site(string $queryString): void
-    {
-        $this->visitLogin($queryString);
-
-        $this->assertALoginReturnsTo('/');
-    }
-
-    #[DataProvider('unusableSessionValues')]
-    public function test_an_unusable_location_already_in_the_session_returns_home(mixed $stored): void
-    {
-        $this->arraySession->put(self::SESSION_KEY_PRE_LOGIN_LOCATION, $stored);
-
-        $this->assertALoginReturnsTo('/');
+        $this->assertALoginReturnsTo('/', $queryString);
     }
 
     /**
-     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response $callback
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response $callback
+     */
+    #[DataProvider('callbacks')]
+    public function test_a_login_logs_the_visitor_in_with_a_new_session(Closure $callback): void
+    {
+        $response = $this->comeBack(
+            callback: $callback,
+            query: ['state' => $this->stateOf($this->loginPage('')), 'code' => self::CODE],
+        );
+
+        $this->assertSame(['location' => '/'], $response->headers);
+        $this->assertSame(1, new Auth($this->browser->request())->id());
+    }
+
+    /**
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response $callback
+     */
+    #[DataProvider('callbacks')]
+    public function test_an_answer_to_a_login_the_visitor_did_not_begin_is_refused(Closure $callback): void
+    {
+        $state = $this->stateOf($this->loginPage(''));
+
+        $this->assertSame(
+            403,
+            $this->comeBack(
+                callback: $callback,
+                query: ['state' => 'another', 'code' => self::CODE],
+            )->status,
+        );
+        $this->assertSame(
+            403,
+            $this->comeBack($callback, ['code' => self::CODE])->status,
+        );
+        $this->browser = Browser::withoutCookies();
+        $this->assertSame(
+            403,
+            $this->comeBack(
+                callback: $callback,
+                query: ['state' => $state, 'code' => self::CODE],
+            )->status,
+        );
+        $this->assertNull(new Auth($this->browser->request())->id());
+    }
+
+    /**
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response $callback
      */
     #[DataProvider('callbacks')]
     public function test_a_failed_login_goes_back_to_the_login_page_which_says_why_once(Closure $callback): void
     {
-        $response = $this->comeBack($callback, ['code' => 'a-code']);
+        $response = $this->comeBack(
+            callback: $callback,
+            query: ['state' => $this->stateOf($this->loginPage('')), 'code' => 'a-bad-code'],
+        );
 
         $this->assertSame(303, $response->status);
         $this->assertSame(['location' => '/login?location=%2F'], $response->headers);
@@ -212,39 +172,119 @@ final class LoginControllerTest extends TestCase
     }
 
     /**
-     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response $callback
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response $callback
      */
     #[DataProvider('callbacks')]
-    public function test_a_cancelled_login_is_said_to_be_unfinished(Closure $callback): void
+    public function test_a_cancelled_login_is_said_to_be_unfinished_and_still_returns_to_its_page(Closure $callback): void
     {
-        $response = $this->comeBack($callback, ['error' => 'access_denied']);
+        $state = $this->stateOf($this->loginPage('location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D'));
+        $response = $this->comeBack(
+            callback: $callback,
+            query: ['state' => $state, 'error' => 'access_denied'],
+        );
 
-        $this->assertSame(['location' => '/login?location=%2F'], $response->headers);
+        $this->assertSame(['location' => '/login?location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D'], $response->headers);
         $this->assertStringContainsString('sign-in wasn’t finished', $this->loginPage('')->body);
     }
 
     /**
-     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response $callback
+     * @param non-empty-string $target
+     * @param array<string, mixed> $query
      */
-    #[DataProvider('callbacks')]
-    public function test_a_login_after_a_failed_one_still_returns_to_the_page_it_was_started_from(Closure $callback): void
+    private static function request(string $target, array $query): Request
     {
-        $this->visitLogin('location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D');
-
-        $response = $this->comeBack(callback: $callback, query: []);
-
-        $this->assertSame(['location' => '/login?location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D'], $response->headers);
-
-        $this->visitLogin('location=%2Flist%2FBath%3Fpage%3D2%26open_now%3D');
-
-        $this->assertALoginReturnsTo('/list/Bath?page=2&open_now=');
+        return new Request(
+            method: HttpMethod::GET,
+            target: $target,
+            query: $query,
+            parsedBody: [],
+            headers: [],
+            serverParams: [],
+        );
     }
 
-    public function test_an_unusable_failure_in_the_session_is_not_shown(): void
+    private static function viewRenderer(VisitorSession $visitorSession): ViewRenderer
     {
-        $this->arraySession->put('loginFailure', 'no-such-failure');
+        return new ViewRenderer(
+            auth: new Auth($visitorSession),
+            mediaUrl: new MediaUrl('/media'),
+            site: new DogCafeSite(),
+            localFiles: new LocalFiles(),
+            assetManifestPath: self::MANIFEST_PATH,
+        );
+    }
 
-        $this->assertStringNotContainsString('role="alert"', $this->loginPage('')->body);
+    private static function loginAttempts(VisitorSession $visitorSession): LoginAttempts
+    {
+        return new LoginAttempts(
+            visitorSession: $visitorSession,
+            randomness: new SystemRandomness(),
+            clock: new FakeClock(Instants::utc('2026-01-09 14:30:00')),
+            log: new FakeLog(),
+        );
+    }
+
+    private static function loginService(VisitorSession $visitorSession): LoginService
+    {
+        $fakeAppUsers = new FakeAppUsers();
+
+        return new LoginService(
+            config: [
+                'googleClientId'        => 'google-client',
+                'discordClientId'       => 'discord-client',
+            ],
+            appUsers: $fakeAppUsers,
+            appUserPictureService: new AppUserPictureService(
+                appUsers: $fakeAppUsers,
+                filesystemOperator: self::createStub(FilesystemOperator::class),
+                pictureDownloads: new FakePictureDownloads([]),
+                log: new FakeLog(),
+            ),
+            auth: new Auth($visitorSession),
+            google: new FakeLoginProvider(
+                code: self::CODE,
+                redirectUrl: 'https://example.com/redirect-google-login',
+                answer: ProviderAccount::fromGoogleUser(['email' => 'me@example.com', 'verified_email' => true]),
+            ),
+            discord: new FakeLoginProvider(
+                code: self::CODE,
+                redirectUrl: 'https://example.com/redirect-discord-login',
+                answer: ProviderAccount::fromDiscordUser(['id' => '1', 'email' => 'me@example.com', 'verified' => true]),
+            ),
+            appUrl: 'https://example.com',
+            log: new FakeLog(),
+        );
+    }
+
+    private function assertALoginReturnsTo(string $address, string $queryString): void
+    {
+        $response = $this->comeBack(
+            callback: new LoginController()->redirectGoogleLogin(...),
+            query: ['state' => $this->stateOf($this->loginPage($queryString)), 'code' => self::CODE],
+        );
+
+        $this->assertSame(303, $response->status);
+        $this->assertSame(['location' => $address], $response->headers);
+    }
+
+    /**
+     * The state in the login page's links to the providers, which is the same in both.
+     */
+    private function stateOf(Response $response): string
+    {
+        $this->assertSame(200, $response->status);
+        $this->assertSame(
+            2,
+            preg_match_all(
+                pattern: '/state=([0-9a-f]{64})/',
+                subject: $response->body,
+                matches: $matches,
+                flags: PREG_PATTERN_ORDER,
+            ),
+        );
+        $this->assertSame($matches[1][0], $matches[1][1]);
+
+        return $matches[1][0];
     }
 
     /**
@@ -253,56 +293,42 @@ final class LoginControllerTest extends TestCase
     private function loginPage(string $queryString): Response
     {
         parse_str($queryString, $query);
-
-        return new LoginController()->login(
-            loginRequest: new LoginRequest(new Request(
-                method: HttpMethod::GET,
+        $visitorSession = $this->browser->request();
+        $response = new LoginController()->login(
+            loginRequest: new LoginRequest(self::request(
                 target: '/login?' . $queryString,
                 query: array_filter(
                     array: $query,
                     callback: is_string(...),
                     mode: ARRAY_FILTER_USE_KEY,
                 ),
-                parsedBody: [],
-                headers: [],
-                serverParams: [],
             )),
-            viewRenderer: $this->viewRenderer,
-            loginService: $this->loginService,
-            formTokenHandler: $this->formTokenHandler,
+            viewRenderer: self::viewRenderer($visitorSession),
+            loginService: self::loginService($visitorSession),
+            loginAttempts: self::loginAttempts($visitorSession),
         );
-    }
+        $this->browser->receive($visitorSession);
 
-    private function visitLogin(string $queryString): void
-    {
-        $this->assertSame(200, $this->loginPage($queryString)->status);
-    }
-
-    private function assertALoginReturnsTo(string $address): void
-    {
-        $this->assertSame($address, $this->loginService->getPreLoginLocation()->address);
+        return $response;
     }
 
     /**
      * The response to a provider that sends someone back with the query.
      *
-     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, FormTokenHandler): Response $callback
+     * @param Closure(LoginRedirectRequest, ViewRenderer, LoginService, LoginAttempts): Response $callback
      * @param array<string, string> $query
      */
     private function comeBack(Closure $callback, array $query): Response
     {
-        return $callback(
-            new LoginRedirectRequest(new Request(
-                method: HttpMethod::GET,
-                target: '/',
-                query: ['state' => $this->formTokenHandler->createToken(self::OAUTH_STATE_KEY), ...$query],
-                parsedBody: [],
-                headers: [],
-                serverParams: [],
-            )),
-            $this->viewRenderer,
-            $this->loginService,
-            $this->formTokenHandler,
+        $visitorSession = $this->browser->request();
+        $response = $callback(
+            new LoginRedirectRequest(self::request('/', $query)),
+            self::viewRenderer($visitorSession),
+            self::loginService($visitorSession),
+            self::loginAttempts($visitorSession),
         );
+        $this->browser->receive($visitorSession);
+
+        return $response;
     }
 }

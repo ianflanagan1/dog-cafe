@@ -18,6 +18,8 @@
         "ianflanagan1/php-randomness": "dev-main",
         "ianflanagan1/php-redis": "dev-main",
         "ianflanagan1/php-result-type": "dev-main",
+        "ianflanagan1/php-sessions": "dev-main",
+        "ianflanagan1/php-test-only": "dev-main",
         "ianflanagan1/php-value-collections": "dev-main"
     },
     "require-dev": {
@@ -79,6 +81,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-result-type"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-sessions"
         },
         {
             "type": "path",

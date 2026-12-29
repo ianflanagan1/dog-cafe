@@ -5,21 +5,19 @@ declare(strict_types=1);
 namespace App\Framework\Session;
 
 use App\Framework\Support\StandardTypes;
+use App\Framework\Support\Str;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
- *
- * @phpstan-type UserArray array{
- *      id: PosInt,
- *      picture: ?non-empty-string,
- * }
  */
 final readonly class Auth
 {
-    private const string SESSION_KEY = 'appUserId';
+    private const string USER = 'user';
+
+    private const string PICTURE = 'picture';
 
     public function __construct(
-        private SessionInterface $session,
+        private VisitorSession $visitorSession,
     ) {
     }
 
@@ -35,7 +33,10 @@ final readonly class Auth
      */
     public function id(): ?int
     {
-        return $this->user()['id'] ?? null;
+        $text = $this->visitorSession->current()?->entry(self::USER) ?? '';
+        $id = ctype_digit($text) ? (int) $text : 0;
+
+        return $id > 0 ? $id : null;
     }
 
     /**
@@ -43,7 +44,7 @@ final readonly class Auth
      */
     public function picture(): ?string
     {
-        return $this->user()['picture'] ?? null;
+        return Str::nullIfEmpty($this->visitorSession->current()?->entry(self::PICTURE) ?? '');
     }
 
     /**
@@ -67,56 +68,19 @@ final readonly class Auth
     }
 
     /**
+     * Gives the visitor a new session, so that an ID known before is worthless, and nothing of another user of the
+     * browser is left.
+     *
      * @param PosInt $id
      * @param ?non-empty-string $picture
      */
     public function login(int $id, ?string $picture): void
     {
-        $userArray = [
-            'id' => $id,
-            'picture' => $picture,
-        ];
-
-        $this->session->regenerate();
-        $this->session->put(self::SESSION_KEY, $userArray);
+        $this->visitorSession->replace([self::USER => (string) $id, self::PICTURE => $picture ?? '']);
     }
 
     public function logout(): void
     {
-        $this->session->destroy();
-    }
-
-    /**
-     * The user a session holds, or null when what it holds is no user, so that nobody is logged in.
-     *
-     * @return ?UserArray
-     */
-    private static function parse(mixed $stored): ?array
-    {
-        if (!is_array($stored)) {
-            return null;
-        }
-
-        $id = $stored['id'] ?? null;
-        $picture = $stored['picture'] ?? null;
-
-        if (!is_int($id) || $id < 1) {
-            return null;
-        }
-
-        return [
-            'id' => $id,
-            'picture' => is_string($picture) && $picture !== ''
-                ? $picture
-                : null,
-        ];
-    }
-
-    /**
-     * @return ?UserArray
-     */
-    private function user(): ?array
-    {
-        return self::parse($this->session->get(self::SESSION_KEY));
+        $this->visitorSession->end();
     }
 }

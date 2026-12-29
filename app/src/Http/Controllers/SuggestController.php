@@ -6,11 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Framework\Errors\Error;
 use App\Framework\Http\Controller;
+use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Attributes\Get;
 use App\Framework\Routing\Attributes\Post;
 use App\Framework\Session\Auth;
-use App\Framework\Session\FormTokenHandler;
+use App\Framework\Session\FormTokens;
 use App\Framework\Support\StandardTypes;
 use App\Framework\Validation\InputValidationException;
 use App\Framework\View\ViewRenderer;
@@ -29,15 +30,21 @@ final readonly class SuggestController extends Controller
 {
     private const string SUGGEST_ROUTE = SuggestPage::PATH;
 
+    private const string SENT = 'sent';
+
     #[Get(path: self::SUGGEST_ROUTE)]
     /**
-     * Render a fresh Add Suggestion page.
+     * Render a fresh Add Suggestion page, or thanks for the suggestion just sent.
      */
-    public function suggestGet(ViewRenderer $viewRenderer, FormTokenHandler $formTokenHandler): Response
+    public function suggestGet(Request $request, ViewRenderer $viewRenderer, FormTokens $formTokens): Response
     {
+        if (array_key_exists(self::SENT, $request->query)) {
+            return $viewRenderer->render(status: 200, page: new SuggestSuccessPage());
+        }
+
         return $this->renderSuggestPage(
             viewRenderer: $viewRenderer,
-            formTokenHandler: $formTokenHandler,
+            formTokens: $formTokens,
             status: 200,
             inputs: [],
             errors: [],
@@ -47,16 +54,16 @@ final readonly class SuggestController extends Controller
     #[Post(path: self::SUGGEST_ROUTE)]
     /**
      * Handle a posted suggestion. On failure, render the Add Suggestion page with errors and prefilled input.
-     * On success, redirect to the success page.
+     * On success, redirect to the thanks.
      */
     public function suggestPost(
         SuggestRequest $suggestRequest,
         ViewRenderer $viewRenderer,
-        FormTokenHandler $formTokenHandler,
+        FormTokens $formTokens,
         Suggestions $suggestions,
         Auth $auth,
     ): Response {
-        if (!$formTokenHandler->isValidToken(self::SUGGEST_ROUTE, $suggestRequest->formToken('form_token'))) {
+        if (!$formTokens->accept($suggestRequest->formToken('form_token'))) {
             return Response::redirect(status: 303, url: SafeUrl::fromLiteral(self::SUGGEST_ROUTE));
         }
 
@@ -67,7 +74,7 @@ final readonly class SuggestController extends Controller
         } catch (InputValidationException $inputValidationException) {
             return $this->renderSuggestPage(
                 viewRenderer: $viewRenderer,
-                formTokenHandler: $formTokenHandler,
+                formTokens: $formTokens,
                 status: 422,
                 inputs: $inputValidationException->inputs,
                 errors: $inputValidationException->errors,
@@ -76,7 +83,8 @@ final readonly class SuggestController extends Controller
 
         $suggestions->add($validated['suggest'], $auth->id());
 
-        return $viewRenderer->render(status: 201, page: new SuggestSuccessPage());
+        // A redirect, so that reloading the page doesn't send the suggestion again
+        return Response::redirect(status: 303, url: SafeUrl::fromLiteral(self::SUGGEST_ROUTE . '?' . self::SENT . '=1'));
     }
 
     /**
@@ -86,7 +94,7 @@ final readonly class SuggestController extends Controller
      */
     private function renderSuggestPage(
         ViewRenderer $viewRenderer,
-        FormTokenHandler $formTokenHandler,
+        FormTokens $formTokens,
         int $status,
         array $inputs,
         array $errors,
@@ -96,7 +104,7 @@ final readonly class SuggestController extends Controller
         return $viewRenderer->render(
             status: $status,
             page: new SuggestPage(
-                formToken: $formTokenHandler->createToken(self::SUGGEST_ROUTE),
+                formToken: $formTokens->forPage(),
                 suggestion: is_string($suggestion) ? $suggestion : '',
                 errors: $errors,
             ),

@@ -7,13 +7,11 @@ use App\CachedTexts\RedisCachedTexts;
 use App\Favourites\Favourites;
 use App\Favourites\SqlFavourites;
 use App\Framework\Config\Config;
+use App\Framework\Http\Request;
 use App\Framework\Media\MediaUrl;
 use App\Framework\Routing\RouteRegistry;
 use App\Framework\Session\Auth;
-use App\Framework\Session\CookieSenderInterface;
-use App\Framework\Session\PhpCookieSender;
-use App\Framework\Session\Session;
-use App\Framework\Session\SessionInterface;
+use App\Framework\Session\VisitorSession;
 use App\Framework\View\Site;
 use App\Framework\View\ViewRenderer;
 use App\IpLocation\IpApiLocations;
@@ -59,6 +57,13 @@ use IanFlanagan\PhpRedis\Encryption as RedisEncryption;
 use IanFlanagan\PhpRedis\RedisDatabase;
 use IanFlanagan\PhpRedis\Timeout;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpSessions\HostOnly;
+use IanFlanagan\PhpSessions\RedisSessions;
+use IanFlanagan\PhpSessions\SentSessionId;
+use IanFlanagan\PhpSessions\SessionCookie;
+use IanFlanagan\PhpSessions\SessionLifetimes;
+use IanFlanagan\PhpSessions\Sessions;
+use IanFlanagan\PhpSessions\SharedDomain;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
@@ -102,13 +107,12 @@ $cookieTransport = static fn (Config $config): CookieTransport => $config->get('
 return [
     // assign concrete class to calls for interfaces
     CachedTexts::class => RedisCachedTexts::class,
-    SessionInterface::class => Session::class,
+    Sessions::class => RedisSessions::class,
     IpLocations::class => IpApiLocations::class,
     PictureDownloads::class => HttpPictureDownloads::class,
     Randomness::class => SystemRandomness::class,
     Clock::class => SystemClock::class,
     Log::class => ConsoleLog::class,
-    CookieSenderInterface::class => PhpCookieSender::class,
     Site::class => DogCafeSite::class,
     Suggestions::class => SqlSuggestions::class,
     AppUsers::class => SqlAppUsers::class,
@@ -144,7 +148,24 @@ return [
             encryption: Encryption::None, // The server is on a private network (README.md, Production)
         ));
     },
-    Session::class => function (Config $config, CookieSenderInterface $cookieSender): Session {
+    SessionLifetimes::class => static function (): SessionLifetimes {
+        $result = SessionLifetimes::parse(365 * 86_400, 365 * 86_400);
+
+        return $result instanceof Success
+            ? $result->value
+            : throw new RuntimeException("Sessions' lifetimes are not valid: {$result->error->name}");
+    },
+    SessionCookie::class => static function (Config $config, SessionLifetimes $sessionLifetimes) use ($cookieTransport): SessionCookie {
+        $domain = $config->get('cookies')['domain'];
+
+        return SessionCookie::of(
+            name: 'DOGCAFEID',
+            domain: is_string($domain) && $domain !== '' ? SharedDomain::of($domain) : HostOnly::HostOnly,
+            transport: $cookieTransport($config),
+            lifetimes: $sessionLifetimes,
+        );
+    },
+    RedisSessions::class => function (Config $config, SessionLifetimes $sessionLifetimes) use ($redisDatabase): RedisSessions {
         /**
          * @var array{
          *      host: non-empty-string,
@@ -154,12 +175,31 @@ return [
          */
         $redisConfig = $config->get('sessionRedis');
 
-        /** @var array<string, scalar> */
-        $sessionConfig = $config->get('session');
+        return new RedisSessions(
+            redis: $redisDatabase(
+                host: $redisConfig['host'],
+                port: $redisConfig['port'],
+                password: $redisConfig['password'],
+            ),
+            keyPrefix: 'dog-cafe:session:',
+            lifetimes: $sessionLifetimes,
+        );
+    },
+    VisitorSession::class => static function (
+        Request $request,
+        Sessions $sessions,
+        SessionCookie $sessionCookie,
+        Clock $clock,
+        Randomness $randomness,
+    ): VisitorSession {
+        $text = $request->cookie($sessionCookie->name);
 
-        return new Session(
-            startOptions: Session::redisStartOptions($redisConfig, $sessionConfig),
-            cookieSender: $cookieSender,
+        return new VisitorSession(
+            sessions: $sessions,
+            sessionCookie: $sessionCookie,
+            clock: $clock,
+            randomness: $randomness,
+            sentSessionId: $text === null ? null : SentSessionId::fromText($text),
         );
     },
     RedisCachedTexts::class => function (Config $config) use ($redisDatabase): RedisCachedTexts {
@@ -297,7 +337,6 @@ return [
     LoginService::class => function (
         Config $config,
         AppUsers $appUsers,
-        SessionInterface $session,
         AppUserPictureService $appUserPictureService,
         Auth $auth,
         GoogleLogin $googleLogin,
@@ -322,7 +361,6 @@ return [
         return new LoginService(
             config: $loginProvidersConfig,
             appUsers: $appUsers,
-            session: $session,
             appUserPictureService: $appUserPictureService,
             auth: $auth,
             google: $googleLogin,

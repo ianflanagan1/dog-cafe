@@ -15,7 +15,6 @@ final readonly class SuggestPage implements Page
     public const string PATH = '/suggest';
 
     /**
-     * @param non-empty-string $formToken
      * @param string $suggestion What the form is prefilled with
      * @param list<Error> $errors
      */

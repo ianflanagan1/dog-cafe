@@ -6,6 +6,7 @@ namespace Tests\Unit\Services;
 
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
+use App\Framework\Session\VisitorSession;
 use App\Login\LoginProviderError;
 use App\Login\ProviderAccount;
 use App\Services\AppUserPictureService;
@@ -21,7 +22,7 @@ use League\Flysystem\FilesystemOperator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 use Tests\Fakes\FakeAppUsers;
 use Tests\Fakes\FakeLoginProvider;
 use Tests\Fakes\FakePictureDownloads;
@@ -31,7 +32,7 @@ final class LoginServiceTest extends TestCase
 {
     private LoginService $loginService;
 
-    private ArraySession $arraySession;
+    private VisitorSession $visitorSession;
 
     private FakeLog $fakeLog;
 
@@ -40,10 +41,10 @@ final class LoginServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->arraySession = new ArraySession();
+        $this->visitorSession = Browser::withoutCookies()->request();
         $this->fakeLog = new FakeLog();
         $this->fakeAppUsers = new FakeAppUsers();
-        $auth = new Auth($this->arraySession);
+        $auth = new Auth($this->visitorSession);
 
         $this->loginService = new LoginService(
             config: [
@@ -51,7 +52,6 @@ final class LoginServiceTest extends TestCase
                 'discordClientId'       => 'discord-client',
             ],
             appUsers: $this->fakeAppUsers,
-            session: $this->arraySession,
             appUserPictureService: new AppUserPictureService(
                 appUsers: $this->fakeAppUsers,
                 filesystemOperator: self::createStub(FilesystemOperator::class),
@@ -126,7 +126,7 @@ final class LoginServiceTest extends TestCase
             $this->assertSame($loginProviderError, $result->error);
         }
 
-        $this->assertSame(LoginState::LoggedOut, new Auth($this->arraySession)->loginState());
+        $this->assertSame(LoginState::LoggedOut, new Auth($this->visitorSession)->loginState());
     }
 
     #[DataProvider('codesOfNobody')]
@@ -152,7 +152,7 @@ final class LoginServiceTest extends TestCase
 
         $appUser = $this->fakeAppUsers->findByEmail('me@example.com');
         $this->assertInstanceOf(AppUser::class, $appUser);
-        $this->assertSame($appUser->id, new Auth($this->arraySession)->id());
+        $this->assertSame($appUser->id, new Auth($this->visitorSession)->id());
     }
 
     /**
@@ -180,7 +180,7 @@ final class LoginServiceTest extends TestCase
 
         $this->assertInstanceOf(Success::class, $login($this->loginService));
 
-        $this->assertSame(2, new Auth($this->arraySession)->id());
+        $this->assertSame(2, new Auth($this->visitorSession)->id());
     }
 
     #[DataProvider('providers')]

@@ -109,8 +109,6 @@ final readonly class Request
 
     /**
      * The value of the cookie, as it was sent. Null when the request has none with that name.
-     *
-     * @param non-empty-string $name
      */
     public function cookie(string $name): ?string
     {

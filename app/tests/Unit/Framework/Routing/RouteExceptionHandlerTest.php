@@ -17,7 +17,7 @@ use App\Views\DogCafeSite;
 use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpLog\FakeLog;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 
 final class RouteExceptionHandlerTest extends TestCase
 {
@@ -67,7 +67,7 @@ final class RouteExceptionHandlerTest extends TestCase
     {
         $routeExceptionHandler = new RouteExceptionHandler(
             viewRenderer: new ViewRenderer(
-                auth: new Auth(new ArraySession()),
+                auth: new Auth(Browser::withoutCookies()->request()),
                 mediaUrl: new MediaUrl('/media'),
                 site: new DogCafeSite(),
                 localFiles: new LocalFiles(),

@@ -2,8 +2,6 @@
 
 "Log in with Discord". How to set it up in the Discord Developer Portal → [Applications](https://discord.com/developers/applications), for any environment.
 
-`session.cookie_samesite=none` in [php.ini](../../deploy/php/php.ini) exists for this login flow.
-
 ## Couplings
 
 - Redirect path: `/redirect-discord-login`. COUPLED:discord-redirect-path: docs

@@ -126,8 +126,7 @@ parameters:
                 - bin/console.php
                 - scripts/check-vendor-disabled-functions.php
         # COUPLED:disabled-functions: phpstan
-        # Applies to tests/ too: a test that needs one (php.phpunit.ini's exceptions) ignores it inline with a reason,
-        # except ini_set(), which ignoreErrors allows throughout tests/
+        # Applies to tests/ too: a test that needs one (php.phpunit.ini's exceptions) ignores it inline with a reason
         -
             function:
                 - 'exec()'
@@ -277,9 +276,3 @@ parameters:
         -
             identifier: shipmonk.deadProperty.neverRead
             path: tests/Fixtures/*
-        # Tests may simulate configuration with ini_set() (in separate processes). App code may not: production disables it
-        -
-            identifier: disallowed.function
-            path: tests/*
-            message: '#^Calling ini_set\(\) is forbidden#'
-            reportUnmatched: false

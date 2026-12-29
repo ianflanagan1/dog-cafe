@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Login;
+
+use App\Framework\Session\Auth;
+use App\Framework\Session\VisitorSession;
+use App\Login\LoginAttempts;
+use App\Login\LoginProviderError;
+use IanFlanagan\PhpClock\FakeClock;
+use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpLog\FakeLog;
+use IanFlanagan\PhpRandomness\SystemRandomness;
+use Override;
+use PHPUnit\Framework\TestCase;
+use Tests\Fakes\Browser;
+use Tests\Fakes\Instants;
+
+final class LoginAttemptsTest extends TestCase
+{
+    private Browser $browser;
+
+    private FakeLog $fakeLog;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->browser = Browser::withoutCookies();
+        $this->fakeLog = new FakeLog();
+    }
+
+    public function test_each_open_login_page_returns_to_the_page_it_was_opened_from_and_once_only(): void
+    {
+        $bath = $this->begin(location: '/list/Bath', second: 0);
+        $york = $this->begin(location: '/list/York?page=2&open_now=', second: 1);
+
+        $this->assertSame('/list/Bath', $this->finish($bath));
+        $this->assertSame('/list/York?page=2&open_now=', $this->finish($york));
+        $this->assertNull($this->finish($bath));
+    }
+
+    public function test_a_login_that_the_visitor_did_not_begin_cannot_be_finished(): void
+    {
+        $state = $this->begin(location: '/', second: 0);
+        $this->assertNull($this->loginAttempts(visitorSession: Browser::withoutCookies()->request(), second: 0)->finish(
+            $state,
+        )?->address);
+        $this->assertNull($this->finish(''));
+        $this->assertNull($this->finish('another'));
+    }
+
+    public function test_only_the_last_ten_can_be_finished(): void
+    {
+        $states = [];
+
+        for ($second = 0; $second < 11; ++$second) {
+            $states[] = $this->begin("/{$second}", $second);
+        }
+
+        $this->assertNull($this->finish($states[0]));
+        $this->assertSame('/1', $this->finish($states[1]));
+        $this->assertSame('/10', $this->finish($states[10]));
+    }
+
+    public function test_opening_the_login_page_leaves_a_user_logged_in(): void
+    {
+        $visitorSession = $this->browser->request();
+        new Auth($visitorSession)->login(id: 7, picture: null);
+        $this->browser->receive($visitorSession);
+
+        $this->assertSame(
+            '/',
+            $this->finish($this->begin(location: null, second: 0)),
+        );
+        $this->assertSame(7, new Auth($this->browser->request())->id());
+    }
+
+    public function test_a_failure_is_told_once(): void
+    {
+        $this->assertNotSame(
+            '',
+            $this->begin(location: null, second: 0),
+        );
+        $this->loginAttempts(visitorSession: $this->browser->request(), second: 0)->keepFailure(
+            LoginProviderError::NoEmail,
+        );
+
+        $this->assertSame(
+            LoginProviderError::NoEmail,
+            $this->loginAttempts(visitorSession: $this->browser->request(), second: 0)->takeFailure(),
+        );
+        $this->assertNotInstanceOf(
+            LoginProviderError::class,
+            $this->loginAttempts(visitorSession: $this->browser->request(), second: 0)->takeFailure(),
+        );
+        $this->assertSame([], $this->fakeLog->events);
+    }
+
+    public function test_a_failure_that_cannot_be_kept_is_logged(): void
+    {
+        $this->loginAttempts(visitorSession: $this->browser->request(), second: 0)->keepFailure(
+            LoginProviderError::NoEmail,
+        );
+
+        $this->assertCount(1, $this->fakeLog->events);
+    }
+
+    /**
+     * @param ?non-empty-string $location
+     * @param int<0, 59> $second When the page is opened
+     */
+    private function begin(?string $location, int $second): string
+    {
+        $visitorSession = $this->browser->request();
+        $state = $this->loginAttempts($visitorSession, $second)->begin($location);
+        $this->browser->receive($visitorSession);
+
+        return $state;
+    }
+
+    private function finish(string $state): ?string
+    {
+        $safeUrl = $this->loginAttempts(visitorSession: $this->browser->request(), second: 0)->finish($state);
+
+        return $safeUrl instanceof SafeUrl ? $safeUrl->address : null;
+    }
+
+    /**
+     * @param int<0, 59> $second
+     */
+    private function loginAttempts(VisitorSession $visitorSession, int $second): LoginAttempts
+    {
+        return new LoginAttempts(
+            visitorSession: $visitorSession,
+            randomness: new SystemRandomness(),
+            clock: new FakeClock(Instants::utc(sprintf('2026-01-09 14:30:%02d', $second))),
+            log: $this->fakeLog,
+        );
+    }
+}

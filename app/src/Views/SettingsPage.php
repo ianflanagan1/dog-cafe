@@ -11,10 +11,6 @@ use Override;
 
 final readonly class SettingsPage implements Page
 {
-    /**
-     * @param non-empty-string $logoutFormToken
-     * @param non-empty-string $deleteFormToken
-     */
     public function __construct(
         private string $logoutFormToken,
         private string $deleteFormToken,

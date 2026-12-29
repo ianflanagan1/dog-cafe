@@ -11,67 +11,89 @@ use App\Framework\Session\VisitorResponse;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 
 final class AuthTest extends TestCase
 {
     /**
-     * @return Iterator<string, array{mixed}>
+     * @return Iterator<non-empty-string, array{non-empty-array<non-empty-string, string>}>
      */
-    public static function sessionValuesThatAreNoUser(): Iterator
+    public static function entriesOfNoUser(): Iterator
     {
-        yield 'nothing' => [null];
-        yield 'not an array' => ['1'];
-        yield 'no id' => [['picture' => 'me.jpg']];
-        yield 'an id that is not an int' => [['id' => '1', 'picture' => null]];
-        yield 'an id of zero' => [['id' => 0, 'picture' => null]];
+        yield 'no user' => [['picture' => 'me.jpg']];
+        yield 'an ID that is not a number' => [['user' => 'me']];
+        yield 'an ID of zero' => [['user' => '0']];
+        yield 'an ID less than zero' => [['user' => '-1']];
     }
 
-    public function test_a_later_request_of_the_session_has_the_user_who_logged_in(): void
+    public function test_a_later_request_has_the_user_who_logged_in_until_they_log_out(): void
     {
-        $session = new ArraySession();
-        new Auth($session)->login(id: 7, picture: 'me.jpg');
+        $browser = Browser::withoutCookies();
+        $visitorSession = $browser->request();
+        new Auth($visitorSession)->login(id: 7, picture: 'me.jpg');
+        $browser->receive($visitorSession);
 
-        $auth = new Auth($session);
-
+        $auth = new Auth($browser->request());
         $this->assertSame(7, $auth->id());
         $this->assertSame('me.jpg', $auth->picture());
+
+        $auth->logout();
+        $this->assertSame(LoginState::LoggedOut, $auth->loginState());
+        $this->assertSame(LoginState::LoggedOut, new Auth($browser->request())->loginState());
     }
 
-    public function test_logging_in_gives_the_session_a_new_id_so_that_one_known_before_is_worthless(): void
+    public function test_a_user_may_have_no_picture(): void
     {
-        $session = new ArraySession();
-        new Auth($session)->login(id: 7, picture: null);
+        $auth = new Auth(Browser::withoutCookies()->request());
+        $auth->login(id: 7, picture: null);
 
-        $this->assertSame(1, $session->regenerations);
+        $this->assertNull($auth->picture());
     }
 
-    #[DataProvider('sessionValuesThatAreNoUser')]
-    public function test_nobody_is_logged_in_when_the_session_holds_no_user(mixed $stored): void
+    public function test_logging_in_makes_a_session_id_known_before_worthless(): void
     {
-        $session = new ArraySession();
-        $session->put('appUserId', $stored);
+        $browser = Browser::withoutCookies();
+        $before = $browser->request();
+        $before->replace(['a' => '1']);
+        $browser->receive($before);
+        $known = $browser->request();
 
-        $this->assertSame(LoginState::LoggedOut, new Auth($session)->loginState());
+        new Auth($browser->request())->login(id: 7, picture: null);
+
+        $this->assertSame(LoginState::LoggedOut, new Auth($known)->loginState());
+    }
+
+    /**
+     * @param non-empty-array<non-empty-string, string> $entries
+     */
+    #[DataProvider('entriesOfNoUser')]
+    public function test_nobody_is_logged_in_when_the_session_holds_no_user(array $entries): void
+    {
+        $visitorSession = Browser::withoutCookies()->request();
+        $visitorSession->replace($entries);
+
+        $this->assertSame(LoginState::LoggedOut, new Auth($visitorSession)->loginState());
     }
 
     public function test_a_page_for_users_is_refused_to_a_visitor(): void
     {
         $this->expectException(UnauthenticatedException::class);
 
-        new Auth(new ArraySession())->guard(VisitorResponse::LoginPage);
+        new Auth(Browser::withoutCookies()->request())->guard(VisitorResponse::LoginPage);
     }
 
     public function test_a_visitor_has_no_user_for_a_page_to_be_for(): void
     {
         $this->expectException(UnauthenticatedException::class);
 
-        self::fail('It gave ' . new Auth(new ArraySession())->guardedId(VisitorResponse::Unauthorized));
+        self::fail(
+            'It gave ' . new Auth(Browser::withoutCookies()->request())->guardedId(VisitorResponse::Unauthorized),
+        );
     }
 
     public function test_a_page_for_users_is_told_which_user_it_is_for(): void
     {
-        $auth = new Auth(new ArraySession());
+        $auth = new Auth(Browser::withoutCookies()->request());
         $auth->login(id: 7, picture: null);
 
         $this->assertSame(7, $auth->guardedId(VisitorResponse::LoginPage));

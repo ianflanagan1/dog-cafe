@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2e50f091a7b0bbc44a6c4bc8525561e4",
+    "content-hash": "ef952ecae4737c06a097aa54b770d275",
     "packages": [
         {
             "name": "async-aws/core",
@@ -604,6 +604,47 @@
                 "proprietary"
             ],
             "description": "A result type for PHP, Success<T>|Failure<E>: the value a function made, or why it made none",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-sessions",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-sessions",
+                "reference": "d3c607771b08f67150defe88fcbe231c65707614"
+            },
+            "require": {
+                "ianflanagan1/php-clock": "dev-main",
+                "ianflanagan1/php-http-server": "dev-main",
+                "ianflanagan1/php-redis": "dev-main",
+                "ianflanagan1/php-result-type": "dev-main",
+                "ianflanagan1/php-test-only": "dev-main",
+                "php": "^8.5",
+                "php-64bit": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-http-messages": "dev-main",
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpSessions\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpSessions\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Sessions kept in Redis in place of PHP's own: a port, its adapter and a fake, the session's cookie and its form token",
             "transport-options": {
                 "relative": false
             }
@@ -12063,6 +12104,8 @@
         "ianflanagan1/php-randomness": 20,
         "ianflanagan1/php-redis": 20,
         "ianflanagan1/php-result-type": 20,
+        "ianflanagan1/php-sessions": 20,
+        "ianflanagan1/php-test-only": 20,
         "ianflanagan1/php-value-collections": 20
     },
     "prefer-stable": true,

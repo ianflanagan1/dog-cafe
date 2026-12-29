@@ -8,7 +8,8 @@ use App\Framework\Container\Container;
 use App\Framework\Http\Request;
 use App\Framework\Http\Response;
 use App\Framework\Routing\Router;
-use App\Framework\Session\SessionInterface;
+use App\Framework\Session\VisitorSession;
+use IanFlanagan\PhpHttpServer\Cookie;
 
 final readonly class App
 {
@@ -26,12 +27,11 @@ final readonly class App
 
         $response = $router->resolve($request);
 
-        // Release the session lock before sending. Closing is a no-op if a controller already closed it, or nothing used it
-        /** @var SessionInterface */
-        $session = $this->container->get(SessionInterface::class);
-        $session->close();
+        /** @var VisitorSession */
+        $visitorSession = $this->container->get(VisitorSession::class);
+        $cookie = $visitorSession->cookie;
 
-        $this->send($response);
+        $this->send($cookie instanceof Cookie ? $response->withCookie($cookie) : $response);
     }
 
     /**

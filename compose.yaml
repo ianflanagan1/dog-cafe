@@ -87,6 +87,7 @@ services:
       - ${HOME}/projects/php/php-randomness/:${HOME}/projects/php/php-randomness/:ro
       - ${HOME}/projects/php/php-redis/:${HOME}/projects/php/php-redis/:ro
       - ${HOME}/projects/php/php-result-type/:${HOME}/projects/php/php-result-type/:ro
+      - ${HOME}/projects/php/php-sessions/:${HOME}/projects/php/php-sessions/:ro
       - ${HOME}/projects/php/php-test-only/:${HOME}/projects/php/php-test-only/:ro
       - ${HOME}/projects/php/php-value-collections/:${HOME}/projects/php/php-value-collections/:ro
       - ${HOME}/projects/php/php-value-equality/:${HOME}/projects/php/php-value-equality/:ro

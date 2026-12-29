@@ -14,7 +14,7 @@ use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpFiles\LocalFiles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Tests\Fakes\ArraySession;
+use Tests\Fakes\Browser;
 
 final class ViewRendererTest extends TestCase
 {
@@ -22,7 +22,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_page_is_an_html_response_with_the_given_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(
+        $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->render(
             status: 201,
             page: $this->page(),
         );
@@ -34,7 +34,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_the_pages_own_stylesheet_and_script_are_loaded(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->render(
+        $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->render(
             status: 200,
             page: $this->page(),
         );
@@ -47,7 +47,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_logged_in_users_picture_is_linked_from_media_storage(): void
     {
-        $auth = new Auth(new ArraySession());
+        $auth = new Auth(Browser::withoutCookies()->request());
         $auth->login(id: 1, picture: 'me.jpg');
 
         $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(status: 200, page: $this->page());
@@ -57,7 +57,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_an_error_is_the_sites_error_page_with_the_errors_status(): void
     {
-        $response = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH)->error(404);
+        $response = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH)->error(404);
 
         $this->assertSame(404, $response->status);
         $this->assertStringContainsString('<title>404</title>', $response->body);
@@ -65,7 +65,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_missing_manifest_is_refused(): void
     {
-        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), __DIR__ . '/missing.json');
+        $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), __DIR__ . '/missing.json');
 
         $this->expectException(RuntimeException::class);
 
@@ -74,7 +74,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_manifest_that_is_not_vites_is_refused(): void
     {
-        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), __FILE__);
+        $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), __FILE__);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('NotAJsonObject');
@@ -84,7 +84,7 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_page_the_frontend_build_has_no_files_for_is_refused(): void
     {
-        $viewRenderer = $this->viewRenderer(new Auth(new ArraySession()), self::MANIFEST_PATH);
+        $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('css/pages/settings.css');
