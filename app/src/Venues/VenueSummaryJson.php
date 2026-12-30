@@ -36,8 +36,8 @@ final readonly class VenueSummaryJson
     {
         $items = json_decode(
             json: $json,
-            associative: true,
-            flags: 0,
+            associative: null,
+            flags: JSON_OBJECT_AS_ARRAY,
         );
 
         if (!is_array($items) || !array_is_list($items)) {

@@ -10,6 +10,7 @@ use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
+use App\Input\InputNumber;
 use App\OpeningHours\LocalTime;
 use App\Venues\InTown;
 use App\Venues\ListedVenue;
@@ -169,10 +170,10 @@ final readonly class ListVenuePageService
      */
     private function cachedTotalPages(string $key, VenueSearch $venueSearch, int $pageSize): int
     {
-        $cached = $this->cachedTexts->find($key) ?? '';
+        $cached = InputNumber::whole($this->cachedTexts->find($key) ?? '');
 
-        if (ctype_digit($cached)) {
-            return max(0, (int) $cached);
+        if ($cached !== null && $cached >= 0) {
+            return $cached;
         }
 
         $totalPages = $this->countPages($venueSearch, $pageSize);
