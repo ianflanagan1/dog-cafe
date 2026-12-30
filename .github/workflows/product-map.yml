@@ -7,9 +7,8 @@
 
 name: Product map
 
+# Only by hand: product-map can't read the page classes in app/src/Views, and is to be replaced.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
