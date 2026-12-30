@@ -30,7 +30,7 @@ vars:
   # directory, so PHP_INI_SCAN_DIR can name it.
   PHP_INI_DIRECTORY: '{{.ROOT_DIR}}/{{.DEPLOY_DIRECTORY}}/php'
 
-  # The unpublished PHP packages that app/composer.json takes from their local checkouts
+  # The unpublished PHP packages that app/composer.json takes from their local clones
   LOCAL_PACKAGES_DIRECTORY: '{{.HOME}}/projects/php'
 
   # The settings of php-preset-ianf-strict-2, which composer install puts in app/vendor/
@@ -88,12 +88,34 @@ tasks:
   ##### SETUP #####
 
   setup:
-    desc: Get a fresh clone or a pool worktree ready for the checks, with the committed git hooks; starts no stack (safe to re-run)
+    desc: Set up the main worktree, once after cloning; starts no stack (safe to re-run)
+    aliases: [setup:main-worktree]
+    cmds:
+      - task: setup:once-per-main-or-stack-worktree
+      - task: setup:once-per-clone
+
+  setup:stack-worktree:
+    desc: Set up a new stack worktree, with the main worktree's secrets; stack-worktrees new runs it
+    preconditions:
+      - sh: test -n "$STACK_MAIN_WORKTREE"
+        msg: 'stack-worktrees new runs this, and says where the main worktree is'
+    cmds:
+      - test -f {{.PHP_DIRECTORY}}/.env || cp "$STACK_MAIN_WORKTREE/{{.PHP_DIRECTORY}}/.env" {{.PHP_DIRECTORY}}/.env
+      # Sets the values that are this worktree's own, from .config/stack-worktrees.toml
+      - stack-worktrees configure
+      - task: setup:once-per-main-or-stack-worktree
+
+  setup:once-per-clone:
+    desc: What every worktree of a clone shares, and the main worktree's app/.env; part of setup
     cmds:
       - task: env:create
       # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
       # top of the working tree, so each pool worktree runs its own copy of .githooks.
       - git config core.hooksPath .githooks
+
+  setup:once-per-main-or-stack-worktree:
+    desc: Install the packages, and let direnv load the devbox environment; part of setup and setup:stack-worktree
+    cmds:
       - task: composer:install
       - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
 
@@ -397,7 +419,7 @@ tasks:
       - docker build --progress=plain {{.NO_CACHE_STRING}} --file {{.PHP_DOCKERFILE}} --target dev --tag {{.PHP_DEV_IMAGE}} ./{{.PHP_DIRECTORY}}
 
   build:php-prod:
-    desc: Build the php prod image, with the unpublished packages as their checkouts have them
+    desc: Build the php prod image, with the unpublished packages as their clones have them
     vars: { NO_CACHE_STRING: *no_cache }
     # The image holds what is on disk, so that must be a commit someone can find again
     preconditions:

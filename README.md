@@ -17,7 +17,7 @@ Access at: [https://dogcafeuk.com](https://dogcafeuk.com)
 
 ## Unpublished packages
 
-`app/composer.json` takes my own packages from their local checkouts, as none is published yet: `php-clock`, `php-console`, `php-database`, `php-environment`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-http-server`, `php-log`, `php-randomness`, `php-redis`, `php-result-type`, `php-sessions`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
+`app/composer.json` takes my own packages from their local clones, as none is published yet: `php-clock`, `php-console`, `php-database`, `php-environment`, `php-escaped-html-templates`, `php-files`, `php-http-client`, `php-http-messages`, `php-http-server`, `php-log`, `php-randomness`, `php-redis`, `php-result-type`, `php-sessions`, `php-test-only`, `php-value-collections` and `php-value-equality`, each in `~/projects/php/`. Without them, `composer install` fails. The development tools come the same way, from the checkouts of `php-preset-ianf-strict-2` (in `~/projects/php/presets/`) and of the PHPStan and Rector rules it requires; a production install leaves them out. Composer links them into `app/vendor/`, so a change in a checkout takes effect here at once, and `compose.yaml` mounts them in the php container, apart from the development tools,, at the paths the links name. `composer.lock` records those paths, home directory included, so another machine needs the same ones.
 
 `task build:php-prod` copies them into the image as they are on disk, and refuses while any has uncommitted changes. The image therefore holds the commits checked out when it was built, not ones that `composer.lock` pins.
 
@@ -46,19 +46,19 @@ Access in a browser at `http://localhost:8080`.
 
 If your user is added to the `docker` group, `sudo` is not required for `task` commands.
 
-If another application is using port 8080, set `HTTP_PORT` in `app/.env` to a free port number `X`, and access `http://localhost:X` instead. To run several copies side by side (e.g. one per git worktree), give each its own `COMPOSE_PROJECT_NAME` and `HTTP_PORT`, or use HTTPS hostnames per checkout (below).
+If another application is using port 8080, set `HTTP_PORT` in `app/.env` to a free port number `X`, and access `http://localhost:X` instead. To run several copies side by side (e.g. one per git worktree), give each its own `COMPOSE_PROJECT_NAME` and `HTTP_PORT`, or use HTTPS hostnames per worktree (below).
 
 The login function requires Google and/or Discord developer ID and Secret configured in `.env`, so will not work out-of-the-box in the local environment.
 
 Execute `task down:delete` to stop and remove all containers, named volumes and networks.
 
-## HTTPS hostnames per checkout (optional)
+## HTTPS hostnames per worktree (optional)
 
-Instead of `http://localhost:8080`, each checkout can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main worktree is `https://main.dogcafe.<domain>`; git worktrees that stack-worktrees makes take `wt1` to `wt9`, each with its own stack, which stack-worktrees starts with `task setup up:detach`.
+Instead of `http://localhost:8080`, each worktree can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main worktree is `https://main.dogcafe.<domain>`; git worktrees that stack-worktrees makes take `wt1` to `wt9`, each with its own stack, which stack-worktrees sets up with `task setup:stack-worktree up:detach`: a copy of the main worktree's `app/.env`, with its own hostname and compose project set.
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
-- [stack-worktrees](https://github.com/ianflanagan1/stack-worktrees): sets each checkout's `app/.env` for its name. `.config/stack-worktrees.toml` holds this project's settings for it.
+- [stack-worktrees](https://github.com/ianflanagan1/stack-worktrees): sets each worktree's `app/.env` for its name. `.config/stack-worktrees.toml` holds this project's settings for it.
 
 Then, in the main worktree:
 
@@ -71,7 +71,7 @@ task down && task up:detach
 
 Login works in a worktree once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
 
-The worktree pool is separate: run `task pool:start` for a session in the next free pool worktree, which needs the pool-worktrees repository checked out at `~/projects/go/pool-worktrees`. A pool worktree, at `~/pool-worktrees/dog-cafe/pool-worktree-NN`, runs only the checks, which need no stack: acquiring it runs `task setup`, and it has no hostname or stack of its own. `task pool:status` lists the pool worktrees.
+The worktree pool is separate: run `task pool:start` for a session in the next free pool worktree, which needs the pool-worktrees repository cloned at `~/projects/go/pool-worktrees`. A pool worktree, at `~/pool-worktrees/dog-cafe/pool-worktree-NN`, runs only the checks, which need no stack: acquiring it installs its packages, and it has no hostname, stack or `app/.env` of its own. `task pool:status` lists the pool worktrees.
 
 ## Checks
 
