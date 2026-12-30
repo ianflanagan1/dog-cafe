@@ -17,6 +17,8 @@ use IanFlanagan\PhpResultType\Value;
  */
 final readonly class ListQuery implements Value
 {
+    private const int FIRST_PAGE = 1;
+
     /**
      * @param PosInt $page
      */
@@ -33,9 +35,11 @@ final readonly class ListQuery implements Value
     public static function in(RequestFields $requestFields): self
     {
         return new self(
-            page: max(1, InputNumber::whole($requestFields->first('page') ?? '') ?? 1),
+            page: max(self::FIRST_PAGE, InputNumber::whole($requestFields->first('page') ?? '') ?? self::FIRST_PAGE),
             venueFilters: VenueFilters::in($requestFields),
-            venueOrderBy: VenueOrderBy::tryFrom(InputNumber::whole($requestFields->first('order_by') ?? '') ?? 0)
+            venueOrderBy: VenueOrderBy::tryFrom(
+                InputNumber::whole($requestFields->first('order_by') ?? '') ?? VenueOrderBy::Smart->value,
+            )
                 ?? VenueOrderBy::Smart,
         );
     }

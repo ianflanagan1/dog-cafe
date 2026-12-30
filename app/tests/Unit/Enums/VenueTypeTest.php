@@ -6,6 +6,7 @@ namespace Tests\Unit\Enums;
 
 use App\Enums\VenueType;
 use App\Framework\Support\Json;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class VenueTypeTest extends TestCase
@@ -33,6 +34,25 @@ final class VenueTypeTest extends TestCase
         $this->assertSame(
             '[1,3]',
             Json::of([VenueType::Cafe, VenueType::Bar]),
+        );
+    }
+
+    public function test_types_are_written_as_their_numbers_and_none_as_every_types(): void
+    {
+        $this->assertSame(
+            '31',
+            VenueType::typesToString(ImmutableList::fromArray([VenueType::Bar, VenueType::Cafe])),
+        );
+        $this->assertSame('123', VenueType::typesToString(ImmutableList::empty()));
+    }
+
+    public function test_each_type_has_a_css_class_of_its_own(): void
+    {
+        $this->assertSame(
+            ['cafe', 'restaurant', 'bar'],
+            ImmutableList::fromArray(VenueType::cases())->map(
+                static fn (VenueType $venueType): string => $venueType->cssClass(),
+            )->items,
         );
     }
 }

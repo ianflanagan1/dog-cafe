@@ -27,7 +27,9 @@ final class FavouriteControllerTest extends TestCase
     {
         $this->assertGreaterThan(0, $this->visitedSite->logIn());
 
-        $this->assertSame(201, $this->save(StoredVenue::numbered(2)->extId())->status);
+        $webResponse = $this->save(StoredVenue::numbered(2)->extId());
+        $this->assertSame(201, $webResponse->status);
+        $this->assertSame('{"data":{"success":true}}', $webResponse->body);
         $this->assertStringContainsString('"name":"The Dog 2"', $this->listed());
         $this->assertStringNotContainsString('"name":"The Dog 1"', $this->listed());
         $this->assertStringContainsString(
@@ -36,7 +38,22 @@ final class FavouriteControllerTest extends TestCase
         );
 
         $this->assertSame(204, $this->remove(StoredVenue::numbered(2)->extId())->status);
-        $this->assertStringContainsString('"items":[]', $this->listed());
+        $this->assertSame('{"data":{"items":[],"totalPages":0,"timestamp":1}}', $this->listed());
+    }
+
+    public function test_a_users_favourite_is_marked_on_its_own_page_alone(): void
+    {
+        $this->assertGreaterThan(0, $this->visitedSite->logIn());
+        $this->assertSame(201, $this->save(StoredVenue::numbered(2)->extId())->status);
+
+        $this->assertStringContainsString(
+            '/images/core/fav-on.svg',
+            $this->visitedSite->answer(Requests::get(target: '/venue/The-Dog-2', headers: []))->body,
+        );
+        $this->assertStringContainsString(
+            '/images/core/fav-off.svg',
+            $this->visitedSite->answer(Requests::get(target: '/venue/The-Dog-1', headers: []))->body,
+        );
     }
 
     public function test_removing_a_venue_that_is_not_saved_changes_nothing(): void
@@ -61,7 +78,14 @@ final class FavouriteControllerTest extends TestCase
         $this->assertGreaterThan(0, $this->visitedSite->logIn());
 
         $this->assertSame(422, $this->save('')->status);
-        $this->assertSame(422, $this->save('not-an-id')->status);
+        $webResponse = $this->visitedSite->answer(Requests::of(
+            httpMethod: HttpMethod::Post,
+            target: '/api/v1/favs',
+            headers: ['content-type' => 'application/x-www-form-urlencoded', 'accept' => 'application/json'],
+            body: 'ext_id=not-an-id',
+        ));
+        $this->assertSame(422, $webResponse->status);
+        $this->assertStringContainsString('Value given for `ext_id` is not valid', $webResponse->body);
     }
 
     public function test_a_page_of_favourites_after_the_last_is_not_found(): void

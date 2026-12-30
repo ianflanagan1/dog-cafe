@@ -58,6 +58,20 @@ final class VenueRouteBuilderServiceTest extends TestCase
     }
 
     /**
+     * @return Iterator<non-empty-string, array{int<0, max>, int<0, max>, ?non-empty-string}>
+     */
+    public static function pages(): Iterator
+    {
+        yield 'the first' => [1, 3, '/favs'];
+        yield 'the last' => [3, 3, '/favs?page=3'];
+        yield 'before the first' => [0, 3, null];
+        yield 'after the last' => [4, 3, null];
+        yield 'after the only one' => [2, 1, null];
+        yield 'the first of no results' => [1, 0, '/favs'];
+        yield 'after the first of no results' => [2, 0, null];
+    }
+
+    /**
      * @param positive-int $page
      * @param list<VenueType> $types
      * @param non-empty-string $expected
@@ -75,5 +89,26 @@ final class VenueRouteBuilderServiceTest extends TestCase
         );
 
         $this->assertSame($expected, $url);
+    }
+
+    /**
+     * @param int<0, max> $page
+     * @param int<0, max> $totalPages
+     * @param ?non-empty-string $expected
+     */
+    #[DataProvider('pages')]
+    public function test_only_a_page_that_exists_has_an_address_and_the_first_exists_without_results(int $page, int $totalPages, ?string $expected): void
+    {
+        $this->assertSame(
+            $expected,
+            VenueRouteBuilderService::build(
+                base: '/favs',
+                totalPages: $totalPages,
+                page: $page,
+                types: ImmutableList::empty(),
+                openingFilter: OpeningFilter::AnyTime,
+                town: null,
+            ),
+        );
     }
 }

@@ -52,7 +52,7 @@ final class WebsiteTest extends TestCase
         yield 'a list asked for at no time' => ['/api/v1/search-list/London', '"timestamp":null'];
         yield 'towns' => ['/api/v1/search-town?search=ba', '"results":[["Bath","Bath"'];
         yield 'one venue' => ['/api/v1/venue-short?ext_id=' . StoredVenue::numbered(1)->extId(), '"venue":{'];
-        yield 'the venues on the map' => ['/api/v1/search-map?lat1=51&lat2=52&lng1=-1&lng2=0&zoom=16&timestamp=5', '"timestamp":5'];
+        yield 'the venues on the map' => ['/api/v1/search-map?lat1=51&lat2=52&lng1=-1&lng2=0&zoom=16&timestamp=5', '{"data":{"points":[[1,51.5,-0.1391598,"0000000000000000000001"],[1,51.5,-0.1391598,"0000000000000000000002"]],"timestamp":5}}'];
     }
 
     /**

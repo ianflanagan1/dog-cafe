@@ -66,6 +66,10 @@ final class AccountManagementControllerTest extends TestCase
             $webResponse->status,
             [204, 303],
         );
+        $this->assertStringContainsString(
+            'Max-Age=0',
+            Headers::first($webResponse, 'set-cookie') ?? '',
+        );
         $this->assertNull($this->visitedSite->userId());
     }
 

@@ -28,12 +28,11 @@ final class VenueRouteBuilderService
     {
         $args = [];
 
-        // Validate page
-        if (
-            $page < 1                                       // Page is not positive; Occurs when building for "last page" from Page 1
-            || ($totalPages > 0 && $page > $totalPages)     // Results exist and Page exceeds total pages
-            || ($totalPages < 1 && $page !== 1)             // No results and Page is not 1
-        ) {
+        // A list without results has a first page too
+        $lastPage = max(1, $totalPages);
+
+        // Page is 0 when building for "last page" from Page 1
+        if ($page < 1 || $page > $lastPage) {
             return null;
         }
 
