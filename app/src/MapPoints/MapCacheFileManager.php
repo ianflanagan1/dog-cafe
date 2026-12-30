@@ -338,7 +338,7 @@ final readonly class MapCacheFileManager
         }
 
         $openTimes = self::timesIn($result->value);
-        $earlier = $openTimes->filter(static fn (string $time): bool => $time < $currentTime);
+        $earlier = $openTimes->filter(static fn (string $time): bool => strcmp($time, $currentTime) < 0);
 
         return $earlier->last()
             ?? $openTimes->first()

@@ -33,6 +33,6 @@ final readonly class OpenBetween implements Value
 
     public function closesTheNextDay(): bool
     {
-        return $this->closes <= $this->opens;
+        return strcmp($this->closes, $this->opens) <= 0;
     }
 }
