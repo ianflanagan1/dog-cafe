@@ -36,9 +36,7 @@ final readonly class Availability implements Value
             openState: $openNow instanceof OpenBetween ? OpenState::Open : OpenState::Closed,
             changeTime: match (true) {
                 $openNow instanceof OpenBetween          => Time::militaryToCivilianTime($openNow->closes),
-                $today !== null && strcmp($time, $today->opens) < 0 => 'at ' . Time::militaryToCivilianTime(
-                    $today->opens,
-                ),
+                $today !== null && $today->opensAfter($time) => 'at ' . Time::militaryToCivilianTime($today->opens),
                 default                                  => self::nextOpening($openingHours, $localTime->day),
             },
         );
@@ -56,7 +54,7 @@ final readonly class Availability implements Value
         $yesterday = $openingHours->byDay[($day + 6) % 7] ?? null;
 
         return match (true) {
-            $today !== null && strcmp($today->opens, $time) <= 0 && ($today->closesTheNextDay() || strcmp(
+            $today !== null && !$today->opensAfter($time) && ($today->closesTheNextDay() || strcmp(
                 string1: $time,
                 string2: $today->closes,
             ) < 0) => $today,

@@ -25,7 +25,7 @@ final readonly class OpeningHours implements Value
     {
         $inOrder = [];
 
-        for ($day = 0; $day <= 6; ++$day) {
+        foreach ([0, 1, 2, 3, 4, 5, 6] as $day) {
             if (isset($byDay[$day])) {
                 $inOrder[$day] = $byDay[$day];
             }

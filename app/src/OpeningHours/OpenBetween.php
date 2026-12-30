@@ -31,6 +31,14 @@ final readonly class OpenBetween implements Value
         return new self($opens, $closes);
     }
 
+    /**
+     * Whether it opens later in the day than the time, such as 09:05.
+     */
+    public function opensAfter(string $time): bool
+    {
+        return strcmp($this->opens, $time) > 0;
+    }
+
     public function closesTheNextDay(): bool
     {
         return strcmp($this->closes, $this->opens) <= 0;
