@@ -34,6 +34,7 @@ final class FunctionCallsTest extends TestCase
         yield 'a static method' => ["Shell::exec('ls');"];
         yield 'a declaration' => ['class Shell { function exec() {} }'];
         yield 'a class of that name' => ['new exec();'];
+        yield 'the last word of a file' => ['exec'];
         yield 'a constant' => ['echo exec;'];
         yield 'a function of a namespace' => ["Shell\\exec('ls');"];
         yield 'text' => ["echo \"exec('ls')\";"];
@@ -63,7 +64,7 @@ final class FunctionCallsTest extends TestCase
     private function callsIn(string $code): ImmutableList
     {
         return FunctionCalls::in(
-            code: "<?php\n\n{$code}\n",
+            code: "<?php\n\n{$code}",
             package: 'acme/web',
             file: 'src/Web.php',
             functions: ImmutableList::fromArray(['exec']),

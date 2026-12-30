@@ -25,63 +25,46 @@ final readonly class FunctionCalls
      */
     public static function in(string $code, string $package, string $file, ImmutableList $functions): ImmutableList
     {
-        $tokens = array_values(PhpToken::tokenize($code));
         $calls = [];
+        $before = null;
+        $call = null;
 
-        foreach ($tokens as $i => $token) {
+        foreach (PhpToken::tokenize($code) as $token) {
+            if ($token->isIgnorable()) {
+                continue;
+            }
+
+            if ($call instanceof FunctionCall && $token->text === '(') {
+                $calls[] = $call;
+            }
+
             $name = strtolower(ltrim($token->text, '\\'));
-
-            if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && $functions->some(
+            $call = self::canBeCalled($token, $before) && $functions->some(
                 static fn (string $function): bool => $function === $name,
-            ) && self::isCall($tokens, $i)) {
-                $calls[] = FunctionCall::of(
+            )
+                ? FunctionCall::of(
                     package: $package,
                     function: $name,
                     file: $file,
                     line: $token->line,
-                );
-            }
+                )
+                : null;
+            $before = $token;
         }
 
         return ImmutableList::fromArray($calls);
     }
 
     /**
-     * True for `name(` and `\name(`, false for methods, declarations, `new name(` and constants.
+     * Whether a bracket after the token would make a call to a function: true for `name` and `\name`, false for the name
+     * of a method, of a class after `new`, and in a declaration.
      *
-     * @param list<PhpToken> $tokens
+     * @param ?PhpToken $before The one before it that isn't space or a comment
      */
-    private static function isCall(array $tokens, int $index): bool
+    private static function canBeCalled(PhpToken $token, ?PhpToken $before): bool
     {
-        $before = self::nearest(
-            tokens: $tokens,
-            index: $index,
-            step: -1,
-        );
-
-        return self::nearest(
-            tokens: $tokens,
-            index: $index,
-            step: 1,
-        )?->text === '(' && $before?->is(
+        return $token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && $before?->is(
             [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW, T_CONST],
         ) !== true;
-    }
-
-    /**
-     * The nearest token in that direction that isn't space or a comment. Null when there is none.
-     *
-     * @param list<PhpToken> $tokens
-     * @param -1|1 $step
-     */
-    private static function nearest(array $tokens, int $index, int $step): ?PhpToken
-    {
-        $position = $index + $step;
-
-        while (($tokens[$position] ?? null)?->isIgnorable() === true) {
-            $position += $step;
-        }
-
-        return $tokens[$position] ?? null;
     }
 }

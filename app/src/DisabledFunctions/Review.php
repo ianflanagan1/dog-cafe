@@ -25,13 +25,19 @@ final readonly class Review
      */
     public static function problems(ImmutableList $calls, ImmutableList $reviewed): ImmutableList
     {
-        $problems = [];
+        $places = [];
 
         foreach ($calls->items as $item) {
             if (!$reviewed->some(static fn (ReviewedCall $reviewedCall): bool => self::covers($reviewedCall, $item))) {
-                $problem = "{$item->package} calls {$item->function}(), which production disables:";
-                $problems[$problem] = ($problems[$problem] ?? $problem) . "\n    {$item->file}:{$item->line}";
+                $heading = "{$item->package} calls {$item->function}(), which production disables:";
+                $places[$heading] = ($places[$heading] ?? '') . "\n    {$item->file}:{$item->line}";
             }
+        }
+
+        $problems = [];
+
+        foreach ($places as $heading => $place) {
+            $problems[] = $heading . $place;
         }
 
         $stale = $reviewed
@@ -44,7 +50,7 @@ final readonly class Review
                 static fn (ReviewedCall $reviewedCall): string => "{$reviewedCall->package} no longer calls {$reviewedCall->function}() (or isn't installed): remove it from ReviewedCalls",
             );
 
-        return ImmutableList::fromArray(array_values($problems))->concat($stale);
+        return ImmutableList::fromArray($problems)->concat($stale);
     }
 
     private static function covers(ReviewedCall $reviewedCall, FunctionCall $functionCall): bool

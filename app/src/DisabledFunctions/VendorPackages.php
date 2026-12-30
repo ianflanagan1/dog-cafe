@@ -25,16 +25,16 @@ final readonly class VendorPackages
     {
         $installed = json_decode(
             json: $installedJson,
-            associative: true,
-            flags: 0,
+            associative: null,
+            flags: JSON_OBJECT_AS_ARRAY,
         );
         $packages = is_array($installed) ? $installed['packages'] ?? null : null;
         $namesForDevelopment = is_array($installed) ? $installed['dev-package-names'] ?? null : null;
         $developmentOnly = ImmutableList::fromArray(
-            is_array($namesForDevelopment) ? array_values($namesForDevelopment) : [],
+            is_array($namesForDevelopment) && array_is_list($namesForDevelopment) ? $namesForDevelopment : [],
         );
 
-        return ImmutableList::fromArray(is_array($packages) ? array_values($packages) : [])
+        return ImmutableList::fromArray(is_array($packages) && array_is_list($packages) ? $packages : [])
             ->mapNotNull(
                 static fn (mixed $package): ?VendorPackage => is_array($package) ? self::parse($package) : null,
             )
