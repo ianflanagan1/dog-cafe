@@ -57,6 +57,18 @@ final readonly class TestDatabase
         return ImmutableList::fromArray($result->value)->map(static fn (Row $row): array => $row->columns)->items;
     }
 
+    /**
+     * Runs SQL that gives no rows.
+     */
+    public static function execute(PostgresDatabase $database, string $sql): void
+    {
+        $result = $database->execute(Statement::of(sql: $sql, parameters: []));
+
+        if ($result instanceof Failure) {
+            throw new LogicException("Broke the constraint {$result->error->constraint}");
+        }
+    }
+
     private static function connection(string $name): PostgresDatabase
     {
         $directory = getenv('TEST_POSTGRES_DIRECTORY');
@@ -73,14 +85,5 @@ final readonly class TestDatabase
             password: '',
             encryption: Encryption::None,
         ));
-    }
-
-    private static function execute(PostgresDatabase $database, string $sql): void
-    {
-        $result = $database->execute(Statement::of(sql: $sql, parameters: []));
-
-        if ($result instanceof Failure) {
-            throw new LogicException("Broke the constraint {$result->error->constraint}");
-        }
     }
 }
