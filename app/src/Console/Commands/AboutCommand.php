@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Framework\Console\CommandInterface;
 use App\Framework\Console\Output;
 use App\Settings\Settings;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 /**
@@ -25,9 +26,9 @@ final readonly class AboutCommand implements CommandInterface
     }
 
     #[Override]
-    public function run(array $args, Output $output): int
+    public function run(ImmutableList $args, Output $output): int
     {
-        if ($args !== []) {
+        if (!$args->isEmpty()) {
             $output->error('about takes no arguments');
             return self::INVALID;
         }

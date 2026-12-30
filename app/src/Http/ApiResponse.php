@@ -8,6 +8,7 @@ use App\Framework\Errors\Error;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use RuntimeException;
 
 /**
@@ -32,13 +33,13 @@ final readonly class ApiResponse
     }
 
     /**
-     * @param list<Error> $errors
+     * @param ImmutableList<Error> $errors
      */
-    public static function errors(ResponseStatus $responseStatus, array $errors): WebResponse
+    public static function errors(ResponseStatus $responseStatus, ImmutableList $errors): WebResponse
     {
         return self::of(
             responseStatus: $responseStatus,
-            content: ['errors' => array_map(static fn (Error $error): array => $error->toArray(), $errors)],
+            content: ['errors' => $errors->map(static fn (Error $error): array => $error->toArray())->items],
         );
     }
 }

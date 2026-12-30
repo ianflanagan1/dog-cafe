@@ -6,6 +6,7 @@ namespace App\Framework\Media;
 
 use App\Framework\Support\BuiltUrl;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Builds the public URL of a file in media storage, which is local disk served by nginx in dev and an S3 bucket in
@@ -26,12 +27,11 @@ final readonly class MediaUrl
      */
     public function of(string $path): SafeUrl
     {
-        return BuiltUrl::of($this->baseUrl . '/' . implode(
-            separator: '/',
-            array: array_map(
-                callback: rawurlencode(...),
-                array: explode('/', $path),
+        return BuiltUrl::of(
+            $this->baseUrl . '/' . ImmutableList::join(
+                list: ImmutableList::fromArray(explode('/', $path))->map(rawurlencode(...)),
+                separator: '/',
             ),
-        ));
+        );
     }
 }

@@ -15,6 +15,7 @@ use App\Framework\Console\StandardStreams;
 use IanFlanagan\PhpConsole\Console as StandardConsole;
 use IanFlanagan\PhpFiles\DirectoryLister;
 use IanFlanagan\PhpFiles\LocalFiles;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -35,8 +36,4 @@ $console = new Console(
 $arguments = $argv ?? throw new RuntimeException('This runs only on the command line');
 
 // One of the app's exits (phpstan.neon): Composer and the image's build see the check's exit code
-exit($console->run(['check', ...array_slice(
-    array: $arguments,
-    offset: 1,
-    preserve_keys: false,
-)]));
+exit($console->run(ImmutableList::fromArray(['check'])->concat(ImmutableList::fromArray($arguments)->drop(1))));

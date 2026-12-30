@@ -15,6 +15,7 @@ use IanFlanagan\PhpHttpServer\RedirectStatus;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * The responses to requests that can't be met: JSON for a client that asks for it, and otherwise a page.
@@ -95,7 +96,7 @@ final readonly class ErrorResponses
         return self::wantsJson($webRequest)
             ? ApiResponse::errors(
                 responseStatus: $responseStatus,
-                errors: [Error::of(code: $errorCode, placeholders: [])],
+                errors: ImmutableList::fromArray([Error::of(code: $errorCode, placeholders: [])]),
             )
             : $this->viewRenderer->error($responseStatus);
     }

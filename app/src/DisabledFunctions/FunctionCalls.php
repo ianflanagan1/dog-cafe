@@ -31,10 +31,8 @@ final readonly class FunctionCalls
         foreach ($tokens as $i => $token) {
             $name = strtolower(ltrim($token->text, '\\'));
 
-            if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && in_array(
-                needle: $name,
-                haystack: $functions->items,
-                strict: true,
+            if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && $functions->some(
+                static fn (string $function): bool => $function === $name,
             ) && self::isCall($tokens, $i)) {
                 $calls[] = FunctionCall::of(
                     package: $package,

@@ -18,6 +18,7 @@ use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 final readonly class SuggestController
 {
@@ -47,7 +48,7 @@ final readonly class SuggestController
                 : new SuggestPage(
                     formToken: $this->formTokens->forPage(),
                     suggestion: '',
-                    errors: [],
+                    errors: ImmutableList::empty(),
                 ),
         );
     }
@@ -76,7 +77,7 @@ final readonly class SuggestController
                 page: new SuggestPage(
                     formToken: $this->formTokens->forPage(),
                     suggestion: $requestFields->first(self::SUGGESTION) ?? '',
-                    errors: [$result->error],
+                    errors: ImmutableList::fromArray([$result->error]),
                 ),
             );
         }

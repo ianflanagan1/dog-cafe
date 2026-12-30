@@ -14,6 +14,7 @@ use IanFlanagan\PhpHttpServer\RequestFields;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpResultType\Value;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Which part of the map a request asks for the venues of.
@@ -83,7 +84,9 @@ final readonly class MapQuery implements Value
                 zoom: $zoomResult->value,
                 venueFilters: VenueFilters::in($requestFields),
             ))
-            : Failure::of(InputErrors::among([$lat1Result, $lat2Result, $lng1Result, $lng2Result, $zoomResult]));
+            : Failure::of(InputErrors::among(ImmutableList::fromArray(
+                [$lat1Result, $lat2Result, $lng1Result, $lng2Result, $zoomResult],
+            )));
     }
 
     /**

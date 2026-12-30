@@ -8,6 +8,7 @@ use App\Framework\Errors\Error;
 use App\Framework\View\Page;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 final readonly class SuggestPage implements Page
@@ -16,12 +17,12 @@ final readonly class SuggestPage implements Page
 
     /**
      * @param string $suggestion What the form is prefilled with
-     * @param list<Error> $errors
+     * @param ImmutableList<Error> $errors
      */
     public function __construct(
         private string $formToken,
         private string $suggestion,
-        private array $errors,
+        private ImmutableList $errors,
     ) {
     }
 
@@ -70,9 +71,9 @@ final readonly class SuggestPage implements Page
                 </div>
                 HTML,
             values: [
-                'errors'     => implode(
+                'errors'     => ImmutableList::join(
+                    list: $this->errors->map(static fn (Error $error): string => $error->message . '. '),
                     separator: '',
-                    array: array_map(static fn (Error $error): string => $error->message . '. ', $this->errors),
                 ),
                 'formToken'  => $this->formToken,
                 'suggestion' => $this->suggestion,

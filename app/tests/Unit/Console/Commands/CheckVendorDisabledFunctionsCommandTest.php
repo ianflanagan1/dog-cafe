@@ -68,7 +68,7 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
         $this->assertSame(CommandInterface::FAILURE, $this->check([]));
         $this->assertStringContainsString(
             "acme/web calls exec(), which production disables:\n    src/Web.php:3",
-            implode("\n", $this->fakeOutput->errors),
+            $this->fakeOutput->errorText(),
         );
     }
 
@@ -93,10 +93,7 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
             CommandInterface::FAILURE,
             $this->check([ReviewedCall::of('acme/web', 'exec')]),
         );
-        $this->assertStringContainsString(
-            'acme/web no longer calls exec()',
-            implode("\n", $this->fakeOutput->errors),
-        );
+        $this->assertStringContainsString('acme/web no longer calls exec()', $this->fakeOutput->errorText());
     }
 
     public function test_the_tests_of_a_package_linked_to_its_checkout_are_left_out_and_those_of_others_are_not(): void
@@ -115,11 +112,14 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
         $this->assertSame(CommandInterface::INVALID, $this->check([]));
         $this->assertSame(
             CommandInterface::INVALID,
-            $this->command([])->run([$this->temporaryDirectory->path . '/none.ini'], $this->fakeOutput),
+            $this->command([])->run(
+                args: ImmutableList::fromArray([$this->temporaryDirectory->path . '/none.ini']),
+                output: $this->fakeOutput,
+            ),
         );
         $this->assertSame(
             CommandInterface::INVALID,
-            $this->command([])->run(args: [], output: $this->fakeOutput),
+            $this->command([])->run(ImmutableList::empty(), $this->fakeOutput),
         );
     }
 
@@ -136,7 +136,10 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
      */
     private function check(array $reviewedCalls): int
     {
-        return $this->command($reviewedCalls)->run([$this->temporaryDirectory->path . '/php.ini'], $this->fakeOutput);
+        return $this->command($reviewedCalls)->run(
+            args: ImmutableList::fromArray([$this->temporaryDirectory->path . '/php.ini']),
+            output: $this->fakeOutput,
+        );
     }
 
     /**

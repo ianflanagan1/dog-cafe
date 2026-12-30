@@ -29,17 +29,18 @@ final readonly class VendorPackages
             flags: 0,
         );
         $packages = is_array($installed) ? $installed['packages'] ?? null : null;
-        $developmentOnly = is_array($installed) ? $installed['dev-package-names'] ?? null : null;
+        $namesForDevelopment = is_array($installed) ? $installed['dev-package-names'] ?? null : null;
+        $developmentOnly = ImmutableList::fromArray(
+            is_array($namesForDevelopment) ? array_values($namesForDevelopment) : [],
+        );
 
         return ImmutableList::fromArray(is_array($packages) ? array_values($packages) : [])
             ->mapNotNull(
                 static fn (mixed $package): ?VendorPackage => is_array($package) ? self::parse($package) : null,
             )
             ->filter(
-                static fn (VendorPackage $vendorPackage): bool => !in_array(
-                    needle: $vendorPackage->name,
-                    haystack: is_array($developmentOnly) ? $developmentOnly : [],
-                    strict: true,
+                static fn (VendorPackage $vendorPackage): bool => !$developmentOnly->some(
+                    static fn (mixed $name): bool => $name === $vendorPackage->name,
                 ),
             )
             ->sortBy(static fn (VendorPackage $vendorPackage): string => $vendorPackage->name);

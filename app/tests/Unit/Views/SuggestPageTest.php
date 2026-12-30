@@ -7,6 +7,7 @@ namespace Tests\Unit\Views;
 use App\Framework\Errors\Error;
 use App\Framework\Errors\ErrorCode;
 use App\Views\SuggestPage;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class SuggestPageTest extends TestCase
@@ -16,7 +17,7 @@ final class SuggestPageTest extends TestCase
         $body = new SuggestPage(
             formToken: 'token',
             suggestion: '',
-            errors: [],
+            errors: ImmutableList::empty(),
         )->body()->markup;
 
         $this->assertStringContainsString('<p class="error"></p>', $body);
@@ -29,13 +30,13 @@ final class SuggestPageTest extends TestCase
         $body = new SuggestPage(
             formToken: 'token',
             suggestion: '</textarea><script>',
-            errors: [
+            errors: ImmutableList::fromArray([
                 Error::of(code: ErrorCode::ItemNotFound, placeholders: []),
                 Error::of(
                     code: ErrorCode::ParameterTooLong,
                     placeholders: ['field' => 'suggest', 'parameter' => 9],
                 ),
-            ],
+            ]),
         )->body()->markup;
 
         $this->assertStringContainsString(
@@ -52,7 +53,7 @@ final class SuggestPageTest extends TestCase
             new SuggestPage(
                 formToken: 'token',
                 suggestion: '',
-                errors: [],
+                errors: ImmutableList::empty(),
             )->head()->markup,
         );
     }

@@ -20,10 +20,9 @@ final readonly class ServedArea
      */
     public static function includes(string $countryCode): bool
     {
-        return in_array(
-            needle: $countryCode,
-            haystack: ['GB', 'IM', 'JE', 'GG'],
-            strict: true,
-        );
+        return match ($countryCode) {
+            'GB', 'IM', 'JE', 'GG' => true,
+            default => false,
+        };
     }
 }

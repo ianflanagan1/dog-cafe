@@ -117,18 +117,16 @@ final readonly class LoginAttempts
      */
     private static function withoutTheOldest(Session $session): Session
     {
-        $names = ImmutableList::fromArray(array_keys($session->entries))
+        return ImmutableList::fromArray(array_keys($session->entries))
             ->mapNotNull(
                 static fn (int|string $name): ?string => is_string($name) && str_starts_with($name, self::PREFIX) ? $name : null,
             )
-            ->sortByDescending(static fn (string $name): int => (int) $session->entry($name));
-        $shortened = $session;
-
-        foreach ($names->drop(self::MAX_ATTEMPTS - 1)->items as $item) {
-            $shortened = $shortened->without($item);
-        }
-
-        return $shortened;
+            ->sortByDescending(static fn (string $name): int => (int) $session->entry($name))
+            ->drop(self::MAX_ATTEMPTS - 1)
+            ->fold(
+                seed: $session,
+                step: static fn (Session $shortened, string $name): Session => $shortened->without($name),
+            );
     }
 
     private static function pageAt(string $location): SafeUrl

@@ -8,6 +8,7 @@ use App\Framework\Errors\Error;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\ResultErrorInterface;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Everything wrong with what a request gave.
@@ -15,27 +16,21 @@ use IanFlanagan\PhpResultType\Success;
 final readonly class InputErrors implements ResultErrorInterface
 {
     /**
-     * @param list<Error> $errors
+     * @param ImmutableList<Error> $errors
      */
-    private function __construct(public array $errors)
+    private function __construct(public ImmutableList $errors)
     {
     }
 
     /**
      * The errors of those results that are failures.
      *
-     * @param list<Success<string|int|float>|Failure<Error>> $results
+     * @param ImmutableList<Success<string|int|float>|Failure<Error>> $results
      */
-    public static function among(array $results): self
+    public static function among(ImmutableList $results): self
     {
-        $errors = [];
-
-        foreach ($results as $result) {
-            if ($result instanceof Failure) {
-                $errors[] = $result->error;
-            }
-        }
-
-        return new self($errors);
+        return new self($results->mapNotNull(
+            static fn (Success|Failure $result): ?Error => $result instanceof Failure ? $result->error : null,
+        ));
     }
 }

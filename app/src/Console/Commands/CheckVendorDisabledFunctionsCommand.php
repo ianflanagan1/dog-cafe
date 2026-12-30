@@ -41,11 +41,11 @@ final readonly class CheckVendorDisabledFunctionsCommand implements CommandInter
     }
 
     #[Override]
-    public function run(array $args, Output $output): int
+    public function run(ImmutableList $args, Output $output): int
     {
-        $iniPath = $args[0] ?? '';
+        $iniPath = $args->first() ?? '';
 
-        if ($iniPath === '' || count($args) > 1) {
+        if ($iniPath === '' || $args->size() > 1) {
             $output->error("Give one argument, the path of production's php.ini");
             return self::INVALID;
         }

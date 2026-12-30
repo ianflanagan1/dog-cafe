@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Framework\Console;
 
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Throwable;
 
 /**
@@ -22,13 +23,13 @@ final readonly class Console
     }
 
     /**
-     * @param list<string> $args The command line after the script name: a command's name, then its arguments.
+     * @param ImmutableList<string> $args The command line after the script name: a command's name, then its arguments.
      *                           No name runs `list`
      * @return int The process exit code
      */
-    public function run(array $args): int
+    public function run(ImmutableList $args): int
     {
-        $name = $args[0] ?? 'list';
+        $name = $args->first() ?? 'list';
 
         if ($name === 'list') {
             $this->list();
@@ -41,14 +42,7 @@ final readonly class Console
         }
 
         try {
-            return $this->commands[$name]->run(
-                args: array_slice(
-                    array: $args,
-                    offset: 1,
-                    preserve_keys: false,
-                ),
-                output: $this->output,
-            );
+            return $this->commands[$name]->run($args->drop(1), $this->output);
         } catch (Throwable $throwable) {
             $this->output->error(
                 $throwable::class . ': ' . $throwable->getMessage() . PHP_EOL . $throwable->getTraceAsString(),
@@ -59,25 +53,30 @@ final readonly class Console
 
     private function list(): void
     {
-        $descriptions = ['list' => 'List the commands'];
-
-        foreach ($this->commands as $name => $command) {
-            $descriptions[$name] = $command->description();
-        }
-
-        ksort($descriptions, SORT_STRING);
-        $width = max(array_map(strlen(...), array_keys($descriptions)));
+        $names = ImmutableList::fromArray(['list', ...array_keys($this->commands)])
+            ->sortBy(static fn (string $name): string => $name);
+        $width = $names->fold(
+            seed: 0,
+            step: static fn (int $widest, string $name): int => max($widest, strlen($name)),
+        );
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
         $this->output->line('');
         $this->output->line('Commands:');
 
-        foreach ($descriptions as $name => $description) {
+        foreach ($names->items as $item) {
             $this->output->line('  ' . str_pad(
-                string: $name,
+                string: $item,
                 length: $width,
                 pad_type: STR_PAD_RIGHT,
-            ) . '  ' . $description);
+            ) . '  ' . $this->description($item));
         }
+    }
+
+    private function description(string $name): string
+    {
+        return isset($this->commands[$name])
+            ? $this->commands[$name]->description()
+            : 'List the commands';
     }
 }

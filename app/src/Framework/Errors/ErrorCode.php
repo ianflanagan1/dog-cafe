@@ -55,8 +55,7 @@ enum ErrorCode: int
             //  _           Literal (underscore)
             //  +           One or more such characters
 
-            $missing = implode(', ', $matches);
-            throw new RuntimeException("Missing placeholders in error message: {$missing}");
+            throw new RuntimeException("Missing placeholder in error message: {$matches[0]}");
         }
 
         return $message;

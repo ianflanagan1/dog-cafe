@@ -33,6 +33,7 @@ use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -128,7 +129,10 @@ final readonly class FavouriteController
         $result = VenueReference::extIdIn(FormFields::in($webRequest));
 
         if ($result instanceof Failure) {
-            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
+            return $this->errorResponses->invalidInput(
+                webRequest: $webRequest,
+                inputErrors: InputErrors::among(ImmutableList::fromArray([$result])),
+            );
         }
 
         $id = $this->venues->findId($result->value);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fakes;
 
 use App\Framework\Console\Output;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 /**
@@ -17,6 +18,22 @@ final class FakeOutput implements Output
 
     /** @var list<string> */
     public private(set) array $errors = [];
+
+    /**
+     * The lines, one under another.
+     */
+    public function text(): string
+    {
+        return ImmutableList::join(ImmutableList::fromArray($this->lines), "\n");
+    }
+
+    /**
+     * The errors, one under another.
+     */
+    public function errorText(): string
+    {
+        return ImmutableList::join(ImmutableList::fromArray($this->errors), "\n");
+    }
 
     #[Override]
     public function line(string $text): void

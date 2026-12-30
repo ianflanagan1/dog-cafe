@@ -87,7 +87,7 @@ final class MapQueryTest extends TestCase
         $this->assertInstanceOf(Failure::class, $result);
         $this->assertSame(
             $messages,
-            array_map(static fn (Error $error): string => $error->message, $result->error->errors),
+            $result->error->errors->map(static fn (Error $error): string => $error->message)->items,
         );
     }
 

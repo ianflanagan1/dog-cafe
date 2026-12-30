@@ -25,6 +25,7 @@ use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 final readonly class VenueController
 {
@@ -46,7 +47,10 @@ final readonly class VenueController
         $result = VenueReference::extIdIn($webRequest->query());
 
         if ($result instanceof Failure) {
-            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
+            return $this->errorResponses->invalidInput(
+                webRequest: $webRequest,
+                inputErrors: InputErrors::among(ImmutableList::fromArray([$result])),
+            );
         }
 
         $venueSummary = $this->venues->findSummary($result->value);

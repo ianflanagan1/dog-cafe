@@ -14,6 +14,7 @@ use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 final readonly class TownController
 {
@@ -37,7 +38,10 @@ final readonly class TownController
         );
 
         if ($result instanceof Failure) {
-            return $this->errorResponses->invalidInput($webRequest, InputErrors::among([$result]));
+            return $this->errorResponses->invalidInput(
+                webRequest: $webRequest,
+                inputErrors: InputErrors::among(ImmutableList::fromArray([$result])),
+            );
         }
 
         return ApiResponse::of(
