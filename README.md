@@ -71,7 +71,7 @@ task down && task up:detach
 
 Login works in a worktree once its hostname is registered with Google and Discord: see [docs/external](docs/external/).
 
-The worktree pool is separate: run `task pool:start` for a session in the next free slot, which needs the pool-worktrees repository checked out at `~/projects/go/pool-worktrees`. A slot, at `~/pool-worktrees/dog-cafe/slot-NN`, runs only the checks, which need no stack: acquiring it runs `task setup`, and it has no hostname or stack of its own. `task pool:status` lists the slots.
+The worktree pool is separate: run `task pool:start` for a session in the next free pool worktree, which needs the pool-worktrees repository checked out at `~/projects/go/pool-worktrees`. A pool worktree, at `~/pool-worktrees/dog-cafe/pool-worktree-NN`, runs only the checks, which need no stack: acquiring it runs `task setup`, and it has no hostname or stack of its own. `task pool:status` lists the pool worktrees.
 
 ## Checks
 
