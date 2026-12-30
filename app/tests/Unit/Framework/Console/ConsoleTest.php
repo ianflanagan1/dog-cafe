@@ -28,9 +28,17 @@ final class ConsoleTest extends TestCase
         $exitCode = $this->console()->run(ImmutableList::empty());
 
         $this->assertSame(CommandInterface::SUCCESS, $exitCode);
-        $this->assertStringContainsString('  echo     Write its arguments', $this->fakeOutput->text());
-        $this->assertStringContainsString('  explode  Throw', $this->fakeOutput->text());
-        $this->assertStringContainsString('  list     List the commands', $this->fakeOutput->text());
+        $this->assertSame(
+            [
+                'Usage: php bin/console.php <command> [arguments]',
+                '',
+                'Commands:',
+                '  echo     Write its arguments',
+                '  explode  Throw',
+                '  list     List the commands',
+            ],
+            $this->fakeOutput->lines,
+        );
         $this->assertSame([], $this->fakeOutput->errors);
     }
 
@@ -59,12 +67,15 @@ final class ConsoleTest extends TestCase
         $this->assertStringContainsString('Unknown command "missing"', $this->fakeOutput->errorText());
     }
 
-    public function test_an_exception_from_a_command_is_reported_on_stderr_as_a_failure(): void
+    public function test_an_exception_from_a_command_is_reported_on_stderr_with_its_trace_as_a_failure(): void
     {
         $exitCode = $this->console()->run(ImmutableList::fromArray(['explode']));
 
         $this->assertSame(CommandInterface::FAILURE, $exitCode);
-        $this->assertStringStartsWith(RuntimeException::class . ': Boom' . PHP_EOL, $this->fakeOutput->errorText());
+        $this->assertStringStartsWith(
+            RuntimeException::class . ': Boom' . PHP_EOL . '#0 ',
+            $this->fakeOutput->errorText(),
+        );
     }
 
     private function console(): Console

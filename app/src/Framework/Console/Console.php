@@ -55,10 +55,7 @@ final readonly class Console
     {
         $names = ImmutableList::fromArray(['list', ...array_keys($this->commands)])
             ->sortBy(static fn (string $name): string => $name);
-        $width = $names->fold(
-            seed: 0,
-            step: static fn (int $widest, string $name): int => max($widest, strlen($name)),
-        );
+        $width = strlen($names->maxBy(static fn (string $name): int => strlen($name)) ?? '');
 
         $this->output->line('Usage: php bin/console.php <command> [arguments]');
         $this->output->line('');
