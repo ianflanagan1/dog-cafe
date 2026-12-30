@@ -22,6 +22,7 @@ final class BuiltUrlTest extends TestCase
     public function test_any_other_address_is_a_bug(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Neither an http(s) address nor an absolute path: javascript:alert(1)');
 
         self::fail('It gave ' . get_debug_type(BuiltUrl::of('javascript:alert(1)')));
     }

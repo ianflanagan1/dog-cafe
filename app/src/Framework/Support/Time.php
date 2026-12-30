@@ -31,11 +31,7 @@ final class Time
      */
     public static function militaryToCivilianTime(string $time): string
     {
-        $hour = (int) substr(
-            string: $time,
-            offset: 0,
-            length: 2,
-        ) % 24;
+        $hour = (int) $time % 24; // The cast stops at the colon
         $minutes = substr(
             string: $time,
             offset: 3,
