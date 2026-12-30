@@ -21,7 +21,9 @@ final readonly class FormTokens
      */
     public function forPage(): string
     {
-        return $this->visitorSession->current()?->formToken->text ?? '';
+        $session = $this->visitorSession->current();
+
+        return $session instanceof Session ? $session->formToken->text : '';
     }
 
     /**

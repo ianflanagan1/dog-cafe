@@ -50,8 +50,8 @@ final readonly class IpLocation implements Value
      */
     private static function coordinate(mixed $value): ?float
     {
-        return (is_int($value) || is_float($value)) && is_finite((float) $value)
-            ? (float) $value
+        return (is_int($value) || is_float($value)) && is_finite($value)
+            ? $value
             : null;
     }
 }

@@ -118,9 +118,14 @@ final readonly class VisitorSession
     public function take(string $name): ?string
     {
         $session = $this->current();
-        $text = $session?->entry($name);
 
-        return $session instanceof Session && $text !== null && $this->store($session->without($name)) instanceof Success
+        if (!$session instanceof Session) {
+            return null;
+        }
+
+        $text = $session->entry($name);
+
+        return $text !== null && $this->store($session->without($name)) instanceof Success
             ? $text
             : null;
     }

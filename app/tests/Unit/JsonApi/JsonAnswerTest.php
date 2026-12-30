@@ -21,6 +21,7 @@ final class JsonAnswerTest extends TestCase
     public static function responsesWithoutAnAnswer(): Iterator
     {
         yield 'an error status' => [400, '{"error":"invalid_grant"}', JsonApiError::Refused];
+        yield 'a choice of addresses' => [300, '{}', JsonApiError::Refused];
         yield 'a redirect' => [302, '{}', JsonApiError::Refused];
         yield 'an empty body' => [200, '', JsonApiError::NotJson];
         yield 'a page' => [200, '<html></html>', JsonApiError::NotJson];

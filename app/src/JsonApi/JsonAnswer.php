@@ -31,8 +31,8 @@ final readonly class JsonAnswer
 
         $decoded = json_decode(
             json: $httpResponse->body,
-            associative: true,
-            flags: 0,
+            associative: null,
+            flags: JSON_OBJECT_AS_ARRAY,
         );
 
         return is_array($decoded)

@@ -6,7 +6,10 @@ namespace Tests\Unit\Services;
 
 use App\Services\AppUserPictureChange;
 use App\Services\AppUserPictureService;
+use App\Users\NoPicture;
 use IanFlanagan\PhpLog\FakeLog;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
@@ -25,20 +28,26 @@ final class AppUserPictureServiceTest extends TestCase
 
     private TemporaryDirectory $temporaryDirectory;
 
+    private FakeAppUsers $fakeAppUsers;
+
+    private FakeLog $fakeLog;
+
     private AppUserPictureService $appUserPictureService;
 
     #[Override]
     protected function setUp(): void
     {
         $this->temporaryDirectory = TemporaryDirectory::create();
+        $this->fakeAppUsers = new FakeAppUsers();
+        $this->fakeLog = new FakeLog();
         $this->appUserPictureService = new AppUserPictureService(
-            appUsers: new FakeAppUsers(),
+            appUsers: $this->fakeAppUsers,
             filesystemOperator: new Filesystem(new LocalFilesystemAdapter($this->temporaryDirectory->path)),
             pictureDownloads: new FakePictureDownloads([
                 self::URL => self::GIF,
                 'https://example.test/page' => '<html></html>',
             ]),
-            log: new FakeLog(),
+            log: $this->fakeLog,
         );
     }
 
@@ -86,20 +95,10 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_user_whose_saved_picture_came_from_the_same_url_is_unchanged(): void
     {
-        $saved = substr(
-            string: hash(
-                algo: 'sha256',
-                data: self::URL . self::SUFFIX,
-                binary: false,
-            ),
-            offset: 0,
-            length: 40,
-        ) . '.jpg';
-
         $this->assertSame(
             AppUserPictureChange::Unchanged,
             AppUserPictureService::change(
-                existingFilename: $saved,
+                existingFilename: self::savedName(),
                 newUrl: self::URL,
                 uniqueSuffix: self::SUFFIX,
             ),
@@ -122,8 +121,7 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $filename = $this->appUserPictureService->save(self::URL, self::SUFFIX);
 
-        $this->assertNotNull($filename);
-        $this->assertStringEndsWith('.gif', $filename);
+        $this->assertSame(self::savedName(), $filename);
         $this->assertSame(self::GIF, $this->temporaryDirectory->read('user/' . $filename));
     }
 
@@ -153,5 +151,132 @@ final class AppUserPictureServiceTest extends TestCase
         $this->appUserPictureService->delete('abc.jpg');
 
         $this->assertNull($this->temporaryDirectory->read('user/abc.jpg'));
+        $this->assertSame([], $this->fakeLog->events);
+    }
+
+    public function test_a_picture_that_cannot_be_stored_is_logged_and_not_saved(): void
+    {
+        $this->temporaryDirectory->write('user', 'a file where the folder should be');
+
+        $this->assertNull($this->appUserPictureService->save(self::URL, self::SUFFIX));
+        $this->assertSame(["Can't store a picture"], $this->loggedMessages());
+    }
+
+    public function test_a_picture_that_cannot_be_deleted_is_logged(): void
+    {
+        $this->temporaryDirectory->write('user/abc.jpg/file', 'a folder where the picture should be');
+
+        $this->appUserPictureService->delete('abc.jpg');
+
+        $this->assertSame(["Can't delete a picture"], $this->loggedMessages());
+    }
+
+    public function test_a_new_picture_takes_the_place_of_the_users_old_one(): void
+    {
+        $id = $this->userWithPicture('abc.jpg');
+
+        $filename = $this->appUserPictureService->updateIfChanged(
+            appUserId: $id,
+            existingFilename: 'abc.jpg',
+            newUrl: self::URL,
+            uniqueSuffix: self::SUFFIX,
+        );
+
+        $this->assertSame(self::savedName(), $filename);
+        $this->assertSame(self::savedName(), $this->fakeAppUsers->findById($id)?->picture);
+        $this->assertSame(self::GIF, $this->temporaryDirectory->read('user/' . self::savedName()));
+        $this->assertNull($this->temporaryDirectory->read('user/abc.jpg'));
+    }
+
+    public function test_a_first_picture_is_saved_with_none_to_delete(): void
+    {
+        $id = $this->fakeAppUsers->add(
+            email: self::SUFFIX,
+            name: null,
+            picture: null,
+        );
+
+        $filename = $this->appUserPictureService->updateIfChanged(
+            appUserId: $id,
+            existingFilename: null,
+            newUrl: self::URL,
+            uniqueSuffix: self::SUFFIX,
+        );
+
+        $this->assertSame(self::savedName(), $filename);
+        $this->assertSame(self::savedName(), $this->fakeAppUsers->findById($id)?->picture);
+        $this->assertSame([], $this->fakeLog->events);
+    }
+
+    public function test_a_picture_that_the_provider_no_longer_has_is_forgotten_and_deleted(): void
+    {
+        $id = $this->userWithPicture('abc.jpg');
+
+        $this->assertNull($this->appUserPictureService->updateIfChanged(
+            appUserId: $id,
+            existingFilename: 'abc.jpg',
+            newUrl: null,
+            uniqueSuffix: self::SUFFIX,
+        ));
+        $this->assertSame(NoPicture::Saved, $this->fakeAppUsers->findById($id)?->picture);
+        $this->assertNull($this->temporaryDirectory->read('user/abc.jpg'));
+    }
+
+    public function test_an_unchanged_picture_is_left_alone(): void
+    {
+        $id = $this->userWithPicture(self::savedName());
+
+        $filename = $this->appUserPictureService->updateIfChanged(
+            appUserId: $id,
+            existingFilename: self::savedName(),
+            newUrl: self::URL,
+            uniqueSuffix: self::SUFFIX,
+        );
+
+        $this->assertSame(self::savedName(), $filename);
+        $this->assertSame('image bytes', $this->temporaryDirectory->read('user/' . self::savedName()));
+    }
+
+    /**
+     * The name that the picture at URL is saved under, within the 45 characters that the database has room for.
+     *
+     * @return non-empty-string
+     */
+    private static function savedName(): string
+    {
+        return substr(
+            string: hash(
+                algo: 'sha256',
+                data: self::URL . self::SUFFIX,
+                binary: false,
+            ),
+            offset: 0,
+            length: 40,
+        ) . '.gif';
+    }
+
+    /**
+     * @param non-empty-string $filename
+     * @return int<1, max> The user's ID
+     */
+    private function userWithPicture(string $filename): int
+    {
+        $this->temporaryDirectory->write('user/' . $filename, 'image bytes');
+
+        return $this->fakeAppUsers->add(
+            email: self::SUFFIX,
+            name: null,
+            picture: $filename,
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function loggedMessages(): array
+    {
+        return ImmutableList::fromArray($this->fakeLog->events)
+            ->map(static fn (LogEvent $logEvent): string => $logEvent->message)
+            ->items;
     }
 }

@@ -14,6 +14,7 @@ use IanFlanagan\PhpSessions\SessionSaveError;
 use LogicException;
 use Override;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Fakes\Browser;
 use Tests\Fakes\InterruptedSessions;
 
@@ -117,6 +118,29 @@ final class VisitorSessionTest extends TestCase
         $this->assertNull($this->browser->request()->take('a'));
     }
 
+    public function test_a_change_that_other_requests_keep_overtaking_is_given_up_after_three_attempts(): void
+    {
+        $this->start(['a' => '1']);
+        $this->changeBeforeEverySave();
+
+        $result = $this->browser->request()->change(
+            static fn (Session $session): Session => $session->with('a', 'this'),
+        );
+
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame(SessionSaveError::EntryChanged, $result->error);
+        $this->assertSame('1+other+other+other', $this->browser->request()->current()?->entry('a'));
+    }
+
+    public function test_a_session_that_other_requests_keep_changing_cannot_be_replaced(): void
+    {
+        $this->start(['a' => '1']);
+        $this->changeBeforeEverySave();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("A new session wasn't saved: EntryChanged");
+        $this->start(['b' => '2']);
+    }
 
     public function test_ending_a_session_has_the_browser_delete_its_cookie(): void
     {
@@ -136,6 +160,27 @@ final class VisitorSessionTest extends TestCase
         $this->start(['b' => '2']);
 
         $this->assertNotInstanceOf(Cookie::class, $slower->end());
+    }
+
+    /**
+     * Has another request change the entry `a` before each save from now on.
+     */
+    private function changeBeforeEverySave(): void
+    {
+        $this->interruptedSessions->beforeTheNextSave(function (): ?string {
+            $this->assertInstanceOf(
+                Success::class,
+                $this->browser->request()->change(
+                    static fn (Session $session): Session => $session->with(
+                        name: 'a',
+                        text: ($session->entry('a') ?? '') . '+other',
+                    ),
+                ),
+            );
+            $this->changeBeforeEverySave();
+
+            return null;
+        });
     }
 
     /**

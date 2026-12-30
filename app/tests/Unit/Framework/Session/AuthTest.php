@@ -21,6 +21,7 @@ final class AuthTest extends TestCase
     {
         yield 'no user' => [['picture' => 'me.jpg']];
         yield 'an ID that is not a number' => [['user' => 'me']];
+        yield 'an ID that only starts with a number' => [['user' => '7 dogs']];
         yield 'an ID of zero' => [['user' => '0']];
         yield 'an ID less than zero' => [['user' => '-1']];
     }

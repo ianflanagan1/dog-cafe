@@ -35,9 +35,9 @@ final readonly class Auth
     public function id(): ?int
     {
         $text = $this->visitorSession->current()?->entry(self::USER) ?? '';
-        $id = ctype_digit($text) ? (int) $text : 0;
+        $id = (int) $text;
 
-        return $id > 0 ? $id : null;
+        return ctype_digit($text) && $id > 0 ? $id : null;
     }
 
     /**
