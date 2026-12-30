@@ -17,6 +17,7 @@ includes:
     # The rules of php-preset-ianf-strict-2 that this project follows so far, with the preset's settings for them below.
     # Once it follows them all, the preset's own config/phpstan.neon replaces this file
     - vendor/ianflanagan1/phpstan-no-access-to-environment-settings-machine-or-process-information/rules.neon
+    - vendor/ianflanagan1/phpstan-no-appending-to-undeclared-arrays/rules.neon
     - vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
     - vendor/ianflanagan1/phpstan-no-array-walk-or-iterator-apply/rules.neon
     - vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
@@ -29,6 +30,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
     - vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion/rules.neon
     - vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
+    - vendor/ianflanagan1/phpstan-no-conditions-on-non-boolean-values/rules.neon
     - vendor/ianflanagan1/phpstan-no-console-output-buffer-or-log-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-database-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run/rules.neon
@@ -38,6 +40,7 @@ includes:
     - vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
     - vendor/ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects/rules.neon
     - vendor/ianflanagan1/phpstan-no-eval-or-call-user-func/rules.neon
+    - vendor/ianflanagan1/phpstan-no-exceptions-rethrown-without-their-cause/rules.neon
     - vendor/ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents/rules.neon
     - vendor/ianflanagan1/phpstan-no-false-in-union-return-types/rules.neon
     - vendor/ianflanagan1/phpstan-no-file-access/rules.neon
@@ -46,10 +49,14 @@ includes:
     - vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     - vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
     - vendor/ianflanagan1/phpstan-no-includes-or-requires-except-composers-autoloader/rules.neon
+    - vendor/ianflanagan1/phpstan-no-loops-that-overwrite-variables/rules.neon
+    - vendor/ianflanagan1/phpstan-no-loose-comparisons/rules.neon
     - vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon
     - vendor/ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties/rules.neon
     - vendor/ianflanagan1/phpstan-no-mocking-libraries/rules.neon
     - vendor/ianflanagan1/phpstan-no-network-access/rules.neon
+    - vendor/ianflanagan1/phpstan-no-null-operands/rules.neon
+    - vendor/ianflanagan1/phpstan-no-ordering-comparisons-between-unlike-types/rules.neon
     - vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
     - vendor/ianflanagan1/phpstan-no-phpdoc-tags-that-phpstan-does-not-verify/rules.neon
     - vendor/ianflanagan1/phpstan-no-private-member-access-through-bound-closures-or-reflection/rules.neon
@@ -67,7 +74,12 @@ includes:
     - vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     - vendor/ianflanagan1/phpstan-no-traits/rules.neon
     - vendor/ianflanagan1/phpstan-no-tuples/rules.neon
+    - vendor/ianflanagan1/phpstan-no-unused-closure-parameters/rules.neon
+    - vendor/ianflanagan1/phpstan-no-useless-casts/rules.neon
     - vendor/ianflanagan1/phpstan-no-value-classes-that-can-be-built-unchecked-or-changed/rules.neon
+    - vendor/ianflanagan1/phpstan-no-variable-variables/rules.neon
+    - vendor/ianflanagan1/phpstan-no-variables-that-change-type/rules.neon
+    - vendor/ianflanagan1/phpstan-no-weak-hashes/rules.neon
     - vendor/ianflanagan1/phpstan-no-web-request-access/rules.neon
     - vendor/ianflanagan1/phpstan-no-writable-properties/rules.neon
     - vendor/ianflanagan1/phpstan-verified-built-in-result-types/extension.neon
