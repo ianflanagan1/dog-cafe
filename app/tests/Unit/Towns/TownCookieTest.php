@@ -23,6 +23,7 @@ final class TownCookieTest extends TestCase
         yield 'no cookies' => [[], null];
         yield 'another cookie' => [['cookie' => 'a=3719'], null];
         yield 'no number' => [['cookie' => 'town=Bath'], null];
+        yield 'more than a number' => [['cookie' => 'town=2x'], null];
         yield 'zero' => [['cookie' => 'town=0'], null];
         yield 'less than zero' => [['cookie' => 'town=-1'], null];
         yield 'nothing' => [['cookie' => 'town='], null];

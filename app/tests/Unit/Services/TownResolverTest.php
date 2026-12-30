@@ -10,7 +10,10 @@ use App\Services\TownResolver;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
 use IanFlanagan\PhpLog\FakeLog;
+use IanFlanagan\PhpLog\LogEvent;
+use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,7 +52,7 @@ final class TownResolverTest extends TestCase
     {
         $this->assertSame(
             $name,
-            $this->townResolver()->resolve(
+            $this->townResolver(new FakeLog())->resolve(
                 townStr: $townStr,
                 rememberedTownId: $rememberedTownId,
                 ip: $ip,
@@ -61,11 +64,41 @@ final class TownResolverTest extends TestCase
     {
         $this->assertNotInstanceOf(
             Town::class,
-            $this->townResolver()->resolve(
+            $this->townResolver(new FakeLog())->resolve(
                 townStr: 'nowhere',
                 rememberedTownId: 2,
                 ip: self::BRITISH_IP,
             ),
+        );
+    }
+
+    public function test_only_a_visitor_who_needs_an_address_and_has_none_is_logged(): void
+    {
+        $fakeLog = new FakeLog();
+        $townResolver = $this->townResolver($fakeLog);
+        $placed = $townResolver->resolve(
+            townStr: '',
+            rememberedTownId: null,
+            ip: self::BRITISH_IP,
+        );
+
+        $this->assertSame('Bath', $placed?->name);
+        $this->assertSame([], $fakeLog->events);
+
+        $unplaced = $townResolver->resolve(
+            townStr: '',
+            rememberedTownId: null,
+            ip: null,
+        );
+
+        $this->assertSame('London', $unplaced?->name);
+        EqualityAssertion::assertEqual(
+            expected: [LogEvent::of(
+                level: LogLevel::Warning,
+                message: 'A request has no client address',
+                fields: [],
+            )],
+            actual: $fakeLog->events,
         );
     }
 
@@ -78,7 +111,7 @@ final class TownResolverTest extends TestCase
             : throw new LogicException('Not a location');
     }
 
-    private function townResolver(): TownResolver
+    private function townResolver(FakeLog $fakeLog): TownResolver
     {
         $townDirectory = new TownDirectory(
             towns: new FakeTowns([
@@ -96,7 +129,7 @@ final class TownResolverTest extends TestCase
                 self::BRITISH_IP => self::nearBathIn('GB'),
                 self::FRENCH_IP  => self::nearBathIn('FR'),
             ]),
-            log: new FakeLog(),
+            log: $fakeLog,
         );
     }
 }

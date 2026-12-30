@@ -87,6 +87,6 @@ final readonly class TownJson
     {
         $value = $json[$field] ?? null;
 
-        return is_int($value) || is_float($value) ? (float) $value : null;
+        return is_int($value) || is_float($value) ? $value : null;
     }
 }

@@ -103,8 +103,8 @@ final readonly class TownDirectory
         $json = $cached !== null
             ? json_decode(
                 json: $cached,
-                associative: true,
-                flags: 0,
+                associative: null,
+                flags: JSON_OBJECT_AS_ARRAY,
             )
             : null;
 

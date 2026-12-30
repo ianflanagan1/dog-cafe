@@ -36,7 +36,12 @@ final readonly class TownCookie
     public function townIdIn(WebRequest $webRequest): ?int
     {
         $text = $webRequest->cookies()->first(self::NAME) ?? '';
-        $id = ctype_digit($text) ? (int) $text : 0;
+
+        if (!ctype_digit($text)) {
+            return null;
+        }
+
+        $id = (int) $text;
 
         return $id > 0 ? $id : null;
     }

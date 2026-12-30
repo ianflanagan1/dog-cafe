@@ -15,6 +15,7 @@ use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Fakes\FakeTowns;
 use Tests\Fixtures\TownBuilder;
 use Tests\Integration\TestDatabase;
@@ -47,6 +48,29 @@ final class TownsTest extends TestCase
             [TownJson::encode($london), TownJson::encode($bath)],
             $implementation([$bath, $empty, $london])->withVenues()->map(TownJson::encode(...))->items,
         );
+    }
+
+    public function test_a_constraint_broken_while_reading_towns_is_an_error(): void
+    {
+        // A view of this connection alone, which hides the table
+        $postgresDatabase = TestDatabase::withEmptyTables();
+        $statements = [
+            'CREATE DOMAIN pg_temp.town_id AS integer CONSTRAINT town_id_known CHECK (VALUE > 1)',
+            "CREATE TEMPORARY VIEW town AS SELECT 1::pg_temp.town_id AS id, 'Bath' AS name, 'Bath' AS name_url,
+                'bath' AS name_url_lower, 'bath' AS name_search, 'Somerset' AS county, 1 AS venue_count, 51.0 AS lat, -2.0 AS lng",
+        ];
+
+        foreach ($statements as $statement) {
+            $this->assertInstanceOf(
+                Success::class,
+                $postgresDatabase->execute(Statement::of(sql: $statement, parameters: [])),
+            );
+        }
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('town_id_known');
+
+        self::fail('It gave ' . new SqlTowns($postgresDatabase)->withVenues()->size() . ' towns');
     }
 
     /**

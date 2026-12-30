@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Framework\Support\Geo;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
-use LogicException;
 
 /**
  * Service for geospatial operations related to towns.
@@ -18,13 +17,16 @@ final readonly class TownGeoService
     {
     }
 
-    public function getClosestTown(float $lat, float $lng): Town
+    /**
+     * The town closest to the place, the one with the most venues if several are as close. Null when there are no towns.
+     */
+    public function getClosestTown(float $lat, float $lng): ?Town
     {
         // TODO: Would be more efficient to divide towns in regions instead of comparing to all towns individually
 
         $towns = $this->townDirectory->getAll();
         $minDistance = INF;
-        $closest = $towns->first() ?? throw new LogicException('There is no town');
+        $closest = null;
 
         $kmPerLng = Geo::getKmPerLng($lat);
 

@@ -6,9 +6,11 @@ namespace Tests\Unit\Towns;
 
 use App\Towns\Town;
 use App\Towns\TownDirectory;
+use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Fakes\FakeCachedTexts;
 use Tests\Fakes\FakeTowns;
 use Tests\Fixtures\TownBuilder;
@@ -64,6 +66,36 @@ final class TownDirectoryTest extends TestCase
         $this->assertSame('London', $townDirectory->getDefault()->name);
         $this->assertCount(2, $townDirectory->getAll()->items);
         $this->assertSame(1, $fakeTowns->reads);
+    }
+
+    public function test_the_default_town_has_a_cache_entry_of_its_own(): void
+    {
+        $fakeCachedTexts = new FakeCachedTexts([]);
+        $london = new TownDirectory($this->fakeTowns(), $fakeCachedTexts)->getDefault();
+
+        $townDirectory = new TownDirectory(
+            towns: new FakeTowns([]),
+            cachedTexts: new FakeCachedTexts(['defaultTown' => $fakeCachedTexts->find('defaultTown') ?? '']),
+        );
+
+        EqualityAssertion::assertEqual($london, $townDirectory->getDefault());
+    }
+
+    public function test_a_database_without_towns_is_an_error(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        self::fail(
+            'It gave ' . new TownDirectory(new FakeTowns([]), new FakeCachedTexts([]))->getAll()->size() . ' towns',
+        );
+    }
+
+    public function test_a_database_without_the_default_town_is_an_error(): void
+    {
+        $fakeTowns = new FakeTowns([TownBuilder::named(id: 2, name: 'Bath')->build()]);
+        $this->expectException(RuntimeException::class);
+
+        self::fail('It gave ' . new TownDirectory($fakeTowns, new FakeCachedTexts([]))->getDefault()->name);
     }
 
     private function fakeTowns(): FakeTowns

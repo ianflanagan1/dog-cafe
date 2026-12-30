@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
 use IanFlanagan\PhpValueCollections\ImmutableList;
-use RuntimeException;
 
 /**
  * Service for searching towns by name prefix.
@@ -21,24 +20,15 @@ final readonly class TownSearchService
     }
 
     /**
+     * The first few towns whose name starts with the query's letters, whatever else it holds. None when it has no letter.
+     *
      * @return ImmutableList<Town>
      */
     public function search(string $query): ImmutableList
     {
-        $letters = preg_replace(
-            pattern: '/[^a-zA-Z]+/',
-            replacement: '',
-            subject: $query,
-        );
-        //  ^       Not
-        //  a-zA-Z  Letter
-        //  +       One or more such characters
-
-        if ($letters === null) {
-            throw new RuntimeException();
-        }
-
-        $prefix = strtolower($letters);
+        $letters = ImmutableList::fromArray(str_split($query))
+            ->filter(static fn (string $character): bool => ctype_alpha($character));
+        $prefix = strtolower(ImmutableList::join(list: $letters, separator: ''));
 
         if ($prefix === '') {
             return ImmutableList::empty();

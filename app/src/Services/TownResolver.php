@@ -66,7 +66,8 @@ final readonly class TownResolver
             : null;
 
         if ($result instanceof Success && ServedArea::includes($result->value->countryCode)) {
-            return $this->townGeoService->getClosestTown($result->value->lat, $result->value->lng);
+            return $this->townGeoService->getClosestTown($result->value->lat, $result->value->lng)
+                ?? $this->townDirectory->getDefault();
         }
 
         // Otherwise, return default town (London)
