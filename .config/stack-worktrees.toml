@@ -10,7 +10,7 @@ max-stack-worktrees = 9
 # Read from the main or stack worktree's own copy, since they name its tasks and variables
 [worktree]
 up = ["devbox", "run", "--", "task", "setup:stack-worktree", "up:detach"]
-refresh = ["devbox", "run", "--", "task", "composer:install", "up:detach"]
+refresh = ["devbox", "run", "--", "task", "setup:dependencies", "up:detach"]
 down = ["devbox", "run", "--", "task", "down:delete"]
 env-file = "app/.env"
 

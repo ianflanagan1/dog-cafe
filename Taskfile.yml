@@ -105,6 +105,16 @@ tasks:
       - stack-worktrees configure
       - task: setup:once-per-main-or-stack-worktree
 
+  setup:pool-worktree:
+    desc: Set up a pool worktree, which runs only the checks and gets no app/.env; task pool:acquire runs it, and task pool:land when a watched lockfile changed
+    cmds:
+      - task: setup:dependencies
+
+  setup:dependencies:
+    desc: Install the packages; part of every worktree's setup, and task pool:land and stack-worktrees refresh run it to bring a worktree up to date
+    cmds:
+      - task: composer:install
+
   setup:once-per-clone:
     desc: What every worktree of a clone shares, and the main worktree's app/.env; part of setup
     cmds:
@@ -116,7 +126,7 @@ tasks:
   setup:once-per-main-or-stack-worktree:
     desc: Install the packages, and let direnv load the devbox environment; part of setup and setup:stack-worktree
     cmds:
-      - task: composer:install
+      - task: setup:dependencies
       - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
 
   env:create:

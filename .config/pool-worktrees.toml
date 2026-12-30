@@ -9,21 +9,8 @@ land_verify = "pre-commit"
 # and takes none of the names, hostnames and stacks stack-worktrees gives, so nothing here limits
 # their number.
 
-# Each watched lockfile's setup command, run on every acquire, and by a land
-# that changes the lockfile.
-[[lockfiles]]
-path = "devbox.lock"
-run = "devbox install"
-
-# The checks run with the tools in app/vendor. They need no app/.env, and a pool worktree has no
-# stack to read one, so it gets none.
-[[lockfiles]]
-path = "app/composer.lock"
-run = "task composer:install"
-
-# Each lockfile whose command a land runs in the worktree it lands on, when
-# the land changed it. The dev stack serves the app from that worktree's
-# app/vendor, so a package missing there is a 500.
-[[target_lockfiles]]
-path = "app/composer.lock"
-run = "task composer:install"
+# The lockfiles whose change makes a land run task setup:pool-worktree in the
+# pool worktree and task setup:dependencies in the worktree it landed on.
+# The dev stack serves the app from that worktree's app/vendor, so a package
+# missing there is a 500.
+lockfiles = ["devbox.lock", "app/composer.lock"]
