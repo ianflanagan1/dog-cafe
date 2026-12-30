@@ -36,6 +36,15 @@ final class IpLocationTest extends TestCase
         $this->assertSame(-3.1624, $result->value->lng);
     }
 
+    public function test_a_coordinate_may_be_a_whole_number_which_json_gives_as_an_integer(): void
+    {
+        $result = IpLocation::fromIpApi(['countryCode' => 'GB', 'lat' => 51, 'lon' => 0]);
+
+        $this->assertInstanceOf(Success::class, $result);
+        $this->assertSame(51.0, $result->value->lat);
+        $this->assertSame(0.0, $result->value->lng);
+    }
+
     /**
      * @param array<mixed> $answer
      */

@@ -33,17 +33,25 @@ final readonly class IpLocation implements Value
     public static function fromIpApi(array $answer): Success|Failure
     {
         $countryCode = $answer['countryCode'] ?? null;
-        $lat = $answer['lat'] ?? null;
-        $lng = $answer['lon'] ?? null;
+        $lat = self::coordinate($answer['lat'] ?? null);
+        $lng = self::coordinate($answer['lon'] ?? null);
 
-        return is_string($countryCode) && $countryCode !== '' && is_float($lat) && is_finite($lat) && is_float($lng) && is_finite(
-            $lng,
-        )
+        return is_string($countryCode) && $countryCode !== '' && $lat !== null && $lng !== null
             ? Success::of(new self(
                 countryCode: $countryCode,
                 lat: $lat,
                 lng: $lng,
             ))
             : Failure::of(IpLocationError::Unknown);
+    }
+
+    /**
+     * The number as a float, since JSON's whole numbers are decoded as integers. Null for anything but a finite number.
+     */
+    private static function coordinate(mixed $value): ?float
+    {
+        return (is_int($value) || is_float($value)) && is_finite((float) $value)
+            ? (float) $value
+            : null;
     }
 }
