@@ -44,17 +44,17 @@ final class MapPointsBuilderTest extends TestCase
             VenueLocation::of(
                 extId: 'a',
                 lat: 51.0,
-                lng: 0.0,
+                lng: -2.35,
             ),
             VenueLocation::of(
                 extId: 'b',
                 lat: 51.05,
-                lng: 0.05,
+                lng: -2.3,
             ),
         ];
 
         $this->assertSame(
-            [[2, 51.025, 0.025, 2, [50.999, -0.001, 51.051, 0.051]]],
+            [[2, 51.025, -2.325, 2, [50.999, -2.351, 51.051, -2.299]]],
             $this->clustered($venues),
         );
     }

@@ -125,18 +125,14 @@ final readonly class MapPointsService
             localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
         ));
 
-        if ($venues->isEmpty()) {
-            return ImmutableList::empty();
-        }
-
-        $zoomLevel = ZoomLevel::at($zoom);
-
         // If zoom level is high enough, disable clustering
         if ($zoom >= self::CLUSTERING_ZOOM_MAX) {
             return MapPointsBuilder::generateSinglePoints($venues);
         }
 
         // Otherwise, cluster nearby points
+        $zoomLevel = ZoomLevel::at($zoom);
+
         return MapPointsBuilder::generateSingleAndClusterPoints(
             venues: $venues,
             latClusterLimit: $zoomLevel->latClusterLimit,

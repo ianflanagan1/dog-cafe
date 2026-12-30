@@ -95,7 +95,7 @@ final readonly class MapPointJson
     private static function number(mixed $json): float
     {
         return is_int($json) || is_float($json)
-            ? (float) $json
+            ? $json
             : throw new UnexpectedValueException(
                 'Not a number in a map point: ' . json_encode($json, JSON_PARTIAL_OUTPUT_ON_ERROR),
             );

@@ -23,16 +23,18 @@ final class MapPointJsonTest extends TestCase
     }
 
     /**
-     * @return Iterator<string, array{non-empty-string}>
+     * @return Iterator<string, array{non-empty-string, non-empty-string}>
      */
     public static function otherJson(): Iterator
     {
-        yield 'not a list' => ['null'];
-        yield 'an unknown type' => ['[3,51.5,-0.1,"abc"]'];
-        yield 'a latitude that is no number' => ['[1,"51.5",-0.1,"abc"]'];
-        yield 'a single point without an id' => ['[1,51.5,-0.1,""]'];
-        yield 'a cluster of nothing' => ['[2,51.5,-0.1,0,[51.4,-0.2,51.6,0.1]]'];
-        yield 'a cluster without bounds' => ['[2,51.5,-0.1,3]'];
+        yield 'not a list' => ['null', 'Not a number in a map point: null'];
+        yield 'an unknown type' => ['[3,51.5,-0.1,"abc"]', 'Not a map point: [3,51.5,-0.1,"abc"]'];
+        yield 'an unknown type with a count' => ['[3,51.5,-0.1,3]', 'Not a map point: [3,51.5,-0.1,3]'];
+        yield 'a latitude that is no number' => ['[1,"51.5",-0.1,"abc"]', 'Not a number in a map point: "51.5"'];
+        yield 'a single point without an id' => ['[1,51.5,-0.1,""]', 'Not a map point: [1,51.5,-0.1,""]'];
+        yield 'a cluster of nothing' => ['[2,51.5,-0.1,0]', 'Not a map point: [2,51.5,-0.1,0]'];
+        yield 'a cluster whose count is text' => ['[2,51.5,-0.1,"3"]', 'Not a map point: [2,51.5,-0.1,"3"]'];
+        yield 'a cluster without bounds' => ['[2,51.5,-0.1,3]', 'Not a number in a map point: null'];
     }
 
     /**
@@ -52,11 +54,13 @@ final class MapPointJsonTest extends TestCase
 
     /**
      * @param non-empty-string $json
+     * @param non-empty-string $message
      */
     #[DataProvider('otherJson')]
-    public function test_anything_else_is_refused(string $json): void
+    public function test_anything_else_is_refused(string $json, string $message): void
     {
         $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage($message);
 
         self::fail(
             'It gave ' . get_debug_type(MapPointJson::decode(json_decode(
