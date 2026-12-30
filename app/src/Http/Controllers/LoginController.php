@@ -12,6 +12,7 @@ use App\Login\LoginProviderError;
 use App\Services\LoginService;
 use App\Views\LoginPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\RedirectStatus;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
@@ -44,9 +45,9 @@ final readonly class LoginController
     public function login(WebRequest $webRequest): WebResponse
     {
         $loginProviderError = $this->loginAttempts->takeFailure();
-        $state = $this->loginAttempts->begin($webRequest->query()->first('location'));
-
-        return $this->viewRenderer->render(
+        $state = $this->loginAttempts->newState();
+        $cookie = $this->loginAttempts->begin($state, $webRequest->query()->first('location'));
+        $webResponse = $this->viewRenderer->render(
             responseStatus: ResponseStatus::Ok,
             page: new LoginPage(
                 urlGoogle: $this->loginService->getLoginUrlGoogle(self::REDIRECT_GOOGLE, $state),
@@ -54,6 +55,8 @@ final readonly class LoginController
                 loginProviderError: $loginProviderError,
             ),
         );
+
+        return $cookie instanceof Cookie ? $webResponse->withCookie($cookie) : $webResponse;
     }
 
     /**
@@ -92,7 +95,7 @@ final readonly class LoginController
      * Sends the person to the page to return to. After a failure, sends them
      * back to the login page, which says why.
      *
-     * @param Success<null>|Failure<LoginProviderError> $result
+     * @param Success<Cookie>|Failure<LoginProviderError> $result
      */
     private function afterLogin(Success|Failure $result, SafeUrl $returnUrl): WebResponse
     {
@@ -105,6 +108,6 @@ final readonly class LoginController
             );
         }
 
-        return WebResponse::redirect(RedirectStatus::SeeOther, $returnUrl);
+        return WebResponse::redirect(RedirectStatus::SeeOther, $returnUrl)->withCookie($result->value);
     }
 }

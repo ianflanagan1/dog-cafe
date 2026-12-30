@@ -6,6 +6,7 @@ namespace App\Framework\Session;
 
 use App\Framework\Support\StandardTypes;
 use App\Framework\Support\Str;
+use IanFlanagan\PhpHttpServer\Cookie;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -48,19 +49,22 @@ final readonly class Auth
     }
 
     /**
-     * Gives the visitor a new session, so that an ID known before is worthless, and nothing of another user of the
+     * Gives the visitor a new session, and the cookie of it to send, so that an ID known before is worthless, and nothing of another user of the
      * browser is left.
      *
      * @param PosInt $id
      * @param ?non-empty-string $picture
      */
-    public function login(int $id, ?string $picture): void
+    public function login(int $id, ?string $picture): Cookie
     {
-        $this->visitorSession->replace([self::USER => (string) $id, self::PICTURE => $picture ?? '']);
+        return $this->visitorSession->replace([self::USER => (string) $id, self::PICTURE => $picture ?? '']);
     }
 
-    public function logout(): void
+    /**
+     * Ends the visitor's session, and gives the cookie to send. Null when they had none.
+     */
+    public function logout(): ?Cookie
     {
-        $this->visitorSession->end();
+        return $this->visitorSession->end();
     }
 }

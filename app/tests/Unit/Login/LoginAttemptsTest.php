@@ -71,9 +71,7 @@ final class LoginAttemptsTest extends TestCase
 
     public function test_opening_the_login_page_leaves_a_user_logged_in(): void
     {
-        $visitorSession = $this->browser->request();
-        new Auth($visitorSession)->login(id: 7, picture: null);
-        $this->browser->receive($visitorSession);
+        $this->browser->receive(new Auth($this->browser->request())->login(id: 7, picture: null));
 
         $this->assertSame(
             '/',
@@ -118,9 +116,9 @@ final class LoginAttemptsTest extends TestCase
      */
     private function begin(?string $location, int $second): string
     {
-        $visitorSession = $this->browser->request();
-        $state = $this->loginAttempts($visitorSession, $second)->begin($location);
-        $this->browser->receive($visitorSession);
+        $loginAttempts = $this->loginAttempts($this->browser->request(), $second);
+        $state = $loginAttempts->newState();
+        $this->browser->receive($loginAttempts->begin($state, $location));
 
         return $state;
     }

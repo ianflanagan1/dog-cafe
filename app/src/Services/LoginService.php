@@ -14,6 +14,7 @@ use App\Login\ProviderAccount;
 use App\Users\AppUser;
 use App\Users\AppUsers;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
@@ -93,10 +94,10 @@ final readonly class LoginService
     }
 
     /**
-     * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
+     * Logs in the user the provider's code is for, and gives the cookie to send. A login that fails is logged, and leaves nobody logged in.
      *
      * @param non-empty-string $route
-     * @return Success<null>|Failure<LoginProviderError>
+     * @return Success<Cookie>|Failure<LoginProviderError>
      */
     public function processLoginGoogle(#[SensitiveParameter] string $code, string $route): Success|Failure
     {
@@ -108,10 +109,10 @@ final readonly class LoginService
     }
 
     /**
-     * Logs in the user the provider's code is for. A login that fails is logged, and leaves nobody logged in.
+     * Logs in the user the provider's code is for, and gives the cookie to send. A login that fails is logged, and leaves nobody logged in.
      *
      * @param non-empty-string $route
-     * @return Success<null>|Failure<LoginProviderError>
+     * @return Success<Cookie>|Failure<LoginProviderError>
      */
     public function processLoginDiscord(#[SensitiveParameter] string $code, string $route): Success|Failure
     {
@@ -124,7 +125,7 @@ final readonly class LoginService
 
     /**
      * @param non-empty-string $route
-     * @return Success<null>|Failure<LoginProviderError>
+     * @return Success<Cookie>|Failure<LoginProviderError>
      */
     private function logIn(LoginProvider $loginProvider, #[SensitiveParameter] string $code, string $route): Success|Failure
     {
@@ -148,12 +149,10 @@ final readonly class LoginService
             return $result;
         }
 
-        $this->logInAs($result->value);
-
-        return Success::of(null);
+        return Success::of($this->logInAs($result->value));
     }
 
-    private function logInAs(ProviderAccount $providerAccount): void
+    private function logInAs(ProviderAccount $providerAccount): Cookie
     {
         $name = $providerAccount->name === NotGiven::ByProvider ? null : $providerAccount->name;
         $pictureUrl = $providerAccount->pictureUrl === NotGiven::ByProvider ? null : $providerAccount->pictureUrl;
@@ -183,7 +182,7 @@ final readonly class LoginService
             );
         }
 
-        $this->auth->login($id, $pictureFilename);
+        return $this->auth->login($id, $pictureFilename);
     }
 
     /**

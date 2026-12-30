@@ -12,7 +12,7 @@ use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
 
 /**
- * Service responsible for handling self-service user account deletion and anonymisation.
+ * Service responsible for handling self-service user account deletion and anonymisation. It leaves the user logged in.
  */
 final readonly class AppUserDeletionService
 {
@@ -60,8 +60,6 @@ final readonly class AppUserDeletionService
             ));
             return false;
         }
-
-        $this->auth->logout();
 
         return true;
     }

@@ -20,61 +20,63 @@ use RuntimeException;
 use SensitiveParameter;
 
 /**
- * The session of the visitor whose request this is, who may have none. It is read when first needed, and each change is
- * stored at once.
+ * The session of the visitor whose request this is, who may have none. It is read each time it is asked for, and each
+ * change is stored at once.
  *
  * Only what a visitor does on purpose, such as opening the login page, may start one with replace(). A request that
  * the page makes by itself may come with an ID that a login has just replaced, and its new session would take the place
  * of the login's.
  */
-final class VisitorSession
+final readonly class VisitorSession
 {
     private const int ATTEMPTS = 3;
 
-    /** @var ?Cookie The cookie to send with the response. Null when the browser's own is still right. */
-    public private(set) ?Cookie $cookie = null;
-
-    private Session|NoSession|null $session = null;
-
     public function __construct(
-        private readonly Sessions $sessions,
-        private readonly SessionCookie $sessionCookie,
-        private readonly Clock $clock,
-        private readonly Randomness $randomness,
-        private readonly ?SentSessionId $sentSessionId,
+        private Sessions $sessions,
+        private SessionCookie $sessionCookie,
+        private Clock $clock,
+        private Randomness $randomness,
+        private ?SentSessionId $sentSessionId,
     ) {
     }
 
+    /**
+     * The session that the request came with. Null when there is none, and once it is replaced or ended.
+     */
     public function current(): ?Session
     {
-        $this->session ??= $this->find();
-
-        return $this->session instanceof Session ? $this->session : null;
+        return $this->sentSessionId instanceof SentSessionId
+            ? $this->sessions->find($this->sentSessionId, $this->clock->now())
+            : null;
     }
 
     /**
-     * Starts a session with these entries and a new ID, in place of any there is.
+     * Starts a session with these entries and a new ID, in place of any there is, and gives the cookie to send with the
+     * response. Only a later request finds it.
      *
      * @param non-empty-array<int|string, string> $entries
      */
-    public function replace(#[SensitiveParameter] array $entries): void
+    public function replace(#[SensitiveParameter] array $entries): Cookie
     {
-        $this->end();
-
         $newSessionId = NewSessionId::fromRandomBytes($this->randomness->bytes(NewSessionId::BYTES));
-        $session = Session::start($newSessionId, $this->clock->now());
+        $now = $this->clock->now();
+        $result = $this->change(
+            static fn (Session $session): Session => self::holding(
+                session: $session->renewed($newSessionId, $now),
+                entries: $entries,
+            ),
+        );
 
-        foreach ($entries as $name => $entry) {
-            $session = $session->with((string) $name, $entry);
+        if ($result instanceof Failure && $result->error === SessionSaveError::Gone) {
+            $result = $this->store(self::holding(
+                session: Session::start($newSessionId, $now),
+                entries: $entries,
+            ));
         }
 
-        $result = $this->store($session);
-
-        if ($result instanceof Failure) {
-            throw new RuntimeException("A new session wasn't saved: {$result->error->name}");
-        }
-
-        $this->cookie = $this->sessionCookie->holding($newSessionId);
+        return $result instanceof Success
+            ? $this->sessionCookie->holding($newSessionId)
+            : throw new RuntimeException("A new session wasn't saved: {$result->error->name}");
     }
 
     /**
@@ -102,7 +104,6 @@ final class VisitorSession
             }
 
             $error = $result->error;
-            $this->session = null;
         }
 
         return Failure::of($error);
@@ -125,23 +126,34 @@ final class VisitorSession
     }
 
     /**
-     * Deletes the session, if there is one, and has the browser delete its cookie. When another request has ended the
-     * session already, the browser may have the cookie of a new one, which is left alone.
+     * Deletes the session, and gives the cookie that has the browser delete its own. Null when there was no session: if
+     * another request has just ended it, the browser may have the cookie of a new one, which is to be left alone.
      */
-    public function end(): void
+    public function end(): ?Cookie
     {
-        if ($this->sentSessionId instanceof SentSessionId && $this->sessions->delete($this->sentSessionId)) {
-            $this->cookie = $this->sessionCookie->deletion();
-        }
-
-        $this->session = NoSession::NoSession;
+        return $this->sentSessionId instanceof SentSessionId && $this->sessions->delete($this->sentSessionId)
+            ? $this->sessionCookie->deletion()
+            : null;
     }
 
-    private function find(): Session|NoSession
+    /**
+     * The session with these entries and no others.
+     *
+     * @param non-empty-array<int|string, string> $entries
+     */
+    private static function holding(Session $session, #[SensitiveParameter] array $entries): Session
     {
-        return $this->sentSessionId instanceof SentSessionId
-            ? $this->sessions->find($this->sentSessionId, $this->clock->now()) ?? NoSession::NoSession
-            : NoSession::NoSession;
+        $holding = $session;
+
+        foreach (array_keys($session->entries) as $name) {
+            $holding = $holding->without((string) $name);
+        }
+
+        foreach ($entries as $name => $entry) {
+            $holding = $holding->with((string) $name, $entry);
+        }
+
+        return $holding;
     }
 
     /**
@@ -151,12 +163,6 @@ final class VisitorSession
     {
         $result = $this->sessions->save($session, $this->clock->now());
 
-        if ($result instanceof Failure) {
-            return $result;
-        }
-
-        $this->session = $result->value;
-
-        return Success::of(null);
+        return $result instanceof Failure ? $result : Success::of(null);
     }
 }

@@ -7,6 +7,7 @@ namespace App\Login;
 use App\Framework\Session\VisitorSession;
 use IanFlanagan\PhpClock\Clock;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpLog\LogLevel;
@@ -40,15 +41,22 @@ final readonly class LoginAttempts
     }
 
     /**
-     * Begins a login that returns to the location, or to the home page without one or with one that isn't a path on this
-     * site. Gives its state: random text that no other site can know, so that the provider's answer shows that this
-     * visitor asked for it.
+     * The state of a login to begin: random text that no other site can know, so that the provider's answer shows that
+     * this visitor asked for it.
+     */
+    public function newState(): string
+    {
+        return bin2hex($this->randomness->bytes(self::STATE_BYTES));
+    }
+
+    /**
+     * Begins the login with that state, which returns to the location, or to the home page without one or with one that
+     * isn't a path on this site. Gives the cookie to send. Null when the browser's own is still right.
      *
      * @param ?string $location As Request gives it, already decoded
      */
-    public function begin(?string $location): string
+    public function begin(#[SensitiveParameter] string $state, ?string $location): ?Cookie
     {
-        $state = bin2hex($this->randomness->bytes(self::STATE_BYTES));
         $name = self::PREFIX . $state;
         $entry = $this->clock->now()->microsecondsSinceEpoch . ' ' . self::pageAt($location ?? '')->address;
 
@@ -56,11 +64,9 @@ final readonly class LoginAttempts
             static fn (Session $session): Session => self::withoutTheOldest($session)->with($name, $entry),
         );
 
-        if ($result instanceof Failure) {
-            $this->visitorSession->replace([$name => $entry]);
-        }
-
-        return $state;
+        return $result instanceof Failure
+            ? $this->visitorSession->replace([$name => $entry])
+            : null;
     }
 
     /**

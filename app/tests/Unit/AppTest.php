@@ -78,22 +78,6 @@ final class AppTest extends TestCase
         $this->assertNull(Headers::first($webResponse, 'set-cookie'));
     }
 
-    public function test_the_sessions_cookie_is_sent_even_when_the_site_fails(): void
-    {
-        $app = $this->app(static function (VisitorSession $visitorSession): Website {
-            new Auth($visitorSession)->login(id: 1, picture: null);
-
-            throw new RuntimeException('the database is down');
-        });
-
-        $webResponse = $app->respond(Success::of(Requests::get(target: '/', headers: [])));
-
-        $this->assertStringStartsWith(
-            'session=',
-            Headers::first($webResponse, 'set-cookie') ?? '',
-        );
-    }
-
     /**
      * @param Closure(VisitorSession): Website $website
      */

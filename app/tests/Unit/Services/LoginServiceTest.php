@@ -6,7 +6,6 @@ namespace Tests\Unit\Services;
 
 use App\Framework\Session\Auth;
 use App\Framework\Session\LoginState;
-use App\Framework\Session\VisitorSession;
 use App\Login\LoginProviderError;
 use App\Login\ProviderAccount;
 use App\Services\AppUserPictureService;
@@ -14,6 +13,7 @@ use App\Services\LoginService;
 use App\Users\AppUser;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpResultType\Failure;
@@ -35,7 +35,7 @@ final class LoginServiceTest extends TestCase
 {
     private LoginService $loginService;
 
-    private VisitorSession $visitorSession;
+    private Browser $browser;
 
     private FakeLog $fakeLog;
 
@@ -44,10 +44,9 @@ final class LoginServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->visitorSession = Browser::withoutCookies()->request();
+        $this->browser = Browser::withoutCookies();
         $this->fakeLog = new FakeLog();
         $this->fakeAppUsers = new FakeAppUsers();
-        $auth = new Auth($this->visitorSession);
 
         $this->loginService = new LoginService(
             googleClientId: 'google-client',
@@ -59,7 +58,7 @@ final class LoginServiceTest extends TestCase
                 pictureDownloads: new FakePictureDownloads([]),
                 log: $this->fakeLog,
             ),
-            auth: $auth,
+            auth: new Auth($this->browser->request()),
             google: new FakeLoginProvider(
                 code: 'google-code',
                 redirectUrl: 'https://example.com/redirect-login',
@@ -100,7 +99,7 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @return Iterator<non-empty-string, array{Closure(LoginService): (Success<null>|Failure<LoginProviderError>)}>
+     * @return Iterator<non-empty-string, array{Closure(LoginService): (Success<Cookie>|Failure<LoginProviderError>)}>
      */
     public static function logins(): Iterator
     {
@@ -125,7 +124,7 @@ final class LoginServiceTest extends TestCase
             $this->assertSame($loginProviderError, $result->error);
         }
 
-        $this->assertSame(LoginState::LoggedOut, new Auth($this->visitorSession)->loginState());
+        $this->assertSame(LoginState::LoggedOut, new Auth($this->browser->request())->loginState());
     }
 
     #[DataProvider('codesOfNobody')]
@@ -148,20 +147,22 @@ final class LoginServiceTest extends TestCase
     }
 
     /**
-     * @param Closure(LoginService): (Success<null>|Failure<LoginProviderError>) $login
+     * @param Closure(LoginService): (Success<Cookie>|Failure<LoginProviderError>) $login
      */
     #[DataProvider('logins')]
     public function test_someone_new_is_given_an_account_and_logged_in_as_its_user(Closure $login): void
     {
-        $this->assertInstanceOf(Success::class, $login($this->loginService));
+        $result = $login($this->loginService);
+        $this->assertInstanceOf(Success::class, $result);
+        $this->browser->receive($result->value);
 
         $appUser = $this->fakeAppUsers->findByEmail('me@example.com');
         $this->assertInstanceOf(AppUser::class, $appUser);
-        $this->assertSame($appUser->id, new Auth($this->visitorSession)->id());
+        $this->assertSame($appUser->id, new Auth($this->browser->request())->id());
     }
 
     /**
-     * @param Closure(LoginService): (Success<null>|Failure<LoginProviderError>) $login
+     * @param Closure(LoginService): (Success<Cookie>|Failure<LoginProviderError>) $login
      */
     #[DataProvider('logins')]
     public function test_someone_with_an_account_is_logged_in_as_its_user(Closure $login): void
@@ -183,9 +184,11 @@ final class LoginServiceTest extends TestCase
             ),
         );
 
-        $this->assertInstanceOf(Success::class, $login($this->loginService));
+        $result = $login($this->loginService);
+        $this->assertInstanceOf(Success::class, $result);
+        $this->browser->receive($result->value);
 
-        $this->assertSame(2, new Auth($this->visitorSession)->id());
+        $this->assertSame(2, new Auth($this->browser->request())->id());
     }
 
     /**

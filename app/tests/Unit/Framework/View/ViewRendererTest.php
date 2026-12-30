@@ -52,8 +52,9 @@ final class ViewRendererTest extends TestCase
 
     public function test_a_logged_in_users_picture_is_linked_from_media_storage(): void
     {
-        $auth = new Auth(Browser::withoutCookies()->request());
-        $auth->login(id: 1, picture: 'me.jpg');
+        $browser = Browser::withoutCookies();
+        $browser->receive(new Auth($browser->request())->login(id: 1, picture: 'me.jpg'));
+        $auth = new Auth($browser->request());
 
         $response = $this->viewRenderer($auth, self::MANIFEST_PATH)->render(ResponseStatus::Ok, $this->page());
 

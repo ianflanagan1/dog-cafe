@@ -8,6 +8,7 @@ use App\Framework\Session\VisitorSession;
 use IanFlanagan\PhpClock\FakeClock;
 use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\CookieTransport;
+use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpRandomness\SystemRandomness;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpSessions\FakeSessions;
@@ -74,22 +75,37 @@ final class Browser
     }
 
     /**
-     * Takes in the response to a request, with any cookie it sets.
+     * Takes in the session's cookie, if a response sets it.
      */
-    public function receive(VisitorSession $visitorSession): void
+    public function receive(?Cookie $cookie): void
     {
-        $cookie = $visitorSession->cookie;
-
         if ($cookie instanceof Cookie) {
-            $this->sessionId = explode(
-                separator: '=',
-                string: explode(
-                    separator: ';',
-                    string: $cookie->text,
-                    limit: 2,
-                )[0],
-                limit: 2,
-            )[1] ?? '';
+            $this->keep($cookie->text);
         }
+    }
+
+    /**
+     * Takes in a response, with the session's cookie if it sets it.
+     */
+    public function receiveResponse(WebResponse $webResponse): void
+    {
+        foreach ($webResponse->headers->items as $item) {
+            if ($item->name === 'set-cookie' && str_starts_with($item->value, 'session=')) {
+                $this->keep($item->value);
+            }
+        }
+    }
+
+    private function keep(string $setCookie): void
+    {
+        $this->sessionId = explode(
+            separator: '=',
+            string: explode(
+                separator: ';',
+                string: $setCookie,
+                limit: 2,
+            )[0],
+            limit: 2,
+        )[1] ?? '';
     }
 }

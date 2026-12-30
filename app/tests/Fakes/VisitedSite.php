@@ -91,9 +91,8 @@ final readonly class VisitedSite
      */
     public function answer(WebRequest $webRequest): WebResponse
     {
-        $visitorSession = $this->browser->request();
-        $webResponse = $this->website($visitorSession)->answer($webRequest);
-        $this->browser->receive($visitorSession);
+        $webResponse = $this->website($this->browser->request())->answer($webRequest);
+        $this->browser->receiveResponse($webResponse);
 
         return $webResponse;
     }
@@ -110,9 +109,7 @@ final readonly class VisitedSite
             name: null,
             picture: null,
         );
-        $visitorSession = $this->browser->request();
-        new Auth($visitorSession)->login(id: $id, picture: null);
-        $this->browser->receive($visitorSession);
+        $this->browser->receive(new Auth($this->browser->request())->login(id: $id, picture: null));
 
         return $id;
     }

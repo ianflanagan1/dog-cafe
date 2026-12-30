@@ -13,6 +13,7 @@ use App\Input\FormFields;
 use App\Services\AppUserDeletionService;
 use App\Views\SettingsPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\EmptyStatus;
 use IanFlanagan\PhpHttpServer\RedirectStatus;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
@@ -55,9 +56,7 @@ final readonly class AccountManagementController
             return $this->errorResponses->forbidden();
         }
 
-        $this->auth->logout();
-
-        return WebResponse::redirect(RedirectStatus::SeeOther, SafeUrl::fromLiteral('/'));
+        return $this->loggedOut(WebResponse::redirect(RedirectStatus::SeeOther, SafeUrl::fromLiteral('/')));
     }
 
     public function deleteAccount(WebRequest $webRequest): WebResponse
@@ -71,7 +70,17 @@ final readonly class AccountManagementController
         }
 
         return $this->appUserDeletionService->handle()
-            ? WebResponse::empty(EmptyStatus::NoContent)
+            ? $this->loggedOut(WebResponse::empty(EmptyStatus::NoContent))
             : $this->errorResponses->systemError($webRequest);
+    }
+
+    /**
+     * Logs the visitor out, and gives the response with the cookie that says so.
+     */
+    private function loggedOut(WebResponse $webResponse): WebResponse
+    {
+        $cookie = $this->auth->logout();
+
+        return $cookie instanceof Cookie ? $webResponse->withCookie($cookie) : $webResponse;
     }
 }

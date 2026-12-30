@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Framework\Session;
 
+use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpSessions\RedisSessions;
@@ -14,6 +15,7 @@ use LogicException;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\Browser;
+use Tests\Fakes\InterruptedSessions;
 use Tests\Integration\TestRedis;
 
 /**
@@ -22,6 +24,8 @@ use Tests\Integration\TestRedis;
 final class VisitorSessionTest extends TestCase
 {
     private Browser $browser;
+
+    private InterruptedSessions $interruptedSessions;
 
     #[Override]
     protected function setUp(): void
@@ -32,17 +36,13 @@ final class VisitorSessionTest extends TestCase
             throw new LogicException('Not lifetimes');
         }
 
-        $this->browser = Browser::withoutCookiesFor(
-            sessions: new RedisSessions(
-                redis: TestRedis::database(),
-                keyPrefix: 'test:session:',
-                lifetimes: $result->value,
-            ),
-            sessionLifetimes: $result->value,
-        );
-        $visitorSession = $this->browser->request();
-        $visitorSession->replace(['a' => '1']);
-        $this->browser->receive($visitorSession);
+        $this->interruptedSessions = new InterruptedSessions(new RedisSessions(
+            redis: TestRedis::database(),
+            keyPrefix: 'test:session:',
+            lifetimes: $result->value,
+        ));
+        $this->browser = Browser::withoutCookiesFor($this->interruptedSessions, $result->value);
+        $this->browser->receive($this->browser->request()->replace(['a' => '1']));
     }
 
     public function test_a_later_request_finds_the_session_that_was_started(): void
@@ -52,42 +52,52 @@ final class VisitorSessionTest extends TestCase
 
     public function test_changes_by_two_requests_at_once_are_both_kept(): void
     {
-        $first = $this->browser->request();
-        $second = $this->browser->request();
-        $this->assertSame($first->current()?->entries, $second->current()?->entries);
+        $other = $this->browser->request();
 
-        $this->assertInstanceOf(
-            Success::class,
-            $first->change(
-                static fn (Session $session): Session => $session->with('a', ($session->entry('a') ?? '') . '+first'),
-            ),
-        );
-        $this->assertInstanceOf(
-            Success::class,
-            $second->change(
-                static fn (Session $session): Session => $session->with('a', ($session->entry('a') ?? '') . '+second'),
-            ),
-        );
+        $result = $this->browser->request()->change(function (Session $session) use ($other): Session {
+            if ($session->entry('a') === '1') {
+                $this->assertInstanceOf(
+                    Success::class,
+                    $other->change(static fn (Session $found): Session => $found->with('a', '1+other')),
+                );
+            }
 
-        $this->assertSame('1+first+second', $this->browser->request()->current()?->entry('a'));
+            return $session->with('a', ($session->entry('a') ?? '') . '+this');
+        });
+
+        $this->assertInstanceOf(Success::class, $result);
+        $this->assertSame('1+other+this', $this->browser->request()->current()?->entry('a'));
+    }
+
+    public function test_a_session_that_ends_while_it_is_changed_stays_ended(): void
+    {
+        $result = $this->browser->request()->change(function (Session $session): Session {
+            $this->assertInstanceOf(Cookie::class, $this->browser->request()->end());
+
+            return $session->with('a', '2');
+        });
+
+        $this->assertInstanceOf(Failure::class, $result);
+        $this->assertSame(SessionSaveError::Gone, $result->error);
+        $this->assertNotInstanceOf(Session::class, $this->browser->request()->current());
     }
 
     public function test_an_entry_is_taken_by_only_one_of_two_requests(): void
     {
-        $first = $this->browser->request();
-        $second = $this->browser->request();
-        $this->assertSame($first->current()?->entries, $second->current()?->entries);
+        $this->interruptedSessions->beforeTheNextSave(fn (): ?string => $this->browser->request()->take('a'));
 
-        $this->assertSame('1', $first->take('a'));
-        $this->assertNull($second->take('a'));
+        $this->assertNull($this->browser->request()->take('a'));
+        $this->assertSame('1', $this->interruptedSessions->interruptionGave);
+        $this->assertNull($this->browser->request()->take('a'));
     }
+
 
     public function test_an_ended_session_is_not_brought_back_by_a_slower_request(): void
     {
         $slower = $this->browser->request();
         $this->assertInstanceOf(Session::class, $slower->current());
 
-        $this->browser->request()->end();
+        $this->assertInstanceOf(Cookie::class, $this->browser->request()->end());
         $result = $slower->change(static fn (Session $session): Session => $session->with('a', '2'));
 
         $this->assertInstanceOf(Failure::class, $result);

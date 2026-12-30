@@ -13,9 +13,7 @@ final class FormTokensTest extends TestCase
     public function test_a_form_is_accepted_only_with_the_token_of_the_visitors_session(): void
     {
         $browser = Browser::withoutCookies();
-        $visitorSession = $browser->request();
-        $visitorSession->replace(['a' => '1']);
-        $browser->receive($visitorSession);
+        $browser->receive($browser->request()->replace(['a' => '1']));
 
         $token = new FormTokens($browser->request())->forPage();
         $formTokens = new FormTokens($browser->request());

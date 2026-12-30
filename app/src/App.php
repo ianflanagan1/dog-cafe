@@ -9,7 +9,6 @@ use App\Framework\Session\VisitorSessions;
 use App\Http\ErrorResponses;
 use App\Http\Website;
 use Closure;
-use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\ResponseStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebRequestError;
@@ -47,10 +46,8 @@ final readonly class App
         }
 
         $visitorSession = $this->visitorSessions->of($result->value);
-        $webResponse = $this->answer($result->value, $visitorSession);
-        $cookie = $visitorSession->cookie;
 
-        return $cookie instanceof Cookie ? $webResponse->withCookie($cookie) : $webResponse;
+        return $this->answer($result->value, $visitorSession);
     }
 
     private static function refusal(WebRequestError $webRequestError): ResponseStatus
