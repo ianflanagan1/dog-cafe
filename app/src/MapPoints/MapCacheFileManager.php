@@ -11,6 +11,7 @@ use App\OpeningHours\LocalTime;
 use IanFlanagan\PhpFiles\FileReadFailure;
 use IanFlanagan\PhpFiles\LocalFiles;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -151,6 +152,31 @@ final readonly class MapCacheFileManager
     private static function getCacheFile(string $cacheFileBase, float $lat, float $lng, int $decimals): string
     {
         return $cacheFileBase . '/lat=' . round($lat, $decimals) . '/lng=' . round($lng, $decimals);
+    }
+
+    /**
+     * The times that the JSON lists. None when it isn't a list of them.
+     *
+     * @return ImmutableList<non-empty-string>
+     */
+    private static function timesIn(string $json): ImmutableList
+    {
+        $items = json_decode(
+            json: $json,
+            associative: true,
+            flags: 0,
+        );
+        $times = [];
+
+        foreach (is_array($items) ? $items : [] as $item) {
+            if (!is_string($item) || $item === '') {
+                return ImmutableList::empty();
+            }
+
+            $times[] = $item;
+        }
+
+        return ImmutableList::fromArray($times);
     }
 
     /**
@@ -314,25 +340,12 @@ final readonly class MapCacheFileManager
             throw new RuntimeException("Can't read {$openTimesCacheFile}: {$result->error->name}");
         }
 
-        /** @var list<non-empty-string> */
-        $openTimes = json_decode(
-            json: $result->value,
-            associative: true,
-            flags: JSON_THROW_ON_ERROR,
-        );
+        $openTimes = self::timesIn($result->value);
+        $earlier = $openTimes->filter(static fn (string $time): bool => $time < $currentTime);
 
-        // Progress through the list of opening times until current time is reached
-        $index = 0;
-
-        while ($currentTime > $openTimes[$index]) {
-            ++$index;
-        }
-
-        if ($index > 0) {
-            --$index;
-        }
-
-        return $openTimes[$index];
+        return $earlier->last()
+            ?? $openTimes->first()
+            ?? throw new RuntimeException("{$openTimesCacheFile} lists no times");
     }
 
     /**

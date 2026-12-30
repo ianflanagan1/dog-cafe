@@ -11,31 +11,26 @@ use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPoint;
 use App\OpeningHours\LocalTime;
 use IanFlanagan\PhpFiles\LocalFiles;
-use League\Flysystem\Filesystem;
-use League\Flysystem\Local\LocalFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\Instants;
+use Tests\Fixtures\TemporaryDirectory;
 
 final class MapCacheFileManagerTest extends TestCase
 {
-    /** @var non-empty-string */
-    private string $directory;
-
-    private Filesystem $filesystem;
+    private TemporaryDirectory $temporaryDirectory;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/dog-cafe-map-cache-' . bin2hex(random_bytes(8));
-        $this->filesystem = new Filesystem(new LocalFilesystemAdapter($this->directory));
+        $this->temporaryDirectory = TemporaryDirectory::create();
     }
 
     #[Override]
     protected function tearDown(): void
     {
-        $this->filesystem->deleteDirectory('');
+        $this->temporaryDirectory->delete();
     }
 
     public function test_the_points_of_every_chunk_that_overlaps_the_rectangle_are_given_if_they_are_in_it(): void
@@ -65,6 +60,25 @@ final class MapCacheFileManagerTest extends TestCase
         );
     }
 
+    public function test_after_the_last_time_of_the_day_venues_open_now_come_from_it(): void
+    {
+        $this->write('relevantTimes_' . $this->types() . '_5', '["00:00","09:00"]');
+        $this->write('zoom=5//types=' . $this->types() . '/opennow=5_09:00/lat=51/lng=-1', '[[1,51.5,-0.5,"a"]]');
+
+        $this->assertSame(
+            [[51.5, -0.5]],
+            $this->places(OpeningFilter::OpenNow),
+        );
+    }
+
+    public function test_a_list_of_something_else_than_times_is_an_error(): void
+    {
+        $this->write('relevantTimes_' . $this->types() . '_5', '["00:00",9]');
+        $this->expectException(RuntimeException::class);
+
+        self::fail('It gave ' . count($this->places(OpeningFilter::OpenNow)));
+    }
+
     public function test_no_list_of_opening_times_is_an_error(): void
     {
         $this->expectException(RuntimeException::class);
@@ -81,7 +95,7 @@ final class MapCacheFileManagerTest extends TestCase
     {
         return array_map(
             callback: static fn (MapPoint $mapPoint): array => [$mapPoint->lat, $mapPoint->lng],
-            array: new MapCacheFileManager(new LocalFiles(), $this->directory)->getPoints(
+            array: new MapCacheFileManager(new LocalFiles(), $this->temporaryDirectory->path)->getPoints(
                 lat1: 51.2,
                 lat2: 51.8,
                 lng1: -0.9,
@@ -104,6 +118,6 @@ final class MapCacheFileManagerTest extends TestCase
 
     private function write(string $path, string $contents): void
     {
-        $this->filesystem->write('map/' . $path, $contents);
+        $this->temporaryDirectory->write('map/' . $path, $contents);
     }
 }

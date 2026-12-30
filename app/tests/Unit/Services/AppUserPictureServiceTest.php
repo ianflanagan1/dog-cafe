@@ -13,6 +13,7 @@ use Override;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeAppUsers;
 use Tests\Fakes\FakePictureDownloads;
+use Tests\Fixtures\TemporaryDirectory;
 
 final class AppUserPictureServiceTest extends TestCase
 {
@@ -22,18 +23,17 @@ final class AppUserPictureServiceTest extends TestCase
 
     private const string GIF = "GIF89a\x01\x00\x01\x00\x00\x00\x00;";
 
-    private Filesystem $filesystem;
+    private TemporaryDirectory $temporaryDirectory;
 
     private AppUserPictureService $appUserPictureService;
 
     #[Override]
     protected function setUp(): void
     {
-        $mediaRoot = sys_get_temp_dir() . '/app-user-picture-test-' . bin2hex(random_bytes(8));
-        $this->filesystem = new Filesystem(new LocalFilesystemAdapter($mediaRoot));
+        $this->temporaryDirectory = TemporaryDirectory::create();
         $this->appUserPictureService = new AppUserPictureService(
             appUsers: new FakeAppUsers(),
-            filesystemOperator: $this->filesystem,
+            filesystemOperator: new Filesystem(new LocalFilesystemAdapter($this->temporaryDirectory->path)),
             pictureDownloads: new FakePictureDownloads([
                 self::URL => self::GIF,
                 'https://example.test/page' => '<html></html>',
@@ -45,7 +45,7 @@ final class AppUserPictureServiceTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        $this->filesystem->deleteDirectory('');
+        $this->temporaryDirectory->delete();
     }
 
     public function test_a_user_without_a_picture_who_still_has_none_is_unchanged(): void
@@ -116,7 +116,7 @@ final class AppUserPictureServiceTest extends TestCase
 
         $this->assertNotNull($filename);
         $this->assertStringEndsWith('.gif', $filename);
-        $this->assertSame(self::GIF, $this->filesystem->read('user/' . $filename));
+        $this->assertSame(self::GIF, $this->temporaryDirectory->read('user/' . $filename));
     }
 
     public function test_a_saved_picture_is_recognised_as_the_one_from_its_url(): void
@@ -135,15 +135,15 @@ final class AppUserPictureServiceTest extends TestCase
     {
         $this->assertNull($this->appUserPictureService->save('https://example.test/page', self::SUFFIX));
         $this->assertNull($this->appUserPictureService->save('https://example.test/missing', self::SUFFIX));
-        $this->assertFalse($this->filesystem->directoryExists('user'));
+        $this->assertDirectoryDoesNotExist($this->temporaryDirectory->path . '/user');
     }
 
     public function test_a_deleted_picture_is_removed_from_media(): void
     {
-        $this->filesystem->write('user/abc.jpg', 'image bytes');
+        $this->temporaryDirectory->write('user/abc.jpg', 'image bytes');
 
         $this->appUserPictureService->delete('abc.jpg');
 
-        $this->assertFalse($this->filesystem->fileExists('user/abc.jpg'));
+        $this->assertNull($this->temporaryDirectory->read('user/abc.jpg'));
     }
 }
