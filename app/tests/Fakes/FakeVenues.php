@@ -17,6 +17,7 @@ use App\Venues\VenueLocation;
 use App\Venues\Venues;
 use App\Venues\VenueSearch;
 use App\Venues\VenueSummary;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 use Tests\Fixtures\Listing;
 use Tests\Fixtures\StoredVenue;
@@ -29,9 +30,9 @@ final class FakeVenues implements Venues
     public private(set) int $searches = 0;
 
     /**
-     * @param list<StoredVenue> $venues
+     * @param ImmutableList<StoredVenue> $venues
      */
-    public function __construct(private readonly array $venues)
+    public function __construct(private readonly ImmutableList $venues)
     {
     }
 
@@ -44,10 +45,7 @@ final class FakeVenues implements Venues
     #[Override]
     public function findDetailsByHumanUrl(string $humanUrl): ?VenueDetails
     {
-        return array_find(
-            array: $this->venues,
-            callback: static fn (StoredVenue $storedVenue): bool => $storedVenue->humanUrl() === $humanUrl,
-        )?->details();
+        return $this->venues->find(static fn (StoredVenue $storedVenue): bool => $storedVenue->humanUrl() === $humanUrl)?->details();
     }
 
     #[Override]
@@ -65,40 +63,31 @@ final class FakeVenues implements Venues
     #[Override]
     public function count(VenueSearch $venueSearch): int
     {
-        return count($this->found($venueSearch));
+        return max(0, $this->found($venueSearch)->size());
     }
 
     #[Override]
-    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): array
+    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): ImmutableList
     {
-        return array_map(
-            callback: static fn (StoredVenue $storedVenue): VenueSummary => $storedVenue->summary(),
-            array: array_slice(
-                array: $this->found($venueSearch),
-                offset: ($page - 1) * $pageSize,
-                length: $pageSize,
-                preserve_keys: false,
-            ),
-        );
+        return $this->found($venueSearch)
+            ->drop(($page - 1) * $pageSize)
+            ->take($pageSize)
+            ->map(static fn (StoredVenue $storedVenue): VenueSummary => $storedVenue->summary());
     }
 
     #[Override]
-    public function locations(VenueSearch $venueSearch): array
+    public function locations(VenueSearch $venueSearch): ImmutableList
     {
-        $found = $this->found($venueSearch);
-        usort(
-            array: $found,
-            callback: static fn (StoredVenue $a, StoredVenue $b): int => $b->lat <=> $a->lat,
-        );
-
-        return array_map(
-            callback: static fn (StoredVenue $storedVenue): VenueLocation => VenueLocation::of(
-                extId: $storedVenue->extId(),
-                lat: $storedVenue->lat,
-                lng: $storedVenue->lng,
-            ),
-            array: $found,
-        );
+        return $this->found($venueSearch)
+            // To the six decimals the database has, since a list isn't sorted by floats
+            ->sortByDescending(static fn (StoredVenue $storedVenue): int => (int) round($storedVenue->lat * 1_000_000))
+            ->map(
+                static fn (StoredVenue $storedVenue): VenueLocation => VenueLocation::of(
+                    extId: $storedVenue->extId(),
+                    lat: $storedVenue->lat,
+                    lng: $storedVenue->lng,
+                ),
+            );
     }
 
     private static function isFound(StoredVenue $storedVenue, VenueSearch $venueSearch): bool
@@ -124,15 +113,14 @@ final class FakeVenues implements Venues
 
     private static function isOfTypes(StoredVenue $storedVenue, VenueSearch $venueSearch): bool
     {
-        if ($venueSearch->types === [] || count($venueSearch->types) === count(VenueType::cases())) {
+        if ($venueSearch->types->isEmpty() || $venueSearch->types->size() === ImmutableList::fromArray(
+            VenueType::cases(),
+        )->size()) {
             return true;
         }
-        return array_any(
-            array: $storedVenue->types,
-            callback: static fn (VenueType $type): bool => in_array(
-                needle: $type,
-                haystack: $venueSearch->types,
-                strict: true,
+        return $storedVenue->types->some(
+            static fn (VenueType $type): bool => $venueSearch->types->some(
+                static fn (VenueType $wanted): bool => $wanted === $type,
             ),
         );
     }
@@ -147,19 +135,18 @@ final class FakeVenues implements Venues
 
     private function byExtId(string $extId): ?StoredVenue
     {
-        return array_find($this->venues, static fn (StoredVenue $storedVenue): bool => $storedVenue->extId() === $extId);
+        return $this->venues->find(static fn (StoredVenue $storedVenue): bool => $storedVenue->extId() === $extId);
     }
 
     /**
-     * @return list<StoredVenue>
+     * @return ImmutableList<StoredVenue>
      */
-    private function found(VenueSearch $venueSearch): array
+    private function found(VenueSearch $venueSearch): ImmutableList
     {
         ++$this->searches;
 
-        return array_values(array_filter(
-            array: $this->venues,
-            callback: static fn (StoredVenue $storedVenue): bool => self::isFound($storedVenue, $venueSearch),
-        ));
+        return $this->venues->filter(
+            static fn (StoredVenue $storedVenue): bool => self::isFound($storedVenue, $venueSearch),
+        );
     }
 }

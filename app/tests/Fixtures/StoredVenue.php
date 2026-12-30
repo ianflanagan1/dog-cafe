@@ -10,6 +10,7 @@ use App\OpeningHours\OpeningHours;
 use App\Venues\NotRecorded;
 use App\Venues\VenueDetails;
 use App\Venues\VenueSummary;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * A venue as the site has it, for tests, which name only what they are about: a cafe in town 1 that never opens
@@ -18,20 +19,20 @@ final readonly class StoredVenue
 {
     /**
      * @param int<1, max> $id
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param int<1, max> $townId
-     * @param list<non-empty-string> $images
+     * @param ImmutableList<non-empty-string> $images
      * @param non-empty-string|NotRecorded $street
      */
     private function __construct(
         public int $id,
-        public array $types,
+        public ImmutableList $types,
         public int $townId,
         public float $lat,
         public float $lng,
         public OpeningHours $openingHours,
         public Listing $listing,
-        public array $images,
+        public ImmutableList $images,
         public string|NotRecorded $street,
     ) {
     }
@@ -43,13 +44,13 @@ final readonly class StoredVenue
     {
         return new self(
             id: $id,
-            types: [VenueType::Cafe],
+            types: ImmutableList::fromArray([VenueType::Cafe]),
             townId: 1,
             lat: 51.5,
             lng: -0.1391598,
             openingHours: OpeningHours::of([]),
             listing: Listing::Current,
-            images: [],
+            images: ImmutableList::empty(),
             street: NotRecorded::ForVenue,
         );
     }
@@ -59,7 +60,7 @@ final readonly class StoredVenue
      */
     public function withTypes(array $types): self
     {
-        return $this->with(['types' => $types]);
+        return $this->with(['types' => ImmutableList::fromArray($types)]);
     }
 
     /**
@@ -97,7 +98,7 @@ final readonly class StoredVenue
      */
     public function withImages(array $images): self
     {
-        return $this->with(['images' => $images]);
+        return $this->with(['images' => ImmutableList::fromArray($images)]);
     }
 
     /**
@@ -134,7 +135,7 @@ final readonly class StoredVenue
         return VenueSummary::of(
             extId: $this->extId(),
             name: "The Dog {$this->id}",
-            image: $this->images[0] ?? NotRecorded::ForVenue,
+            image: $this->images->first() ?? NotRecorded::ForVenue,
             types: $this->types,
             openingHours: $this->openingHours,
         );
@@ -150,12 +151,7 @@ final readonly class StoredVenue
             town: "Town {$this->townId}",
             lat: $this->lat,
             lng: $this->lng,
-            images: array_slice(
-                array: $this->images,
-                offset: 0,
-                length: 7,
-                preserve_keys: false,
-            ),
+            images: $this->images->take(7),
             types: $this->types,
             openingHours: $this->openingHours,
             street: $this->street,
@@ -167,13 +163,13 @@ final readonly class StoredVenue
 
     /**
      * @param array{
-     *      types?: list<VenueType>,
+     *      types?: ImmutableList<VenueType>,
      *      townId?: int<1, max>,
      *      lat?: float,
      *      lng?: float,
      *      openingHours?: OpeningHours,
      *      listing?: Listing,
-     *      images?: list<non-empty-string>,
+     *      images?: ImmutableList<non-empty-string>,
      *      street?: non-empty-string,
      * } $changes
      */

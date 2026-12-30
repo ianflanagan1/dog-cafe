@@ -7,10 +7,12 @@ namespace Tests\Unit\MapPoints;
 use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
+use App\Framework\Support\Json;
 use App\MapPoints\MapCacheFileManager;
 use App\MapPoints\MapPoint;
 use App\OpeningHours\LocalTime;
 use IanFlanagan\PhpFiles\LocalFiles;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -76,14 +78,14 @@ final class MapCacheFileManagerTest extends TestCase
         $this->write('relevantTimes_' . $this->types() . '_5', '["00:00",9]');
         $this->expectException(RuntimeException::class);
 
-        self::fail('It gave ' . count($this->places(OpeningFilter::OpenNow)));
+        self::fail('It gave ' . Json::of($this->places(OpeningFilter::OpenNow)));
     }
 
     public function test_no_list_of_opening_times_is_an_error(): void
     {
         $this->expectException(RuntimeException::class);
 
-        self::fail('It gave ' . count($this->places(OpeningFilter::OpenNow)));
+        self::fail('It gave ' . Json::of($this->places(OpeningFilter::OpenNow)));
     }
 
     /**
@@ -93,27 +95,24 @@ final class MapCacheFileManagerTest extends TestCase
      */
     private function places(OpeningFilter $openingFilter): array
     {
-        return array_map(
-            callback: static fn (MapPoint $mapPoint): array => [$mapPoint->lat, $mapPoint->lng],
-            array: new MapCacheFileManager(new LocalFiles(), $this->temporaryDirectory->path)->getPoints(
-                lat1: 51.2,
-                lat2: 51.8,
-                lng1: -0.9,
-                lng2: 0.9,
-                types: VenueType::cases(),
-                openingFilter: $openingFilter,
-                localTime: LocalTime::at(Instants::utc('2026-01-09 14:30:15'), Locality::UnitedKingdom),
-                zoom: 5,
-                latChunkSize: 1.0,
-                lngChunkSize: 1.0,
-                chunkDecimals: 1,
-            ),
-        );
+        return new MapCacheFileManager(new LocalFiles(), $this->temporaryDirectory->path)->getPoints(
+            lat1: 51.2,
+            lat2: 51.8,
+            lng1: -0.9,
+            lng2: 0.9,
+            types: ImmutableList::fromArray(VenueType::cases()),
+            openingFilter: $openingFilter,
+            localTime: LocalTime::at(Instants::utc('2026-01-09 14:30:15'), Locality::UnitedKingdom),
+            zoom: 5,
+            latChunkSize: 1.0,
+            lngChunkSize: 1.0,
+            chunkDecimals: 1,
+        )->map(static fn (MapPoint $mapPoint): array => [$mapPoint->lat, $mapPoint->lng])->items;
     }
 
     private function types(): string
     {
-        return VenueType::typesToString(VenueType::cases());
+        return VenueType::typesToString(ImmutableList::fromArray(VenueType::cases()));
     }
 
     private function write(string $path, string $contents): void

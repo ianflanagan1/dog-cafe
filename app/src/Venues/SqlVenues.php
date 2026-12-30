@@ -38,83 +38,79 @@ final readonly class SqlVenues implements Venues
     #[Override]
     public function findDetailsByExtId(string $extId): ?VenueDetails
     {
-        $rows = $this->rows('SELECT ' . self::DETAILS . ' FROM venue WHERE ext_id = :extId', ['extId' => $extId]);
+        $row = $this->rows('SELECT ' . self::DETAILS . ' FROM venue WHERE ext_id = :extId', ['extId' => $extId])->first();
 
-        return $rows === [] ? null : self::details($rows[0]);
+        return $row instanceof Row ? self::details($row) : null;
     }
 
     #[Override]
     public function findDetailsByHumanUrl(string $humanUrl): ?VenueDetails
     {
-        $rows = $this->rows('SELECT ' . self::DETAILS . ' FROM venue WHERE human_url = :url', ['url' => $humanUrl]);
+        $row = $this->rows('SELECT ' . self::DETAILS . ' FROM venue WHERE human_url = :url', ['url' => $humanUrl])->first();
 
-        return $rows === [] ? null : self::details($rows[0]);
+        return $row instanceof Row ? self::details($row) : null;
     }
 
     #[Override]
     public function findSummary(string $extId): ?VenueSummary
     {
-        $rows = $this->rows('SELECT ' . self::SUMMARY . ' FROM venue WHERE ext_id = :extId', ['extId' => $extId]);
+        $row = $this->rows('SELECT ' . self::SUMMARY . ' FROM venue WHERE ext_id = :extId', ['extId' => $extId])->first();
 
-        return $rows === [] ? null : self::summary($rows[0]);
+        return $row instanceof Row ? self::summary($row) : null;
     }
 
     #[Override]
     public function findId(string $extId): ?int
     {
-        $rows = $this->rows('SELECT id FROM venue WHERE ext_id = :extId', ['extId' => $extId]);
+        $row = $this->rows('SELECT id FROM venue WHERE ext_id = :extId', ['extId' => $extId])->first();
 
-        return $rows === [] ? null : Columns::id($rows[0], 'id');
+        return $row instanceof Row ? Columns::id($row, 'id') : null;
     }
 
     #[Override]
     public function count(VenueSearch $venueSearch): int
     {
-        $rows = $this->rows(
+        $row = $this->rows(
             sql: 'SELECT count(*) AS venues FROM venue WHERE ' . self::conditions($venueSearch),
             parameters: self::parameters($venueSearch),
-        );
+        )->first();
 
-        return $rows === [] ? 0 : max(
+        return $row instanceof Row ? max(
             0,
-            Columns::integer($rows[0], 'venues'),
-        );
+            Columns::integer($row, 'venues'),
+        ) : 0;
     }
 
     #[Override]
-    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): array
+    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): ImmutableList
     {
         $order = match ($venueOrderBy) {
             // The nearest first needs a place to measure from, which no request gives yet
             VenueOrderBy::Smart, VenueOrderBy::NearTo => 'smart_sort',
         };
 
-        return array_map(
-            callback: self::summary(...),
-            array: $this->rows(
-                sql: 'SELECT ' . self::SUMMARY . ' FROM venue WHERE ' . self::conditions($venueSearch)
-                    . " ORDER BY {$order} LIMIT :limit OFFSET :offset",
-                parameters: [
-                    ...self::parameters($venueSearch),
-                    'limit'  => $pageSize,
-                    'offset' => $pageSize * ($page - 1),
-                ],
-            ),
-        );
+        return $this->rows(
+            sql: 'SELECT ' . self::SUMMARY . ' FROM venue WHERE ' . self::conditions($venueSearch)
+                . " ORDER BY {$order} LIMIT :limit OFFSET :offset",
+            parameters: [
+                ...self::parameters($venueSearch),
+                'limit'  => $pageSize,
+                'offset' => $pageSize * ($page - 1),
+            ],
+        )->map(self::summary(...));
     }
 
     #[Override]
-    public function locations(VenueSearch $venueSearch): array
+    public function locations(VenueSearch $venueSearch): ImmutableList
     {
-        return array_map(
-            callback: static fn (Row $row): VenueLocation => VenueLocation::of(
+        return $this->rows(
+            sql: 'SELECT ext_id, lat, lng FROM venue WHERE ' . self::conditions($venueSearch) . ' ORDER BY lat DESC',
+            parameters: self::parameters($venueSearch),
+        )->map(
+            static fn (Row $row): VenueLocation => VenueLocation::of(
                 extId: Columns::text($row, 'ext_id'),
                 lat: Columns::float($row, 'lat'),
                 lng: Columns::float($row, 'lng'),
-            ),
-            array: $this->rows(
-                sql: 'SELECT ext_id, lat, lng FROM venue WHERE ' . self::conditions($venueSearch) . ' ORDER BY lat DESC',
-                parameters: self::parameters($venueSearch),
             ),
         );
     }
@@ -132,11 +128,10 @@ final readonly class SqlVenues implements Venues
         }];
 
         // Every type means any, which a venue without one has too
-        if ($venueSearch->types !== [] && count($venueSearch->types) < count(VenueType::cases())) {
-            $conditions[] = '(' . implode(
-                separator: ' OR ',
-                array: array_map(self::typeColumn(...), $venueSearch->types),
-            ) . ')';
+        if (!$venueSearch->types->isEmpty() && $venueSearch->types->size() < ImmutableList::fromArray(
+            VenueType::cases(),
+        )->size()) {
+            $conditions[] = '(' . ImmutableList::join($venueSearch->types->map(self::typeColumn(...)), ' OR ') . ')';
         }
 
         if ($venueSearch->openingFilter === OpeningFilter::OpenNow) {
@@ -149,7 +144,7 @@ final readonly class SqlVenues implements Venues
             )";
         }
 
-        return implode(' AND ', $conditions);
+        return ImmutableList::join(ImmutableList::fromArray($conditions), ' AND ');
     }
 
     /**
@@ -215,14 +210,13 @@ final readonly class SqlVenues implements Venues
     }
 
     /**
-     * @return list<VenueType>
+     * @return ImmutableList<VenueType>
      */
-    private static function types(Row $row): array
+    private static function types(Row $row): ImmutableList
     {
-        return array_values(array_filter(
-            array: VenueType::cases(),
-            callback: static fn (VenueType $venueType): bool => Columns::boolean($row, self::typeColumn($venueType)),
-        ));
+        return ImmutableList::fromArray(VenueType::cases())->filter(
+            static fn (VenueType $venueType): bool => Columns::boolean($row, self::typeColumn($venueType)),
+        );
     }
 
     /**
@@ -263,9 +257,9 @@ final readonly class SqlVenues implements Venues
     /**
      * The first of the filenames in the column's JSON.
      *
-     * @return list<non-empty-string>
+     * @return ImmutableList<non-empty-string>
      */
-    private static function images(Row $row): array
+    private static function images(Row $row): ImmutableList
     {
         $json = Columns::textOrNull($row, 'images');
         $filenames = $json === null
@@ -280,34 +274,25 @@ final readonly class SqlVenues implements Venues
             throw new UnexpectedValueException('The column images is not a list');
         }
 
-        $images = [];
-
-        foreach (array_slice(
-            array: $filenames,
-            offset: 0,
-            length: self::MAX_IMAGES,
-            preserve_keys: false,
-        ) as $filename) {
-            if (!is_string($filename) || $filename === '') {
-                throw new UnexpectedValueException('The column images has something other than filenames');
-            }
-
-            $images[] = $filename;
-        }
-
-        return $images;
+        return ImmutableList::fromArray(array_values($filenames))
+            ->take(self::MAX_IMAGES)
+            ->map(
+                static fn (mixed $filename): string => is_string($filename) && $filename !== ''
+                    ? $filename
+                    : throw new UnexpectedValueException('The column images has something other than filenames'),
+            );
     }
 
     /**
      * @param array<string, int|float|string> $parameters
-     * @return list<Row>
+     * @return ImmutableList<Row>
      */
-    private function rows(string $sql, array $parameters): array
+    private function rows(string $sql, array $parameters): ImmutableList
     {
         $result = $this->postgresDatabase->query(Statement::of($sql, $parameters));
 
         return $result instanceof Failure
             ? throw new RuntimeException("Reading venues broke the constraint {$result->error->constraint}")
-            : $result->value;
+            : ImmutableList::fromArray($result->value);
     }
 }

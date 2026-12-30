@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use IanFlanagan\PhpValueCollections\ImmutableList;
+
 enum VenueType: int
 {
     case Cafe       = 1;
@@ -13,44 +15,34 @@ enum VenueType: int
     /**
      * The types that a comma-separated list names, whatever its case. A name of no type is left out.
      *
-     * @return list<self>
+     * @return ImmutableList<self>
      */
-    public static function fromCommaSeparatedString(string $names): array
+    public static function fromCommaSeparatedString(string $names): ImmutableList
     {
-        $types = [];
+        $cases = ImmutableList::fromArray(self::cases());
 
-        foreach (explode(',', strtolower($names)) as $name) {
-            foreach (self::cases() as $case) {
-                if (strtolower($case->name) === $name) {
-                    $types[] = $case;
-                }
-            }
-        }
-
-        return $types;
+        return ImmutableList::fromArray(explode(',', strtolower($names)))->mapNotNull(
+            static fn (string $name): ?self => $cases->find(
+                static fn (self $case): bool => strtolower($case->name) === $name,
+            ),
+        );
     }
 
     /**
-     * Generate a string of value from an array of `VenueTypes`
+     * The types' values, one after another.
      *
-     * An empty array results in a string of all `VenueTypes` since this is usually the desired search behaviour.
+     * No types give the values of all of them, since this is usually the desired search behaviour.
      *
-     * @param list<VenueType> $types
-     * @return non-empty-string
+     * @param ImmutableList<VenueType> $types
      */
-    public static function typesToString(array $types): string
+    public static function typesToString(ImmutableList $types): string
     {
-        if ($types === []) {
-            return '123';
-        }
-
-        $output = '';
-
-        foreach ($types as $type) {
-            $output .= $type->value;
-        }
-
-        return $output;
+        return $types->isEmpty()
+            ? '123'
+            : ImmutableList::join(
+                list: $types->map(static fn (self $type): string => (string) $type->value),
+                separator: '',
+            );
     }
 
     /**

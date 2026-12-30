@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\MapPoints;
 
 use App\Framework\Support\Geo;
-use App\Framework\Support\StandardTypes;
 use App\Venues\VenueLocation;
-use LogicException;
+use IanFlanagan\PhpValueCollections\ImmutableList;
+use IanFlanagan\PhpValueCollections\ImmutableListElement;
 
 /**
  * Makes map points of venues.
- *
- * @phpstan-import-type NonNegInt from StandardTypes
  */
 final readonly class MapPointsBuilder
 {
@@ -27,12 +25,12 @@ final readonly class MapPointsBuilder
     /**
      * A point for each venue.
      *
-     * @param list<VenueLocation> $venues
-     * @return list<SinglePoint>
+     * @param ImmutableList<VenueLocation> $venues
+     * @return ImmutableList<SinglePoint>
      */
-    public static function generateSinglePoints(array $venues): array
+    public static function generateSinglePoints(ImmutableList $venues): ImmutableList
     {
-        return array_map(self::createSinglePoint(...), $venues);
+        return $venues->map(self::createSinglePoint(...));
     }
 
     /**
@@ -41,160 +39,128 @@ final readonly class MapPointsBuilder
      * The venue with the most others nearby makes a cluster with all of them, then the one with the most among those
      * left, and so on until no two that are left are near each other.
      *
-     * @param list<VenueLocation> $venues
-     * @return list<MapPoint>
+     * @param ImmutableList<VenueLocation> $venues
+     * @return ImmutableList<MapPoint>
      */
-    public static function generateSingleAndClusterPoints(array $venues, float $latClusterLimit, float $lngClusterLimit): array
+    public static function generateSingleAndClusterPoints(ImmutableList $venues, float $latClusterLimit, float $lngClusterLimit): ImmutableList
     {
         $clusters = [];
-        $links = self::links(
+        $left = self::linked(
             venues: $venues,
             latClusterLimit: $latClusterLimit,
             lngClusterLimit: $lngClusterLimit,
         );
-        $members = self::largestGroup($links);
+        $centre = self::mostLinked($left);
 
-        while ($members !== []) {
-            $clusters[] = self::createClusterPoint(array_map(
-                callback: static fn (int $index): VenueLocation => $venues[$index] ?? throw new LogicException(
-                    "No venue {$index}",
+        while ($centre instanceof LinkedVenue) {
+            $partition = $left->partition(
+                static fn (LinkedVenue $linkedVenue): bool => $centre->isNear($linkedVenue->position),
+            );
+            $clusters[] = self::createClusterPoint(
+                centre: $centre->venueLocation,
+                others: $partition->passing->map(
+                    static fn (LinkedVenue $linkedVenue): VenueLocation => $linkedVenue->venueLocation,
                 ),
-                array: $members,
-            ));
-            $links = self::withoutMembers($links, $members);
-            $members = self::largestGroup($links);
+            );
+            $left = self::withoutCluster($partition->rest, $centre);
+            $centre = self::mostLinked($left);
         }
 
-        return [
-            ...self::generateSinglePoints(array_values(array_intersect_key($venues, $links))),
-            ...$clusters,
-        ];
+        return self::generateSinglePoints($left->map(
+            static fn (LinkedVenue $linkedVenue): VenueLocation => $linkedVenue->venueLocation,
+        ))->concat(ImmutableList::fromArray($clusters));
     }
 
     /**
-     * For each venue, by its index, the indexes of those near it: less than both limits away.
+     * Each venue with those near it: less than both limits away.
      *
-     * @param list<VenueLocation> $venues
-     * @return list<list<NonNegInt>>
+     * @param ImmutableList<VenueLocation> $venues
+     * @return ImmutableList<LinkedVenue>
      */
-    private static function links(array $venues, float $latClusterLimit, float $lngClusterLimit): array
+    private static function linked(ImmutableList $venues, float $latClusterLimit, float $lngClusterLimit): ImmutableList
     {
-        $links = array_fill(
-            start_index: 0,
-            count: count($venues),
-            value: [],
+        $numbered = $venues->indexed();
+
+        return $numbered->map(static fn (ImmutableListElement $venue): LinkedVenue => LinkedVenue::of(
+            position: $venue->position,
+            venueLocation: $venue->element,
+            near: $numbered->mapNotNull(
+                static fn (ImmutableListElement $other): ?int => $other->position !== $venue->position && Geo::isWithinRectangle(
+                    lat1: $venue->element->lat,
+                    lng1: $venue->element->lng,
+                    lat2: $other->element->lat,
+                    lng2: $other->element->lng,
+                    latClusterLimit: $latClusterLimit,
+                    lngClusterLimit: $lngClusterLimit,
+                )
+                    ? $other->position
+                    : null,
+            ),
+        ));
+    }
+
+    /**
+     * The venue with the most others near it, the first of them if several have as many. Null when none has any.
+     *
+     * @param ImmutableList<LinkedVenue> $venues
+     */
+    private static function mostLinked(ImmutableList $venues): ?LinkedVenue
+    {
+        return $venues
+            ->filter(static fn (LinkedVenue $linkedVenue): bool => !$linkedVenue->near->isEmpty())
+            ->maxBy(static fn (LinkedVenue $linkedVenue): int => $linkedVenue->near->size());
+    }
+
+    /**
+     * The venues that aren't in the cluster round the centre, near only each other.
+     *
+     * @param ImmutableList<LinkedVenue> $notNearCentre Those not near the centre, which is one of them
+     * @return ImmutableList<LinkedVenue>
+     */
+    private static function withoutCluster(ImmutableList $notNearCentre, LinkedVenue $centre): ImmutableList
+    {
+        return $notNearCentre
+            ->filter(static fn (LinkedVenue $linkedVenue): bool => $linkedVenue->position !== $centre->position)
+            ->map(
+                static fn (LinkedVenue $linkedVenue): LinkedVenue => LinkedVenue::of(
+                    position: $linkedVenue->position,
+                    venueLocation: $linkedVenue->venueLocation,
+                    near: $linkedVenue->near->filter(static fn (int $position): bool => !$centre->isNear($position)),
+                ),
+            );
+    }
+
+    /**
+     * @param ImmutableList<VenueLocation> $others
+     */
+    private static function createClusterPoint(VenueLocation $centre, ImmutableList $others): ClusterPoint
+    {
+        $mapBounds = $others->fold(
+            seed: MapBounds::of(
+                latMin: $centre->lat,
+                latMax: $centre->lat,
+                lngMin: $centre->lng,
+                lngMax: $centre->lng,
+            ),
+            step: static fn (MapBounds $covered, VenueLocation $venueLocation): MapBounds => MapBounds::of(
+                latMin: min($covered->latMin, $venueLocation->lat),
+                latMax: max($covered->latMax, $venueLocation->lat),
+                lngMin: min($covered->lngMin, $venueLocation->lng),
+                lngMax: max($covered->lngMax, $venueLocation->lng),
+            ),
         );
-
-        foreach ($venues as $i => $venue) {
-            foreach (self::laterVenuesNear(
-                index: $i,
-                venueLocation: $venue,
-                venues: $venues,
-                latClusterLimit: $latClusterLimit,
-                lngClusterLimit: $lngClusterLimit,
-            ) as $j) {
-                $links[$i][] = $j;
-                $links[$j][] = $i;
-            }
-        }
-
-        return $links;
-    }
-
-    /**
-     * The indexes of the venues after this one that are near it.
-     *
-     * @param list<VenueLocation> $venues
-     * @return list<NonNegInt>
-     */
-    private static function laterVenuesNear(int $index, VenueLocation $venueLocation, array $venues, float $latClusterLimit, float $lngClusterLimit): array
-    {
-        $near = [];
-
-        foreach ($venues as $i => $venue) {
-            if ($i > $index && Geo::isWithinRectangle(
-                lat1: $venueLocation->lat,
-                lng1: $venueLocation->lng,
-                lat2: $venue->lat,
-                lng2: $venue->lng,
-                latClusterLimit: $latClusterLimit,
-                lngClusterLimit: $lngClusterLimit,
-            )) {
-                $near[] = $i;
-            }
-        }
-
-        return $near;
-    }
-
-    /**
-     * The index of the venue with the most links, the first of them if several have as many, then those it links to.
-     * Empty when no venue has a link.
-     *
-     * @param array<NonNegInt, list<NonNegInt>> $linksByVenue
-     * @return list<NonNegInt>
-     */
-    private static function largestGroup(array $linksByVenue): array
-    {
-        $most = [];
-        $centre = 0;
-
-        foreach ($linksByVenue as $index => $links) {
-            if (count($links) > count($most)) {
-                $most = $links;
-                $centre = $index;
-            }
-        }
-
-        return $most === []
-            ? []
-            : [$centre, ...$most];
-    }
-
-    /**
-     * The links between the venues that aren't members.
-     *
-     * @param array<NonNegInt, list<NonNegInt>> $linksByVenue
-     * @param non-empty-list<NonNegInt> $members
-     * @return array<NonNegInt, list<NonNegInt>>
-     */
-    private static function withoutMembers(array $linksByVenue, array $members): array
-    {
-        $isMember = array_flip($members);
-
-        return array_map(
-            callback: static fn (array $links): array => array_values(array_filter(
-                array: $links,
-                callback: static fn (int $index): bool => !isset($isMember[$index]),
-            )),
-            array: array_diff_key($linksByVenue, $isMember),
-        );
-    }
-
-    /**
-     * @param non-empty-list<VenueLocation> $venues
-     */
-    private static function createClusterPoint(array $venues): ClusterPoint
-    {
-        $lats = array_column($venues, 'lat');
-        $lngs = array_column($venues, 'lng');
-        $latMin = min($lats);
-        $latMax = max($lats);
-        $lngMin = min($lngs);
-        $lngMax = max($lngs);
-
-        $latBorder = ($latMax - $latMin) * self::CLUSTER_BORDER_FACTOR;
-        $lngBorder = ($lngMax - $lngMin) * self::CLUSTER_BORDER_FACTOR;
+        $latBorder = ($mapBounds->latMax - $mapBounds->latMin) * self::CLUSTER_BORDER_FACTOR;
+        $lngBorder = ($mapBounds->lngMax - $mapBounds->lngMin) * self::CLUSTER_BORDER_FACTOR;
 
         return ClusterPoint::of(
-            lat: self::format(($latMin + $latMax) / 2),
-            lng: self::format(($lngMin + $lngMax) / 2),
-            count: count($venues),
+            lat: self::format(($mapBounds->latMin + $mapBounds->latMax) / 2),
+            lng: self::format(($mapBounds->lngMin + $mapBounds->lngMax) / 2),
+            count: max(1, $others->size() + 1),
             mapBounds: MapBounds::of(
-                latMin: self::format($latMin - $latBorder),
-                latMax: self::format($latMax + $latBorder),
-                lngMin: self::format($lngMin - $lngBorder),
-                lngMax: self::format($lngMax + $lngBorder),
+                latMin: self::format($mapBounds->latMin - $latBorder),
+                latMax: self::format($mapBounds->latMax + $latBorder),
+                lngMin: self::format($mapBounds->lngMin - $lngBorder),
+                lngMax: self::format($mapBounds->lngMax + $lngBorder),
             ),
         );
     }

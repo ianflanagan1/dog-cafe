@@ -41,6 +41,7 @@ use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
 use IanFlanagan\PhpLog\FakeLog;
 use IanFlanagan\PhpRandomness\SystemRandomness;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Tests\Fixtures\StoredVenue;
@@ -137,10 +138,10 @@ final readonly class VisitedSite
         $fakeLog = new FakeLog();
         $fakeClock = new FakeClock(Instants::utc('2026-01-09 14:30:00'));
         $localFiles = new LocalFiles();
-        $fakeVenues = new FakeVenues([
+        $fakeVenues = new FakeVenues(ImmutableList::fromArray([
             StoredVenue::numbered(1)->withTown(self::LONDON),
             StoredVenue::numbered(2)->withTown(self::LONDON),
-        ]);
+        ]));
         $viewRenderer = new ViewRenderer(
             auth: $auth,
             mediaUrl: new MediaUrl('/media'),

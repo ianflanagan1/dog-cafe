@@ -6,6 +6,7 @@ namespace App\Venues;
 
 use App\Enums\VenueOrderBy;
 use App\Framework\Support\StandardTypes;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Every venue on the site.
@@ -38,14 +39,14 @@ interface Venues
      *
      * @param PosInt $page From 1
      * @param PosInt $pageSize
-     * @return list<VenueSummary>
+     * @return ImmutableList<VenueSummary>
      */
-    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): array;
+    public function page(VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): ImmutableList;
 
     /**
      * Where all the venues the search finds are, from north to south.
      *
-     * @return list<VenueLocation>
+     * @return ImmutableList<VenueLocation>
      */
-    public function locations(VenueSearch $venueSearch): array;
+    public function locations(VenueSearch $venueSearch): ImmutableList;
 }

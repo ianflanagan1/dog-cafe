@@ -12,6 +12,7 @@ use App\Http\DTOs\ListPageUrls;
 use App\Towns\Town;
 use App\Venues\ListedVenue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 /**
@@ -23,16 +24,16 @@ final readonly class ListPage implements Page
     /**
      * @param PosInt $page
      * @param NonNegInt $totalPages
-     * @param list<ListedVenue> $venues
-     * @param list<VenueType> $types
+     * @param ImmutableList<ListedVenue> $venues
+     * @param ImmutableList<VenueType> $types
      */
     public function __construct(
         private Town $town,
         private int $page,
         private int $totalPages,
         private ListPageUrls $listPageUrls,
-        private array $venues,
-        private array $types,
+        private ImmutableList $venues,
+        private ImmutableList $types,
         private OpeningFilter $openingFilter,
     ) {
     }

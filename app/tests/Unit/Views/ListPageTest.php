@@ -10,6 +10,7 @@ use App\Http\DTOs\ListPageUrls;
 use App\Towns\Town;
 use App\Views\ListPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class ListPageTest extends TestCase
@@ -96,8 +97,8 @@ final class ListPageTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [],
-            types: $types,
+            venues: ImmutableList::empty(),
+            types: ImmutableList::fromArray($types),
             openingFilter: $openingFilter,
         );
     }

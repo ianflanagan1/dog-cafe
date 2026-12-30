@@ -15,6 +15,9 @@ use RuntimeException;
  */
 final class FakeAppUsers implements AppUsers
 {
+    /** @var int<1, max> */
+    private int $nextId = 1;
+
     /** @var array<int<1, max>, non-empty-string|null> The email address of each, or null once anonymised */
     private array $emails = [];
 
@@ -24,15 +27,12 @@ final class FakeAppUsers implements AppUsers
     #[Override]
     public function add(string $email, ?string $name, ?string $picture): int
     {
-        if (in_array(
-            needle: $email,
-            haystack: $this->emails,
-            strict: true,
-        )) {
+        if ($this->findByEmail($email) instanceof AppUser) {
             throw new RuntimeException('A user broke the constraint app_user_email_key');
         }
 
-        $id = count($this->emails) + 1;
+        $id = $this->nextId;
+        ++$this->nextId;
         $this->emails[$id] = $email;
         $this->pictures[$id] = $picture;
 
@@ -50,15 +50,13 @@ final class FakeAppUsers implements AppUsers
     #[Override]
     public function findByEmail(string $email): ?AppUser
     {
-        $id = array_search(
-            needle: $email,
-            haystack: $this->emails,
-            strict: true,
-        );
+        foreach (array_keys($this->emails) as $id) {
+            if ($this->emails[$id] === $email) {
+                return $this->findById($id);
+            }
+        }
 
-        return $id === false
-            ? null
-            : $this->findById($id);
+        return null;
     }
 
     #[Override]

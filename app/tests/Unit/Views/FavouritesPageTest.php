@@ -7,6 +7,7 @@ namespace Tests\Unit\Views;
 use App\Http\DTOs\ListPageUrls;
 use App\Views\FavouritesPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class FavouritesPageTest extends TestCase
@@ -21,7 +22,7 @@ final class FavouritesPageTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [],
+            venues: ImmutableList::empty(),
         )->body()->markup;
 
         $this->assertStringContainsString('id="currPageSetter" value="2"', $body);
@@ -39,7 +40,7 @@ final class FavouritesPageTest extends TestCase
                 prevPageUrl: SafeUrl::fromLiteral('/favs'),
                 nextPageUrl: SafeUrl::fromLiteral('/favs?page=3'),
             ),
-            venues: [],
+            venues: ImmutableList::empty(),
         )->head()->markup;
 
         $this->assertStringContainsString('<title>Favourites</title>', $head);

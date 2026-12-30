@@ -90,7 +90,7 @@ final readonly class MapController
         return ApiResponse::of(
             responseStatus: ResponseStatus::Ok,
             content: [
-                'points'    => array_map(MapPointJson::encode(...), $points),
+                'points'    => $points->map(MapPointJson::encode(...))->items,
                 'timestamp' => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],
         );

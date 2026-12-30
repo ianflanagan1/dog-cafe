@@ -7,6 +7,7 @@ namespace Tests\Unit\MapPoints;
 use App\MapPoints\MapPointJson;
 use App\MapPoints\MapPointsBuilder;
 use App\Venues\VenueLocation;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class MapPointsBuilderTest extends TestCase
@@ -136,7 +137,7 @@ final class MapPointsBuilderTest extends TestCase
 
         $this->assertSame(
             [[1, 51.0, 0.0, 'a'], [1, 51.0, 0.0, 'b']],
-            array_map(MapPointJson::encode(...), MapPointsBuilder::generateSinglePoints($venues)),
+            MapPointsBuilder::generateSinglePoints(ImmutableList::fromArray($venues))->map(MapPointJson::encode(...))->items,
         );
     }
 
@@ -146,13 +147,10 @@ final class MapPointsBuilderTest extends TestCase
      */
     private function clustered(array $venues): array
     {
-        return array_map(
-            callback: MapPointJson::encode(...),
-            array: MapPointsBuilder::generateSingleAndClusterPoints(
-                venues: $venues,
-                latClusterLimit: 0.1,
-                lngClusterLimit: 0.1,
-            ),
-        );
+        return MapPointsBuilder::generateSingleAndClusterPoints(
+            venues: ImmutableList::fromArray($venues),
+            latClusterLimit: 0.1,
+            lngClusterLimit: 0.1,
+        )->map(MapPointJson::encode(...))->items;
     }
 }

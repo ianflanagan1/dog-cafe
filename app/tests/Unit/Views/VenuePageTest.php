@@ -12,6 +12,7 @@ use App\OpeningHours\OpeningHours;
 use App\Venues\NotRecorded;
 use App\Venues\VenueDetails;
 use App\Views\VenuePage;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\StoredVenue;
@@ -98,10 +99,7 @@ final class VenuePageTest extends TestCase
     #[DataProvider('imageCounts')]
     public function test_every_image_is_shown_in_order_in_at_most_four_columns(int $count, int $doubleColumns): void
     {
-        $images = array_map(
-            callback: static fn (int $number): string => $number . '.jpg',
-            array: range(start: 1, end: $count),
-        );
+        $images = ImmutableList::generate($count, static fn (int $position): string => $position + 1 . '.jpg');
 
         $body = $this->page(['images' => $images])->body()->markup;
 
@@ -111,7 +109,7 @@ final class VenuePageTest extends TestCase
             matches: $matches,
             flags: PREG_PATTERN_ORDER,
         );
-        $this->assertSame($images, $matches[1]);
+        $this->assertSame($images->items, $matches[1]);
         $this->assertSame(
             $doubleColumns,
             substr_count($body, '<div class="double">'),
@@ -155,7 +153,7 @@ final class VenuePageTest extends TestCase
      * The page of a venue with these details, for a visitor.
      *
      * @param array{
-     *      images?: list<non-empty-string>,
+     *      images?: ImmutableList<non-empty-string>,
      *      openingHours?: OpeningHours,
      *      street?: non-empty-string,
      *      area?: non-empty-string,
@@ -174,8 +172,8 @@ final class VenuePageTest extends TestCase
                 town: 'Bath',
                 lat: 51.25,
                 lng: -2.5,
-                images: $details['images'] ?? [],
-                types: [VenueType::Cafe],
+                images: $details['images'] ?? ImmutableList::empty(),
+                types: ImmutableList::fromArray([VenueType::Cafe]),
                 openingHours: $details['openingHours'] ?? OpeningHours::of([]),
                 street: $details['street'] ?? NotRecorded::ForVenue,
                 area: $details['area'] ?? NotRecorded::ForVenue,

@@ -10,6 +10,7 @@ use App\Framework\Support\BuiltUrl;
 use App\Framework\Support\StandardTypes;
 use App\Services\VenueRouteBuilderService;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -33,14 +34,14 @@ final readonly class ListPageUrls
      * @param non-empty-string $base
      * @param NonNegInt $totalPages
      * @param PosInt $page
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param ?non-empty-string $townNameUrl
      */
     public static function from(
         string $base,
         int $totalPages,
         int $page,
-        array $types,
+        ImmutableList $types,
         OpeningFilter $openingFilter,
         ?string $townNameUrl,
     ): ?self {

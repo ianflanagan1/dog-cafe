@@ -36,6 +36,8 @@ final class FakeCachedTexts implements CachedTexts
      */
     public function replaceAll(string $text): void
     {
-        $this->texts = array_fill_keys(array_keys($this->texts), $text);
+        foreach (array_keys($this->texts) as $key) {
+            $this->texts[$key] = $text;
+        }
     }
 }

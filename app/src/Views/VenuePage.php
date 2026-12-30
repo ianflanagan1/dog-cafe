@@ -15,6 +15,7 @@ use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtmlAttributes;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 final readonly class VenuePage implements Page
@@ -121,12 +122,12 @@ final readonly class VenuePage implements Page
     {
         $images = $this->venue->images;
 
-        if ($images === []) {
+        if ($images->isEmpty()) {
             return null;
         }
 
         // How many images each column stacks, for up to the 7 images a venue has
-        $columnSizes = match (count($images)) {
+        $columnSizes = match ($images->size()) {
             1 => [1],
             2 => [1, 1],
             3 => [1, 1, 1],
@@ -139,20 +140,12 @@ final readonly class VenuePage implements Page
 
         $columns = [];
         $offset = 0;
-        $gap = count($columnSizes) === 1
+        $gap = $images->size() === 1
             ? ''
             : "\n                    ";
 
         foreach ($columnSizes as $columnSize) {
-            $columns[] = $this->imageColumn(
-                images: array_slice(
-                    array: $images,
-                    offset: $offset,
-                    length: $columnSize,
-                    preserve_keys: false,
-                ),
-                gap: $gap,
-            );
+            $columns[] = $this->imageColumn($images->drop($offset)->take($columnSize), $gap);
             $offset += $columnSize;
         }
 
@@ -160,23 +153,22 @@ final readonly class VenuePage implements Page
     }
 
     /**
-     * @param list<non-empty-string> $images
+     * @param ImmutableList<non-empty-string> $images
      */
-    private function imageColumn(array $images, string $gap): SafeHtml
+    private function imageColumn(ImmutableList $images, string $gap): SafeHtml
     {
-        $tags = array_map(
-            callback: static fn (string $image): SafeHtml => SafeHtml::fill(
+        $tags = $images->map(
+            static fn (string $image): SafeHtml => SafeHtml::fill(
                 template: "\n                        " . '<img src="/images/mid/{image}" loading="lazy" />',
                 values: ['image' => $image],
             ),
-            array: $images,
         );
 
         return SafeHtml::fill(
             template: "<div{class}>{images}\n                    </div>{gap}",
             values: [
-                'class'  => count($images) > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
-                'images' => SafeHtml::concat($tags),
+                'class'  => $images->size() > 1 ? SafeHtmlAttributes::fill(template: ' class="double"', values: []) : null,
+                'images' => SafeHtml::concat($tags->items),
                 'gap'    => $gap,
             ],
         );

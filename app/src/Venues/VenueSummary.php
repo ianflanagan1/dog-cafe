@@ -7,6 +7,7 @@ namespace App\Venues;
 use App\Enums\VenueType;
 use App\OpeningHours\OpeningHours;
 use IanFlanagan\PhpResultType\Value;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * What a list of venues shows of each.
@@ -17,13 +18,13 @@ final readonly class VenueSummary implements Value
      * @param non-empty-string $extId
      * @param non-empty-string $name
      * @param non-empty-string|NotRecorded $image
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     private function __construct(
         public string $extId,
         public string $name,
         public string|NotRecorded $image,
-        public array $types,
+        public ImmutableList $types,
         public OpeningHours $openingHours,
     ) {
     }
@@ -32,13 +33,13 @@ final readonly class VenueSummary implements Value
      * @param non-empty-string $extId
      * @param non-empty-string $name
      * @param non-empty-string|NotRecorded $image
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     public static function of(
         string $extId,
         string $name,
         string|NotRecorded $image,
-        array $types,
+        ImmutableList $types,
         OpeningHours $openingHours,
     ): self {
         return new self(

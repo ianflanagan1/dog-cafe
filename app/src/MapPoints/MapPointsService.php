@@ -13,6 +13,7 @@ use App\Venues\InRectangle;
 use App\Venues\Venues;
 use App\Venues\VenueSearch;
 use IanFlanagan\PhpClock\Clock;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Service responsible for producing map point data of Venues within a given map rectangle.
@@ -49,10 +50,10 @@ final readonly class MapPointsService
 
     /**
      * @param MapZoom $zoom
-     * @param list<VenueType> $types
-     * @return list<MapPoint>
+     * @param ImmutableList<VenueType> $types
+     * @return ImmutableList<MapPoint>
      */
-    public function get(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
+    public function get(float $lat1, float $lat2, float $lng1, float $lng2, ImmutableList $types, OpeningFilter $openingFilter, int $zoom): ImmutableList
     {
         $shownZoom = max($zoom, self::ZOOM_MIN);
 
@@ -82,11 +83,11 @@ final readonly class MapPointsService
     }
 
     /**
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param MapZoom $zoom
-     * @return list<MapPoint>
+     * @return ImmutableList<MapPoint>
      */
-    private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
+    private function getFromCacheFiles(float $lat1, float $lat2, float $lng1, float $lng2, ImmutableList $types, OpeningFilter $openingFilter, int $zoom): ImmutableList
     {
         $zoomLevel = ZoomLevel::at($zoom);
 
@@ -107,10 +108,10 @@ final readonly class MapPointsService
 
     /**
      * @param MapZoom $zoom
-     * @param list<VenueType> $types
-     * @return list<MapPoint>
+     * @param ImmutableList<VenueType> $types
+     * @return ImmutableList<MapPoint>
      */
-    private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, array $types, OpeningFilter $openingFilter, int $zoom): array
+    private function getFromDatabase(float $lat1, float $lat2, float $lng1, float $lng2, ImmutableList $types, OpeningFilter $openingFilter, int $zoom): ImmutableList
     {
         $venues = $this->venues->locations(VenueSearch::of(
             venueArea: InRectangle::of(MapBounds::of(
@@ -124,8 +125,8 @@ final readonly class MapPointsService
             localTime: LocalTime::at($this->clock->now(), Locality::UnitedKingdom),
         ));
 
-        if ($venues === []) {
-            return [];
+        if ($venues->isEmpty()) {
+            return ImmutableList::empty();
         }
 
         $zoomLevel = ZoomLevel::at($zoom);

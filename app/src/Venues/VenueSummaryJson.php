@@ -8,6 +8,7 @@ use App\Enums\VenueType;
 use App\Framework\Support\Json;
 use App\OpeningHours\OpenBetween;
 use App\OpeningHours\OpeningHours;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Venues as the cache holds them, in JSON.
@@ -19,19 +20,19 @@ final readonly class VenueSummaryJson
     }
 
     /**
-     * @param list<VenueSummary> $venues
+     * @param ImmutableList<VenueSummary> $venues
      */
-    public static function encode(array $venues): string
+    public static function encode(ImmutableList $venues): string
     {
-        return Json::of(array_map(self::fields(...), $venues));
+        return Json::of($venues->map(self::fields(...))->items);
     }
 
     /**
      * The venues in the JSON, or null when it holds no list of them, as an entry written by another version of the app may.
      *
-     * @return ?list<VenueSummary>
+     * @return ?ImmutableList<VenueSummary>
      */
-    public static function decode(string $json): ?array
+    public static function decode(string $json): ?ImmutableList
     {
         $items = json_decode(
             json: $json,
@@ -55,7 +56,7 @@ final readonly class VenueSummaryJson
             $venues[] = $venue;
         }
 
-        return $venues;
+        return ImmutableList::fromArray($venues);
     }
 
     /**
@@ -73,7 +74,7 @@ final readonly class VenueSummaryJson
             'ext_id' => $venueSummary->extId,
             'name'   => $venueSummary->name,
             'image'  => is_string($venueSummary->image) ? $venueSummary->image : null,
-            'types'  => array_map(static fn (VenueType $venueType): int => $venueType->value, $venueSummary->types),
+            'types'  => $venueSummary->types->map(static fn (VenueType $venueType): int => $venueType->value)->items,
             'hours'  => $hours,
         ];
     }
@@ -88,7 +89,7 @@ final readonly class VenueSummaryJson
         $types = self::types($item['types'] ?? null);
         $openingHours = self::openingHours($item['hours'] ?? null);
 
-        return $extId !== null && $name !== null && $types !== null && $openingHours instanceof OpeningHours
+        return $extId !== null && $name !== null && $types instanceof ImmutableList && $openingHours instanceof OpeningHours
             ? VenueSummary::of(
                 extId: $extId,
                 name: $name,
@@ -100,9 +101,9 @@ final readonly class VenueSummaryJson
     }
 
     /**
-     * @return ?list<VenueType>
+     * @return ?ImmutableList<VenueType>
      */
-    private static function types(mixed $values): ?array
+    private static function types(mixed $values): ?ImmutableList
     {
         if (!is_array($values)) {
             return null;
@@ -120,7 +121,7 @@ final readonly class VenueSummaryJson
             $types[] = $type;
         }
 
-        return $types;
+        return ImmutableList::fromArray($types);
     }
 
     private static function openingHours(mixed $values): ?OpeningHours

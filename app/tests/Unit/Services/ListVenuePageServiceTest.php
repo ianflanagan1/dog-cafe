@@ -7,9 +7,10 @@ namespace Tests\Unit\Services;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Services\ListVenuePageService;
-use App\Venues\ListedVenueJson;
+use App\Venues\ListedVenue;
 use App\Venues\VenueListPage;
 use IanFlanagan\PhpClock\FakeClock;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -58,7 +59,7 @@ final class ListVenuePageServiceTest extends TestCase
         $this->assertSame(serialize($read), serialize($cached));
         $this->assertSame($searches, $fakeVenues->searches);
         $this->assertSame(2, $read->totalPages);
-        $this->assertCount(2, $read->venues);
+        $this->assertCount(2, $read->venues->items);
     }
 
     public function test_a_page_past_the_last_is_empty(): void
@@ -70,7 +71,7 @@ final class ListVenuePageServiceTest extends TestCase
         );
 
         $this->assertSame(2, $venueListPage->totalPages);
-        $this->assertSame([], $venueListPage->venues);
+        $this->assertSame([], $venueListPage->venues->items);
     }
 
     public function test_venues_open_now_are_never_cached(): void
@@ -84,10 +85,9 @@ final class ListVenuePageServiceTest extends TestCase
         $this->assertSame(1, $venueListPage->totalPages);
         $this->assertSame(
             ['5:00 pm'],
-            array_column(
-                array: array_map(ListedVenueJson::encode(...), $venueListPage->venues),
-                column_key: 'change_time',
-            ),
+            $venueListPage->venues->map(
+                static fn (ListedVenue $listedVenue): string => $listedVenue->availability->changeTime,
+            )->items,
         );
         $this->assertSame([], $this->fakeCachedTexts->texts);
     }
@@ -102,7 +102,7 @@ final class ListVenuePageServiceTest extends TestCase
                 fakeVenues: $fakeVenues,
                 page: 1,
                 openingFilter: OpeningFilter::AnyTime,
-            )->venues,
+            )->venues->items,
         );
         $this->fakeCachedTexts->replaceAll($entry);
 
@@ -112,7 +112,7 @@ final class ListVenuePageServiceTest extends TestCase
                 fakeVenues: $fakeVenues,
                 page: 1,
                 openingFilter: OpeningFilter::AnyTime,
-            )->venues,
+            )->venues->items,
         );
         $this->assertNotContains($entry, $this->fakeCachedTexts->texts);
     }
@@ -130,7 +130,7 @@ final class ListVenuePageServiceTest extends TestCase
             townId: 1,
             page: $page,
             pageSize: 2,
-            types: [],
+            types: ImmutableList::empty(),
             openingFilter: $openingFilter,
             venueOrderBy: VenueOrderBy::Smart,
         );
@@ -141,7 +141,7 @@ final class ListVenuePageServiceTest extends TestCase
      */
     private function threeVenues(): FakeVenues
     {
-        return new FakeVenues([
+        return new FakeVenues(ImmutableList::fromArray([
             StoredVenue::numbered(1),
             StoredVenue::numbered(2)->withImages(['2.jpg'])->openOn(
                 day: 5,
@@ -149,6 +149,6 @@ final class ListVenuePageServiceTest extends TestCase
                 closes: '17:00',
             ),
             StoredVenue::numbered(3),
-        ]);
+        ]));
     }
 }

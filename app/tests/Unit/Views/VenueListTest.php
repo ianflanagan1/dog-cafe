@@ -15,6 +15,7 @@ use App\Venues\NotRecorded;
 use App\Venues\VenueSummary;
 use App\Views\VenueList;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\Instants;
 use Tests\Fixtures\StoredVenue;
@@ -30,7 +31,7 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [self::openTill5('dog.jpg')],
+            venues: ImmutableList::fromArray([self::openTill5('dog.jpg')]),
         )->markup;
 
         $this->assertStringContainsString('<a class="venue" href="/venue/abc">', $markup);
@@ -48,7 +49,7 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [self::openTill5(NotRecorded::ForVenue)],
+            venues: ImmutableList::fromArray([self::openTill5(NotRecorded::ForVenue)]),
         )->markup;
 
         $this->assertStringContainsString('<img src="/images/core/no-image.svg" />', $markup);
@@ -63,14 +64,14 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [
+            venues: ImmutableList::fromArray([
                 self::openTill5('dog.jpg'),
                 self::listed(StoredVenue::numbered(1)->openOn(
                     day: 5,
                     opens: '15:00',
                     closes: '17:00',
                 )->summary()),
-            ],
+            ]),
         )->markup;
 
         $this->assertStringContainsString('<span class="open">Open</span> till 5:00 pm', $markup);
@@ -86,7 +87,7 @@ final class VenueListTest extends TestCase
                 prevPageUrl: null,
                 nextPageUrl: null,
             ),
-            venues: [],
+            venues: ImmutableList::empty(),
         )->markup;
 
         $this->assertStringContainsString('<div id="paginateNoResults">No results</div>', $markup);
@@ -110,7 +111,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 1,
                 listPageUrls: $first,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
         $this->assertStringNotContainsString(
@@ -118,7 +119,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 1,
                 listPageUrls: $first,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
         $this->assertStringContainsString(
@@ -126,7 +127,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 2,
                 listPageUrls: $last,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
         $this->assertStringNotContainsString(
@@ -134,7 +135,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 2,
                 listPageUrls: $last,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
         $this->assertStringNotContainsString('rel="prev"', VenueList::headLinks($first)->markup);
@@ -154,7 +155,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 1,
                 listPageUrls: $listPageUrls,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
         $this->assertStringContainsString(
@@ -162,7 +163,7 @@ final class VenueListTest extends TestCase
             VenueList::html(
                 page: 2,
                 listPageUrls: $listPageUrls,
-                venues: [],
+                venues: ImmutableList::empty(),
             )->markup,
         );
     }
@@ -176,7 +177,7 @@ final class VenueListTest extends TestCase
             extId: 'abc',
             name: 'Dog & Duck',
             image: $image,
-            types: [VenueType::Cafe],
+            types: ImmutableList::fromArray([VenueType::Cafe]),
             openingHours: OpeningHours::of([5 => OpenBetween::of('09:00', '17:00')]),
         ));
     }

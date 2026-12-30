@@ -53,7 +53,7 @@ final class MapQueryTest extends TestCase
         );
         $this->assertSame(
             [VenueType::Cafe, VenueType::Bar],
-            $mapQuery->venueFilters->types,
+            $mapQuery->venueFilters->types->items,
         );
         $this->assertSame(OpeningFilter::OpenNow, $mapQuery->venueFilters->openingFilter);
     }

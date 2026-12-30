@@ -9,6 +9,7 @@ use App\Framework\View\Page;
 use App\Http\DTOs\ListPageUrls;
 use App\Venues\ListedVenue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 /**
@@ -20,13 +21,13 @@ final readonly class FavouritesPage implements Page
     /**
      * @param PosInt $page
      * @param NonNegInt $totalPages
-     * @param list<ListedVenue> $venues
+     * @param ImmutableList<ListedVenue> $venues
      */
     public function __construct(
         private int $page,
         private int $totalPages,
         private ListPageUrls $listPageUrls,
-        private array $venues,
+        private ImmutableList $venues,
     ) {
     }
 

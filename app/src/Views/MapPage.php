@@ -10,16 +10,17 @@ use App\Framework\View\Page;
 use App\Towns\Town;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 final readonly class MapPage implements Page
 {
     /**
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     public function __construct(
         private Town $town,
-        private array $types,
+        private ImmutableList $types,
         private OpeningFilter $openingFilter,
     ) {
     }

@@ -8,6 +8,7 @@ use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Towns\Town;
 use App\Views\MapPage;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class MapPageTest extends TestCase
@@ -69,7 +70,7 @@ final class MapPageTest extends TestCase
                 lat: 51.25,
                 lng: -2.5,
             ),
-            types: $types,
+            types: ImmutableList::fromArray($types),
             openingFilter: $openingFilter,
         );
     }

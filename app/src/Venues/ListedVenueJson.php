@@ -27,7 +27,7 @@ final readonly class ListedVenueJson
             'ext_id'      => $venueSummary->extId,
             'name'        => $venueSummary->name,
             'image'       => is_string($venueSummary->image) ? $venueSummary->image : null,
-            'types'       => array_map(static fn (VenueType $venueType): int => $venueType->value, $venueSummary->types),
+            'types'       => $venueSummary->types->map(static fn (VenueType $venueType): int => $venueType->value)->items,
             'open'        => $listedVenue->availability->openState === OpenState::Open,
             'change_time' => $listedVenue->availability->changeTime,
         ];

@@ -8,6 +8,7 @@ use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\OpeningHours\LocalTime;
 use IanFlanagan\PhpResultType\Value;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Which venues someone asks for. No type means any type, as every type does.
@@ -15,22 +16,22 @@ use IanFlanagan\PhpResultType\Value;
 final readonly class VenueSearch implements Value
 {
     /**
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     private function __construct(
         public VenueArea $venueArea,
-        public array $types,
+        public ImmutableList $types,
         public OpeningFilter $openingFilter,
         public LocalTime $localTime,
     ) {
     }
 
     /**
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     public static function of(
         VenueArea $venueArea,
-        array $types,
+        ImmutableList $types,
         OpeningFilter $openingFilter,
         LocalTime $localTime,
     ): self {

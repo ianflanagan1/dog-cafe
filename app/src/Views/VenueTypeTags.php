@@ -6,6 +6,7 @@ namespace App\Views;
 
 use App\Enums\VenueType;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 final readonly class VenueTypeTags
 {
@@ -14,24 +15,21 @@ final readonly class VenueTypeTags
     }
 
     /**
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
-    public static function html(array $types): ?SafeHtml
+    public static function html(ImmutableList $types): ?SafeHtml
     {
-        if ($types === []) {
+        if ($types->isEmpty()) {
             return null;
         }
 
-        $tags = array_map(
-            callback: static fn (VenueType $venueType): SafeHtml => SafeHtml::fill(
-                template: '<div class="{class}">{name}</div>',
-                values: [
-                    'class' => $venueType->cssClass(),
-                    'name'  => $venueType->name,
-                ],
-            ),
-            array: $types,
-        );
+        $tags = $types->map(static fn (VenueType $venueType): SafeHtml => SafeHtml::fill(
+            template: '<div class="{class}">{name}</div>',
+            values: [
+                'class' => $venueType->cssClass(),
+                'name'  => $venueType->name,
+            ],
+        ));
 
         return SafeHtml::fill(
             template: <<<'HTML'
@@ -39,7 +37,7 @@ final readonly class VenueTypeTags
                     {tags}
                 </div>
                 HTML,
-            values: ['tags' => SafeHtml::concat($tags)],
+            values: ['tags' => SafeHtml::concat($tags->items)],
         );
     }
 }

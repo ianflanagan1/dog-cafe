@@ -108,7 +108,7 @@ final readonly class FavouriteController
         return ApiResponse::of(
             responseStatus: ResponseStatus::Ok,
             content: [
-                'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
+                'items'         => $venueListPage->venues->map(ListedVenueJson::encode(...))->items,
                 'totalPages'    => $venueListPage->totalPages,
                 'timestamp'     => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],
@@ -187,15 +187,12 @@ final readonly class FavouriteController
 
         return VenueListPage::of(
             totalPages: Pages::count($this->venues->count($venueSearch), self::PAGE_SIZE),
-            venues: array_map(
-                callback: static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime),
-                array: $this->venues->page(
-                    venueSearch: $venueSearch,
-                    venueOrderBy: $listQuery->venueOrderBy,
-                    page: $listQuery->page,
-                    pageSize: self::PAGE_SIZE,
-                ),
-            ),
+            venues: $this->venues->page(
+                venueSearch: $venueSearch,
+                venueOrderBy: $listQuery->venueOrderBy,
+                page: $listQuery->page,
+                pageSize: self::PAGE_SIZE,
+            )->map(static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime)),
         );
     }
 }

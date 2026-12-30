@@ -7,6 +7,7 @@ namespace App\Venues;
 use App\Enums\VenueType;
 use App\OpeningHours\OpeningHours;
 use IanFlanagan\PhpResultType\Value;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * What a venue's own page shows.
@@ -19,8 +20,8 @@ final readonly class VenueDetails implements Value
      * @param non-empty-string $name
      * @param non-empty-string $humanUrl
      * @param non-empty-string $town
-     * @param list<non-empty-string> $images
-     * @param list<VenueType> $types
+     * @param ImmutableList<non-empty-string> $images
+     * @param ImmutableList<VenueType> $types
      * @param non-empty-string|NotRecorded $street
      * @param non-empty-string|NotRecorded $area
      * @param non-empty-string|NotRecorded $publicPhone
@@ -34,8 +35,8 @@ final readonly class VenueDetails implements Value
         public string $town,
         public float $lat,
         public float $lng,
-        public array $images,
-        public array $types,
+        public ImmutableList $images,
+        public ImmutableList $types,
         public OpeningHours $openingHours,
         public string|NotRecorded $street,
         public string|NotRecorded $area,
@@ -50,8 +51,8 @@ final readonly class VenueDetails implements Value
      * @param non-empty-string $name
      * @param non-empty-string $humanUrl
      * @param non-empty-string $town
-     * @param list<non-empty-string> $images
-     * @param list<VenueType> $types
+     * @param ImmutableList<non-empty-string> $images
+     * @param ImmutableList<VenueType> $types
      * @param non-empty-string|NotRecorded $street
      * @param non-empty-string|NotRecorded $area
      * @param non-empty-string|NotRecorded $publicPhone
@@ -65,8 +66,8 @@ final readonly class VenueDetails implements Value
         string $town,
         float $lat,
         float $lng,
-        array $images,
-        array $types,
+        ImmutableList $images,
+        ImmutableList $types,
         OpeningHours $openingHours,
         string|NotRecorded $street,
         string|NotRecorded $area,

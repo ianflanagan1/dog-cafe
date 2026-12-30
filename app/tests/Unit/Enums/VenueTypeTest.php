@@ -14,18 +14,18 @@ final class VenueTypeTest extends TestCase
     {
         $this->assertSame(
             [VenueType::Bar, VenueType::Cafe],
-            VenueType::fromCommaSeparatedString('bar,Cafe'),
+            VenueType::fromCommaSeparatedString('bar,Cafe')->items,
         );
     }
 
     public function test_a_name_of_no_type_is_left_out(): void
     {
-        $this->assertSame([VenueType::Cafe], VenueType::fromCommaSeparatedString('zoo,cafe'));
+        $this->assertSame([VenueType::Cafe], VenueType::fromCommaSeparatedString('zoo,cafe')->items);
     }
 
     public function test_no_names_give_no_types(): void
     {
-        $this->assertSame([], VenueType::fromCommaSeparatedString(''));
+        $this->assertSame([], VenueType::fromCommaSeparatedString('')->items);
     }
 
     public function test_a_type_is_its_number_in_json(): void

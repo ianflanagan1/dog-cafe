@@ -34,7 +34,7 @@ final class ListQueryTest extends TestCase
         $this->assertSame(3, $listQuery->page);
         $this->assertSame(
             [VenueType::Cafe, VenueType::Restaurant],
-            $listQuery->venueFilters->types,
+            $listQuery->venueFilters->types->items,
         );
         $this->assertSame(OpeningFilter::OpenNow, $listQuery->venueFilters->openingFilter);
         $this->assertSame(VenueOrderBy::NearTo, $listQuery->venueOrderBy);
@@ -46,7 +46,7 @@ final class ListQueryTest extends TestCase
         $listQuery = ListQuery::in(RequestFields::fromUrlEncoded($query));
 
         $this->assertSame(1, $listQuery->page);
-        $this->assertSame([], $listQuery->venueFilters->types);
+        $this->assertSame([], $listQuery->venueFilters->types->items);
         $this->assertSame(OpeningFilter::AnyTime, $listQuery->venueFilters->openingFilter);
         $this->assertSame(VenueOrderBy::Smart, $listQuery->venueOrderBy);
     }

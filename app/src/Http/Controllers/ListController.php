@@ -109,7 +109,7 @@ final readonly class ListController
         return ApiResponse::of(
             responseStatus: ResponseStatus::Ok,
             content: [
-                'items'         => array_map(ListedVenueJson::encode(...), $venueListPage->venues),
+                'items'         => $venueListPage->venues->map(ListedVenueJson::encode(...))->items,
                 'totalPages'    => $venueListPage->totalPages,
                 'timestamp'     => InputNumber::whole($requestFields->first('timestamp') ?? ''),
             ],

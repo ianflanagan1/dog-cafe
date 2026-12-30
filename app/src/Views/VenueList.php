@@ -10,6 +10,7 @@ use App\OpeningHours\OpenState;
 use App\Venues\ListedVenue;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * One page of a paginated list of venues, with links to the pages on either side for browsers without JavaScript.
@@ -43,9 +44,9 @@ final readonly class VenueList
 
     /**
      * @param PosInt $page
-     * @param list<ListedVenue> $venues
+     * @param ImmutableList<ListedVenue> $venues
      */
-    public static function html(int $page, ListPageUrls $listPageUrls, array $venues): SafeHtml
+    public static function html(int $page, ListPageUrls $listPageUrls, ImmutableList $venues): SafeHtml
     {
         return SafeHtml::fill(
             template: <<<'HTML'
@@ -65,9 +66,9 @@ final readonly class VenueList
                         values: ['url' => $listPageUrls->prevPageUrl],
                     )
                     : null,
-                'venues' => $venues === []
+                'venues' => $venues->isEmpty()
                     ? SafeHtml::fill(template: '<div id="paginateNoResults">No results</div>', values: [])
-                    : SafeHtml::concat(array_map(self::venue(...), $venues)),
+                    : SafeHtml::concat($venues->map(self::venue(...))->items),
                 'next'   => $listPageUrls->nextPageUrl instanceof SafeUrl
                     ? SafeHtml::fill(
                         template: '<noscript><a href="{url}">Next page</a></noscript>' . "\n",

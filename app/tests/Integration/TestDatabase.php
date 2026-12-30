@@ -10,6 +10,7 @@ use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpDatabase\Row;
 use IanFlanagan\PhpDatabase\Statement;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use LogicException;
 
 /**
@@ -65,6 +66,6 @@ final readonly class TestDatabase
             throw new LogicException("Broke the constraint {$result->error->constraint}");
         }
 
-        return array_map(static fn (Row $row): array => $row->columns, $result->value);
+        return ImmutableList::fromArray($result->value)->map(static fn (Row $row): array => $row->columns)->items;
     }
 }

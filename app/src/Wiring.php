@@ -174,13 +174,10 @@ final readonly class Wiring
             $mediaStorage instanceof LocalDisk => new LocalFilesystemAdapter(self::MEDIA_DIRECTORY),
             $mediaStorage instanceof S3Bucket  => new AsyncAwsS3Adapter(
                 // Credentials come from the environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the instance's role
-                client: new S3Client(array_filter(
-                    array: [
-                        'region'    => $mediaStorage->region,
-                        'endpoint'  => $mediaStorage->endpoint,
-                    ],
-                    callback: static fn (string $value): bool => $value !== '',
-                )),
+                client: new S3Client([
+                    ...$mediaStorage->region === '' ? [] : ['region' => $mediaStorage->region],
+                    ...$mediaStorage->endpoint === '' ? [] : ['endpoint' => $mediaStorage->endpoint],
+                ]),
                 bucket: $mediaStorage->name,
             ),
         });

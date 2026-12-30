@@ -154,7 +154,7 @@ final class VenuesTest extends TestCase
             self::page(
                 venues: $venues,
                 venueSearch: self::anyTime(
-                    venueArea: Among::of(ImmutableList::fromArray([3, 2])),
+                    venueArea: self::among([3, 2]),
                     types: [],
                 ),
                 page: 1,
@@ -162,7 +162,7 @@ final class VenuesTest extends TestCase
         );
         $this->assertSame(
             0,
-            $venues->count(self::anyTime(venueArea: Among::of(ImmutableList::empty()), types: [])),
+            $venues->count(self::anyTime(venueArea: self::among([]), types: [])),
         );
     }
 
@@ -237,7 +237,7 @@ final class VenuesTest extends TestCase
                 venues: $venues,
                 venueSearch: VenueSearch::of(
                     venueArea: InTown::of(1),
-                    types: [],
+                    types: ImmutableList::empty(),
                     openingFilter: OpeningFilter::OpenNow,
                     localTime: self::fridayAt1430(),
                 ),
@@ -309,18 +309,17 @@ final class VenuesTest extends TestCase
 
         $this->assertSame(
             [['2', 51.75, 0.123456], ['1', 51.25, -0.5]],
-            array_map(
-                callback: static fn (VenueLocation $venueLocation): array => [ltrim($venueLocation->extId, '0'), $venueLocation->lat, $venueLocation->lng],
-                array: $venues->locations(self::anyTime(
-                    venueArea: InRectangle::of(MapBounds::of(
-                        latMin: 51.0,
-                        latMax: 52.0,
-                        lngMin: -1.0,
-                        lngMax: 1.0,
-                    )),
-                    types: [],
+            $venues->locations(self::anyTime(
+                venueArea: InRectangle::of(MapBounds::of(
+                    latMin: 51.0,
+                    latMax: 52.0,
+                    lngMin: -1.0,
+                    lngMax: 1.0,
                 )),
-            ),
+                types: [],
+            ))->map(
+                static fn (VenueLocation $venueLocation): array => [ltrim($venueLocation->extId, '0'), $venueLocation->lat, $venueLocation->lng],
+            )->items,
         );
     }
 
@@ -358,15 +357,12 @@ final class VenuesTest extends TestCase
      */
     private static function page(Venues $venues, VenueSearch $venueSearch, int $page): array
     {
-        return array_map(
-            callback: static fn (VenueSummary $venueSummary): int => (int) $venueSummary->extId,
-            array: $venues->page(
-                venueSearch: $venueSearch,
-                venueOrderBy: VenueOrderBy::Smart,
-                page: $page,
-                pageSize: 2,
-            ),
-        );
+        return $venues->page(
+            venueSearch: $venueSearch,
+            venueOrderBy: VenueOrderBy::Smart,
+            page: $page,
+            pageSize: 2,
+        )->map(static fn (VenueSummary $venueSummary): int => (int) $venueSummary->extId)->items;
     }
 
     /**
@@ -376,7 +372,7 @@ final class VenuesTest extends TestCase
     {
         return VenueSearch::of(
             venueArea: $venueArea,
-            types: $types,
+            types: ImmutableList::fromArray($types),
             openingFilter: OpeningFilter::AnyTime,
             localTime: self::fridayAt1430(),
         );
@@ -392,7 +388,7 @@ final class VenuesTest extends TestCase
             venues: $venues,
             venueSearch: VenueSearch::of(
                 venueArea: InTown::of(1),
-                types: [],
+                types: ImmutableList::empty(),
                 openingFilter: OpeningFilter::OpenNow,
                 localTime: LocalTime::at(Instants::utc($dateTime), Locality::UnitedKingdom),
             ),
@@ -428,7 +424,20 @@ final class VenuesTest extends TestCase
      */
     private static function fakeVenues(array $venues): Venues
     {
-        return new FakeVenues($venues);
+        return new FakeVenues(ImmutableList::fromArray($venues));
+    }
+
+    /**
+     * @param list<int<1, max>> $ids
+     */
+    private static function among(array $ids): Among
+    {
+        return Among::of(ImmutableList::fromArray($ids));
+    }
+
+    private static function isOfType(StoredVenue $storedVenue, VenueType $venueType): bool
+    {
+        return $storedVenue->types->some(static fn (VenueType $type): bool => $type === $venueType);
     }
 
     private static function insert(PostgresDatabase $postgresDatabase, StoredVenue $storedVenue, int $position): void
@@ -442,23 +451,11 @@ final class VenuesTest extends TestCase
             'town'          => $storedVenue->details()->town,
             'lat'           => $storedVenue->lat,
             'lng'           => $storedVenue->lng,
-            'image'         => $storedVenue->images[0] ?? SqlNull::Null,
-            'images'        => $storedVenue->images === [] ? SqlNull::Null : Json::of($storedVenue->images),
-            'is_cafe'       => in_array(
-                needle: VenueType::Cafe,
-                haystack: $storedVenue->types,
-                strict: true,
-            ),
-            'is_restaurant' => in_array(
-                needle: VenueType::Restaurant,
-                haystack: $storedVenue->types,
-                strict: true,
-            ),
-            'is_bar'        => in_array(
-                needle: VenueType::Bar,
-                haystack: $storedVenue->types,
-                strict: true,
-            ),
+            'image'         => $storedVenue->images->first() ?? SqlNull::Null,
+            'images'        => $storedVenue->images->isEmpty() ? SqlNull::Null : Json::of($storedVenue->images->items),
+            'is_cafe'       => self::isOfType($storedVenue, VenueType::Cafe),
+            'is_restaurant' => self::isOfType($storedVenue, VenueType::Restaurant),
+            'is_bar'        => self::isOfType($storedVenue, VenueType::Bar),
             'street'        => is_string($storedVenue->street) ? $storedVenue->street : SqlNull::Null,
             'smart_sort'    => $position,
             'active'        => $storedVenue->listing === Listing::Current,
@@ -469,9 +466,10 @@ final class VenuesTest extends TestCase
             $columns["close_{$day}"] = $openBetween->closes;
         }
 
+        $names = ImmutableList::fromArray(array_keys($columns));
         $result = $postgresDatabase->execute(Statement::of(
-            sql: 'INSERT INTO venue (' . implode(', ', array_keys($columns)) . ') OVERRIDING SYSTEM VALUE
-                VALUES (:' . implode(', :', array_keys($columns)) . ')',
+            sql: 'INSERT INTO venue (' . ImmutableList::join($names, ', ') . ') OVERRIDING SYSTEM VALUE
+                VALUES (:' . ImmutableList::join($names, ', :') . ')',
             parameters: $columns,
         ));
 

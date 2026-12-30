@@ -8,6 +8,7 @@ use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use IanFlanagan\PhpHttpServer\RequestFields;
 use IanFlanagan\PhpResultType\Value;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Which venues a visitor wants to see.
@@ -15,10 +16,10 @@ use IanFlanagan\PhpResultType\Value;
 final readonly class VenueFilters implements Value
 {
     /**
-     * @param list<VenueType> $types Every type when there are none
+     * @param ImmutableList<VenueType> $types Every type when there are none
      */
     private function __construct(
-        public array $types,
+        public ImmutableList $types,
         public OpeningFilter $openingFilter,
     ) {
     }

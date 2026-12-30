@@ -14,6 +14,7 @@ use App\Views\ErrorPage;
 use App\Views\MapPage;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeHtml;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use PHPUnit\Framework\TestCase;
 
 final class DogCafeSiteTest extends TestCase
@@ -90,7 +91,7 @@ final class DogCafeSiteTest extends TestCase
         $with = $this->document(
             page: new MapPage(
                 town: $town,
-                types: [VenueType::Cafe, VenueType::Restaurant, VenueType::Bar],
+                types: ImmutableList::fromArray([VenueType::Cafe, VenueType::Restaurant, VenueType::Bar]),
                 openingFilter: OpeningFilter::AnyTime,
             ),
             loginState: LoginState::LoggedOut,

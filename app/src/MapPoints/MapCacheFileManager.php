@@ -56,24 +56,24 @@ final readonly class MapCacheFileManager
      * Get an array points from cache files for the specified geographical "rectangle", the specified zoom level, and
      * the specified filters.
      *
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param MapZoom $zoom
      * @param NonNegInt $chunkDecimals
-     * @return list<MapPoint>
+     * @return ImmutableList<MapPoint>
      */
     public function getPoints(
         float $lat1,
         float $lat2,
         float $lng1,
         float $lng2,
-        array $types,
+        ImmutableList $types,
         OpeningFilter $openingFilter,
         LocalTime $localTime,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
         int $chunkDecimals,
-    ): array {
+    ): ImmutableList {
         $chunks = $this->getChunks(
             lat1: $lat1,
             lat2: $lat2,
@@ -100,18 +100,17 @@ final readonly class MapCacheFileManager
     /**
      * From an array of `Chunks`, return only the point that are within the specified geographical "rectangle".
      *
-     * @param list<list<MapPoint>> $chunks
-     * @return list<MapPoint>
+     * @param ImmutableList<ImmutableList<MapPoint>> $chunks
+     * @return ImmutableList<MapPoint>
      */
-    private static function getPointsFromChunks(float $lat1, float $lat2, float $lng1, float $lng2, array $chunks): array
+    private static function getPointsFromChunks(float $lat1, float $lat2, float $lng1, float $lng2, ImmutableList $chunks): ImmutableList
     {
-        return array_values(array_filter(
-            array: array_merge(...$chunks),
-            callback: static fn (MapPoint $mapPoint): bool => $mapPoint->lat > $lat1
+        return ImmutableList::flatten($chunks)->filter(
+            static fn (MapPoint $mapPoint): bool => $mapPoint->lat > $lat1
                 && $mapPoint->lat <= $lat2
                 && $mapPoint->lng > $lng1
                 && $mapPoint->lng < $lng2,
-        ));
+        );
     }
 
     /**
@@ -182,24 +181,24 @@ final readonly class MapCacheFileManager
     /**
      * Get an array of `Chunks` for the passed zoom level and filters that overlap with the passed "rectangle".
      *
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param MapZoom $zoom
      * @param NonNegInt $chunkDecimals
-     * @return list<list<MapPoint>>
+     * @return ImmutableList<ImmutableList<MapPoint>>
      */
     private function getChunks(
         float $lat1,
         float $lat2,
         float $lng1,
         float $lng2,
-        array $types,
+        ImmutableList $types,
         OpeningFilter $openingFilter,
         LocalTime $localTime,
         int $zoom,
         float $latChunkSize,
         float $lngChunkSize,
         int $chunkDecimals,
-    ): array {
+    ): ImmutableList {
         $chunks = [];
 
         $cacheFileBase = $this->determineCacheFileBase(
@@ -240,21 +239,21 @@ final readonly class MapCacheFileManager
             $runningLat += $latChunkSize;
         }
 
-        return $chunks;
+        return ImmutableList::fromArray($chunks);
     }
 
     /**
      * The points in a cache file. None when there is no such file, as a rectangle without venues has none.
      *
-     * @return list<MapPoint>
+     * @return ImmutableList<MapPoint>
      */
-    private function readChunk(string $cacheFile): array
+    private function readChunk(string $cacheFile): ImmutableList
     {
         $result = $this->localFiles->read($cacheFile);
 
         if ($result instanceof Failure) {
             return $result->error === FileReadFailure::Missing
-                ? []
+                ? ImmutableList::empty()
                 : throw new RuntimeException("Can't read {$cacheFile}: {$result->error->name}");
         }
 
@@ -268,17 +267,17 @@ final readonly class MapCacheFileManager
             throw new UnexpectedValueException("Not a list of map points: {$cacheFile}");
         }
 
-        return array_map(MapPointJson::decode(...), array_values($chunk));
+        return ImmutableList::fromArray(array_values($chunk))->map(MapPointJson::decode(...));
     }
 
     /**
      * Determine the location base for cache files from the passed zoom level and filters.
      *
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param MapZoom $zoom
      * @return non-empty-string
      */
-    private function determineCacheFileBase(int $zoom, array $types, OpeningFilter $openingFilter, LocalTime $localTime): string
+    private function determineCacheFileBase(int $zoom, ImmutableList $types, OpeningFilter $openingFilter, LocalTime $localTime): string
     {
         $typesString = VenueType::typesToString($types);
 
@@ -309,7 +308,6 @@ final readonly class MapCacheFileManager
 
     /**
      * @param MapZoom $zoom
-     * @param non-empty-string $typesString
      * @param ?DayOfWeek $day
      * @param ?non-empty-string $time
      * @return non-empty-string
@@ -326,7 +324,6 @@ final readonly class MapCacheFileManager
     /**
      * Get the time of the cache files that cover the current time.
      *
-     * @param non-empty-string $typesString
      * @param DayOfWeek $day
      * @return non-empty-string
      */
@@ -353,7 +350,6 @@ final readonly class MapCacheFileManager
      *
      * These times mark when at least one Venue opens or closes.
      *
-     * @param non-empty-string $typesString
      * @param DayOfWeek $day
      * @return non-empty-string
      */

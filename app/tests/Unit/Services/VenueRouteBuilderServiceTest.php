@@ -7,6 +7,7 @@ namespace Tests\Unit\Services;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Services\VenueRouteBuilderService;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -68,7 +69,7 @@ final class VenueRouteBuilderServiceTest extends TestCase
             base: '/list',
             totalPages: 3,
             page: $page,
-            types: $types,
+            types: ImmutableList::fromArray($types),
             openingFilter: $openingFilter,
             town: 'London',
         );

@@ -20,6 +20,7 @@ use App\Venues\VenueSearch;
 use App\Venues\VenueSummary;
 use App\Venues\VenueSummaryJson;
 use IanFlanagan\PhpClock\Clock;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Lists the venues of a town, a page at a time. The cache holds how many pages there are and the venues on each, but
@@ -46,13 +47,13 @@ final readonly class ListVenuePageService
      * @param PosInt $townId
      * @param PosInt $page
      * @param PosInt $pageSize
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      */
     public function get(
         int $townId,
         int $page,
         int $pageSize,
-        array $types,
+        ImmutableList $types,
         OpeningFilter $openingFilter,
         VenueOrderBy $venueOrderBy,
     ): VenueListPage {
@@ -78,7 +79,7 @@ final readonly class ListVenuePageService
         };
 
         if ($page > $totalPages) {
-            return VenueListPage::of(totalPages: $totalPages, venues: []);
+            return VenueListPage::of($totalPages, ImmutableList::empty());
         }
 
         $venues = match ($openingFilter) {
@@ -105,24 +106,35 @@ final readonly class ListVenuePageService
 
         return VenueListPage::of(
             totalPages: $totalPages,
-            venues: array_map(
-                callback: static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime),
-                array: $venues,
+            venues: $venues->map(
+                static fn (VenueSummary $venueSummary): ListedVenue => ListedVenue::at($venueSummary, $localTime),
             ),
         );
     }
 
     /**
+     * The types in a cache key, the same whatever their order.
+     *
+     * @param ImmutableList<VenueType> $types
+     */
+    private static function typesKey(ImmutableList $types): string
+    {
+        $values = $types
+            ->sortBy(static fn (VenueType $venueType): int => $venueType->value)
+            ->map(static fn (VenueType $venueType): string => (string) $venueType->value);
+
+        return ImmutableList::join($values, '_');
+    }
+
+    /**
      * @param PosInt $townId
      * @param PosInt $pageSize
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @return non-empty-string
      */
-    private function buildTotalPagesCacheKey(int $townId, int $pageSize, array $types): string
+    private function buildTotalPagesCacheKey(int $townId, int $pageSize, ImmutableList $types): string
     {
-        $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
-        sort($typeValues, SORT_NUMERIC);
-        $typesStr = implode('_', $typeValues);
+        $typesStr = self::typesKey($types);
 
         return "venueListTotalPages.{$townId}.{$typesStr}.{$pageSize}";
     }
@@ -131,14 +143,12 @@ final readonly class ListVenuePageService
      * @param PosInt $townId
      * @param PosInt $page
      * @param PosInt $pageSize
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @return non-empty-string
      */
-    private function buildItemsCacheKey(int $townId, int $page, int $pageSize, array $types, VenueOrderBy $venueOrderBy): string
+    private function buildItemsCacheKey(int $townId, int $page, int $pageSize, ImmutableList $types, VenueOrderBy $venueOrderBy): string
     {
-        $typeValues = array_map(fn (VenueType $venueType): int => $venueType->value, $types);
-        sort($typeValues, SORT_NUMERIC);
-        $typesStr = implode('_', $typeValues);
+        $typesStr = self::typesKey($types);
 
         return "venueListItems.{$townId}.{$typesStr}.{$venueOrderBy->value}.{$pageSize}.{$page}";
     }
@@ -179,14 +189,14 @@ final readonly class ListVenuePageService
      * @param non-empty-string $key
      * @param PosInt $page
      * @param PosInt $pageSize
-     * @return list<VenueSummary>
+     * @return ImmutableList<VenueSummary>
      */
-    private function cachedVenues(string $key, VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): array
+    private function cachedVenues(string $key, VenueSearch $venueSearch, VenueOrderBy $venueOrderBy, int $page, int $pageSize): ImmutableList
     {
         $cached = $this->cachedTexts->find($key);
         $venues = $cached !== null ? VenueSummaryJson::decode($cached) : null;
 
-        if ($venues !== null) {
+        if ($venues instanceof ImmutableList) {
             return $venues;
         }
 

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueType;
 use App\Framework\Support\StandardTypes;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Constructs canonical and paginated venue list URLs with appropriate query string parameters.
@@ -19,11 +20,11 @@ final class VenueRouteBuilderService
      * @param non-empty-string $base
      * @param NonNegInt $totalPages
      * @param NonNegInt $page Can be 0, when building for "last page" from Page 1.
-     * @param list<VenueType> $types
+     * @param ImmutableList<VenueType> $types
      * @param ?non-empty-string $town
      * @return ?non-empty-string
      */
-    public static function build(string $base, int $totalPages, int $page, array $types, OpeningFilter $openingFilter, ?string $town): ?string
+    public static function build(string $base, int $totalPages, int $page, ImmutableList $types, OpeningFilter $openingFilter, ?string $town): ?string
     {
         $args = [];
 
@@ -41,10 +42,10 @@ final class VenueRouteBuilderService
             $args['page'] = $page;
         }
 
-        if ($types !== []) {
-            $args['types'] = implode(
+        if (!$types->isEmpty()) {
+            $args['types'] = ImmutableList::join(
+                list: $types->map(static fn (VenueType $type): string => strtolower($type->name)),
                 separator: ',',
-                array: array_map(static fn (VenueType $type): string => strtolower($type->name), $types),
             );
         }
 
