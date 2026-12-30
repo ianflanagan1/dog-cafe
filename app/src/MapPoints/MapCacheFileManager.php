@@ -118,27 +118,30 @@ final readonly class MapCacheFileManager
      */
     private static function determineChunkBounds(float $lat1, float $lat2, float $lng1, float $lng2, float $latChunkSize, float $lngChunkSize): MapBounds
     {
-        if ($lat1 < self::COVERAGE['lat_min']) {
-            $chunkLatMin = self::COVERAGE['lat_min'];
-        } else {
-            $chunkLatMin = floor(($lat1 - self::COVERAGE['lat_min']) / $latChunkSize) * $latChunkSize + self::COVERAGE['lat_min'];
-        }
-
-        if ($lng1 < self::COVERAGE['lng_min']) {
-            $chunkLngMin = self::COVERAGE['lng_min'];
-        } else {
-            $chunkLngMin = floor(($lng1 - self::COVERAGE['lng_min']) / $lngChunkSize) * $lngChunkSize + self::COVERAGE['lng_min'];
-        }
-
-        $chunkLatMax = min(self::COVERAGE['lat_max'], $lat2);
-        $chunkLngMax = min(self::COVERAGE['lng_max'], $lng2);
-
         return MapBounds::of(
-            latMin: $chunkLatMin,
-            latMax: $chunkLatMax,
-            lngMin: $chunkLngMin,
-            lngMax: $chunkLngMax,
+            latMin: self::chunkStart(
+                degrees: $lat1,
+                coverageStart: self::COVERAGE['lat_min'],
+                chunkSize: $latChunkSize,
+            ),
+            latMax: min(self::COVERAGE['lat_max'], $lat2),
+            lngMin: self::chunkStart(
+                degrees: $lng1,
+                coverageStart: self::COVERAGE['lng_min'],
+                chunkSize: $lngChunkSize,
+            ),
+            lngMax: min(self::COVERAGE['lng_max'], $lng2),
         );
+    }
+
+    /**
+     * Where the `Chunk` that holds the coordinate starts: the first `Chunk` for one before the area covered.
+     */
+    private static function chunkStart(float $degrees, int $coverageStart, float $chunkSize): float
+    {
+        $chunksBefore = floor((max($degrees, $coverageStart) - $coverageStart) / $chunkSize);
+
+        return $chunksBefore * $chunkSize + $coverageStart;
     }
 
     /**
@@ -162,8 +165,8 @@ final readonly class MapCacheFileManager
     {
         $items = json_decode(
             json: $json,
-            associative: true,
-            flags: 0,
+            associative: null,
+            flags: JSON_OBJECT_AS_ARRAY,
         );
         $times = [];
 
@@ -259,8 +262,8 @@ final readonly class MapCacheFileManager
 
         $chunk = json_decode(
             json: $result->value,
-            associative: true,
-            flags: 0,
+            associative: null,
+            flags: JSON_OBJECT_AS_ARRAY,
         );
 
         if (!is_array($chunk)) {
