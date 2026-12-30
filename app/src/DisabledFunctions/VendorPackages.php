@@ -57,12 +57,12 @@ final readonly class VendorPackages
         $dist = $package['dist'] ?? null;
         // Composer links such a package to its clone on this machine, which also has its development tools, their
         // caches and its tests
-        $isCheckout = is_array($dist) && ($dist['type'] ?? null) === 'path';
+        $isClone = is_array($dist) && ($dist['type'] ?? null) === 'path';
 
         return is_string($name) && isset($package['install-path'])
             ? VendorPackage::of(
                 name: $name,
-                unshipped: ImmutableList::fromArray($isCheckout ? ['cache', 'tests', 'vendor'] : []),
+                unshipped: ImmutableList::fromArray($isClone ? ['cache', 'tests', 'vendor'] : []),
             )
             : null;
     }
