@@ -10,7 +10,7 @@ use App\Settings\Settings;
 use Override;
 
 /**
- * Shows what this app is running with, e.g. to check which environment and php.ini files a container uses
+ * Shows what this app is running with, e.g. to check which environment a container uses. `php --ini` shows its php.ini files
  */
 final readonly class AboutCommand implements CommandInterface
 {
@@ -21,7 +21,7 @@ final readonly class AboutCommand implements CommandInterface
     #[Override]
     public function description(): string
     {
-        return 'Show the environment, PHP version and php.ini files this app runs with';
+        return 'Show the environment, address and PHP version this app runs with';
     }
 
     #[Override]
@@ -32,20 +32,9 @@ final readonly class AboutCommand implements CommandInterface
             return self::INVALID;
         }
 
-        $iniFile = php_ini_loaded_file();
-        $scannedIniFiles = php_ini_scanned_files();
-
         $output->line('Environment:  ' . $this->settings->environment);
         $output->line('URL:          ' . $this->settings->url);
         $output->line('PHP:          ' . PHP_VERSION);
-        $output->line('php.ini:      ' . ($iniFile === false ? '(none)' : $iniFile));
-        $output->line(
-            'Other ini:    ' . ($scannedIniFiles === false ? '(none)' : str_replace(
-                search: ",\n",
-                replace: ', ',
-                subject: trim($scannedIniFiles),
-            )),
-        );
 
         return self::SUCCESS;
     }

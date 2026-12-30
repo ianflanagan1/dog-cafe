@@ -10,11 +10,6 @@ use App\Settings\EnvironmentSettings;
 use IanFlanagan\PhpConsole\Console as StandardConsole;
 use IanFlanagan\PhpEnvironment\Environment;
 
-// No web server serves bin/, only public/. In case one is ever misconfigured to
-if (PHP_SAPI !== 'cli') {
-    throw new RuntimeException('This runs only on the command line');
-}
-
 require __DIR__ . '/../vendor/autoload.php';
 
 $console = new Console(
@@ -22,10 +17,13 @@ $console = new Console(
     output: new StandardStreams(new StandardConsole()),
 );
 
-// One of the app's two exits (phpstan.neon): the shell sees the command's exit code.
-// The CLI always sets $argv, whatever register_argc_argv says; PHPStan can't know this file only runs there
+// Only the command line sets $argv, since deploy/php/php.ini turns register_argc_argv off for the web. No web server
+// serves bin/, but if one is ever misconfigured to, this stops it
+$arguments = $argv ?? throw new RuntimeException('This runs only on the command line');
+
+// One of the app's two exits (phpstan.neon): the shell sees the command's exit code
 exit($console->run(array_slice(
-    array: $argv ?? [],
+    array: $arguments,
     offset: 1,
     preserve_keys: false,
 )));
