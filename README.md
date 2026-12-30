@@ -54,7 +54,7 @@ Execute `task down:delete` to stop and remove all containers, named volumes and 
 
 ## HTTPS hostnames per worktree (optional)
 
-Instead of `http://localhost:8080`, each worktree can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main worktree is `https://main.dogcafe.<domain>`; git worktrees that stack-worktrees makes take `wt1` to `wt9`, each with its own stack, which stack-worktrees sets up with `task setup:stack-worktree up:detach`: a copy of the main worktree's `app/.env`, with its own hostname and compose project set.
+Instead of `http://localhost:8080`, each worktree can have its own HTTPS hostname on port 443, with a publicly trusted certificate, so dev runs on an origin shaped like production's: secure cookies, `SESSION_DOMAIN` and OAuth redirects behave as they do there. The main worktree is `https://main.dogcafe.<domain>`; git worktrees that stack-worktrees makes take `stack-worktree-1` to `stack-worktree-9`, each with its own stack, which stack-worktrees sets up with `task setup:stack-worktree up:detach`: a copy of the main worktree's `app/.env`, with its own hostname and compose project set.
 
 It needs two tools of mine, set up once per machine:
 - [local-https-proxy](https://github.com/ianflanagan1/local-https-proxy): one Caddy for every project, serving `*.<domain>` on 127.0.0.1:443. Its README covers the DNS record and Cloudflare token.
