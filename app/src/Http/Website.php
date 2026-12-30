@@ -17,6 +17,7 @@ use IanFlanagan\PhpHttpMessages\HttpMethod;
 use IanFlanagan\PhpHttpServer\RedirectStatus;
 use IanFlanagan\PhpHttpServer\WebRequest;
 use IanFlanagan\PhpHttpServer\WebResponse;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 
 /**
  * Passes each request to the controller that answers it, by its method and its path. nginx passes on only the paths
@@ -71,7 +72,7 @@ final readonly class Website
             'GET /docs'                                => self::docs(),
             default                                    => $this->answerUnder(
                 webRequest: $webRequest,
-                segments: explode('/', $path),
+                segments: ImmutableList::fromArray(explode('/', $path)),
             ),
         };
     }
@@ -95,20 +96,12 @@ final readonly class Website
     /**
      * The response to a path whose last segment names a town or a venue.
      *
-     * @param non-empty-list<string> $segments
+     * @param ImmutableList<string> $segments
      */
-    private function answerUnder(WebRequest $webRequest, array $segments): WebResponse
+    private function answerUnder(WebRequest $webRequest, ImmutableList $segments): WebResponse
     {
-        $last = array_last($segments);
-        $parent = implode(
-            separator: '/',
-            array: array_slice(
-                array: $segments,
-                offset: 0,
-                length: -1,
-                preserve_keys: false,
-            ),
-        );
+        $last = $segments->last() ?? '';
+        $parent = ImmutableList::join($segments->dropLast(1), '/');
 
         return match (self::method($webRequest) . " {$parent}") {
             'GET /list'               => $this->listController->listHtml($webRequest, $last),

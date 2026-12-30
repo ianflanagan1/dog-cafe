@@ -62,7 +62,7 @@ final class TownDirectoryTest extends TestCase
         );
 
         $this->assertSame('London', $townDirectory->getDefault()->name);
-        $this->assertCount(2, $townDirectory->getAll());
+        $this->assertCount(2, $townDirectory->getAll()->items);
         $this->assertSame(1, $fakeTowns->reads);
     }
 

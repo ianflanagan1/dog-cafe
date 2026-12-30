@@ -9,6 +9,7 @@ use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpDatabase\Row;
 use IanFlanagan\PhpDatabase\Statement;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 use RuntimeException;
 
@@ -19,7 +20,7 @@ final readonly class SqlTowns implements Towns
     }
 
     #[Override]
-    public function withVenues(): array
+    public function withVenues(): ImmutableList
     {
         $result = $this->postgresDatabase->query(Statement::of(
             sql: 'SELECT id, name, name_url, name_url_lower, name_search, county, venue_count, lat, lng
@@ -31,7 +32,7 @@ final readonly class SqlTowns implements Towns
 
         return $result instanceof Failure
             ? throw new RuntimeException("Reading towns broke the constraint {$result->error->constraint}")
-            : array_map(self::town(...), $result->value);
+            : ImmutableList::fromArray($result->value)->map(self::town(...));
     }
 
     private static function town(Row $row): Town

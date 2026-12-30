@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Framework\Support\Geo;
 use App\Towns\Town;
 use App\Towns\TownDirectory;
+use LogicException;
 
 /**
  * Service for geospatial operations related to towns.
@@ -23,21 +24,21 @@ final readonly class TownGeoService
 
         $towns = $this->townDirectory->getAll();
         $minDistance = INF;
-        $closest = $towns[0];
+        $closest = $towns->first() ?? throw new LogicException('There is no town');
 
         $kmPerLng = Geo::getKmPerLng($lat);
 
-        foreach ($towns as $town) {
+        foreach ($towns->items as $item) {
             $dist = Geo::getDistanceForOrdinalRanking(
                 mainLat: $lat,
                 mainLng: $lng,
-                secondaryLat: $town->lat,
-                secondaryLng: $town->lng,
+                secondaryLat: $item->lat,
+                secondaryLng: $item->lng,
                 kmPerLng: $kmPerLng,
             );
             if ($dist < $minDistance) {
                 $minDistance = $dist;
-                $closest = $town;
+                $closest = $item;
             }
         }
 

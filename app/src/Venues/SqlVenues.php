@@ -14,6 +14,7 @@ use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpDatabase\Row;
 use IanFlanagan\PhpDatabase\Statement;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 use RuntimeException;
 use UnexpectedValueException;
@@ -125,7 +126,9 @@ final readonly class SqlVenues implements Venues
             $area instanceof InTown      => 'active AND town_id = :town',
             $area instanceof InRectangle => 'active AND lat BETWEEN :latMin AND :latMax AND lng BETWEEN :lngMin AND :lngMax',
             // The IDs are integers, and a list has no parameter of its own
-            $area instanceof Among       => $area->ids === [] ? 'false' : 'id IN (' . implode(', ', $area->ids) . ')',
+            $area instanceof Among       => $area->ids->isEmpty()
+                ? 'false'
+                : 'id IN (' . ImmutableList::join($area->ids->map(static fn (int $id): string => (string) $id), ', ') . ')',
         }];
 
         // Every type means any, which a venue without one has too

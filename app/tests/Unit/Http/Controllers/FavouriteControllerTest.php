@@ -44,7 +44,7 @@ final class FavouriteControllerTest extends TestCase
         $id = $this->visitedSite->logIn();
 
         $this->assertSame(204, $this->remove(StoredVenue::numbered(2)->extId())->status);
-        $this->assertSame([], $this->visitedSite->fakeFavourites->venueIdsOf($id));
+        $this->assertSame([], $this->visitedSite->fakeFavourites->venueIdsOf($id)->items);
     }
 
     public function test_a_venue_that_does_not_exist_cannot_be_saved_or_removed(): void

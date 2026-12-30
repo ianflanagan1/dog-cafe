@@ -86,10 +86,8 @@ final readonly class VenueController
         }
 
         $appUserId = $this->auth->id();
-        $isFavourite = $appUserId !== null && in_array(
-            needle: $venueDetails->id,
-            haystack: $this->favourites->venueIdsOf($appUserId),
-            strict: true,
+        $isFavourite = $appUserId !== null && $this->favourites->venueIdsOf($appUserId)->some(
+            static fn (int $id): bool => $id === $venueDetails->id,
         );
 
         return $this->viewRenderer->render(

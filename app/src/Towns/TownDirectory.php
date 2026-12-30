@@ -7,6 +7,7 @@ namespace App\Towns;
 use App\CachedTexts\CachedTexts;
 use App\Framework\Support\Json;
 use App\Framework\Support\StandardTypes;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use RuntimeException;
 
 /**
@@ -37,7 +38,7 @@ final readonly class TownDirectory
     {
         $nameUrlLower = strtolower($nameUrl);
 
-        return array_find($this->getAll(), static fn (Town $town): bool => $town->nameUrlLower === $nameUrlLower);
+        return $this->getAll()->find(static fn (Town $town): bool => $town->nameUrlLower === $nameUrlLower);
     }
 
     /**
@@ -45,25 +46,25 @@ final readonly class TownDirectory
      */
     public function findById(int $id): ?Town
     {
-        return array_find($this->getAll(), static fn (Town $town): bool => $town->id === $id);
+        return $this->getAll()->find(static fn (Town $town): bool => $town->id === $id);
     }
 
     /**
-     * Those with the most venues first.
+     * Those with the most venues first. There is always one.
      *
-     * @return non-empty-list<Town>
+     * @return ImmutableList<Town>
      */
-    public function getAll(): array
+    public function getAll(): ImmutableList
     {
         $cached = $this->cached(self::CACHE_KEY_TOWNS_LIST);
 
-        if ($cached !== []) {
+        if (!$cached->isEmpty()) {
             return $cached;
         }
 
         $towns = $this->towns->withVenues();
 
-        if ($towns === []) {
+        if ($towns->isEmpty()) {
             throw new RuntimeException('The database has no town with a venue');
         }
 
@@ -77,15 +78,15 @@ final readonly class TownDirectory
      */
     public function getDefault(): Town
     {
-        $cached = $this->cached(self::CACHE_KEY_DEFAULT_TOWN);
+        $cached = $this->cached(self::CACHE_KEY_DEFAULT_TOWN)->first();
 
-        if ($cached !== []) {
-            return $cached[0];
+        if ($cached instanceof Town) {
+            return $cached;
         }
 
-        $town = array_find($this->getAll(), static fn (Town $town): bool => $town->id === self::DEFAULT_ID)
+        $town = $this->getAll()->find(static fn (Town $town): bool => $town->id === self::DEFAULT_ID)
             ?? throw new RuntimeException('The database has no venue in the default town');
-        $this->save(self::CACHE_KEY_DEFAULT_TOWN, [$town]);
+        $this->save(self::CACHE_KEY_DEFAULT_TOWN, ImmutableList::fromArray([$town]));
 
         return $town;
     }
@@ -94,9 +95,9 @@ final readonly class TownDirectory
      * The towns under the key. None when the cache holds no list of towns there.
      *
      * @param non-empty-string $key
-     * @return list<Town>
+     * @return ImmutableList<Town>
      */
-    private function cached(string $key): array
+    private function cached(string $key): ImmutableList
     {
         $cached = $this->cachedTexts->find($key);
         $json = $cached !== null
@@ -108,7 +109,7 @@ final readonly class TownDirectory
             : null;
 
         if (!is_array($json) || !array_is_list($json)) {
-            return [];
+            return ImmutableList::empty();
         }
 
         $towns = [];
@@ -117,24 +118,24 @@ final readonly class TownDirectory
             $town = TownJson::decode($item);
 
             if (!$town instanceof Town) {
-                return [];
+                return ImmutableList::empty();
             }
 
             $towns[] = $town;
         }
 
-        return $towns;
+        return ImmutableList::fromArray($towns);
     }
 
     /**
      * @param non-empty-string $key
-     * @param non-empty-list<Town> $towns
+     * @param ImmutableList<Town> $towns
      */
-    private function save(string $key, array $towns): void
+    private function save(string $key, ImmutableList $towns): void
     {
         $this->cachedTexts->keep(
             key: $key,
-            text: Json::of(array_map(TownJson::encode(...), $towns)),
+            text: Json::of($towns->map(TownJson::encode(...))->items),
             seconds: self::CACHE_SECONDS,
         );
     }

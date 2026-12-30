@@ -48,10 +48,11 @@ final readonly class TownController
             responseStatus: ResponseStatus::Ok,
             content: [
                 // Name in URLs, name, county, venue count
-                'results' => array_map(
-                    callback: static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
-                    array: $this->townSearchService->search($result->value),
-                ),
+                'results' => $this->townSearchService->search($result->value)
+                    ->map(
+                        static fn (Town $town): array => [$town->nameUrl, $town->name, $town->county, $town->venueCount],
+                    )
+                    ->items,
             ],
         );
     }

@@ -9,6 +9,7 @@ use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpDatabase\Row;
 use IanFlanagan\PhpDatabase\Statement;
 use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 use RuntimeException;
 
@@ -46,7 +47,7 @@ final readonly class SqlFavourites implements Favourites
     }
 
     #[Override]
-    public function venueIdsOf(int $appUserId): array
+    public function venueIdsOf(int $appUserId): ImmutableList
     {
         $result = $this->postgresDatabase->query(Statement::of(
             sql: 'SELECT venue_id FROM favourite WHERE active AND app_user_id = :user ORDER BY id',
@@ -55,9 +56,6 @@ final readonly class SqlFavourites implements Favourites
 
         return $result instanceof Failure
             ? throw new RuntimeException("A favourite broke the constraint {$result->error->constraint}")
-            : array_map(
-                callback: static fn (Row $row): int => Columns::id($row, 'venue_id'),
-                array: $result->value,
-            );
+            : ImmutableList::fromArray($result->value)->map(static fn (Row $row): int => Columns::id($row, 'venue_id'));
     }
 }

@@ -45,10 +45,7 @@ final class TownsTest extends TestCase
 
         $this->assertSame(
             [TownJson::encode($london), TownJson::encode($bath)],
-            array_map(
-                callback: TownJson::encode(...),
-                array: $implementation([$bath, $empty, $london])->withVenues(),
-            ),
+            $implementation([$bath, $empty, $london])->withVenues()->map(TownJson::encode(...))->items,
         );
     }
 

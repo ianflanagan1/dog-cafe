@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Towns\Town;
 use App\Towns\TownDirectory;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use RuntimeException;
 
 /**
@@ -20,9 +21,9 @@ final readonly class TownSearchService
     }
 
     /**
-     * @return list<Town>
+     * @return ImmutableList<Town>
      */
-    public function search(string $query): array
+    public function search(string $query): ImmutableList
     {
         $letters = preg_replace(
             pattern: '/[^a-zA-Z]+/',
@@ -40,20 +41,11 @@ final readonly class TownSearchService
         $prefix = strtolower($letters);
 
         if ($prefix === '') {
-            return [];
+            return ImmutableList::empty();
         }
 
-        $results = [];
-
-        foreach ($this->townDirectory->getAll() as $town) {
-            if (str_starts_with($town->nameSearch, $prefix)) {
-                $results[] = $town;
-                if (count($results) >= self::SEARCH_MAX_RESULTS) {
-                    break;
-                }
-            }
-        }
-
-        return $results;
+        return $this->townDirectory->getAll()
+            ->filter(static fn (Town $town): bool => str_starts_with($town->nameSearch, $prefix))
+            ->take(self::SEARCH_MAX_RESULTS);
     }
 }

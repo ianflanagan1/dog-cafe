@@ -6,6 +6,7 @@ namespace Tests\Fakes;
 
 use App\Towns\Town;
 use App\Towns\Towns;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Override;
 
 /**
@@ -23,15 +24,12 @@ final class FakeTowns implements Towns
     }
 
     #[Override]
-    public function withVenues(): array
+    public function withVenues(): ImmutableList
     {
         ++$this->reads;
-        $towns = array_filter($this->towns, static fn (Town $town): bool => $town->venueCount > 0);
-        usort(
-            array: $towns,
-            callback: static fn (Town $a, Town $b): int => $b->venueCount <=> $a->venueCount,
-        );
 
-        return $towns;
+        return ImmutableList::fromArray($this->towns)
+            ->filter(static fn (Town $town): bool => $town->venueCount > 0)
+            ->sortByDescending(static fn (Town $town): int => $town->venueCount);
     }
 }

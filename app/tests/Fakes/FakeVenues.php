@@ -115,11 +115,7 @@ final class FakeVenues implements Venues
 
         return match (true) {
             $area instanceof InTown      => $isCurrent && $storedVenue->townId === $area->townId,
-            $area instanceof Among       => in_array(
-                needle: $storedVenue->id,
-                haystack: $area->ids,
-                strict: true,
-            ),
+            $area instanceof Among       => $area->ids->some(static fn (int $id): bool => $id === $storedVenue->id),
             $area instanceof InRectangle => $isCurrent
                 && $storedVenue->lat >= $area->mapBounds->latMin && $storedVenue->lat <= $area->mapBounds->latMax
                 && $storedVenue->lng >= $area->mapBounds->lngMin && $storedVenue->lng <= $area->mapBounds->lngMax,

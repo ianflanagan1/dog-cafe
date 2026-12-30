@@ -54,9 +54,9 @@ final class FavouritesTest extends TestCase
 
         $this->assertSame(
             [9, 3],
-            $favourites->venueIdsOf(1),
+            $favourites->venueIdsOf(1)->items,
         );
-        $this->assertSame([], $favourites->venueIdsOf(3));
+        $this->assertSame([], $favourites->venueIdsOf(3)->items);
     }
 
     /**
@@ -74,11 +74,11 @@ final class FavouritesTest extends TestCase
 
         $favourites->remove(appUserId: 2, venueId: 9);
         $favourites->remove(appUserId: 1, venueId: 8);
-        $this->assertSame([9], $favourites->venueIdsOf(1));
+        $this->assertSame([9], $favourites->venueIdsOf(1)->items);
 
         $favourites->remove(appUserId: 1, venueId: 9);
         $favourites->remove(appUserId: 1, venueId: 9);
-        $this->assertSame([], $favourites->venueIdsOf(1));
+        $this->assertSame([], $favourites->venueIdsOf(1)->items);
     }
 
     /**
@@ -100,7 +100,7 @@ final class FavouritesTest extends TestCase
         );
 
         $favourites->remove(appUserId: 1, venueId: 9);
-        $this->assertSame([3], $favourites->venueIdsOf(1));
+        $this->assertSame([3], $favourites->venueIdsOf(1)->items);
 
         $favourites->add(
             appUserId: 1,
@@ -109,7 +109,7 @@ final class FavouritesTest extends TestCase
         );
         $this->assertSame(
             [3, 9],
-            $favourites->venueIdsOf(1),
+            $favourites->venueIdsOf(1)->items,
         );
     }
 }

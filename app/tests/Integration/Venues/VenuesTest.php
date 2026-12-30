@@ -25,6 +25,7 @@ use IanFlanagan\PhpDatabase\PostgresDatabase;
 use IanFlanagan\PhpDatabase\SqlNull;
 use IanFlanagan\PhpDatabase\Statement;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -153,7 +154,7 @@ final class VenuesTest extends TestCase
             self::page(
                 venues: $venues,
                 venueSearch: self::anyTime(
-                    venueArea: Among::of([3, 2]),
+                    venueArea: Among::of(ImmutableList::fromArray([3, 2])),
                     types: [],
                 ),
                 page: 1,
@@ -161,7 +162,7 @@ final class VenuesTest extends TestCase
         );
         $this->assertSame(
             0,
-            $venues->count(self::anyTime(venueArea: Among::of([]), types: [])),
+            $venues->count(self::anyTime(venueArea: Among::of(ImmutableList::empty()), types: [])),
         );
     }
 
