@@ -94,6 +94,7 @@ parameters:
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true
     checkDynamicProperties: true
+    checkFunctionNameCase: true
     reportPossiblyNonexistentConstantArrayOffset: true
     reportWrongPhpDocTypeInVarTag: true
     reportAnyTypeWideningInVarTag: true
