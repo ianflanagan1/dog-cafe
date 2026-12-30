@@ -112,7 +112,6 @@ parameters:
         - bin
         - src
         - public
-        - scripts
         - tests
     # COUPLED:static-analysis-paths:END
     # excluding static/ vendor/
@@ -139,7 +138,7 @@ parameters:
             message: 'return a value or throw instead; only a CLI entry point ends the process'
             allowIn:
                 - bin/console.php
-                - scripts/check-vendor-disabled-functions.php
+                - bin/check-vendor-disabled-functions.php
         # COUPLED:disabled-functions: phpstan
         # Applies to tests/ too: a test that needs one (php.phpunit.ini's exceptions) ignores it inline with a reason
         -

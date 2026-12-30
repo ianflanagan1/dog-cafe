@@ -154,10 +154,10 @@
     },
     "scripts": {
         "post-install-cmd": [
-            "@php scripts/check-vendor-disabled-functions.php ../deploy/php/php.ini"
+            "@php bin/check-vendor-disabled-functions.php ../deploy/php/php.ini"
         ],
         "post-update-cmd": [
-            "@php scripts/check-vendor-disabled-functions.php ../deploy/php/php.ini"
+            "@php bin/check-vendor-disabled-functions.php ../deploy/php/php.ini"
         ]
     },
     "config": {

@@ -38,7 +38,7 @@ vars:
 
   # The directories of app/ that hold PHP, for the tools that take them on the command line
   # COUPLED:static-analysis-paths: taskfile
-  PHP_PATHS: bin public scripts src tests
+  PHP_PATHS: bin public src tests
 
   PHP_FPM_NGINX_USER: '65532'
   GID:

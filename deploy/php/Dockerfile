@@ -105,7 +105,7 @@ COPY --from=php-value-equality src/ ${LOCAL_PACKAGES_DIRECTORY}/php-value-equali
 
 COPY composer.json composer.lock ./
 # COMPOSER_MIRROR_PATH_REPOS: copy those packages into vendor/, as a link would lead nowhere in the prod stage
-# --no-scripts: post-install-cmd's vendor check needs scripts/, which isn't copied yet; it runs explicitly below
+# --no-scripts: post-install-cmd's vendor check needs bin/ and src/, which aren't copied yet; it runs explicitly below
 RUN COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-interaction --no-progress --no-dev --no-autoloader --no-scripts --prefer-dist
 COPY . .
     # see.dockerignore
@@ -116,8 +116,8 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 # php.ini comes from the `deploy` named context, because this build's context is ./app
 # (Taskfile.yml build:php-prod --build-context)
 COPY --from=deploy php/php.ini /tmp/php.production.ini
-RUN php scripts/check-vendor-disabled-functions.php /tmp/php.production.ini \
-    && rm --recursive scripts /tmp/php.production.ini
+RUN php bin/check-vendor-disabled-functions.php /tmp/php.production.ini \
+    && rm bin/check-vendor-disabled-functions.php /tmp/php.production.ini
 
 # Delete useless directories/files from vendor/ directory
 RUN find vendor/ \
