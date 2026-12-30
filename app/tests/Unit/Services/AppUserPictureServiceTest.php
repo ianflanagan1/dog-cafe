@@ -86,7 +86,15 @@ final class AppUserPictureServiceTest extends TestCase
 
     public function test_a_user_whose_saved_picture_came_from_the_same_url_is_unchanged(): void
     {
-        $saved = sha1(string: self::URL . self::SUFFIX, binary: false) . '.jpg'; // @phpstan-ignore disallowed.function (mirrors the filename the service derives)
+        $saved = substr(
+            string: hash(
+                algo: 'sha256',
+                data: self::URL . self::SUFFIX,
+                binary: false,
+            ),
+            offset: 0,
+            length: 40,
+        ) . '.jpg';
 
         $this->assertSame(
             AppUserPictureChange::Unchanged,

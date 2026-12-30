@@ -147,7 +147,16 @@ final readonly class AppUserPictureService
      */
     private static function createFilename(string $url, string $uniqueSuffix): string
     {
-        return sha1(string: $url . $uniqueSuffix, binary: false); // @phpstan-ignore disallowed.function (a filename derived from a public URL, not a secret; changing it would re-download every user's picture)
+        // The picture column holds 45 characters: these 40, a dot and the longest extension
+        return substr(
+            string: hash(
+                algo: 'sha256',
+                data: $url . $uniqueSuffix,
+                binary: false,
+            ),
+            offset: 0,
+            length: 40,
+        );
     }
 
     /**
