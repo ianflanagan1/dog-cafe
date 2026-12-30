@@ -23,12 +23,20 @@ final readonly class TestDatabase
     }
 
     /**
+     * The name of this run's own database. Infection runs the tests in several processes at once, and gives each of
+     * those running a number of its own.
+     */
+    public static function name(): string
+    {
+        return 'test_' . (int) getenv('TEST_TOKEN');
+    }
+
+    /**
      * A connection to this run's own database there, once every table is empty.
      */
     public static function withEmptyTables(): PostgresDatabase
     {
-        // Infection runs the tests in several processes at once, and gives each of those running a number of its own
-        $name = 'test_' . (int) getenv('TEST_TOKEN');
+        $name = self::name();
         $server = self::connection('postgres');
 
         if (self::rows($server, "SELECT 1 FROM pg_database WHERE datname = '{$name}'") === []) {

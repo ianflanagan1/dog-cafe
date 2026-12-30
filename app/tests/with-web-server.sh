@@ -4,8 +4,8 @@
 #     sh tests/with-web-server.sh <command> [<argument>...]
 #
 # The server listens only on this machine, on a port that the system picks, and answers as
-# tests/server/answer.php says. The tests find it by TEST_WEB_SERVER_PORT. It stops when the command
-# ends.
+# tests/server/answer.php says. The tests find it by TEST_WEB_SERVER_PORT, and each request it got as a
+# line of the file TEST_WEB_SERVER_REQUESTS. It stops when the command ends.
 set -eu
 
 directory=$(mktemp -d /tmp/dog-cafe-web-server.XXXXXX)
@@ -22,6 +22,10 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 : >"$directory/log"
+
+TEST_WEB_SERVER_REQUESTS=$directory/requests
+export TEST_WEB_SERVER_REQUESTS
+: >"$TEST_WEB_SERVER_REQUESTS"
 
 # -n: without the app's ini files, which are for the app
 php -n -S 127.0.0.1:0 "$(dirname "$0")/server/answer.php" >>"$directory/log" 2>&1 &

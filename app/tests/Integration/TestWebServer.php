@@ -11,6 +11,7 @@ use IanFlanagan\PhpHttpClient\HttpTimeout;
 use IanFlanagan\PhpHttpMessages\HttpHeader;
 use IanFlanagan\PhpLog\Log;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use LogicException;
 
 /**
@@ -39,6 +40,45 @@ final readonly class TestWebServer
         return $port === false
             ? throw new LogicException('Run these with task test:integration, which starts a web server for them')
             : "http://127.0.0.1:{$port}/?status={$status}&body=" . rawurlencode($body) . '&rest=';
+    }
+
+    /**
+     * The server's address, without a path.
+     */
+    public static function address(): string
+    {
+        return 'http://127.0.0.1:' . getenv('TEST_WEB_SERVER_PORT');
+    }
+
+    /**
+     * Each request for the path that the server has received, as "method path authorization".
+     *
+     * @return ImmutableList<string>
+     */
+    public static function received(string $path): ImmutableList
+    {
+        $requests = [];
+
+        foreach (explode(
+            separator: "\n",
+            string: rtrim((string) file_get_contents((string) getenv('TEST_WEB_SERVER_REQUESTS')), "\n"),
+        ) as $line) {
+            $request = json_decode(
+                json: $line,
+                associative: null,
+                flags: JSON_OBJECT_AS_ARRAY,
+            );
+
+            if (is_array($request) && ($request['target'] ?? null) === $path) {
+                $requests[] = ImmutableList::join(
+                    list: ImmutableList::fromArray([$request['method'] ?? null, $path, $request['authorization'] ?? null])
+                        ->mapNotNull(static fn (mixed $text): ?string => is_string($text) ? $text : null),
+                    separator: ' ',
+                );
+            }
+        }
+
+        return ImmutableList::fromArray($requests);
     }
 
     public static function jsonApi(Log $log): JsonApi
