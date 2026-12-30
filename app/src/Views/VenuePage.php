@@ -113,6 +113,34 @@ final readonly class VenuePage implements Page
         );
     }
 
+    /**
+     * The images in four columns at most. Of the up to 7 a venue has, those past the fourth make the last columns stack two.
+     *
+     * @param ImmutableList<non-empty-string> $images
+     * @return ImmutableList<ImmutableList<non-empty-string>>
+     */
+    private static function columns(ImmutableList $images): ImmutableList
+    {
+        return match ($images->size()) {
+            5       => self::stackedAfter(single: 3, images: $images),
+            6       => self::stackedAfter(single: 2, images: $images),
+            7       => self::stackedAfter(single: 1, images: $images),
+            default => $images->chunk(1),
+        };
+    }
+
+    /**
+     * Columns of one image each for that many, and then of two.
+     *
+     * @param int<1, max> $single
+     * @param ImmutableList<non-empty-string> $images
+     * @return ImmutableList<ImmutableList<non-empty-string>>
+     */
+    private static function stackedAfter(int $single, ImmutableList $images): ImmutableList
+    {
+        return $images->take($single)->chunk(1)->concat($images->drop($single)->chunk(2));
+    }
+
     private function canonical(): SafeUrl
     {
         return BuiltUrl::of('/venue/' . $this->venue->humanUrl);
@@ -126,30 +154,14 @@ final readonly class VenuePage implements Page
             return null;
         }
 
-        // How many images each column stacks, for up to the 7 images a venue has
-        $columnSizes = match ($images->size()) {
-            1 => [1],
-            2 => [1, 1],
-            3 => [1, 1, 1],
-            4 => [1, 1, 1, 1],
-            5 => [1, 1, 1, 2],
-            6 => [1, 1, 2, 2],
-            7 => [1, 2, 2, 2],
-            default => [],
-        };
-
-        $columns = [];
-        $offset = 0;
         $gap = $images->size() === 1
             ? ''
             : "\n                    ";
+        $columns = self::columns($images)->map(
+            fn (ImmutableList $column): SafeHtml => $this->imageColumn($column, $gap),
+        );
 
-        foreach ($columnSizes as $columnSize) {
-            $columns[] = $this->imageColumn($images->drop($offset)->take($columnSize), $gap);
-            $offset += $columnSize;
-        }
-
-        return SafeHtml::fill('<div id="images">{columns}</div>', ['columns' => SafeHtml::concat($columns)]);
+        return SafeHtml::fill('<div id="images">{columns}</div>', ['columns' => SafeHtml::concat($columns->items)]);
     }
 
     /**

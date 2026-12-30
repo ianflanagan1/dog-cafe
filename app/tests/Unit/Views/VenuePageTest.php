@@ -13,6 +13,7 @@ use App\Venues\NotRecorded;
 use App\Venues\VenueDetails;
 use App\Views\VenuePage;
 use IanFlanagan\PhpValueCollections\ImmutableList;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\StoredVenue;
@@ -20,15 +21,17 @@ use Tests\Fixtures\StoredVenue;
 final class VenuePageTest extends TestCase
 {
     /**
-     * @return iterable<string, array{int<1, 7>, int<0, 3>}>
+     * @return Iterator<non-empty-string, array{int<1, 7>, list<non-empty-string>}>
      */
-    public static function imageCounts(): iterable
+    public static function imageCounts(): Iterator
     {
-        yield '1 image' => [1, 0];
-        yield '4 images' => [4, 0];
-        yield '5 images' => [5, 1];
-        yield '6 images' => [6, 2];
-        yield '7 images' => [7, 3];
+        yield '1 image' => [1, ['1']];
+        yield '2 images' => [2, ['1', '2']];
+        yield '3 images' => [3, ['1', '2', '3']];
+        yield '4 images' => [4, ['1', '2', '3', '4']];
+        yield '5 images' => [5, ['1', '2', '3', '4 5']];
+        yield '6 images' => [6, ['1', '2', '3 4', '5 6']];
+        yield '7 images' => [7, ['1', '2 3', '4 5', '6 7']];
     }
 
     /**
@@ -94,26 +97,85 @@ final class VenuePageTest extends TestCase
 
     /**
      * @param int<1, 7> $count
-     * @param int<0, 3> $doubleColumns
+     * @param list<non-empty-string> $columns
      */
     #[DataProvider('imageCounts')]
-    public function test_every_image_is_shown_in_order_in_at_most_four_columns(int $count, int $doubleColumns): void
+    public function test_every_image_is_shown_in_order_in_at_most_four_columns(int $count, array $columns): void
     {
-        $images = ImmutableList::generate($count, static fn (int $position): string => $position + 1 . '.jpg');
-
-        $body = $this->page(['images' => $images])->body()->markup;
-
         preg_match_all(
-            pattern: '#/images/mid/([^"]+)#',
-            subject: $body,
+            pattern: '#<div(?: class="double")?>((?:\s+<img src="/images/mid/\d\.jpg" loading="lazy" />)+)\s+</div>#',
+            subject: $this->page(['images' => self::images($count)])->body()->markup,
             matches: $matches,
             flags: PREG_PATTERN_ORDER,
         );
-        $this->assertSame($images->items, $matches[1]);
+
         $this->assertSame(
-            $doubleColumns,
-            substr_count($body, '<div class="double">'),
+            $columns,
+            ImmutableList::fromArray($matches[1])->map(
+                static fn (string $images): string => trim((string) preg_replace(
+                    pattern: '/\D+/',
+                    replacement: ' ',
+                    subject: $images,
+                )),
+            )->items,
         );
+    }
+
+    public function test_a_column_of_two_images_is_marked_as_double(): void
+    {
+        $this->assertStringContainsString(
+            <<<'HTML'
+                <div id="images"><div>
+                                        <img src="/images/mid/1.jpg" loading="lazy" />
+                                    </div>
+                                    <div>
+                                        <img src="/images/mid/2.jpg" loading="lazy" />
+                                    </div>
+                                    <div>
+                                        <img src="/images/mid/3.jpg" loading="lazy" />
+                                    </div>
+                                    <div class="double">
+                                        <img src="/images/mid/4.jpg" loading="lazy" />
+                                        <img src="/images/mid/5.jpg" loading="lazy" />
+                                    </div>
+                                    </div>
+                HTML,
+            $this->page(['images' => self::images(5)])->body()->markup,
+        );
+    }
+
+    public function test_an_only_image_is_followed_by_no_gap(): void
+    {
+        $this->assertStringContainsString(
+            <<<'HTML'
+                <div id="images"><div>
+                                        <img src="/images/mid/1.jpg" loading="lazy" />
+                                    </div></div>
+                HTML,
+            $this->page(['images' => self::images(1)])->body()->markup,
+        );
+    }
+
+    public function test_the_script_is_told_where_the_venue_is_and_whether_it_is_a_favourite(): void
+    {
+        $this->assertStringStartsWith(
+            <<<'HTML'
+                <input type="hidden" id="latSetter" value="51.5" />
+                <input type="hidden" id="lngSetter" value="-0.1391598" />
+                <input type="hidden" id="favSetter" value="1" />
+                <input type="hidden" id="extIdSetter" value="0000000000000000000001" />
+                HTML,
+            $this->pageForUser(FavouriteState::Saved)->body()->markup,
+        );
+        $this->assertStringContainsString(
+            '<input type="hidden" id="favSetter" value="0" />',
+            $this->pageForUser(FavouriteState::NotSaved)->body()->markup,
+        );
+    }
+
+    public function test_a_town_can_be_searched_for(): void
+    {
+        $this->assertTrue($this->page([])->hasSearch());
     }
 
     public function test_a_venue_without_images_has_no_gallery(): void
@@ -147,6 +209,15 @@ final class VenuePageTest extends TestCase
     public function test_a_venue_without_a_website_has_no_link(): void
     {
         $this->assertStringNotContainsString('Website', $this->page([])->body()->markup);
+    }
+
+    /**
+     * @param int<1, 7> $count
+     * @return ImmutableList<non-empty-string>
+     */
+    private static function images(int $count): ImmutableList
+    {
+        return ImmutableList::generate($count, static fn (int $position): string => $position + 1 . '.jpg');
     }
 
     /**
