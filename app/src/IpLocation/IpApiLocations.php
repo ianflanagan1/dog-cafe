@@ -19,8 +19,12 @@ final readonly class IpApiLocations implements IpLocations
 {
     private const string FIELDS = 'countryCode,lat,lon'; // Note: lon, not lng
 
+    /**
+     * @param non-empty-string $apiUrl What the address to ask about follows
+     */
     public function __construct(
         private JsonApi $jsonApi,
+        private string $apiUrl,
         private Log $log,
     ) {
     }
@@ -28,7 +32,7 @@ final readonly class IpApiLocations implements IpLocations
     #[Override]
     public function locate(string $ip): Success|Failure
     {
-        $getResult = $this->jsonApi->get('http://ip-api.com/json/' . $ip . '?fields=' . self::FIELDS);
+        $getResult = $this->jsonApi->get($this->apiUrl . $ip . '?fields=' . self::FIELDS);
 
         if ($getResult instanceof Failure) {
             return Failure::of(IpLocationError::NoAnswer);

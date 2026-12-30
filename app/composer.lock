@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dcc27229b424976eb1fc6166f4e2aa9d",
+    "content-hash": "78fbeb4a6417bf9494d7ac11f650eea3",
     "packages": [
         {
             "name": "async-aws/core",
@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-clock",
-                "reference": "095ca9fab5b206f6daef4f314c6f888f4a2fb7b5"
+                "reference": "523341739e5ba7759fe9859d2585d5d63b6a722b"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -186,7 +186,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-console",
-                "reference": "0b351591b92ca369bf8fde8c2a9218a433c45ef9"
+                "reference": "440f340fd00bbc04f0090ee781e772fd3ee2b04c"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -222,7 +222,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-database",
-                "reference": "143be98a6fee78ab4dc549d74e2a5558a451245d"
+                "reference": "fd55f6f32499cf62b9bfa618c78688019b5d31cd"
             },
             "require": {
                 "ext-pdo": "*",
@@ -260,7 +260,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-environment",
-                "reference": "6eb9188ea07e72932c2088ac05b0fd592cf005e5"
+                "reference": "ab9d4d793cc8368f2436cfc4abffba0e3f41b1b2"
             },
             "require": {
                 "php": "^8.5",
@@ -294,7 +294,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "a6298aaf6ee600263853f90994af8d4ed963cb1c"
+                "reference": "5e24d1767749cead697747c71f9125b3adfca1e4"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -345,7 +345,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-files",
-                "reference": "9bb377f24f5f73dd05f58585b74f0b6b194e2113"
+                "reference": "f8f782951463831257a1dc070435ff4188cfd9e7"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -384,7 +384,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "294b6a0f8cea969ff03059ffdaffa6bb8b62dac2"
+                "reference": "b0559e13a60fa4c83dd0ffdf71129581869613f2"
             },
             "require": {
                 "ext-curl": "*",
@@ -425,7 +425,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "bdaf2858b92d4bfd6bc3bade74f4660fa97334ce"
+                "reference": "f6ead5354b2243475aef0f6dfb8adb81a879061d"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -461,7 +461,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-server",
-                "reference": "e2f8189c9c7b114500b92e34cf1c4243be02c6ab"
+                "reference": "5c118d4c8088629ffb9c2213c24aeb2707465a40"
             },
             "require": {
                 "ianflanagan1/php-escaped-html-templates": "dev-main",
@@ -501,7 +501,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-log",
-                "reference": "cdda8b96b779914db50e661c4fac637d43e7fc82"
+                "reference": "5f81104c6cf9a2d6e15e118dbe0c9ee40c574cc0"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -542,7 +542,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-randomness",
-                "reference": "4c749381a1054a334ef318c598aea915fd0baa76"
+                "reference": "0f81e54fe179de8e4ae5b0c876eaee428ceaccae"
             },
             "require": {
                 "ianflanagan1/php-test-only": "dev-main",
@@ -577,7 +577,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-redis",
-                "reference": "9d4da021b486abf118d058e32cfd6b9ac8fc3642"
+                "reference": "3dd7e35ab99c64608020d2dd7084d08ee4d67ab7"
             },
             "require": {
                 "ext-redis": "^6.3",
@@ -614,7 +614,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "f2332ab22ffbcdd512dc03fe0b876a17def00410"
+                "reference": "689270ab21c5a48448ed3f344d65607c8acdee8e"
             },
             "require": {
                 "php": "^8.5",
@@ -648,7 +648,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-sessions",
-                "reference": "a6fa2f51961edb9ac796317ccba15ab2daedfb57"
+                "reference": "145c9de9e56b8f8cba717229e175285eff3a965b"
             },
             "require": {
                 "ianflanagan1/php-clock": "dev-main",
@@ -689,7 +689,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "5291e32b2f597ab1a9d2e04146f6623cd0aaee4f"
+                "reference": "03979736511f3c770bd1fe9d0b45476c556dc0cb"
             },
             "require": {
                 "php": "^8.5",
@@ -723,7 +723,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "cdb91690f090c239be4211024061d43dff7e1aa5"
+                "reference": "1b48121f5878e628319710a9c79ea871dfb80332"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -759,7 +759,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "520cdeead65fceb15cb62323b303e187d7de4c0e"
+                "reference": "120297c07fb4fca6d1aa6a74b2240d694a913fd6"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -12895,6 +12895,7 @@
         "ianflanagan1/php-sessions": 20,
         "ianflanagan1/php-test-only": 20,
         "ianflanagan1/php-value-collections": 20,
+        "ianflanagan1/php-value-equality": 20,
         "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": 20,
         "ianflanagan1/phpstan-no-inferable-var-tag-names": 20
     },

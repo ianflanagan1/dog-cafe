@@ -255,7 +255,11 @@ final readonly class Wiring
         $townResolver = new TownResolver(
             townGeoService: new TownGeoService($townDirectory),
             townDirectory: $townDirectory,
-            ipLocations: new IpApiLocations(self::jsonApi(5_000), $consoleLog), // A page waits for the answer
+            ipLocations: new IpApiLocations(
+                jsonApi: self::jsonApi(5_000), // A page waits for the answer
+                apiUrl: 'http://ip-api.com/json/',
+                log: $consoleLog,
+            ),
             log: $consoleLog,
         );
         $appUserPictureService = new AppUserPictureService(
@@ -375,6 +379,7 @@ final readonly class Wiring
                     clientId: $this->settings->google->id,
                     clientSecret: $this->settings->google->secret,
                 ),
+                userUrl: 'https://www.googleapis.com/oauth2/v2/userinfo',
             ),
             discord: new DiscordLogin(
                 jsonApi: $jsonApi,
@@ -384,6 +389,7 @@ final readonly class Wiring
                     clientId: $this->settings->discord->id,
                     clientSecret: $this->settings->discord->secret,
                 ),
+                userUrl: 'https://discordapp.com/api/users/@me',
             ),
             appUrl: $this->settings->url,
             log: self::log(),

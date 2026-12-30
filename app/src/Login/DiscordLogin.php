@@ -12,11 +12,13 @@ use SensitiveParameter;
 
 final readonly class DiscordLogin implements LoginProvider
 {
-    private const string USER_URL = 'https://discordapp.com/api/users/@me';
-
+    /**
+     * @param string $userUrl Where Discord says whose an access token is
+     */
     public function __construct(
         private JsonApi $jsonApi,
         private AccessTokens $accessTokens,
+        private string $userUrl,
     ) {
     }
 
@@ -29,7 +31,7 @@ final readonly class DiscordLogin implements LoginProvider
             return $forCodeResult;
         }
 
-        $getAuthorizedResult = $this->jsonApi->getAuthorized(self::USER_URL, $forCodeResult->value);
+        $getAuthorizedResult = $this->jsonApi->getAuthorized($this->userUrl, $forCodeResult->value);
 
         return $getAuthorizedResult instanceof Success
             ? ProviderAccount::fromDiscordUser($getAuthorizedResult->value)

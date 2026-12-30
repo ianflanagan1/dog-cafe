@@ -12,11 +12,13 @@ use SensitiveParameter;
 
 final readonly class GoogleLogin implements LoginProvider
 {
-    private const string USER_URL = 'https://www.googleapis.com/oauth2/v2/userinfo';
-
+    /**
+     * @param string $userUrl Where Google says whose an access token is
+     */
     public function __construct(
         private JsonApi $jsonApi,
         private AccessTokens $accessTokens,
+        private string $userUrl,
     ) {
     }
 
@@ -29,7 +31,7 @@ final readonly class GoogleLogin implements LoginProvider
             return $forCodeResult;
         }
 
-        $getAuthorizedResult = $this->jsonApi->getAuthorized(self::USER_URL, $forCodeResult->value);
+        $getAuthorizedResult = $this->jsonApi->getAuthorized($this->userUrl, $forCodeResult->value);
 
         return $getAuthorizedResult instanceof Success
             ? ProviderAccount::fromGoogleUser($getAuthorizedResult->value)
