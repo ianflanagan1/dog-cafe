@@ -7,6 +7,7 @@ namespace App\MapPoints;
 use App\Framework\Support\Geo;
 use App\Framework\Support\StandardTypes;
 use App\Venues\VenueLocation;
+use LogicException;
 
 /**
  * Makes map points of venues.
@@ -55,7 +56,9 @@ final readonly class MapPointsBuilder
 
         while ($members !== []) {
             $clusters[] = self::createClusterPoint(array_map(
-                callback: static fn (int $index): VenueLocation => $venues[$index],
+                callback: static fn (int $index): VenueLocation => $venues[$index] ?? throw new LogicException(
+                    "No venue {$index}",
+                ),
                 array: $members,
             ));
             $links = self::withoutMembers($links, $members);
@@ -83,22 +86,45 @@ final readonly class MapPointsBuilder
         );
 
         foreach ($venues as $i => $venue) {
-            for ($j = $i + 1; $j < count($venues); ++$j) {
-                if (Geo::isWithinRectangle(
-                    lat1: $venue->lat,
-                    lng1: $venue->lng,
-                    lat2: $venues[$j]->lat,
-                    lng2: $venues[$j]->lng,
-                    latClusterLimit: $latClusterLimit,
-                    lngClusterLimit: $lngClusterLimit,
-                )) {
-                    $links[$i][] = $j;
-                    $links[$j][] = $i;
-                }
+            foreach (self::laterVenuesNear(
+                index: $i,
+                venueLocation: $venue,
+                venues: $venues,
+                latClusterLimit: $latClusterLimit,
+                lngClusterLimit: $lngClusterLimit,
+            ) as $j) {
+                $links[$i][] = $j;
+                $links[$j][] = $i;
             }
         }
 
         return $links;
+    }
+
+    /**
+     * The indexes of the venues after this one that are near it.
+     *
+     * @param list<VenueLocation> $venues
+     * @return list<NonNegInt>
+     */
+    private static function laterVenuesNear(int $index, VenueLocation $venueLocation, array $venues, float $latClusterLimit, float $lngClusterLimit): array
+    {
+        $near = [];
+
+        foreach ($venues as $i => $venue) {
+            if ($i > $index && Geo::isWithinRectangle(
+                lat1: $venueLocation->lat,
+                lng1: $venueLocation->lng,
+                lat2: $venue->lat,
+                lng2: $venue->lng,
+                latClusterLimit: $latClusterLimit,
+                lngClusterLimit: $lngClusterLimit,
+            )) {
+                $near[] = $i;
+            }
+        }
+
+        return $near;
     }
 
     /**

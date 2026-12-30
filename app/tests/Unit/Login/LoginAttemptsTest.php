@@ -52,15 +52,21 @@ final class LoginAttemptsTest extends TestCase
 
     public function test_only_the_last_ten_can_be_finished(): void
     {
-        $states = [];
+        $oldest = $this->begin(location: '/oldest', second: 0);
+        $next = $this->begin(location: '/next', second: 1);
 
-        for ($second = 0; $second < 11; ++$second) {
-            $states[] = $this->begin("/{$second}", $second);
+        for ($second = 2; $second < 10; ++$second) {
+            $this->assertNotSame(
+                '',
+                $this->begin("/{$second}", $second),
+            );
         }
 
-        $this->assertNull($this->finish($states[0]));
-        $this->assertSame('/1', $this->finish($states[1]));
-        $this->assertSame('/10', $this->finish($states[10]));
+        $last = $this->begin(location: '/last', second: 10);
+
+        $this->assertNull($this->finish($oldest));
+        $this->assertSame('/next', $this->finish($next));
+        $this->assertSame('/last', $this->finish($last));
     }
 
     public function test_opening_the_login_page_leaves_a_user_logged_in(): void

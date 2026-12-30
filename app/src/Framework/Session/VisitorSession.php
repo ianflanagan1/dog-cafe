@@ -55,7 +55,7 @@ final class VisitorSession
     /**
      * Starts a session with these entries and a new ID, in place of any there is.
      *
-     * @param non-empty-array<non-empty-string, string> $entries
+     * @param non-empty-array<int|string, string> $entries
      */
     public function replace(#[SensitiveParameter] array $entries): void
     {
@@ -65,7 +65,7 @@ final class VisitorSession
         $session = Session::start($newSessionId, $this->clock->now());
 
         foreach ($entries as $name => $entry) {
-            $session = $session->with($name, $entry);
+            $session = $session->with((string) $name, $entry);
         }
 
         $result = $this->store($session);

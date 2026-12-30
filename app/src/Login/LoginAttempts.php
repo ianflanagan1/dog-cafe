@@ -14,6 +14,7 @@ use IanFlanagan\PhpRandomness\Randomness;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpSessions\Session;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use SensitiveParameter;
 
 /**
@@ -110,24 +111,15 @@ final readonly class LoginAttempts
      */
     private static function withoutTheOldest(Session $session): Session
     {
-        $begunAt = [];
-
-        foreach ($session->entries as $name => $entry) {
-            if (is_string($name) && str_starts_with($name, self::PREFIX)) {
-                $begunAt[$name] = (int) $entry;
-            }
-        }
-
-        arsort($begunAt, SORT_NUMERIC);
+        $names = ImmutableList::fromArray(array_keys($session->entries))
+            ->mapNotNull(
+                static fn (int|string $name): ?string => is_string($name) && str_starts_with($name, self::PREFIX) ? $name : null,
+            )
+            ->sortByDescending(static fn (string $name): int => (int) $session->entry($name));
         $shortened = $session;
 
-        foreach (array_slice(
-            array: array_keys($begunAt),
-            offset: self::MAX_ATTEMPTS - 1,
-            length: null,
-            preserve_keys: false,
-        ) as $name) {
-            $shortened = $shortened->without($name);
+        foreach ($names->drop(self::MAX_ATTEMPTS - 1)->items as $item) {
+            $shortened = $shortened->without($item);
         }
 
         return $shortened;

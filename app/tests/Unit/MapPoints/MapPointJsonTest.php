@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MapPoints;
 
+use App\Framework\Support\Json;
 use App\MapPoints\MapPointJson;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,13 +44,10 @@ final class MapPointJsonTest extends TestCase
         $mapPoint = MapPointJson::decode(json_decode(
             json: $json,
             associative: true,
-            flags: JSON_THROW_ON_ERROR,
+            flags: 0,
         ));
 
-        $this->assertSame(
-            $json,
-            json_encode(MapPointJson::encode($mapPoint), JSON_THROW_ON_ERROR),
-        );
+        $this->assertSame($json, Json::of(MapPointJson::encode($mapPoint)));
     }
 
     /**
@@ -64,7 +62,7 @@ final class MapPointJsonTest extends TestCase
             'It gave ' . get_debug_type(MapPointJson::decode(json_decode(
                 json: $json,
                 associative: true,
-                flags: JSON_THROW_ON_ERROR,
+                flags: 0,
             ))),
         );
     }

@@ -20,7 +20,6 @@ use IanFlanagan\PhpLog\LogLevel;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use SensitiveParameter;
-use Uri\Rfc3986\Uri;
 
 /**
  * @phpstan-import-type PosInt from StandardTypes
@@ -193,11 +192,7 @@ final readonly class LoginService
      */
     private function authorizeUrl(string $authorizeUrl, #[SensitiveParameter] array $query): SafeUrl
     {
-        return BuiltUrl::of(
-            new Uri($authorizeUrl)
-                ->withQuery(http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986))
-                ->toString(),
-        );
+        return BuiltUrl::of($authorizeUrl . '?' . http_build_query(data: $query, encoding_type: PHP_QUERY_RFC3986));
     }
 }
 

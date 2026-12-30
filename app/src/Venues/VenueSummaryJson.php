@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Venues;
 
 use App\Enums\VenueType;
+use App\Framework\Support\Json;
 use App\OpeningHours\OpenBetween;
 use App\OpeningHours\OpeningHours;
 
@@ -22,10 +23,7 @@ final readonly class VenueSummaryJson
      */
     public static function encode(array $venues): string
     {
-        return json_encode(
-            value: array_map(self::fields(...), $venues),
-            flags: JSON_THROW_ON_ERROR,
-        );
+        return Json::of(array_map(self::fields(...), $venues));
     }
 
     /**

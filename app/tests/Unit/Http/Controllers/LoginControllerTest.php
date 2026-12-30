@@ -186,9 +186,13 @@ final class LoginControllerTest extends TestCase
                 flags: PREG_PATTERN_ORDER,
             ),
         );
-        $this->assertSame($matches[1][0], $matches[1][1]);
+        $state = $matches[1][0] ?? '';
+        $this->assertSame(
+            [$state, $state],
+            $matches[1],
+        );
 
-        return $matches[1][0];
+        return $state;
     }
 
     private function loginPage(string $queryString): string

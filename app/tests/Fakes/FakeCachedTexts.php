@@ -13,7 +13,7 @@ use Override;
 final class FakeCachedTexts implements CachedTexts
 {
     /**
-     * @param array<string, string> $texts Each under its key
+     * @param array<int|string, string> $texts Each under its key
      */
     public function __construct(public private(set) array $texts)
     {

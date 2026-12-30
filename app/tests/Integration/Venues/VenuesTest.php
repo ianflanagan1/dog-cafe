@@ -8,6 +8,7 @@ use App\Enums\Locality;
 use App\Enums\OpeningFilter;
 use App\Enums\VenueOrderBy;
 use App\Enums\VenueType;
+use App\Framework\Support\Json;
 use App\MapPoints\MapBounds;
 use App\OpeningHours\LocalTime;
 use App\Venues\Among;
@@ -45,7 +46,7 @@ final class VenuesTest extends TestCase
     public static function implementations(): Iterator
     {
         yield 'SQL' => [self::sqlVenues(...)];
-        yield 'fake' => [static fn (array $venues): Venues => new FakeVenues($venues)];
+        yield 'fake' => [self::fakeVenues(...)];
     }
 
     /**
@@ -421,6 +422,14 @@ final class VenuesTest extends TestCase
         return new SqlVenues($postgresDatabase);
     }
 
+    /**
+     * @param list<StoredVenue> $venues
+     */
+    private static function fakeVenues(array $venues): Venues
+    {
+        return new FakeVenues($venues);
+    }
+
     private static function insert(PostgresDatabase $postgresDatabase, StoredVenue $storedVenue, int $position): void
     {
         $columns = [
@@ -433,10 +442,7 @@ final class VenuesTest extends TestCase
             'lat'           => $storedVenue->lat,
             'lng'           => $storedVenue->lng,
             'image'         => $storedVenue->images[0] ?? SqlNull::Null,
-            'images'        => $storedVenue->images === [] ? SqlNull::Null : json_encode(
-                value: $storedVenue->images,
-                flags: JSON_THROW_ON_ERROR,
-            ),
+            'images'        => $storedVenue->images === [] ? SqlNull::Null : Json::of($storedVenue->images),
             'is_cafe'       => in_array(
                 needle: VenueType::Cafe,
                 haystack: $storedVenue->types,

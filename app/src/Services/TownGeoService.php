@@ -21,10 +21,9 @@ final readonly class TownGeoService
     {
         // TODO: Would be more efficient to divide towns in regions instead of comparing to all towns individually
 
-        $minDistance = INF;
-        $closest = null;
-
         $towns = $this->townDirectory->getAll();
+        $minDistance = INF;
+        $closest = $towns[0];
 
         $kmPerLng = Geo::getKmPerLng($lat);
 
@@ -41,8 +40,6 @@ final readonly class TownGeoService
                 $closest = $town;
             }
         }
-
-        /** @phpstan-var Town */
 
         return $closest;
     }

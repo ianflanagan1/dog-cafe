@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Towns;
 
 use App\CachedTexts\CachedTexts;
+use App\Framework\Support\Json;
 use App\Framework\Support\StandardTypes;
 use RuntimeException;
 
@@ -133,10 +134,7 @@ final readonly class TownDirectory
     {
         $this->cachedTexts->keep(
             key: $key,
-            text: json_encode(
-                value: array_map(TownJson::encode(...), $towns),
-                flags: JSON_THROW_ON_ERROR,
-            ),
+            text: Json::of(array_map(TownJson::encode(...), $towns)),
             seconds: self::CACHE_SECONDS,
         );
     }

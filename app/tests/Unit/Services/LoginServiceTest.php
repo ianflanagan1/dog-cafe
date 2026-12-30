@@ -15,8 +15,10 @@ use App\Users\AppUser;
 use Closure;
 use IanFlanagan\PhpEscapedHtmlTemplates\SafeUrl;
 use IanFlanagan\PhpLog\FakeLog;
+use IanFlanagan\PhpLog\LogEvent;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
+use IanFlanagan\PhpValueCollections\ImmutableList;
 use Iterator;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
@@ -134,9 +136,15 @@ final class LoginServiceTest extends TestCase
             $this->loginService->processLoginGoogle($code, '/redirect-login'),
         );
 
-        $this->assertCount(1, $this->fakeLog->events);
-        $this->assertSame('A login failed', $this->fakeLog->events[0]->message);
-        $this->assertSame(['error' => $loginProviderError->name], $this->fakeLog->events[0]->fields);
+        $events = ImmutableList::fromArray($this->fakeLog->events);
+        $this->assertSame(
+            ['A login failed'],
+            $events->map(static fn (LogEvent $logEvent): string => $logEvent->message)->items,
+        );
+        $this->assertSame(
+            [['error' => $loginProviderError->name]],
+            $events->map(static fn (LogEvent $logEvent): array => $logEvent->fields)->items,
+        );
     }
 
     /**
@@ -180,6 +188,9 @@ final class LoginServiceTest extends TestCase
         $this->assertSame(2, new Auth($this->visitorSession)->id());
     }
 
+    /**
+     * @param Closure(LoginService): SafeUrl $loginUrl
+     */
     #[DataProvider('providers')]
     public function test_a_login_url_carries_the_given_state(Closure $loginUrl, string $host, string $clientId): void
     {
@@ -188,6 +199,9 @@ final class LoginServiceTest extends TestCase
         $this->assertSame('a-state-token', $query['state'] ?? null);
     }
 
+    /**
+     * @param Closure(LoginService): SafeUrl $loginUrl
+     */
     #[DataProvider('providers')]
     public function test_a_login_url_carries_the_client_id_and_a_redirect_uri_under_the_app_url(Closure $loginUrl, string $host, string $clientId): void
     {
@@ -206,8 +220,8 @@ final class LoginServiceTest extends TestCase
     {
         $url = $loginUrl($this->loginService);
 
-        $uri = new Uri($url->address);
-
+        $uri = Uri::parse($url->address);
+        $this->assertInstanceOf(Uri::class, $uri);
         $this->assertSame('https', $uri->getScheme());
         $this->assertSame($host, $uri->getHost());
 

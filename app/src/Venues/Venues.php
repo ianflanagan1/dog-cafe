@@ -15,23 +15,13 @@ use App\Framework\Support\StandardTypes;
  */
 interface Venues
 {
-    /**
-     * @param non-empty-string $extId
-     */
     public function findDetailsByExtId(string $extId): ?VenueDetails;
 
-    /**
-     * @param non-empty-string $humanUrl
-     */
     public function findDetailsByHumanUrl(string $humanUrl): ?VenueDetails;
 
-    /**
-     * @param non-empty-string $extId
-     */
     public function findSummary(string $extId): ?VenueSummary;
 
     /**
-     * @param non-empty-string $extId
      * @return ?PosInt
      */
     public function findId(string $extId): ?int;

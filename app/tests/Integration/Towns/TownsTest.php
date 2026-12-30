@@ -30,7 +30,7 @@ final class TownsTest extends TestCase
     public static function implementations(): Iterator
     {
         yield 'SQL' => [self::sqlTowns(...)];
-        yield 'fake' => [static fn (array $towns): Towns => new FakeTowns($towns)];
+        yield 'fake' => [self::fakeTowns(...)];
     }
 
     /**
@@ -73,5 +73,13 @@ final class TownsTest extends TestCase
         }
 
         return new SqlTowns($postgresDatabase);
+    }
+
+    /**
+     * @param list<Town> $towns
+     */
+    private static function fakeTowns(array $towns): Towns
+    {
+        return new FakeTowns($towns);
     }
 }

@@ -22,11 +22,11 @@ final class AvailabilityTest extends TestCase
      */
     public static function times(): Iterator
     {
-        yield 'before opening' => ['2026-01-05 08:59', OpenState::Closed, 'at 9:00 am'];
-        yield 'at opening' => ['2026-01-05 09:00', OpenState::Open, '5:00 pm'];
-        yield 'at closing, with days closed to come' => ['2026-01-05 17:00', OpenState::Closed, 'Friday 9:30 am'];
-        yield 'the day before opening' => ['2026-01-08 12:00', OpenState::Closed, 'tomorrow 9:30 am'];
-        yield 'the day before opening, at the end of the week' => ['2026-01-10 12:00', OpenState::Closed, 'tomorrow 10:00 am'];
+        yield 'before opening' => ['2026-01-05 08:59:00', OpenState::Closed, 'at 9:00 am'];
+        yield 'at opening' => ['2026-01-05 09:00:00', OpenState::Open, '5:00 pm'];
+        yield 'at closing, with days closed to come' => ['2026-01-05 17:00:00', OpenState::Closed, 'Friday 9:30 am'];
+        yield 'the day before opening' => ['2026-01-08 12:00:00', OpenState::Closed, 'tomorrow 9:30 am'];
+        yield 'the day before opening, at the end of the week' => ['2026-01-10 12:00:00', OpenState::Closed, 'tomorrow 10:00 am'];
     }
 
     /**
@@ -34,11 +34,11 @@ final class AvailabilityTest extends TestCase
      */
     public static function timesAroundMidnight(): Iterator
     {
-        yield 'the evening it closes at midnight' => ['2026-01-09 23:59', OpenState::Open, 'midnight'];
-        yield 'midnight, when it has closed' => ['2026-01-10 00:00', OpenState::Closed, 'at midday'];
-        yield 'the evening it closes after midnight' => ['2026-01-10 23:59', OpenState::Open, '1:00 am'];
-        yield 'after midnight, on a day it has no hours' => ['2026-01-11 00:59', OpenState::Open, '1:00 am'];
-        yield 'when it closes after midnight' => ['2026-01-11 01:00', OpenState::Closed, 'Friday midday'];
+        yield 'the evening it closes at midnight' => ['2026-01-09 23:59:00', OpenState::Open, 'midnight'];
+        yield 'midnight, when it has closed' => ['2026-01-10 00:00:00', OpenState::Closed, 'at midday'];
+        yield 'the evening it closes after midnight' => ['2026-01-10 23:59:00', OpenState::Open, '1:00 am'];
+        yield 'after midnight, on a day it has no hours' => ['2026-01-11 00:59:00', OpenState::Open, '1:00 am'];
+        yield 'when it closes after midnight' => ['2026-01-11 01:00:00', OpenState::Closed, 'Friday midday'];
     }
 
     /**
@@ -67,7 +67,7 @@ final class AvailabilityTest extends TestCase
             openState: OpenState::Closed,
             changeTime: 'Monday 9:00 am',
             openingHours: OpeningHours::of([1 => OpenBetween::of('09:00', '17:00')]),
-            dateTime: '2026-01-05 18:00',
+            dateTime: '2026-01-05 18:00:00',
         );
     }
 
@@ -94,7 +94,7 @@ final class AvailabilityTest extends TestCase
             openState: OpenState::Closed,
             changeTime: '-',
             openingHours: OpeningHours::of([]),
-            dateTime: '2026-01-05 12:00',
+            dateTime: '2026-01-05 12:00:00',
         );
     }
 

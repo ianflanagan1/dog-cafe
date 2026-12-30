@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Enums;
 
 use App\Enums\VenueType;
+use App\Framework\Support\Json;
 use PHPUnit\Framework\TestCase;
 
 final class VenueTypeTest extends TestCase
@@ -31,10 +32,7 @@ final class VenueTypeTest extends TestCase
     {
         $this->assertSame(
             '[1,3]',
-            json_encode(
-                value: [VenueType::Cafe, VenueType::Bar],
-                flags: JSON_THROW_ON_ERROR,
-            ),
+            Json::of([VenueType::Cafe, VenueType::Bar]),
         );
     }
 }

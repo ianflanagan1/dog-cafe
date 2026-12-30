@@ -38,7 +38,7 @@ final readonly class Requests
     /**
      * One that sends a form.
      *
-     * @param array<non-empty-string, string> $fields
+     * @param array<int|string, string> $fields
      */
     public static function form(HttpMethod $httpMethod, string $target, array $fields): WebRequest
     {
