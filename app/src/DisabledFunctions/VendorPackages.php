@@ -55,7 +55,7 @@ final readonly class VendorPackages
     {
         $name = $package['name'] ?? null;
         $dist = $package['dist'] ?? null;
-        // Composer links such a package to its checkout on this machine, which also has its development tools, their
+        // Composer links such a package to its clone on this machine, which also has its development tools, their
         // caches and its tests
         $isCheckout = is_array($dist) && ($dist['type'] ?? null) === 'path';
 

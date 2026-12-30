@@ -96,7 +96,7 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
         $this->assertStringContainsString('acme/web no longer calls exec()', $this->fakeOutput->errorText());
     }
 
-    public function test_the_tests_of_a_package_linked_to_its_checkout_are_left_out_and_those_of_others_are_not(): void
+    public function test_the_tests_of_a_package_linked_to_its_clone_are_left_out_and_those_of_others_are_not(): void
     {
         $this->temporaryDirectory->write('acme/local/tests/LocalTest.php', self::CALLS_EXEC);
         $this->assertSame(CommandInterface::SUCCESS, $this->check([]));

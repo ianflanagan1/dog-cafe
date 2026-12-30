@@ -73,7 +73,7 @@ services:
     env_file: ./app/.env
     volumes:
       - ./app/:/app/
-      # The unpublished packages, which Composer links from app/vendor/ to their checkouts (app/composer.json's
+      # The unpublished packages, which Composer links from app/vendor/ to their clones (app/composer.json's
       # repositories), so each is at the path its link names
       - ${HOME}/projects/php/php-clock/:${HOME}/projects/php/php-clock/:ro
       - ${HOME}/projects/php/php-console/:${HOME}/projects/php/php-console/:ro
