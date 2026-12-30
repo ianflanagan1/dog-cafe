@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\CachedTexts;
 
+use App\Framework\Support\KnownGood;
 use IanFlanagan\PhpRedis\RedisDatabase;
 use IanFlanagan\PhpRedis\TimeToLive;
-use IanFlanagan\PhpResultType\Success;
-use LogicException;
 use Override;
 
 final readonly class RedisCachedTexts implements CachedTexts
@@ -27,14 +26,10 @@ final readonly class RedisCachedTexts implements CachedTexts
     #[Override]
     public function keep(string $key, string $text, int $seconds): void
     {
-        $result = TimeToLive::fromSeconds($seconds);
-
         $this->redisDatabase->set(
             key: self::PREFIX . $key,
             value: $text,
-            expiry: $result instanceof Success
-                ? $result->value
-                : throw new LogicException("A cached text can't be kept for {$seconds} seconds"),
+            expiry: KnownGood::value(TimeToLive::fromSeconds($seconds)),
         );
     }
 }

@@ -11,6 +11,7 @@ use App\Framework\Session\Auth;
 use App\Framework\Session\FormTokens;
 use App\Framework\Session\VisitorSession;
 use App\Framework\Session\VisitorSessions;
+use App\Framework\Support\KnownGood;
 use App\Framework\View\ViewRenderer;
 use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\FavouriteController;
@@ -69,14 +70,12 @@ use IanFlanagan\PhpRedis\ConnectionSettings as RedisSettings;
 use IanFlanagan\PhpRedis\Encryption as RedisEncryption;
 use IanFlanagan\PhpRedis\RedisDatabase;
 use IanFlanagan\PhpRedis\Timeout;
-use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpSessions\RedisSessions;
 use IanFlanagan\PhpSessions\SessionCookie;
 use IanFlanagan\PhpSessions\SessionLifetimes;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use RuntimeException;
 
 /**
  * Builds the app that public/index.php runs, with everything it uses. Nothing else builds an adapter.
@@ -133,11 +132,7 @@ final readonly class Wiring
 
     private static function sessionLifetimes(): SessionLifetimes
     {
-        $result = SessionLifetimes::parse(365 * 86_400, 365 * 86_400);
-
-        return $result instanceof Success
-            ? $result->value
-            : throw new RuntimeException("Sessions' lifetimes are not valid: {$result->error->name}");
+        return KnownGood::value(SessionLifetimes::parse(365 * 86_400, 365 * 86_400));
     }
 
     private static function postgresDatabase(PostgresServer $postgresServer): PostgresDatabase
@@ -154,18 +149,16 @@ final readonly class Wiring
 
     private static function redisDatabase(RedisServer $redisServer): RedisDatabase
     {
-        $result = Timeout::fromMilliseconds(2_500);
+        $timeout = KnownGood::value(Timeout::fromMilliseconds(2_500));
 
-        return $result instanceof Success
-            ? RedisDatabase::at(RedisSettings::of(
-                host: $redisServer->host,
-                port: $redisServer->port,
-                password: $redisServer->password,
-                encryption: RedisEncryption::None, // The server is on a private network (README.md, Production)
-                connectTimeout: $result->value,
-                readTimeout: $result->value,
-            ))
-            : throw new RuntimeException("Redis's timeout is not valid");
+        return RedisDatabase::at(RedisSettings::of(
+            host: $redisServer->host,
+            port: $redisServer->port,
+            password: $redisServer->password,
+            encryption: RedisEncryption::None, // The server is on a private network (README.md, Production)
+            connectTimeout: $timeout,
+            readTimeout: $timeout,
+        ));
     }
 
     private static function mediaFiles(MediaStorage $mediaStorage): Filesystem
@@ -187,9 +180,9 @@ final readonly class Wiring
     {
         return new JsonApi(
             httpClient: new HttpClient(),
-            httpTimeout: self::httpTimeout($timeoutMilliseconds),
-            httpResponseLimit: self::httpResponseLimit(1_000_000),
-            userAgent: self::userAgent(),
+            httpTimeout: KnownGood::value(HttpTimeout::fromMilliseconds($timeoutMilliseconds)),
+            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(1_000_000)),
+            userAgent: KnownGood::value(HttpHeader::parse('user-agent', self::USER_AGENT)),
             log: self::log(),
         );
     }
@@ -198,38 +191,11 @@ final readonly class Wiring
     {
         return new HttpPictureDownloads(
             httpClient: new HttpClient(),
-            httpTimeout: self::httpTimeout(30_000),
-            httpResponseLimit: self::httpResponseLimit(5_000_000), // Held in memory, within php.ini's memory_limit
-            userAgent: self::userAgent(),
+            httpTimeout: KnownGood::value(HttpTimeout::fromMilliseconds(30_000)),
+            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(5_000_000)), // Held in memory, within php.ini's memory_limit
+            userAgent: KnownGood::value(HttpHeader::parse('user-agent', self::USER_AGENT)),
             log: self::log(),
         );
-    }
-
-    private static function httpTimeout(int $milliseconds): HttpTimeout
-    {
-        $result = HttpTimeout::fromMilliseconds($milliseconds);
-
-        return $result instanceof Success
-            ? $result->value
-            : throw new RuntimeException("{$milliseconds} ms is not a timeout");
-    }
-
-    private static function httpResponseLimit(int $bytes): HttpResponseLimit
-    {
-        $result = HttpResponseLimit::fromBytes($bytes);
-
-        return $result instanceof Success
-            ? $result->value
-            : throw new RuntimeException("{$bytes} bytes is not a response limit");
-    }
-
-    private static function userAgent(): HttpHeader
-    {
-        $result = HttpHeader::parse('user-agent', self::USER_AGENT);
-
-        return $result instanceof Success
-            ? $result->value
-            : throw new RuntimeException('The user agent is not valid');
     }
 
     /**
