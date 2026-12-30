@@ -47,6 +47,54 @@
         }
       }
     },
+    "php85Extensions.pcov@1.0.12": {
+      "last_modified": "2026-12-29T14:48:51Z",
+      "resolved": "github:NixOS/nixpkgs/6c59ec34264d197018d9025e28ee7dbfca99c74b#php85Extensions.pcov",
+      "source": "devbox-search",
+      "version": "1.0.12",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/v7cpkfa50y64fk8gax5jjb2x4s83yvhw-php-pcov-1.0.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/v7cpkfa50y64fk8gax5jjb2x4s83yvhw-php-pcov-1.0.12"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/hk2qnx0x56fhr4xln2hhwq7gq6vhrric-php-pcov-1.0.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/hk2qnx0x56fhr4xln2hhwq7gq6vhrric-php-pcov-1.0.12"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/l7vd5fl5vxxs0zvas2n29pmhyxv17kib-php-pcov-1.0.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/l7vd5fl5vxxs0zvas2n29pmhyxv17kib-php-pcov-1.0.12"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/n5hdcl07zv0jd7z4q3hs6v388gras43v-php-pcov-1.0.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/n5hdcl07zv0jd7z4q3hs6v388gras43v-php-pcov-1.0.12"
+        }
+      }
+    },
     "php85Extensions.redis@6.3.0": {
       "last_modified": "2026-12-11T21:24:11Z",
       "resolved": "github:NixOS/nixpkgs/5845f98838c97f955775009bea141c8e442b692c#php85Extensions.redis",

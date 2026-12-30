@@ -5,6 +5,7 @@
     "php":                                        "8.5",
     "php85Packages.composer":                     "2.10.3",
     "github:ianflanagan1/coupled/v0.3.0#coupled": "",
+    "php85Extensions.pcov":                       "1.0.12",
     "php85Extensions.redis":                      "6.3.0",
     "postgresql": {
       "version":        "17.5", // COUPLED:postgres-version: devbox
