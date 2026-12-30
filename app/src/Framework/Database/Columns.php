@@ -14,6 +14,7 @@ use UnexpectedValueException;
  * else, as only a mistake in the SQL or the data puts it there. The message has the column's name and not its value.
  *
  * @phpstan-import-type PosInt from StandardTypes
+ * @phpstan-import-type NonNegInt from StandardTypes
  */
 final readonly class Columns
 {
@@ -31,6 +32,18 @@ final readonly class Columns
         return is_int($value) && $value > 0
             ? $value
             : throw self::unexpected($column, 'an ID');
+    }
+
+    /**
+     * @return NonNegInt
+     */
+    public static function count(Row $row, string $column): int
+    {
+        $value = $row->columns[$column] ?? null;
+
+        return is_int($value) && $value >= 0
+            ? $value
+            : throw self::unexpected($column, 'a count');
     }
 
     public static function integer(Row $row, string $column): int

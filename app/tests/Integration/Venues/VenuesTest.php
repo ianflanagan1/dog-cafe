@@ -30,11 +30,13 @@ use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Fakes\FakeVenues;
 use Tests\Fakes\Instants;
 use Tests\Fixtures\Listing;
 use Tests\Fixtures\StoredVenue;
 use Tests\Integration\TestDatabase;
+use UnexpectedValueException;
 
 /**
  * What every Venues promises.
@@ -48,6 +50,16 @@ final class VenuesTest extends TestCase
     {
         yield 'SQL' => [self::sqlVenues(...)];
         yield 'fake' => [self::fakeVenues(...)];
+    }
+
+    /**
+     * @return Iterator<non-empty-string, array{non-empty-string, non-empty-string}>
+     */
+    public static function unreadableImages(): Iterator
+    {
+        yield 'one filename' => ['"1.jpg"', 'The column images is not a list'];
+        yield 'an empty filename' => ['["1.jpg",""]', 'The column images has something other than filenames'];
+        yield 'a number' => ['[1]', 'The column images has something other than filenames'];
     }
 
     /**
@@ -349,6 +361,60 @@ final class VenuesTest extends TestCase
         );
     }
 
+    public function test_a_venues_area_phone_and_website_are_read(): void
+    {
+        $venueDetails = self::sqlVenueWith("area = 'Oldfield', public_phone = '01225', website = 'https://dog.example'")
+            ->findDetailsByHumanUrl('The-Dog-1');
+
+        $this->assertSame('Oldfield', $venueDetails?->area);
+        $this->assertSame('01225', $venueDetails->publicPhone);
+        $this->assertSame('https://dog.example', $venueDetails->website);
+    }
+
+    public function test_images_held_under_names_are_read_in_their_order(): void
+    {
+        $this->assertSame(
+            ['2.jpg', '1.jpg'],
+            self::sqlVenueWith("images = '{\"b\":\"2.jpg\",\"a\":\"1.jpg\"}'")->findDetailsByHumanUrl('The-Dog-1')?->images->items,
+        );
+    }
+
+    /**
+     * @param non-empty-string $images
+     * @param non-empty-string $message
+     */
+    #[DataProvider('unreadableImages')]
+    public function test_images_that_are_not_filenames_are_refused(string $images, string $message): void
+    {
+        $venues = self::sqlVenueWith("images = '{$images}'");
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage($message);
+
+        self::fail('It gave ' . get_debug_type($venues->findDetailsByHumanUrl('The-Dog-1')));
+    }
+
+    /**
+     * No constraint can refuse a read of the app's own table, so a view of this connection alone hides it.
+     */
+    public function test_a_constraint_broken_while_reading_venues_is_an_error(): void
+    {
+        $postgresDatabase = TestDatabase::withEmptyTables();
+        TestDatabase::execute(
+            database: $postgresDatabase,
+            sql: 'CREATE DOMAIN pg_temp.venue_id AS integer CONSTRAINT venue_id_known CHECK (VALUE > 1)',
+        );
+        TestDatabase::execute(
+            database: $postgresDatabase,
+            sql: "CREATE TEMPORARY VIEW venue AS SELECT 1::pg_temp.venue_id AS id, 'a' AS ext_id",
+        );
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Reading venues broke the constraint venue_id_known');
+
+        self::fail('It gave ' . get_debug_type(new SqlVenues($postgresDatabase)->findId('a')));
+    }
+
     /**
      * The IDs of the venues on the page, of two each.
      *
@@ -415,6 +481,22 @@ final class VenuesTest extends TestCase
                 position: $position,
             );
         }
+
+        return new SqlVenues($postgresDatabase);
+    }
+
+    /**
+     * Venue 1 alone, once its row has the columns that the SQL sets.
+     */
+    private static function sqlVenueWith(string $columns): Venues
+    {
+        $postgresDatabase = TestDatabase::withEmptyTables();
+        self::insert(
+            postgresDatabase: $postgresDatabase,
+            storedVenue: StoredVenue::numbered(1),
+            position: 1,
+        );
+        TestDatabase::execute($postgresDatabase, "UPDATE venue SET {$columns}");
 
         return new SqlVenues($postgresDatabase);
     }

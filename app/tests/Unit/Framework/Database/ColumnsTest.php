@@ -21,6 +21,8 @@ final class ColumnsTest extends TestCase
     {
         yield 'an ID of 0' => [static fn (Row $row): int => Columns::id($row, 'column'), 0];
         yield 'an ID that is text' => [static fn (Row $row): int => Columns::id($row, 'column'), '7'];
+        yield 'a count below 0' => [static fn (Row $row): int => Columns::count($row, 'column'), -1];
+        yield 'a count that is text' => [static fn (Row $row): int => Columns::count($row, 'column'), '7'];
         yield 'an integer that is NULL' => [static fn (Row $row): int => Columns::integer($row, 'column'), null];
         yield 'a float that is text' => [static fn (Row $row): float => Columns::float($row, 'column'), '51.5'];
         yield 'a boolean that is a number' => [static fn (Row $row): string => Columns::boolean($row, 'column') ? 'yes' : 'no', 1];
@@ -42,6 +44,10 @@ final class ColumnsTest extends TestCase
         $this->assertSame(
             0,
             Columns::integer($row, 'count'),
+        );
+        $this->assertSame(
+            0,
+            Columns::count($row, 'count'),
         );
         $this->assertSame(
             51.5,

@@ -75,10 +75,7 @@ final readonly class SqlVenues implements Venues
             parameters: self::parameters($venueSearch),
         )->first();
 
-        return $row instanceof Row ? max(
-            0,
-            Columns::integer($row, 'venues'),
-        ) : 0;
+        return Columns::count($row ?? Row::fromFetched([]), 'venues');
     }
 
     #[Override]
@@ -266,8 +263,8 @@ final readonly class SqlVenues implements Venues
             ? []
             : json_decode(
                 json: $json,
-                associative: true,
-                flags: 0,
+                associative: null,
+                flags: JSON_OBJECT_AS_ARRAY,
             );
 
         if (!is_array($filenames)) {
