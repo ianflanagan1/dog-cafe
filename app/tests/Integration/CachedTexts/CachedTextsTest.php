@@ -35,13 +35,13 @@ final class CachedTextsTest extends TestCase
     {
         $cachedTexts = $implementation();
         $cachedTexts->keep(
-            key: 'exact',
+            key: TestRedis::key('exact'),
             text: "Café \u{1F436}\n\0 ",
             seconds: 60,
         );
 
-        $this->assertSame("Café \u{1F436}\n\0 ", $cachedTexts->find('exact'));
-        $this->assertNull($cachedTexts->find('another'));
+        $this->assertSame("Café \u{1F436}\n\0 ", $cachedTexts->find(TestRedis::key('exact')));
+        $this->assertNull($cachedTexts->find(TestRedis::key('another')));
     }
 
     /**
@@ -52,12 +52,12 @@ final class CachedTextsTest extends TestCase
     {
         $cachedTexts = $implementation();
         $cachedTexts->keep(
-            key: 'empty',
+            key: TestRedis::key('empty'),
             text: '',
             seconds: 60,
         );
 
-        $this->assertSame('', $cachedTexts->find('empty'));
+        $this->assertSame('', $cachedTexts->find(TestRedis::key('empty')));
     }
 
     /**
@@ -68,16 +68,16 @@ final class CachedTextsTest extends TestCase
     {
         $cachedTexts = $implementation();
         $cachedTexts->keep(
-            key: 'replaced',
+            key: TestRedis::key('replaced'),
             text: 'old',
             seconds: 60,
         );
         $cachedTexts->keep(
-            key: 'replaced',
+            key: TestRedis::key('replaced'),
             text: 'new',
             seconds: 60,
         );
 
-        $this->assertSame('new', $cachedTexts->find('replaced'));
+        $this->assertSame('new', $cachedTexts->find(TestRedis::key('replaced')));
     }
 }

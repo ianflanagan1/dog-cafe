@@ -23,32 +23,20 @@ final readonly class TestDatabase
     }
 
     /**
-     * A connection to it, once every table is empty.
+     * A connection to this run's own database there, once every table is empty.
      */
     public static function withEmptyTables(): PostgresDatabase
     {
-        $directory = getenv('TEST_POSTGRES_DIRECTORY');
+        // Infection runs the tests in several processes at once, and gives each of those running a number of its own
+        $name = 'test_' . (int) getenv('TEST_TOKEN');
+        $server = self::connection('postgres');
 
-        if ($directory === false) {
-            throw new LogicException('Run these with task test:integration, which starts a Postgres server for them');
+        if (self::rows($server, "SELECT 1 FROM pg_database WHERE datname = '{$name}'") === []) {
+            self::execute($server, "CREATE DATABASE {$name}");
         }
 
-        $database = PostgresDatabase::open(ConnectionSettings::of(
-            host: $directory,
-            port: 5432,
-            database: 'postgres',
-            user: 'postgres',
-            password: '',
-            encryption: Encryption::None,
-        ));
-        $result = $database->execute(Statement::of(
-            sql: 'TRUNCATE app_user, favourite, venue, suggest, town RESTART IDENTITY',
-            parameters: [],
-        ));
-
-        if ($result instanceof Failure) {
-            throw new LogicException("Broke the constraint {$result->error->constraint}");
-        }
+        $database = self::connection($name);
+        self::execute($database, 'TRUNCATE app_user, favourite, venue, suggest, town RESTART IDENTITY');
 
         return $database;
     }
@@ -67,5 +55,32 @@ final readonly class TestDatabase
         }
 
         return ImmutableList::fromArray($result->value)->map(static fn (Row $row): array => $row->columns)->items;
+    }
+
+    private static function connection(string $name): PostgresDatabase
+    {
+        $directory = getenv('TEST_POSTGRES_DIRECTORY');
+
+        if ($directory === false) {
+            throw new LogicException('Run these with task test:integration, which starts a Postgres server for them');
+        }
+
+        return PostgresDatabase::open(ConnectionSettings::of(
+            host: $directory,
+            port: 5432,
+            database: $name,
+            user: 'postgres',
+            password: '',
+            encryption: Encryption::None,
+        ));
+    }
+
+    private static function execute(PostgresDatabase $database, string $sql): void
+    {
+        $result = $database->execute(Statement::of(sql: $sql, parameters: []));
+
+        if ($result instanceof Failure) {
+            throw new LogicException("Broke the constraint {$result->error->constraint}");
+        }
     }
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs a command with a Postgres server of its own, which holds the app's empty tables:
+# Runs a command with a Postgres server of its own, where each new database has the app's empty tables:
 #
 #     sh tests/with-postgres.sh <command> [<argument>...]
 #
@@ -28,7 +28,8 @@ if ! pg_ctl --pgdata="$directory/data" --log="$directory/log" --wait --silent \
   exit 1
 fi
 
-psql --host="$directory" --username=postgres --no-psqlrc --quiet --set=ON_ERROR_STOP=1 \
+# A new database starts as a copy of template1, so each that the tests create has the tables
+psql --host="$directory" --username=postgres --dbname=template1 --no-psqlrc --quiet --set=ON_ERROR_STOP=1 \
   --file="$(dirname "$0")/../database/01-schema.sql"
 
 TEST_POSTGRES_DIRECTORY=$directory

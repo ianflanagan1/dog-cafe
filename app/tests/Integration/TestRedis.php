@@ -21,7 +21,7 @@ final readonly class TestRedis
     }
 
     /**
-     * A connection to it. The tests of one run share what it holds, so each uses keys of its own.
+     * A connection to it. All the tests share what it holds, so each uses keys of its own.
      */
     public static function database(): RedisDatabase
     {
@@ -41,5 +41,17 @@ final readonly class TestRedis
             connectTimeout: $result->value,
             readTimeout: $result->value,
         ));
+    }
+
+    /**
+     * The key for a test to use in place of that one. Infection runs the tests in several processes at once, and gives
+     * each of those running a number of its own.
+     *
+     * @param non-empty-string $key
+     * @return non-empty-string
+     */
+    public static function key(string $key): string
+    {
+        return $key . ':' . (int) getenv('TEST_TOKEN');
     }
 }
