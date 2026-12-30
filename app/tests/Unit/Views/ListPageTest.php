@@ -73,6 +73,11 @@ final class ListPageTest extends TestCase
         );
     }
 
+    public function test_a_town_can_be_searched_for(): void
+    {
+        $this->assertTrue($this->page(types: [], openingFilter: OpeningFilter::AnyTime)->hasSearch());
+    }
+
     /**
      * @param list<VenueType> $types
      */

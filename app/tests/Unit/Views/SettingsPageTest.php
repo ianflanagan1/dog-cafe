@@ -25,9 +25,14 @@ final class SettingsPageTest extends TestCase
 
     public function test_the_page_is_titled(): void
     {
-        $this->assertStringContainsString(
-            '<title>Settings</title>',
+        $this->assertSame(
+            "<title>Settings</title>\n    <link rel=\"canonical\" href=\"/settings\" />",
             new SettingsPage('a', 'b')->head()->markup,
         );
+    }
+
+    public function test_there_is_no_search(): void
+    {
+        $this->assertFalse(new SettingsPage('a', 'b')->hasSearch());
     }
 }

@@ -76,6 +76,7 @@ final class ViewRendererTest extends TestCase
         $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), __DIR__ . '/missing.json');
 
         $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('No Vite manifest at ' . __DIR__ . '/missing.json: build the frontend');
 
         self::fail('It gave ' . get_debug_type($viewRenderer->render(ResponseStatus::Ok, $this->page())));
     }
@@ -85,7 +86,7 @@ final class ViewRendererTest extends TestCase
         $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), __FILE__);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('NotAJsonObject');
+        $this->expectExceptionMessage('Not a Vite manifest: ' . __FILE__ . ': NotAJsonObject');
 
         self::fail('It gave ' . get_debug_type($viewRenderer->render(ResponseStatus::Ok, $this->page())));
     }
@@ -95,7 +96,7 @@ final class ViewRendererTest extends TestCase
         $viewRenderer = $this->viewRenderer(new Auth(Browser::withoutCookies()->request()), self::MANIFEST_PATH);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('css/pages/settings.css');
+        $this->expectExceptionMessage('No Vite entry for css/pages/settings.css: is the frontend built?');
 
         self::fail(
             'It gave ' . get_debug_type($viewRenderer->render(

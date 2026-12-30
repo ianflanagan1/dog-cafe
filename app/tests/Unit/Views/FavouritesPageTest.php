@@ -47,4 +47,18 @@ final class FavouritesPageTest extends TestCase
         $this->assertStringContainsString('<link rel="prev" href="/favs"/>', $head);
         $this->assertStringContainsString('<link rel="next" href="/favs?page=3"/>', $head);
     }
+
+    public function test_there_is_no_search(): void
+    {
+        $this->assertFalse(new FavouritesPage(
+            page: 1,
+            totalPages: 1,
+            listPageUrls: new ListPageUrls(
+                canonical: SafeUrl::fromLiteral('/favs'),
+                prevPageUrl: null,
+                nextPageUrl: null,
+            ),
+            venues: ImmutableList::empty(),
+        )->hasSearch());
+    }
 }

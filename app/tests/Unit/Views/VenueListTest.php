@@ -168,6 +168,46 @@ final class VenueListTest extends TestCase
         );
     }
 
+    public function test_a_page_between_others_is_laid_out_with_a_link_to_each(): void
+    {
+        $listPageUrls = new ListPageUrls(
+            canonical: SafeUrl::fromLiteral('/list?page=2'),
+            prevPageUrl: SafeUrl::fromLiteral('/list'),
+            nextPageUrl: SafeUrl::fromLiteral('/list?page=3'),
+        );
+
+        $this->assertSame(
+            "  <link rel=\"prev\" href=\"/list\"/>\n  <link rel=\"next\" href=\"/list?page=3\"/>\n    <link rel=\"canonical\" href=\"/list?page=2\" />",
+            VenueList::headLinks($listPageUrls)->markup,
+        );
+        $this->assertSame(
+            <<<'HTML'
+                    <div id="pageHolder">
+                      <div class="page" data-page="2">
+                        <div class="page-title">Page 2</div>        <noscript><a href="/list">Previous page</a></noscript>
+                        <a class="venue" href="/venue/abc">
+                HTML . " \n" . <<<'HTML'
+                    <img src="/images/small/dog.jpg" loading="lazy" />
+                    <div class="body">
+                        <div>Dog &amp; Duck</div>
+                        <div class="types-holder">
+                    <div class="cafe">Cafe</div>
+                </div>
+                        <div><span class="open">Open</span> till 5:00 pm</div>
+                    </div>
+                </a>
+                        <noscript><a href="/list?page=3">Next page</a></noscript>
+                      </div>
+                    </div>
+                HTML,
+            VenueList::html(
+                page: 2,
+                listPageUrls: $listPageUrls,
+                venues: ImmutableList::fromArray([self::openTill5('dog.jpg')]),
+            )->markup,
+        );
+    }
+
     /**
      * @param non-empty-string|NotRecorded $image
      */

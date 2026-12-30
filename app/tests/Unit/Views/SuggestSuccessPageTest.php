@@ -21,4 +21,9 @@ final class SuggestSuccessPageTest extends TestCase
             new SuggestSuccessPage()->head()->markup,
         );
     }
+
+    public function test_there_is_no_search(): void
+    {
+        $this->assertFalse(new SuggestSuccessPage()->hasSearch());
+    }
 }

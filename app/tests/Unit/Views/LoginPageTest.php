@@ -64,6 +64,15 @@ final class LoginPageTest extends TestCase
         $this->assertStringNotContainsString('role="alert"', $this->bodyAfter(null));
     }
 
+    public function test_there_is_no_search(): void
+    {
+        $this->assertFalse(new LoginPage(
+            urlGoogle: SafeUrl::fromLiteral('https://google.example'),
+            urlDiscord: SafeUrl::fromLiteral('https://discord.example'),
+            loginProviderError: null,
+        )->hasSearch());
+    }
+
     private function bodyAfter(?LoginProviderError $loginProviderError): string
     {
         return new LoginPage(

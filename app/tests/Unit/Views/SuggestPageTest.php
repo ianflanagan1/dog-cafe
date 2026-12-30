@@ -48,13 +48,22 @@ final class SuggestPageTest extends TestCase
 
     public function test_the_page_is_titled(): void
     {
-        $this->assertStringContainsString(
-            '<title>Suggest a feature</title>',
+        $this->assertSame(
+            "    <title>Suggest a feature</title>\n    <link rel=\"canonical\" href=\"/suggest\" />",
             new SuggestPage(
                 formToken: 'token',
                 suggestion: '',
                 errors: ImmutableList::empty(),
             )->head()->markup,
         );
+    }
+
+    public function test_there_is_no_search(): void
+    {
+        $this->assertFalse(new SuggestPage(
+            formToken: 'token',
+            suggestion: '',
+            errors: ImmutableList::empty(),
+        )->hasSearch());
     }
 }
