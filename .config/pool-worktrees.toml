@@ -1,16 +1,20 @@
 # The worktree pool's settings for this repository:
 # see ~/projects/go/pool-worktrees/README.md.
 
-# The task that must pass before task pool:land fast-forwards main: the
-# same one the pre-commit hook runs, here on the rebased tree.
-land_verify = "pre-commit"
-
 # No cap of its own, so the global one applies: a pool worktree runs only the checks, on the host,
 # and takes none of the names, hostnames and stacks stack-worktrees gives, so nothing here limits
 # their number.
 
-# The lockfiles whose change makes a land run task setup:pool-worktree in the
-# pool worktree and task setup:dependencies in the worktree it landed on.
-# The dev stack serves the app from that worktree's app/vendor, so a package
-# missing there is a 500.
+# The lockfiles whose change makes a land run setup and dependencies, below.
+# The dev stack serves the app from the app/vendor of the worktree landed on, so
+# a package missing there is a 500.
 lockfiles = ["devbox.lock", "app/composer.lock"]
+
+# What the pool runs here, and when; the tasks say what each does. land-verify
+# must pass before task pool:land fast-forwards the branch. setup runs in a
+# pool worktree on every acquire, and dependencies in the worktree landed on; a
+# land runs both when it changes one of lockfiles.
+[commands]
+land-verify = ["devbox", "run", "--", "task", "pre-commit"]
+setup = ["devbox", "run", "--", "task", "setup:pool-worktree"]
+dependencies = ["devbox", "run", "--", "task", "setup:dependencies"]
