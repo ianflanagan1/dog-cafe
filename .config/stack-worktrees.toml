@@ -1,13 +1,13 @@
 #:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v2.json
 
-# Each stack worktree's own HTTPS hostname, .env and stack, for stack-worktrees: <worktree>.dog-cafe.<domain>,
+# Each main or stack worktree's own HTTPS hostname, .env and stack, for stack-worktrees: <worktree>.dog-cafe.<domain>,
 # where the domain is each machine's own. See ~/projects/cli/stack-worktrees.
 version = 2
 # COUPLED:dev-origin: stack-worktrees
 name = "dog-cafe"
-max-worktrees = 9
+max-stack-worktrees = 9
 
-# Read from each worktree's own copy, since they name its tasks and variables
+# Read from the main or stack worktree's own copy, since they name its tasks and variables
 [worktree]
 up = ["devbox", "run", "--", "task", "setup:stack-worktree", "up:detach"]
 refresh = ["devbox", "run", "--", "task", "composer:install", "up:detach"]

@@ -14,7 +14,7 @@ relations = [
     "google-oauth description-of stack-worktrees",
     "google-oauth description-of http-port",
 ]
-why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<worktree>.dog-cafe.<domain> for main and stack-worktree-1 to stack-worktree-9, which stack-worktrees makes from its name and max-worktrees"
+why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<worktree>.dog-cafe.<domain> for main and stack-worktree-1 to stack-worktree-9, which stack-worktrees makes from its name and max-stack-worktrees"
 
 ["COUPLED:public-domain:"]
 relations = ["same-as"]
