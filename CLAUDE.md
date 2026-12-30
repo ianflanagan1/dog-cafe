@@ -20,6 +20,6 @@ Run each as `devbox run -- task <name>`:
 | `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, then `git add -A`; the hook and `task pool:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`; for CI |
 
-Parallel agent sessions each work in a pool worktree (see `~/projects/go/pool-worktrees/README.md`), so a path to anything outside the repository must not be relative. Acquiring a pool worktree runs `task setup`, which starts no containers: a pool worktree has no stack, hostname or stack worktree of its own, and its checks run on the host. Its `app/.env` comes from `app/.env.example`; don't start the stack in a pool worktree, since its compose project would be the main checkout's.
+Parallel agent sessions each work in a pool worktree (see `~/projects/go/pool-worktrees/README.md`), so a path to anything outside the repository must not be relative. Acquiring a pool worktree runs `task setup`, which starts no containers: a pool worktree has no stack, hostname or stack worktree of its own, and its checks run on the host. Its `app/.env` comes from `app/.env.example`; don't start the stack in a pool worktree, since its compose project would be the main worktree's.
 
 @~/projects/go/pool-worktrees/AGENT.md
