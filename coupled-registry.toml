@@ -14,7 +14,7 @@ relations = [
     "google-oauth description-of stack-worktrees",
     "google-oauth description-of http-port",
 ]
-why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<worktree>.dogcafe.<domain> for main and stack-worktree-1 to stack-worktree-9, which stack-worktrees makes from its name and max-worktrees"
+why = "Discord, Google OAuth and the Maps key accept only the dev origins registered with them: http://localhost:<HTTP_PORT>, and https://<worktree>.dog-cafe.<domain> for main and stack-worktree-1 to stack-worktree-9, which stack-worktrees makes from its name and max-worktrees"
 
 ["COUPLED:public-domain:"]
 relations = ["same-as"]
@@ -122,7 +122,7 @@ definition = "4bd7a37c825227d5"
 "COUPLED:dev-origin: google-maps" = { block = "ad60ca121632c57f" }
 "COUPLED:dev-origin: google-oauth" = { block = "3d56a86eae780970" }
 "COUPLED:dev-origin: http-port" = { block = "db1ee3866926b6b4" }
-"COUPLED:dev-origin: stack-worktrees" = { block = "a532c2ffb33086b8" }
+"COUPLED:dev-origin: stack-worktrees" = { block = "b463701b6a5b2e76" }
 
 [reviewed."COUPLED:dev-port:"]
 definition = "768835e7a8931993"
