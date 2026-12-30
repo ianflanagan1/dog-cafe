@@ -14,8 +14,8 @@ land_verify = "pre-commit"
 # stack. It runs on every acquire, so composer.lock needs no watched lockfile of its own.
 prepare = ["task setup"]
 
-# Each watched lockfile's setup command, run on acquire when the lockfile
-# differs from the one it last ran for.
+# Each watched lockfile's setup command, run on every acquire, and by a land
+# that changes the lockfile.
 [[lockfiles]]
 path = "devbox.lock"
 run = "devbox install"
