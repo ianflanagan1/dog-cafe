@@ -1,10 +1,6 @@
 # The worktree pool's settings for this repository:
 # see ~/projects/go/pool-worktrees/README.md.
 
-# No cap of its own, so the global one applies: a pool worktree runs only the checks, on the host,
-# and takes none of the names, hostnames and stacks stack-worktrees gives, so nothing here limits
-# their number.
-
 # The gitignored paths a pool worktree keeps when it is taken again; every
 # other is deleted. Every acquire brings app/vendor up to date, and the tools
 # whose caches are in app/cache check them against the code.
@@ -13,6 +9,13 @@ keep-on-reuse = [".devbox", "app/vendor", "app/cache"]
 # The gitignored folders copied into a new pool worktree from its target, the
 # worktree it works for.
 copy-from-target-when-new = ["app/vendor"]
+
+# Gitignored files copied from the main worktree on acquire. There are none.
+copy-from-main = []
+
+# Gitignored cache folders copied from the last pool worktree that landed. There are
+# none.
+copy-cache-from-last-landed-pool-worktree = []
 
 # The lockfiles whose change makes a land run both install commands below. The
 # dev stack serves the app from the app/vendor of the worktree landed on, so a

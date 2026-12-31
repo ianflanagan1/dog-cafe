@@ -1,11 +1,12 @@
-#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v3.json
+#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v4.json
 
 # Each main or stack worktree's own HTTPS hostname, .env and stack, for stack-worktrees: <worktree>.dog-cafe.<domain>,
 # where the domain is each machine's own. See ~/projects/cli/stack-worktrees.
-version = 3
+version = 4
 # COUPLED:dev-origin: stack-worktrees
 name = "dog-cafe"
 max-stack-worktrees = 9
+base-branch = "main"
 
 # Read from the main or stack worktree's own copy, as is [worktree], since they name its tasks and variables
 [commands]
