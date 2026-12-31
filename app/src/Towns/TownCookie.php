@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Towns;
 
+use App\Framework\Support\KnownGood;
 use App\Framework\Support\StandardTypes;
 use IanFlanagan\PhpHttpServer\Cookie;
 use IanFlanagan\PhpHttpServer\CookieSameSite;
 use IanFlanagan\PhpHttpServer\CookieTransport;
 use IanFlanagan\PhpHttpServer\CookieVisibility;
 use IanFlanagan\PhpHttpServer\WebRequest;
-use IanFlanagan\PhpResultType\Success;
-use LogicException;
 
 /**
  * The cookie in which a browser keeps the town last looked at, so that a visitor needs no session for it.
@@ -48,7 +47,7 @@ final readonly class TownCookie
 
     public function holding(Town $town): Cookie
     {
-        $result = Cookie::parse(
+        return KnownGood::value(Cookie::parse(
             name: self::NAME,
             value: (string) $town->id,
             maxAgeSeconds: self::MAX_AGE_SECONDS,
@@ -57,10 +56,6 @@ final readonly class TownCookie
             transport: $this->cookieTransport,
             visibility: CookieVisibility::HiddenFromScripts,
             sameSite: CookieSameSite::Lax,
-        );
-
-        return $result instanceof Success
-            ? $result->value
-            : throw new LogicException("The town's cookie can't be made: {$result->error->name}");
+        ));
     }
 }
