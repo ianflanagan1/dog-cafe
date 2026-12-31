@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\Users;
 
 use App\Users\SqlAppUsers;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Integration\TestDatabase;
@@ -12,6 +13,7 @@ use Tests\Integration\TestDatabase;
 /**
  * What only the users of a real database have.
  */
+#[Group('integration')]
 final class SqlAppUsersTest extends TestCase
 {
     public function test_a_users_name_is_saved(): void

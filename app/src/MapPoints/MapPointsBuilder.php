@@ -155,7 +155,7 @@ final readonly class MapPointsBuilder
         return ClusterPoint::of(
             lat: self::format(($mapBounds->latMin + $mapBounds->latMax) / 2),
             lng: self::format(($mapBounds->lngMin + $mapBounds->lngMax) / 2),
-            count: max(1, $others->size() + 1),
+            count: $others->size() + 1,
             mapBounds: MapBounds::of(
                 latMin: self::format($mapBounds->latMin - $latBorder),
                 latMax: self::format($mapBounds->latMax + $latBorder),

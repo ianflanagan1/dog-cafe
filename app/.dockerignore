@@ -19,8 +19,6 @@ README.md
 # Tests
 /tests/
 /coverage/
-phpunit.xml
-.phpunit.result.cache
 /cache/
 
 # IDE

@@ -14,6 +14,7 @@ use IanFlanagan\PhpResultType\Success;
 use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\FakeTowns;
@@ -23,6 +24,7 @@ use Tests\Integration\TestDatabase;
 /**
  * What every Towns promises.
  */
+#[Group('integration')]
 final class TownsTest extends TestCase
 {
     /**

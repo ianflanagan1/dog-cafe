@@ -38,7 +38,7 @@ final readonly class TestWebServer
         $port = getenv('TEST_WEB_SERVER_PORT');
 
         return $port === false
-            ? throw new LogicException('Run these with task test:integration, which starts a web server for them')
+            ? throw new LogicException('Run these with task test:all, which starts a web server for them')
             : "http://127.0.0.1:{$port}/?status={$status}&body=" . rawurlencode($body) . '&rest=';
     }
 

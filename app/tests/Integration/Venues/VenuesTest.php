@@ -29,6 +29,7 @@ use IanFlanagan\PhpValueCollections\ImmutableList;
 use Iterator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\FakeVenues;
@@ -41,6 +42,7 @@ use UnexpectedValueException;
 /**
  * What every Venues promises.
  */
+#[Group('integration')]
 final class VenuesTest extends TestCase
 {
     /**

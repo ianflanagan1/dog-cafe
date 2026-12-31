@@ -11,6 +11,7 @@ use App\Users\SqlAppUsers;
 use Closure;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fakes\FakeAppUsers;
@@ -19,6 +20,7 @@ use Tests\Integration\TestDatabase;
 /**
  * What every AppUsers promises.
  */
+#[Group('integration')]
 final class AppUsersTest extends TestCase
 {
     /**

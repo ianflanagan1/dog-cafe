@@ -15,9 +15,11 @@ use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Integration\TestWebServer;
 
+#[Group('integration')]
 final class IpApiLocationsTest extends TestCase
 {
     private FakeLog $fakeLog;

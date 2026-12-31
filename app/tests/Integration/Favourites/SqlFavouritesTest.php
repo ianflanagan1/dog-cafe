@@ -8,6 +8,7 @@ use App\Favourites\SqlFavourites;
 use Closure;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Integration\TestDatabase;
@@ -16,6 +17,7 @@ use Tests\Integration\TestDatabase;
  * What happens when the database refuses, which the constraints of the app's own table never have it do. A temporary
  * table hides that one for as long as the connection is open.
  */
+#[Group('integration')]
 final class SqlFavouritesTest extends TestCase
 {
     /**

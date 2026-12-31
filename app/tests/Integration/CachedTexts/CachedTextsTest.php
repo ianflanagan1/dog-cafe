@@ -9,6 +9,7 @@ use App\CachedTexts\RedisCachedTexts;
 use Closure;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeCachedTexts;
 use Tests\Integration\TestRedis;
@@ -16,6 +17,7 @@ use Tests\Integration\TestRedis;
 /**
  * What every CachedTexts promises.
  */
+#[Group('integration')]
 final class CachedTextsTest extends TestCase
 {
     /**

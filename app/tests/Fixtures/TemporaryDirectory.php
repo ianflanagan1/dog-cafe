@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures;
 
 use FilesystemIterator;
+use IanFlanagan\PhpProcesses\ProcessRunner;
+use IanFlanagan\PhpResultType\Failure;
 use LogicException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -46,6 +48,24 @@ final readonly class TemporaryDirectory
 
         if (file_put_contents($path, $contents) !== strlen($contents)) {
             throw new LogicException("Can't write {$path}");
+        }
+    }
+
+    /**
+     * Makes a named pipe, which is neither a file nor a directory, in a directory that is there.
+     */
+    public function makePipe(string $name): void
+    {
+        $result = new ProcessRunner()->run(
+            program: 'mkfifo',
+            arguments: [$name],
+            workingDirectory: $this->path,
+            input: '',
+            timeoutMilliseconds: 5_000,
+        );
+
+        if ($result instanceof Failure || $result->value->exitCode !== 0) {
+            throw new LogicException("Can't make {$this->path}/{$name}");
         }
     }
 

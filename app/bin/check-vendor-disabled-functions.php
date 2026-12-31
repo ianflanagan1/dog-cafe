@@ -35,5 +35,5 @@ $console = new Console(
 // Only the command line sets $argv, since deploy/php/php.ini turns register_argc_argv off for the web
 $arguments = $argv ?? throw new RuntimeException('This runs only on the command line');
 
-// One of the app's exits (phpstan.neon): Composer and the image's build see the check's exit code
+// Composer and the image's build see the check's exit code
 exit($console->run(ImmutableList::fromArray(['check'])->concat(ImmutableList::fromArray($arguments)->drop(1))));

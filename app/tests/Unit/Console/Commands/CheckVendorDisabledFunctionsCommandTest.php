@@ -141,6 +141,13 @@ final class CheckVendorDisabledFunctionsCommandTest extends TestCase
         $this->assertSame(CommandInterface::FAILURE, $this->check([]));
     }
 
+    public function test_only_files_are_read(): void
+    {
+        $this->temporaryDirectory->makePipe('acme/web/src/Pipe.php');
+
+        $this->assertSame(CommandInterface::SUCCESS, $this->check([]));
+    }
+
     public function test_a_php_ini_that_disables_nothing_is_refused(): void
     {
         $this->temporaryDirectory->write('php.ini', "[PHP]\nmemory_limit = 1G\n");

@@ -16,12 +16,14 @@ use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Integration\TestWebServer;
 
 /**
  * What the login with each provider does with the provider's answers.
  */
+#[Group('integration')]
 final class LoginProviderTest extends TestCase
 {
     private const string TOKEN = '{"access_token":"abc"}';

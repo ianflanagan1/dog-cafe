@@ -9,6 +9,7 @@ use App\Favourites\SqlFavourites;
 use Closure;
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeFavourites;
 use Tests\Integration\TestDatabase;
@@ -16,6 +17,7 @@ use Tests\Integration\TestDatabase;
 /**
  * What every Favourites promises.
  */
+#[Group('integration')]
 final class FavouritesTest extends TestCase
 {
     private const string EXT_ID = 'eef4d94e4a779554c6a3b9';

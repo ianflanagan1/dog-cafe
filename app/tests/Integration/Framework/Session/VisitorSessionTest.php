@@ -13,6 +13,7 @@ use IanFlanagan\PhpSessions\SessionLifetimes;
 use IanFlanagan\PhpSessions\SessionSaveError;
 use LogicException;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\Browser;
 use Tests\Fakes\InterruptedSessions;
@@ -21,6 +22,7 @@ use Tests\Integration\TestRedis;
 /**
  * A visitor's session on a real server.
  */
+#[Group('integration')]
 final class VisitorSessionTest extends TestCase
 {
     private Browser $browser;

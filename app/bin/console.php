@@ -22,5 +22,5 @@ $console = new Console(
 // serves bin/, but if one is ever misconfigured to, this stops it
 $arguments = $argv ?? throw new RuntimeException('This runs only on the command line');
 
-// One of the app's two exits (phpstan.neon): the shell sees the command's exit code
+// The shell sees the command's exit code
 exit($console->run(ImmutableList::fromArray($arguments)->drop(1)));

@@ -1,5 +1,7 @@
 {
     "name": "ianf/dog-cafe",
+    "description": "A map and list of dog cafes",
+    "license": "proprietary",
     "type": "project",
     "require": {
         "php": "^8.5",
@@ -25,14 +27,7 @@
     },
     "require-dev": {
         "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
-        "spaze/phpstan-disallowed-calls": "^4.14",
-        "ianflanagan1/phpstan-no-inferable-var-tag-names": "dev-main",
-        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "dev-main",
-        "phpstan/phpstan-strict-rules": "^2.1",
-        "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.1",
-        "shipmonk/phpstan-rules": "^4.4",
-        "shipmonk/dead-code-detector": "^1.4",
+        "ianflanagan1/php-processes": "dev-main",
         "ianflanagan1/php-value-equality": "dev-main"
     },
     "repositories": [
@@ -75,6 +70,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/php-log"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-processes"
         },
         {
             "type": "path",

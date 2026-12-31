@@ -93,6 +93,20 @@ final readonly class Wiring
 
     private const string USER_AGENT = 'DogCafe/1.0';
 
+    private const int REDIS_TIMEOUT_MILLISECONDS = 2_500;
+
+    // A page waits for the answer
+    private const int IP_LOCATION_TIMEOUT_MILLISECONDS = 5_000;
+
+    private const int LOGIN_TIMEOUT_MILLISECONDS = 10_000;
+
+    private const int PICTURE_TIMEOUT_MILLISECONDS = 30_000;
+
+    private const int JSON_MAX_BYTES = 1_000_000;
+
+    // Held in memory, within php.ini's memory_limit
+    private const int PICTURE_MAX_BYTES = 5_000_000;
+
     public function __construct(private Settings $settings)
     {
     }
@@ -149,7 +163,7 @@ final readonly class Wiring
 
     private static function redisDatabase(RedisServer $redisServer): RedisDatabase
     {
-        $timeout = KnownGood::value(Timeout::fromMilliseconds(2_500));
+        $timeout = KnownGood::value(Timeout::fromMilliseconds(self::REDIS_TIMEOUT_MILLISECONDS));
 
         return RedisDatabase::at(RedisSettings::of(
             host: $redisServer->host,
@@ -181,7 +195,7 @@ final readonly class Wiring
         return new JsonApi(
             httpClient: new HttpClient(),
             httpTimeout: KnownGood::value(HttpTimeout::fromMilliseconds($timeoutMilliseconds)),
-            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(1_000_000)),
+            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(self::JSON_MAX_BYTES)),
             userAgent: KnownGood::value(HttpHeader::parse('user-agent', self::USER_AGENT)),
             log: self::log(),
         );
@@ -191,8 +205,8 @@ final readonly class Wiring
     {
         return new HttpPictureDownloads(
             httpClient: new HttpClient(),
-            httpTimeout: KnownGood::value(HttpTimeout::fromMilliseconds(30_000)),
-            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(5_000_000)), // Held in memory, within php.ini's memory_limit
+            httpTimeout: KnownGood::value(HttpTimeout::fromMilliseconds(self::PICTURE_TIMEOUT_MILLISECONDS)),
+            httpResponseLimit: KnownGood::value(HttpResponseLimit::fromBytes(self::PICTURE_MAX_BYTES)),
             userAgent: KnownGood::value(HttpHeader::parse('user-agent', self::USER_AGENT)),
             log: self::log(),
         );
@@ -222,7 +236,7 @@ final readonly class Wiring
             townGeoService: new TownGeoService($townDirectory),
             townDirectory: $townDirectory,
             ipLocations: new IpApiLocations(
-                jsonApi: self::jsonApi(5_000), // A page waits for the answer
+                jsonApi: self::jsonApi(self::IP_LOCATION_TIMEOUT_MILLISECONDS),
                 apiUrl: 'http://ip-api.com/json/',
                 log: $consoleLog,
             ),
@@ -329,7 +343,7 @@ final readonly class Wiring
 
     private function loginService(SqlAppUsers $sqlAppUsers, AppUserPictureService $appUserPictureService, Auth $auth): LoginService
     {
-        $jsonApi = self::jsonApi(10_000);
+        $jsonApi = self::jsonApi(self::LOGIN_TIMEOUT_MILLISECONDS);
 
         return new LoginService(
             googleClientId: $this->settings->google->id,

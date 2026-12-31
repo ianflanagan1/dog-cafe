@@ -14,9 +14,11 @@ use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpValueCollections\ImmutableList;
 use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Integration\TestWebServer;
 
+#[Group('integration')]
 final class JsonApiTest extends TestCase
 {
     private const string WHAT_WAS_RECEIVED = '["{method}","{user-agent}","{authorization}","{content-type}","{body}"]';

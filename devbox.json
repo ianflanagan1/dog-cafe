@@ -1,12 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.18.4/.schema/devbox.schema.json",
+  "include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"],
   "packages": {
-    "go-task":                                    "3.53.1",
-    "php":                                        "8.5",
-    "php85Packages.composer":                     "2.10.3",
-    "github:ianflanagan1/coupled/v0.3.0#coupled": "",
-    "php85Extensions.pcov":                       "1.0.12",
-    "php85Extensions.redis":                      "6.3.0",
+    "php85Extensions.redis": "6.3.0",
     "postgresql": {
       "version":        "17.5", // COUPLED:postgres-version: devbox
       "disable_plugin": true,

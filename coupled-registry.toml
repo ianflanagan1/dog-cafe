@@ -59,16 +59,6 @@ why = "in dev, nginx serves media at MEDIA_URL from the media volume, which comp
 relations = ["nginx same-as env"]
 why = "the CSP's img-src must allow the host MEDIA_URL serves media from: production's S3 bucket, while dev's /media is 'self'"
 
-["COUPLED:disabled-functions:"]
-relations = ["phpstan superset-of php-ini", "phpunit-ini subset-of php-ini"]
-select = { phpstan = "'(\\w+)\\(\\)'", php-ini = '(?:= |,)(\w+)', phpunit-ini = '(?:= |,)(\w+)' }
-why = "PHPStan must flag every function production's php.ini disables, listed in the same order so the two diff cleanly, and PHPUnit's php.ini disables the same ones, less those the suite needs"
-
-["COUPLED:static-analysis-paths:"]
-relations = ["phpstan same-set taskfile"]
-select = { phpstan = '^\s*- ([a-z]+)', taskfile = '(?:PHP_PATHS:)? ([a-z]+)' }
-why = "PHPStan and the fixers check the same directories of app/"
-
 ["COUPLED:frontend-build:"]
 relations = ["same-as"]
 why = "both images build the frontend, and must produce the same files, so the manifest PHP reads links the files nginx serves"
@@ -129,12 +119,6 @@ definition = "768835e7a8931993"
 "COUPLED:dev-port: app-url" = {}
 "COUPLED:dev-port: compose" = {}
 "COUPLED:dev-port: http-port" = {}
-
-[reviewed."COUPLED:disabled-functions:"]
-definition = "7db84779869f039a"
-"COUPLED:disabled-functions: php-ini" = {}
-"COUPLED:disabled-functions: phpstan" = {}
-"COUPLED:disabled-functions: phpunit-ini" = {}
 
 [reviewed."COUPLED:discord-redirect-path:"]
 definition = "d86a8ebe8add40cd"
@@ -216,11 +200,6 @@ definition = "b2aa5a7b3e2bfe56"
 "COUPLED:redis-version: compose" = {}
 "COUPLED:redis-version: compose-sessions" = {}
 "COUPLED:redis-version: devbox" = {}
-
-[reviewed."COUPLED:static-analysis-paths:"]
-definition = "5ac3f18454bdaa90"
-"COUPLED:static-analysis-paths: phpstan" = {}
-"COUPLED:static-analysis-paths: taskfile" = {}
 
 [reviewed."COUPLED:user-picture-folder:"]
 definition = "a6fbfa7abd4e1ae3"

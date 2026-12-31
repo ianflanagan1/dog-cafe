@@ -82,7 +82,7 @@ final readonly class TestDatabase
         $directory = getenv('TEST_POSTGRES_DIRECTORY');
 
         if ($directory === false) {
-            throw new LogicException('Run these with task test:integration, which starts a Postgres server for them');
+            throw new LogicException('Run these with task test:all, which starts a Postgres server for them');
         }
 
         return PostgresDatabase::open(ConnectionSettings::of(

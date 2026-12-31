@@ -30,7 +30,7 @@ final readonly class TestRedis
         $result = Timeout::fromMilliseconds(2_500);
 
         if ($port === false || $password === false || !$result instanceof Success) {
-            throw new LogicException('Run these with task test:integration, which starts a Redis server for them');
+            throw new LogicException('Run these with task test:all, which starts a Redis server for them');
         }
 
         return RedisDatabase::at(ConnectionSettings::of(

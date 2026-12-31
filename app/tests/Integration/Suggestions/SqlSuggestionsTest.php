@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Integration\Suggestions;
 
 use App\Suggestions\SqlSuggestions;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Integration\TestDatabase;
 
+#[Group('integration')]
 final class SqlSuggestionsTest extends TestCase
 {
     public function test_a_suggestion_is_kept_with_who_made_it_if_they_were_logged_in(): void

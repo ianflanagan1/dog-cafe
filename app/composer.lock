@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "78fbeb4a6417bf9494d7ac11f650eea3",
+    "content-hash": "a4b0d22e0467d11d58f5f3da86f017d3",
     "packages": [
         {
             "name": "async-aws/core",
@@ -149,7 +149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-clock",
-                "reference": "523341739e5ba7759fe9859d2585d5d63b6a722b"
+                "reference": "7b9075887c1f0a9e47c864613960ac066ab076c4"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -186,7 +186,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-console",
-                "reference": "440f340fd00bbc04f0090ee781e772fd3ee2b04c"
+                "reference": "5f05f2f9aa46d4b8cd6b9429bfa7cf105ea8f3fe"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -222,7 +222,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-database",
-                "reference": "fd55f6f32499cf62b9bfa618c78688019b5d31cd"
+                "reference": "f71ddf8bf2445889e5f3e1635e9798eac7540dee"
             },
             "require": {
                 "ext-pdo": "*",
@@ -260,7 +260,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-environment",
-                "reference": "ab9d4d793cc8368f2436cfc4abffba0e3f41b1b2"
+                "reference": "dcf848612792721131aca68879c12a7969d78eb7"
             },
             "require": {
                 "php": "^8.5",
@@ -294,7 +294,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-escaped-html-templates",
-                "reference": "5e24d1767749cead697747c71f9125b3adfca1e4"
+                "reference": "0ce3af7621ca33fc514e494c4f93855270dfe717"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -345,7 +345,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-files",
-                "reference": "f8f782951463831257a1dc070435ff4188cfd9e7"
+                "reference": "887df43dca10e1b73225c55c45f93f3c49134caa"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -384,7 +384,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-client",
-                "reference": "b0559e13a60fa4c83dd0ffdf71129581869613f2"
+                "reference": "0f3ef50eca037c2e371795d2e2724534e4fbf587"
             },
             "require": {
                 "ext-curl": "*",
@@ -425,7 +425,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-messages",
-                "reference": "f6ead5354b2243475aef0f6dfb8adb81a879061d"
+                "reference": "5b42628e240437688b54020cbf08ef2781134356"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -461,7 +461,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-http-server",
-                "reference": "5c118d4c8088629ffb9c2213c24aeb2707465a40"
+                "reference": "42cd32ce16e0fd17e27c1c9935a4b0ef604c5cfb"
             },
             "require": {
                 "ianflanagan1/php-escaped-html-templates": "dev-main",
@@ -501,7 +501,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-log",
-                "reference": "5f81104c6cf9a2d6e15e118dbe0c9ee40c574cc0"
+                "reference": "e3b7ff649c3acc7d99d9f733de6d55010d71efcd"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -542,7 +542,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-randomness",
-                "reference": "0f81e54fe179de8e4ae5b0c876eaee428ceaccae"
+                "reference": "ff6f66ad17b282141545f7e9e017ee8ba54298ed"
             },
             "require": {
                 "ianflanagan1/php-test-only": "dev-main",
@@ -577,7 +577,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-redis",
-                "reference": "3dd7e35ab99c64608020d2dd7084d08ee4d67ab7"
+                "reference": "b2be2dcb686fd3a0c5ef1de82f7b03fa06c3fccb"
             },
             "require": {
                 "ext-redis": "^6.3",
@@ -614,7 +614,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "689270ab21c5a48448ed3f344d65607c8acdee8e"
+                "reference": "517a2b09e79a3c2038750cc57eb31d87d72b3b40"
             },
             "require": {
                 "php": "^8.5",
@@ -648,7 +648,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-sessions",
-                "reference": "145c9de9e56b8f8cba717229e175285eff3a965b"
+                "reference": "44637a4835eee1871f54ecc95d3f7f81a891a714"
             },
             "require": {
                 "ianflanagan1/php-clock": "dev-main",
@@ -689,7 +689,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "03979736511f3c770bd1fe9d0b45476c556dc0cb"
+                "reference": "7113e294840dcce4623c48a54702de149051eb4b"
             },
             "require": {
                 "php": "^8.5",
@@ -723,7 +723,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-collections",
-                "reference": "1b48121f5878e628319710a9c79ea871dfb80332"
+                "reference": "4361e2622236dbc1348f26b59e7f847c279b96cd"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -759,7 +759,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "120297c07fb4fca6d1aa6a74b2240d694a913fd6"
+                "reference": "2e073493dc80e11dd387eadc06dfc1efe849b32c"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -1142,7 +1142,8 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00"
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
         },
         {
             "name": "psr/log",
@@ -1192,7 +1193,8 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00"
+            "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -1259,7 +1261,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-25T14:21:43+00:00"
+            "time": "2024-09-25T14:21:43+00:00",
+            "published-time": "2025-05-25T20:28:15+00:00"
         },
         {
             "name": "symfony/http-client",
@@ -1533,7 +1536,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00"
+            "time": "2026-10-20T17:38:25+00:00",
+            "published-time": "2026-11-04T11:25:33+00:00"
         }
     ],
     "packages-dev": [
@@ -1599,7 +1603,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2022-12-23T10:58:28+00:00"
+            "time": "2022-12-23T10:58:28+00:00",
+            "published-time": "2022-12-23T10:59:43+00:00"
         },
         {
             "name": "colinodell/json5",
@@ -1687,7 +1692,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-12T17:23:47+00:00"
+            "time": "2026-12-12T17:23:47+00:00",
+            "published-time": "2026-12-12T17:24:12+00:00"
         },
         {
             "name": "composer/pcre",
@@ -1763,7 +1769,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-07T11:47:49+00:00"
+            "time": "2026-06-07T11:47:49+00:00",
+            "published-time": "2026-06-11T12:12:37+00:00"
         },
         {
             "name": "composer/semver",
@@ -1840,7 +1847,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00"
+            "time": "2026-10-29T09:13:34+00:00",
+            "published-time": "2026-10-29T09:14:11+00:00"
         },
         {
             "name": "composer/xdebug-handler",
@@ -1906,7 +1914,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-05-06T16:37:16+00:00"
+            "time": "2024-05-06T16:37:16+00:00",
+            "published-time": "2024-05-06T17:01:42+00:00"
         },
         {
             "name": "doctrine/inflector",
@@ -1996,7 +2005,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-26T08:14:14+00:00"
+            "time": "2026-10-26T08:14:14+00:00",
+            "published-time": "2026-10-26T20:06:59+00:00"
         },
         {
             "name": "ergebnis/agent-detector",
@@ -2065,7 +2075,8 @@
                 "security": "https://github.com/ergebnis/agent-detector/blob/main/.github/SECURITY.md",
                 "source": "https://github.com/ergebnis/agent-detector"
             },
-            "time": "2026-11-27T07:26:05+00:00"
+            "time": "2026-11-27T07:26:05+00:00",
+            "published-time": "2026-11-27T07:27:29+00:00"
         },
         {
             "name": "evenement/evenement",
@@ -2112,7 +2123,8 @@
                 "issues": "https://github.com/igorw/evenement/issues",
                 "source": "https://github.com/igorw/evenement/tree/v3.0.2"
             },
-            "time": "2023-08-08T05:53:35+00:00"
+            "time": "2023-08-08T05:53:35+00:00",
+            "published-time": "2023-08-08T08:34:49+00:00"
         },
         {
             "name": "fidry/cpu-core-counter",
@@ -2174,7 +2186,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-29T22:11:39+00:00"
+            "time": "2026-09-29T22:11:39+00:00",
+            "published-time": "2026-09-29T22:12:43+00:00"
         },
         {
             "name": "friendsofphp/php-cs-fixer",
@@ -2278,7 +2291,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-03T17:54:29+00:00"
+            "time": "2026-12-03T17:54:29+00:00",
+            "published-time": "2026-12-03T17:54:39+00:00"
         },
         {
             "name": "ianflanagan1/php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own",
@@ -2286,7 +2300,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-cs-fixer-rules/put-call-arguments-all-on-one-line-or-each-on-its-own",
-                "reference": "64fb73ac22d7083782aa50dcb779ca051e829762"
+                "reference": "ec106dd975823600a2c8a369eea27bb82cffde7e"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "^3.95",
@@ -2333,7 +2347,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/facts/interface-kinds",
-                "reference": "fe37914545b994d5ac91028104f8202253e76718"
+                "reference": "001fe97a3a630d3f53e9c61610c680f0a2789ce4"
             },
             "require": {
                 "php": "^8.3",
@@ -2387,7 +2401,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/facts/method-kinds",
-                "reference": "0a64fc35e40f6fd24c4dbbdaae1da743d25da186"
+                "reference": "8e533877fe6aa7c3eef499de519888948ef2bf71"
             },
             "require": {
                 "php": "^8.3",
@@ -2441,7 +2455,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "9b64b28b78e37f278523abdf40b8aef86cd6dc8e"
+                "reference": "fa99c96e3dce7aa26e584268e0d55a6aec48c3b1"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -2466,6 +2480,7 @@
                 "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run": "dev-main",
                 "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "^0.1",
                 "ianflanagan1/phpstan-no-dependency-injection-containers": "dev-main",
+                "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "dev-main",
                 "ianflanagan1/phpstan-no-dropped-return-values": "^0.1",
                 "ianflanagan1/phpstan-no-empty-branches": "^0.1",
                 "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects": "dev-main",
@@ -2548,12 +2563,48 @@
             }
         },
         {
+            "name": "ianflanagan1/php-processes",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-processes",
+                "reference": "e5e27f36f035257674c1ed0b00a2c2b7c8a6e036"
+            },
+            "require": {
+                "ianflanagan1/php-result-type": "dev-main",
+                "php": "^8.5",
+                "php-64bit": "^8.5"
+            },
+            "require-dev": {
+                "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
+                "ianflanagan1/php-value-equality": "dev-main"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpProcesses\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpProcesses\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Runs one program to its end and gives its exit code and output",
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/php-rule-exemptions",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-rule-exemptions",
-                "reference": "59d73f8635ac1962d1b1dd0c8c6fde01f4601133"
+                "reference": "27844d84527de1c542ea43d8fe647c72be169d82"
             },
             "require": {
                 "php": "^8.3",
@@ -2609,7 +2660,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-name-bans",
-                "reference": "d50b703400f437c7f6fa62d3e77d00a3ab4147f7"
+                "reference": "3a41fb7118a5c9ce2c414c249ca3837bcb1d843a"
             },
             "require": {
                 "php": "^8.3",
@@ -2662,7 +2713,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-access-to-environment-settings-machine-or-process-information",
-                "reference": "c0a1c454201325dd230598137989972b0e2fdd3c"
+                "reference": "13f492bca8b02c1ab66991aa6caddd0711cf6d6d"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -2726,7 +2777,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-appending-to-undeclared-arrays",
-                "reference": "bb4e030b6cbff072e0d39440939ff556d1b15d62"
+                "reference": "203ec93eb51c9f53e7793e7ea6deee20b085aa9c"
             },
             "require": {
                 "php": "^8.3",
@@ -2788,7 +2839,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-array-casts-of-objects",
-                "reference": "803f7ec39a758d86f6ced8265b649eb55a751442"
+                "reference": "7c6d6494bd76d6df178cd1225872a77725fc250a"
             },
             "require": {
                 "php": "^8.3",
@@ -2850,7 +2901,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-array-walk-or-iterator-apply",
-                "reference": "5e08c652abb7248a26cb896971c5c8383234b8aa"
+                "reference": "ded869d9227e7b640ed01ca7a706a2a7af9a0bdf"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -2913,7 +2964,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-assert-calls",
-                "reference": "808bd818a0f97a45e6fb7cb2d2272de609ec81ea"
+                "reference": "94504fc3475ebcda0cd982f70659d474a9521c30"
             },
             "require": {
                 "php": "^8.3",
@@ -2973,7 +3024,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-boolean-parameters-or-properties",
-                "reference": "fb1fca2b192c98630481f20539d2c0bb8b592b2a"
+                "reference": "1992529ced7d183e4ca75bee654167388a1ff8a8"
             },
             "require": {
                 "php": "^8.3",
@@ -3035,7 +3086,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-building-objects-by-unserializing-database-fetches-or-reflection",
-                "reference": "74fec20dd0511a9b2992cbd68c15f53dcc2eb769"
+                "reference": "e96e55c2a9b60081e45622d0d7bc357b12c8eeb5"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -3098,7 +3149,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-callable-type",
-                "reference": "b82ce553cbc5d7d0bbc5bbc30cfbe8b7cca7ba52"
+                "reference": "a2d804cd77418ee38a32ded03e73b97793e4f24c"
             },
             "require": {
                 "php": "^8.3",
@@ -3158,7 +3209,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
-                "reference": "4e29a429992af81efdcaf8de094775ab27162468"
+                "reference": "256903a64799f73977e13e0ffee863187da4e53d"
             },
             "require": {
                 "php": "^8.3",
@@ -3220,7 +3271,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-calls-through-a-name-held-in-a-variable",
-                "reference": "606cd29bdd963a409259f3066bdf0eddc2e7ff2f"
+                "reference": "d0192616f7c11ac44264f33217b7ef50c85cf0b4"
             },
             "require": {
                 "php": "^8.3",
@@ -3279,7 +3330,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-clock-reads",
-                "reference": "6c3f97515e3625c5d890b11aa9811b7bf2ba4af2"
+                "reference": "1d53fd6fe6259d4c92a1828641a00785405d7f24"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3343,7 +3394,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-closure-captures-by-reference",
-                "reference": "52bccd7bd463fc91dcc48a4f8f3308bdeeee1754"
+                "reference": "787dd3ca3cd39cc8bf3160d04714588da78330f1"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3407,7 +3458,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-comparing-objects-by-identity-or-conversion",
-                "reference": "0155efc67ffa356d15af3bb50514ce45c08524fb"
+                "reference": "5c2a3cb5892e4e1298500df6c0223bc71c5821fa"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3471,7 +3522,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-concrete-type-tests-on-open-interfaces",
-                "reference": "abd1d1a54156d2301bce85e032b2fcea553172c7"
+                "reference": "2cb9a26dec8abd67d99f822abcc1dfb0766703a7"
             },
             "require": {
                 "ianflanagan1/php-facts-interface-kinds": "^0.1",
@@ -3534,7 +3585,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-conditions-on-non-boolean-values",
-                "reference": "fc14b3377cd1123620456349a48f0b1762ccdc53"
+                "reference": "cc7bccc2685b76f1fc1ccc0e0484de591920bac2"
             },
             "require": {
                 "php": "^8.3",
@@ -3596,7 +3647,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-console-output-buffer-or-log-access",
-                "reference": "53a92ccd32a0062a429ae3bcd07fec1a0aa2b8e3"
+                "reference": "3d794b194a04a42d4e1ae65b53cf21925e380b1f"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3661,7 +3712,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-database-access",
-                "reference": "26ddec6c6343a2b4fb2d29ae05071a6aa2616902"
+                "reference": "f3e87071f44ff70b847f263ae022f951ffc59c36"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3725,7 +3776,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-declarations-that-depend-on-what-has-run",
-                "reference": "ab49b96b6629f1a27d8c102d6e46b0b1f5ce209d"
+                "reference": "1c99115c8ffbbab4b006b8710f5a66d471bc74e8"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -3789,7 +3840,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-dependency-cycles-between-classes",
-                "reference": "0e9cf80031055ac0fd300e5e1bfd11d578e389bf"
+                "reference": "0dedee8e0ac5b73c4bd8fd37c7624b0016566fd2"
             },
             "require": {
                 "php": "^8.3",
@@ -3851,7 +3902,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-dependency-injection-containers",
-                "reference": "2d651855b33b856894d3d6099529469cb98b65f0"
+                "reference": "861a4eb9d47c4e0a1d0584355504008b7ab3b911"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -3914,7 +3965,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-descriptions-or-repeated-tags-on-overriding-methods",
-                "reference": "da49bc4bf26e94b3cad5c46849613e9aef76073a"
+                "reference": "701318925aa7c7ec41022f225d5343a665bd860f"
             },
             "require": {
                 "php": "^8.3",
@@ -3970,7 +4021,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-dropped-return-values",
-                "reference": "e53a2c102c96be534fb8c123123681a8a1ed426e"
+                "reference": "2ed71841c3bd4992a0691c63964c1ca7d972e370"
             },
             "require": {
                 "php": "^8.3",
@@ -4035,7 +4086,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-empty-branches",
-                "reference": "f419bf2fd0b78e9d5e897a9c80540f1a31a88d02"
+                "reference": "beb6f72dc323de56634fc4b246663613b5b8ad89"
             },
             "require": {
                 "php": "^8.3",
@@ -4097,7 +4148,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-error-handlers-that-hold-arrays-or-objects",
-                "reference": "2faf79ae1ed0a4027837d1de042c6b23ad114c47"
+                "reference": "b97152da0469dbd21b7849a72f7d21ebcdef703e"
             },
             "require": {
                 "php": "^8.4",
@@ -4159,7 +4210,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-eval-or-call-user-func",
-                "reference": "0ac3287a5b60f2e0a6f91d38a2c7a0f4924dea44"
+                "reference": "2419517081f60e495c53d42e3077374585e7b52f"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -4222,7 +4273,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-exceptions-rethrown-without-their-cause",
-                "reference": "d0b0d6bbcd7f41e513a5b2c9fb8fe2259d2cc5f0"
+                "reference": "86645abb9a7998259412266eb882803b0d31c08c"
             },
             "require": {
                 "php": "^8.3",
@@ -4284,7 +4335,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-extends-except-php-exceptions-and-listed-parents",
-                "reference": "0cde77c478e9d919a9fe972daa46a2cc385e174e"
+                "reference": "c68522ba4ebd50141856f1b54d5e5c8017b5eec0"
             },
             "require": {
                 "php": "^8.3",
@@ -4344,7 +4395,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-false-in-union-return-types",
-                "reference": "7ddb81b0de3557f9d81c054fd6afd45f8b7debda"
+                "reference": "b6111489870b738d935809c879512559bbee6c26"
             },
             "require": {
                 "php": "^8.3",
@@ -4406,7 +4457,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-file-access",
-                "reference": "e69e737362abc71602f2fd476c7826c22b7e7a47"
+                "reference": "5001a9e04b2535476bc1e17b44706b7b74b3d40c"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -4470,7 +4521,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-functions-over-a-cognitive-complexity-limit",
-                "reference": "faa4e0a10a2b34410e71929952e306b6b8cbb539"
+                "reference": "51c4eea3d6ef374972b18c35be74b93a5df6a2e1"
             },
             "require": {
                 "php": "^8.3",
@@ -4532,7 +4583,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-getters",
-                "reference": "a88bb97c9cf1966b89999fa4d9d9859119460829"
+                "reference": "348395695214759b9e764354a6e296eb90be4fb6"
             },
             "require": {
                 "php": "^8.3",
@@ -4593,7 +4644,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-globals-outside-listed-paths",
-                "reference": "271f5e5a8beb895997b7a85fffd113d5de736359"
+                "reference": "e1b4d41aa3d3454eb09840ebabcc4fdb45691a9a"
             },
             "require": {
                 "php": "^8.3",
@@ -4655,7 +4706,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-implicitly-called-methods",
-                "reference": "c24b6d676ac923e3498abf5be23ff825588f39d0"
+                "reference": "b9b075d430eedcf820c3ed26b41329ce5365df6e"
             },
             "require": {
                 "php": "^8.3",
@@ -4718,7 +4769,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-includes-or-requires-except-composers-autoloader",
-                "reference": "2f026843b7412e58901b50241a86611233b9045a"
+                "reference": "e36740965f8d235d17eb67fa2c56a0ed7a153d27"
             },
             "require": {
                 "php": "^8.3",
@@ -4775,69 +4826,12 @@
             }
         },
         {
-            "name": "ianflanagan1/phpstan-no-inferable-var-tag-names",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "/Users/ian/projects/php/phpstan-rules/no-inferable-var-tag-names",
-                "reference": "3520e9d18bd500af41c604b0ebf00f927d78e217"
-            },
-            "require": {
-                "php": "^8.3",
-                "phpstan/phpstan": "^2.1"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.95",
-                "phpunit/phpunit": "^12.5"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "phpstan": {
-                    "includes": [
-                        "rules.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoInferableVarTagNames\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoInferableVarTagNames\\Tests\\": "tests/"
-                },
-                "classmap": [
-                    "tests/data/"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ian Flanagan"
-                }
-            ],
-            "description": "PHPStan rule reporting @var tag variable names that PHPStan can infer",
-            "keywords": [
-                "phpdoc",
-                "phpstan",
-                "phpstan-extension",
-                "phpstan-rule",
-                "static analysis"
-            ],
-            "transport-options": {
-                "relative": false
-            }
-        },
-        {
             "name": "ianflanagan1/phpstan-no-loops-that-overwrite-variables",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-loops-that-overwrite-variables",
-                "reference": "705a7072ff156c871db08efff48a0ca2f425b47c"
+                "reference": "eaa1a065cd5f5216f3eecbc106bc987ea52cfc25"
             },
             "require": {
                 "php": "^8.3",
@@ -4899,7 +4893,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-loops-that-php-value-collections-replaces",
-                "reference": "2d9fdfa00833b51ae3f12f4db10afbfe61cce64b"
+                "reference": "03f9fc7413991b5eb754ddf1e5e3170ca85e8129"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -4962,7 +4956,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-loose-comparisons",
-                "reference": "1c14e7a0421c486a772bd04be8812989a36a4472"
+                "reference": "14675b20a303351d6fd7f1e7687159943086f818"
             },
             "require": {
                 "php": "^8.3",
@@ -5024,7 +5018,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-loose-ordering-comparisons",
-                "reference": "ec45a6143d1a6bae4affa358ffd8dcc5eb888288"
+                "reference": "b0f3ce5a8f031d78d9cb14cedee6513b4b898ff7"
             },
             "require": {
                 "php": "^8.3",
@@ -5086,7 +5080,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-match-defaults-or-switches-on-closed-families",
-                "reference": "fce3c85fe01d1f895509378d25ee115a81ef0b4e"
+                "reference": "86ce0b5917046700827b6679f1a5b1ce60d86127"
             },
             "require": {
                 "php": "^8.3",
@@ -5149,7 +5143,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-misnamed-foreach-values-over-plural-variables-and-properties",
-                "reference": "d8582b59b83369edcccd820b5f0631cabc5e8a9f"
+                "reference": "0538a51f031f88735bd4b54c86b3ae1fcc831f81"
             },
             "require": {
                 "doctrine/inflector": "^2.1",
@@ -5212,7 +5206,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-mocking-libraries",
-                "reference": "4f9948adf759383499e6a19e3e8d23d1612684e5"
+                "reference": "39a570d7c5a670246c27b5d5ecdf9f942e60e446"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -5275,7 +5269,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-network-access",
-                "reference": "0ea9573df570dc502024bf01eac2d53503925112"
+                "reference": "7e80c8bca53ad3e91e0169591766fb663b574f55"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -5339,7 +5333,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-null-operands",
-                "reference": "cd41c3f0954922c4461022d8afbb494ec3b1bd10"
+                "reference": "5feda49e6f88144c5b29cd62ce3566788ae6e422"
             },
             "require": {
                 "php": "^8.3",
@@ -5401,7 +5395,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-parameter-defaults-except-inherited",
-                "reference": "5b15e3be03eb3bfde3974579bfd525f397faf44d"
+                "reference": "6e36590d5e971a64479ea9407e79792e4ef01a47"
             },
             "require": {
                 "php": "^8.3",
@@ -5462,7 +5456,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-php-functions-that-compute-from-arrays",
-                "reference": "bb80c4523d7e5070db34f5865afe044a3714b378"
+                "reference": "806bc98391815c2170bb30b9b50c556ffff8be5b"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -5525,7 +5519,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-phpdoc-tags-that-phpstan-does-not-verify",
-                "reference": "46c804c0ea717ea84e38b004e75004ce487ddb09"
+                "reference": "6c54f72249de2294083df199270088f205529059"
             },
             "require": {
                 "php": "^8.3",
@@ -5585,7 +5579,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-private-member-access-through-bound-closures-or-reflection",
-                "reference": "9422b993696c5df867707335585fc75e504d1b12"
+                "reference": "04201885b50fad9e7a0043b70eae80fcdac2ceee"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -5648,7 +5642,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-process-control",
-                "reference": "f332dc783df2326fadd8f49eea4015995d938f28"
+                "reference": "ade08e6cac2ed8d8be4b77ef7fcba49346ac34da"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -5712,7 +5706,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-randomness",
-                "reference": "73548f832fb22fb8c67291caba1034c2e7f863fb"
+                "reference": "6fc4dbe85317c0f1b8dc5a91adff89bef042e547"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -5776,7 +5770,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-reassigning-modifying-or-passing-parameters-by-reference",
-                "reference": "1473f742d511a59bbbe93a513663895b43cbcb5f"
+                "reference": "2dc3890718a07a11bf22c9b37517b5d751d2d1f6"
             },
             "require": {
                 "php": "^8.3",
@@ -5838,7 +5832,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-references-in-arrays",
-                "reference": "0450690d3c2556a5fc3029319c0eff4b76dea569"
+                "reference": "9292079c1ec3c23ab82c70bb4225fae294199841"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -5902,7 +5896,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-regex-end-anchors-that-allow-a-newline",
-                "reference": "f8163c551ed83301eba5a7215e9087ac69bcfb96"
+                "reference": "fd0bc1c85cf8263938544822f436c74ee00b369b"
             },
             "require": {
                 "php": "^8.3",
@@ -5965,7 +5959,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-renamed-parameters-on-closures",
-                "reference": "67122307f6d328e81d24d3afd2cb3d1b39544966"
+                "reference": "f2ead9aadff6b1a934c4d3ffb997851e85fb6c02"
             },
             "require": {
                 "php": "^8.3",
@@ -6085,7 +6079,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-sealed-variants-in-other-namespaces",
-                "reference": "81f251ec37860ed710e08dcdfdf66ad38e2cd0d4"
+                "reference": "f59e0c0cac91ca7d389bc941fba8853232e096fe"
             },
             "require": {
                 "php": "^8.3",
@@ -6147,7 +6141,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-sleeping",
-                "reference": "7f7f5d3deea97173eab61ce3c678d8a7e645068d"
+                "reference": "de5ab8104829d073ac49e6dc5de9d897be7da731"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -6211,7 +6205,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-static-methods-taking-their-own-class",
-                "reference": "fe4085c715fab0dd2e45da57db7ffc113d406a71"
+                "reference": "350af4605156fe6a52706e0d76546678e3fc0917"
             },
             "require": {
                 "php": "^8.3",
@@ -6272,7 +6266,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-static-state-outside-listed-paths",
-                "reference": "ead902ccf829f58782ff3bf00cc700bbca543684"
+                "reference": "0c4e063af63a5ce26dab7019218ba47ac807e031"
             },
             "require": {
                 "php": "^8.3",
@@ -6334,7 +6328,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-success-or-failure-variables-not-named-as-results-or-others-that-are",
-                "reference": "b032568892fb893228037ac7a1e817bd4e26b523"
+                "reference": "ae7d39add23e02fb7206f64929c4070e863ea00b"
             },
             "require": {
                 "ianflanagan1/php-facts-method-kinds": "^0.1",
@@ -6398,7 +6392,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-traits",
-                "reference": "4074261648a49bd7321b3e9ac28cdd2ac269ae5e"
+                "reference": "36c50c66f1dbfd1069f2a8ab806f5feac2e927b8"
             },
             "require": {
                 "php": "^8.3",
@@ -6460,7 +6454,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-tuples",
-                "reference": "c921550b646b8ab2ed3fb9eb504fcd0704d59b2d"
+                "reference": "3c15360cfa0da2e28e921510cfe5f319764b2120"
             },
             "require": {
                 "php": "^8.3",
@@ -6522,7 +6516,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-unused-closure-parameters",
-                "reference": "76e996a8c384fd03cbf001dd7f1c72076bf3c8ab"
+                "reference": "d7b5ac8eb37cb1bb13605e47e66de2dca905ce8a"
             },
             "require": {
                 "php": "^8.3",
@@ -6584,7 +6578,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-useless-casts",
-                "reference": "cbeabfdf5d8eab375f29a4eb0f47f9ec317dd0f2"
+                "reference": "8bb2324aea55df9ef2a1a649ce52ff7cafeb5c64"
             },
             "require": {
                 "php": "^8.3",
@@ -6646,7 +6640,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-value-classes-that-can-be-built-unchecked-or-changed",
-                "reference": "7f91ee2ef1ebd447063f9938862c09df3cb200f0"
+                "reference": "ec0d416d89d3e1b800de8ee5224e65095595bcec"
             },
             "require": {
                 "ianflanagan1/php-facts-method-kinds": "^0.1",
@@ -6709,7 +6703,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-variable-variables",
-                "reference": "e66013aaa4229ff3f40b0c3ab064d29d6d480e67"
+                "reference": "9e51b50d1ad3165b4493453647ef7c33aac8776b"
             },
             "require": {
                 "php": "^8.3",
@@ -6766,7 +6760,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-variables-that-change-type",
-                "reference": "3b0f14e61bc160150dd3dd1de755dc02372a643f"
+                "reference": "7fe359ea1c775f2ccb5a8be634ec1f00cbfabcb8"
             },
             "require": {
                 "php": "^8.3",
@@ -6828,7 +6822,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-weak-hashes",
-                "reference": "d2e625f7f71d41d67552ba18b97744e0dfa4dae4"
+                "reference": "f91e283b91838724ec56c4e0d962f2d55d614af6"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -6892,7 +6886,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-web-request-access",
-                "reference": "5f68a8f921d1d331c6b4d62b3c8c124724cfae95"
+                "reference": "905490d3c4136e24fed47a2c0f0cc7073bb280f0"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -6956,7 +6950,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-writable-properties",
-                "reference": "f10c541079a8f35bc5531166d02a6d391ca1a119"
+                "reference": "527baff4b6eb4bd502e8554db10ee9623185d4d1"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -7020,7 +7014,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/only-promoted-parameters-in-constructors",
-                "reference": "ca0ca20806c12ca1521312b427b35987c273a68c"
+                "reference": "16439f5618bf213fc6e73f5cd3eb123fb4992e25"
             },
             "require": {
                 "php": "^8.3",
@@ -7082,7 +7076,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/require-64-bit-php",
-                "reference": "770cc9e8aae209a90cb265464d90220dc64028e6"
+                "reference": "86505f2403c130c642e368b8ba3a7079c0dd9797"
             },
             "require": {
                 "php": "^8.4",
@@ -7143,7 +7137,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/verified-built-in-result-types",
-                "reference": "96b6ddfbc348ea10228b4060f6d612564b5a785b"
+                "reference": "c7ea42586ef32e3b12c78ee1788f3bd1a3770789"
             },
             "require": {
                 "php": "^8.5",
@@ -7202,7 +7196,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/add-override-attributes",
-                "reference": "163c3dc9f36c820bfd6ca6fef04dfb41fca86c4c"
+                "reference": "3d70beb0e0071b2068b8572e35b0d05690b02b17"
             },
             "require": {
                 "php": "^8.3",
@@ -7250,7 +7244,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order",
-                "reference": "6b22007b7de6974a0b7895422e7fed834ce6f189"
+                "reference": "f731575f0017f4ca2da6b28f40015bd9c13975a3"
             },
             "require": {
                 "php": "^8.3",
@@ -7298,7 +7292,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/make-non-abstract-classes-final",
-                "reference": "2144c177566b2662c27d7c4bb25fb4d2180758ec"
+                "reference": "76b1bad899b49d0ec3d953d9373a9d4951c3cdc5"
             },
             "require": {
                 "php": "^8.3",
@@ -7346,7 +7340,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties",
-                "reference": "7e9686130a203ba45f27a85a19e31ca35560c556"
+                "reference": "811a51455240f98fa0beae96f1c34bade7dda8a4"
             },
             "require": {
                 "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
@@ -7396,7 +7390,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/name-variables-holding-success-or-failure-as-results",
-                "reference": "682cbad66bbfe6f56a9425d5e5a357717ca5e2d1"
+                "reference": "bf42723b1ee96f32f199eb54ed89636e21da502d"
             },
             "require": {
                 "ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are": "^0.1",
@@ -7454,7 +7448,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/remove-no-discard-attributes",
-                "reference": "f5b15badd37d7f4f4bc610a174cfef3bfa371648"
+                "reference": "585183e850ca989a3bf2c410bade9ada5a54edf3"
             },
             "require": {
                 "php": "^8.3",
@@ -7502,7 +7496,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/replace-scalar-conversion-functions-with-casts",
-                "reference": "f8e5f76c18f753786d6cf944031a58a7ceecfc04"
+                "reference": "21b78d495c7673dfb24dae6036d15b6a67682275"
             },
             "require": {
                 "php": "^8.3",
@@ -7550,7 +7544,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-variable-renames",
-                "reference": "703ec768f8eb398207d06e6674e26b6b52eb6a2d"
+                "reference": "b031f6bc559318b78999dfe859fe5d567892b762"
             },
             "require": {
                 "php": "^8.3",
@@ -7652,7 +7646,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-05-28T19:10:29+00:00"
+            "time": "2026-05-28T19:10:29+00:00",
+            "published-time": "2026-05-28T19:12:08+00:00"
         },
         {
             "name": "infection/extension-installer",
@@ -7718,7 +7713,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2021-10-20T22:08:34+00:00"
+            "time": "2021-10-20T22:08:34+00:00",
+            "published-time": "2022-01-17T16:32:15+00:00"
         },
         {
             "name": "infection/include-interceptor",
@@ -7774,7 +7770,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2024-05-03T21:48:06+00:00"
+            "time": "2024-05-03T21:48:06+00:00",
+            "published-time": "2026-05-06T22:52:27+00:00"
         },
         {
             "name": "infection/infection",
@@ -7915,7 +7912,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-11-30T22:29:44+00:00"
+            "time": "2026-11-30T22:29:44+00:00",
+            "published-time": "2026-12-01T05:06:01+00:00"
         },
         {
             "name": "infection/mutator",
@@ -7968,7 +7966,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-04-29T08:19:52+00:00"
+            "time": "2025-04-29T08:19:52+00:00",
+            "published-time": "2025-04-29T08:21:00+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
@@ -8042,7 +8041,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-27T15:41:07+00:00"
+            "time": "2026-11-27T15:41:07+00:00",
+            "published-time": "2026-11-27T15:41:12+00:00"
         },
         {
             "name": "marc-mabe/php-enum",
@@ -8115,7 +8115,8 @@
                 "issues": "https://github.com/marc-mabe/php-enum/issues",
                 "source": "https://github.com/marc-mabe/php-enum/tree/v4.7.2"
             },
-            "time": "2025-09-14T11:18:39+00:00"
+            "time": "2025-09-14T11:18:39+00:00",
+            "published-time": "2025-09-14T11:32:17+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -8175,7 +8176,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-11T10:17:44+00:00"
+            "time": "2026-08-11T10:17:44+00:00",
+            "published-time": "2026-08-11T10:29:20+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -8232,7 +8234,8 @@
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
                 "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-11-28T17:47:43+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "ondram/ci-detector",
@@ -8310,7 +8313,8 @@
                 "issues": "https://github.com/OndraM/ci-detector/issues",
                 "source": "https://github.com/OndraM/ci-detector/tree/4.2.0"
             },
-            "time": "2024-03-12T13:22:30+00:00"
+            "time": "2024-03-12T13:22:30+00:00",
+            "published-time": "2024-03-12T13:23:38+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -8377,7 +8381,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-03-03T12:33:53+00:00"
+            "time": "2024-03-03T12:33:53+00:00",
+            "published-time": "2024-03-03T12:39:44+00:00"
         },
         {
             "name": "phar-io/version",
@@ -8428,7 +8433,8 @@
                 "issues": "https://github.com/phar-io/version/issues",
                 "source": "https://github.com/phar-io/version/tree/3.2.1"
             },
-            "time": "2022-02-21T01:04:05+00:00"
+            "time": "2022-02-21T01:04:05+00:00",
+            "published-time": "2022-02-21T01:04:30+00:00"
         },
         {
             "name": "phpstan/phpstan",
@@ -8492,7 +8498,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:27:29+00:00"
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
@@ -8543,117 +8550,8 @@
                 "issues": "https://github.com/phpstan/phpstan-deprecation-rules/issues",
                 "source": "https://github.com/phpstan/phpstan-deprecation-rules/tree/2.0.5"
             },
-            "time": "2026-07-22T06:50:43+00:00"
-        },
-        {
-            "name": "phpstan/phpstan-phpunit",
-            "version": "2.1.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/phpstan/phpstan-phpunit.git",
-                "reference": "8d16b8478e523a47f8c02e83bce8981b5b5a3b03"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/8d16b8478e523a47f8c02e83bce8981b5b5a3b03",
-                "reference": "8d16b8478e523a47f8c02e83bce8981b5b5a3b03",
-                "shasum": ""
-            },
-            "require": {
-                "phar-io/version": "^3.2",
-                "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.3.0"
-            },
-            "conflict": {
-                "phpunit/phpunit": "<7.0"
-            },
-            "require-dev": {
-                "nikic/php-parser": "^5",
-                "php-parallel-lint/php-parallel-lint": "^1.2",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
-                "phpunit/phpunit": "^9.6",
-                "shipmonk/name-collision-detector": "^2.1"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "phpstan": {
-                    "includes": [
-                        "extension.neon",
-                        "rules.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "PHPStan\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "PHPUnit extensions and rules for PHPStan",
-            "keywords": [
-                "static analysis"
-            ],
-            "support": {
-                "issues": "https://github.com/phpstan/phpstan-phpunit/issues",
-                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.1"
-            },
-            "time": "2026-10-06T18:12:32+00:00"
-        },
-        {
-            "name": "phpstan/phpstan-strict-rules",
-            "version": "2.1.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/phpstan/phpstan-strict-rules.git",
-                "reference": "24ec51589f896f048d0d36de373d993b5cf71786"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-strict-rules/zipball/24ec51589f896f048d0d36de373d993b5cf71786",
-                "reference": "24ec51589f896f048d0d36de373d993b5cf71786",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.3"
-            },
-            "require-dev": {
-                "php-parallel-lint/php-parallel-lint": "^1.2",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpunit/phpunit": "^9.6",
-                "shipmonk/name-collision-detector": "^2.1"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "phpstan": {
-                    "includes": [
-                        "rules.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "PHPStan\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Extra strict and opinionated rules for PHPStan",
-            "keywords": [
-                "static analysis"
-            ],
-            "support": {
-                "issues": "https://github.com/phpstan/phpstan-strict-rules/issues",
-                "source": "https://github.com/phpstan/phpstan-strict-rules/tree/2.1.0"
-            },
-            "time": "2026-10-01T21:30:37+00:00"
+            "time": "2026-07-22T06:50:43+00:00",
+            "published-time": "2026-07-27T15:18:00+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -8741,7 +8639,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T14:03:50+00:00"
+            "time": "2026-10-03T14:03:50+00:00",
+            "published-time": "2026-10-03T14:04:33+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -8814,7 +8713,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-25T14:40:53+00:00"
+            "time": "2026-08-25T14:40:53+00:00",
+            "published-time": "2026-08-25T14:41:57+00:00"
         },
         {
             "name": "phpunit/php-invoker",
@@ -8878,7 +8778,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-07T04:58:58+00:00"
+            "time": "2025-02-07T04:58:58+00:00",
+            "published-time": "2025-02-07T04:59:09+00:00"
         },
         {
             "name": "phpunit/php-text-template",
@@ -8950,7 +8851,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T04:51:29+00:00"
+            "time": "2026-10-03T04:51:29+00:00",
+            "published-time": "2026-10-03T04:54:39+00:00"
         },
         {
             "name": "phpunit/php-timer",
@@ -9010,7 +8912,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-07T04:59:38+00:00"
+            "time": "2025-02-07T04:59:38+00:00",
+            "published-time": "2025-02-07T04:59:52+00:00"
         },
         {
             "name": "phpunit/phpunit",
@@ -9100,7 +9003,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-08T13:04:50+00:00"
+            "time": "2026-12-08T13:04:50+00:00",
+            "published-time": "2026-12-08T13:06:53+00:00"
         },
         {
             "name": "psr/clock",
@@ -9148,7 +9052,8 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00"
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -9198,7 +9103,8 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00"
+            "time": "2019-01-08T18:20:26+00:00",
+            "published-time": "2019-03-25T15:31:44+00:00"
         },
         {
             "name": "react/cache",
@@ -9270,7 +9176,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2022-11-30T15:59:55+00:00"
+            "time": "2022-11-30T15:59:55+00:00",
+            "published-time": "2022-11-30T16:03:35+00:00"
         },
         {
             "name": "react/child-process",
@@ -9345,7 +9252,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-12-23T15:25:20+00:00"
+            "time": "2025-12-23T15:25:20+00:00",
+            "published-time": "2025-12-23T15:25:57+00:00"
         },
         {
             "name": "react/dns",
@@ -9421,7 +9329,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-11-18T19:34:28+00:00"
+            "time": "2025-11-18T19:34:28+00:00",
+            "published-time": "2025-11-18T19:35:06+00:00"
         },
         {
             "name": "react/event-loop",
@@ -9493,7 +9402,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-11-17T20:46:25+00:00"
+            "time": "2025-11-17T20:46:25+00:00",
+            "published-time": "2025-11-17T20:47:32+00:00"
         },
         {
             "name": "react/promise",
@@ -9566,7 +9476,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-08-19T18:57:03+00:00"
+            "time": "2025-08-19T18:57:03+00:00",
+            "published-time": "2025-08-19T19:13:36+00:00"
         },
         {
             "name": "react/socket",
@@ -9646,7 +9557,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2025-11-19T20:47:34+00:00"
+            "time": "2025-11-19T20:47:34+00:00",
+            "published-time": "2025-11-19T20:48:23+00:00"
         },
         {
             "name": "react/stream",
@@ -9724,7 +9636,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2024-06-11T12:45:25+00:00"
+            "time": "2024-06-11T12:45:25+00:00",
+            "published-time": "2024-06-11T12:48:34+00:00"
         },
         {
             "name": "rector/rector",
@@ -9782,7 +9695,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T22:25:11+00:00"
+            "time": "2026-12-07T22:25:11+00:00",
+            "published-time": "2026-12-07T22:25:17+00:00"
         },
         {
             "name": "sanmai/di-container",
@@ -9861,7 +9775,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-09T10:32:19+00:00"
+            "time": "2026-11-09T10:32:19+00:00",
+            "published-time": "2026-11-09T10:34:41+00:00"
         },
         {
             "name": "sanmai/duoclock",
@@ -9924,7 +9839,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-17T23:41:42+00:00"
+            "time": "2026-11-17T23:41:42+00:00",
+            "published-time": "2026-11-17T23:42:09+00:00"
         },
         {
             "name": "sanmai/later",
@@ -9988,7 +9904,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T04:00:37+00:00"
+            "time": "2026-11-30T04:00:37+00:00",
+            "published-time": "2026-11-30T04:01:51+00:00"
         },
         {
             "name": "sanmai/pipeline",
@@ -10055,7 +9972,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-30T13:46:33+00:00"
+            "time": "2026-09-30T13:46:33+00:00",
+            "published-time": "2026-09-30T13:48:53+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -10124,7 +10042,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-17T05:29:34+00:00"
+            "time": "2026-05-17T05:29:34+00:00",
+            "published-time": "2026-05-17T05:30:34+00:00"
         },
         {
             "name": "sebastian/comparator",
@@ -10216,7 +10135,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-21T04:45:25+00:00"
+            "time": "2026-05-21T04:45:25+00:00",
+            "published-time": "2026-05-21T04:45:36+00:00"
         },
         {
             "name": "sebastian/complexity",
@@ -10274,7 +10194,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-07T04:55:25+00:00"
+            "time": "2025-02-07T04:55:25+00:00",
+            "published-time": "2025-02-07T04:55:36+00:00"
         },
         {
             "name": "sebastian/diff",
@@ -10353,7 +10274,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-25T15:35:54+00:00"
+            "time": "2026-08-25T15:35:54+00:00",
+            "published-time": "2026-08-25T15:37:16+00:00"
         },
         {
             "name": "sebastian/environment",
@@ -10429,7 +10351,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-25T13:40:20+00:00"
+            "time": "2026-05-25T13:40:20+00:00",
+            "published-time": "2026-05-25T13:40:39+00:00"
         },
         {
             "name": "sebastian/exporter",
@@ -10519,7 +10442,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-20T04:37:17+00:00"
+            "time": "2026-05-20T04:37:17+00:00",
+            "published-time": "2026-05-20T04:37:31+00:00"
         },
         {
             "name": "sebastian/global-state",
@@ -10593,7 +10517,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-01T15:10:33+00:00"
+            "time": "2026-06-01T15:10:33+00:00",
+            "published-time": "2026-06-01T15:20:45+00:00"
         },
         {
             "name": "sebastian/lines-of-code",
@@ -10663,7 +10588,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-19T16:22:07+00:00"
+            "time": "2026-05-19T16:22:07+00:00",
+            "published-time": "2026-05-19T16:22:47+00:00"
         },
         {
             "name": "sebastian/object-enumerator",
@@ -10721,7 +10647,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-07T04:57:48+00:00"
+            "time": "2025-02-07T04:57:48+00:00",
+            "published-time": "2025-02-07T04:58:08+00:00"
         },
         {
             "name": "sebastian/object-reflector",
@@ -10777,7 +10704,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-07T04:58:17+00:00"
+            "time": "2025-02-07T04:58:17+00:00",
+            "published-time": "2025-02-07T04:58:28+00:00"
         },
         {
             "name": "sebastian/recursion-context",
@@ -10853,7 +10781,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-13T04:44:59+00:00"
+            "time": "2025-08-13T04:44:59+00:00",
+            "published-time": "2025-08-13T04:45:10+00:00"
         },
         {
             "name": "sebastian/type",
@@ -10922,7 +10851,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-20T06:45:45+00:00"
+            "time": "2026-05-20T06:45:45+00:00",
+            "published-time": "2026-05-20T06:50:13+00:00"
         },
         {
             "name": "sebastian/version",
@@ -10988,7 +10918,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-09T06:30:55+00:00"
+            "time": "2026-11-09T06:30:55+00:00",
+            "published-time": "2026-11-09T06:31:20+00:00"
         },
         {
             "name": "shipmonk/dead-code-detector",
@@ -11077,134 +11008,8 @@
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
                 "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.4.2"
             },
-            "time": "2026-09-18T07:50:08+00:00"
-        },
-        {
-            "name": "shipmonk/phpstan-rules",
-            "version": "4.4.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/shipmonk-rnd/phpstan-rules.git",
-                "reference": "67e54e4338910502d56ca079f1037708d34658a7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/shipmonk-rnd/phpstan-rules/zipball/67e54e4338910502d56ca079f1037708d34658a7",
-                "reference": "67e54e4338910502d56ca079f1037708d34658a7",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.1",
-                "phpstan/phpstan": "^2.1.33"
-            },
-            "require-dev": {
-                "editorconfig-checker/editorconfig-checker": "^10.6.0",
-                "ergebnis/composer-normalize": "^2.45.0",
-                "phpstan/phpstan-deprecation-rules": "^2.0.1",
-                "phpstan/phpstan-phpunit": "^2.0.4",
-                "phpstan/phpstan-strict-rules": "^2.0.3",
-                "phpunit/phpunit": "^10.5.46",
-                "shipmonk/coding-standard": "^0.3.0",
-                "shipmonk/composer-dependency-analyser": "^1.8.1",
-                "shipmonk/coverage-guard": "^1.1.0",
-                "shipmonk/dead-code-detector": "^1.0",
-                "shipmonk/name-collision-detector": "^2.1.1",
-                "shipmonk/phpstan-dev": "^0.1.5"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "phpstan": {
-                    "includes": [
-                        "rules.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "ShipMonk\\PHPStan\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Various extra strict PHPStan rules we found useful in ShipMonk.",
-            "keywords": [
-                "PHPStan",
-                "static analysis"
-            ],
-            "support": {
-                "issues": "https://github.com/shipmonk-rnd/phpstan-rules/issues",
-                "source": "https://github.com/shipmonk-rnd/phpstan-rules/tree/4.4.1"
-            },
-            "time": "2026-10-01T13:39:05+00:00"
-        },
-        {
-            "name": "spaze/phpstan-disallowed-calls",
-            "version": "v4.14.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/spaze/phpstan-disallowed-calls.git",
-                "reference": "90210a86e93e3a96f9a7fded9f5a8b3ee40925dd"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/spaze/phpstan-disallowed-calls/zipball/90210a86e93e3a96f9a7fded9f5a8b3ee40925dd",
-                "reference": "90210a86e93e3a96f9a7fded9f5a8b3ee40925dd",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^1.12.6 || ^2.0"
-            },
-            "require-dev": {
-                "nette/neon": "^3.3.1",
-                "php-parallel-lint/php-console-highlighter": "^1.0",
-                "php-parallel-lint/php-parallel-lint": "^1.2",
-                "phpstan/phpstan-deprecation-rules": "^1.2 || ^2.0",
-                "phpunit/phpunit": "^9.6 || ^10.1 || ^11.0 || ^12.0 || ^13.0",
-                "shipmonk/dead-code-detector": "^1.1",
-                "spaze/coding-standard": "^1.8"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "phpstan": {
-                    "includes": [
-                        "extension.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Spaze\\PHPStan\\Rules\\Disallowed\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Michal Špaček",
-                    "email": "mail@michalspacek.cz",
-                    "homepage": "https://www.michalspacek.cz"
-                }
-            ],
-            "description": "PHPStan rules to detect disallowed method & function calls, constant, namespace, attribute, property & superglobal usages, with powerful rules to re-allow a call or a usage in places where it should be allowed.",
-            "keywords": [
-                "static analysis"
-            ],
-            "support": {
-                "issues": "https://github.com/spaze/phpstan-disallowed-calls/issues",
-                "source": "https://github.com/spaze/phpstan-disallowed-calls/tree/v4.14.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/spaze",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-08-02T15:18:24+00:00"
+            "time": "2026-09-18T07:50:08+00:00",
+            "published-time": "2026-09-21T13:58:14+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -11256,7 +11061,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-10-20T05:08:20+00:00"
+            "time": "2024-10-20T05:08:20+00:00",
+            "published-time": "2024-10-20T05:09:39+00:00"
         },
         {
             "name": "symfony/console",
@@ -11356,7 +11162,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00"
+            "time": "2026-12-15T14:03:18+00:00",
+            "published-time": "2026-12-16T08:38:58+00:00"
         },
         {
             "name": "symfony/event-dispatcher",
@@ -11442,7 +11249,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-21T17:47:34+00:00"
+            "time": "2026-08-21T17:47:34+00:00",
+            "published-time": "2026-08-22T13:46:58+00:00"
         },
         {
             "name": "symfony/event-dispatcher-contracts",
@@ -11522,7 +11330,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-05T06:23:12+00:00"
+            "time": "2026-06-05T06:23:12+00:00",
+            "published-time": "2026-06-27T21:46:35+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -11593,7 +11402,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00"
+            "time": "2026-12-15T14:03:18+00:00",
+            "published-time": "2026-12-16T08:39:34+00:00"
         },
         {
             "name": "symfony/finder",
@@ -11661,7 +11471,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00"
+            "time": "2026-12-14T11:32:11+00:00",
+            "published-time": "2026-12-16T08:38:22+00:00"
         },
         {
             "name": "symfony/options-resolver",
@@ -11732,7 +11543,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-18T14:56:39+00:00"
+            "time": "2026-10-18T14:56:39+00:00",
+            "published-time": "2026-10-28T18:24:07+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -11815,7 +11627,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-04-10T16:19:22+00:00",
+            "published-time": "2026-04-26T14:44:50+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -11897,7 +11710,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-15T09:18:53+00:00"
+            "time": "2026-10-15T09:18:53+00:00",
+            "published-time": "2026-10-28T10:07:44+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -11982,7 +11796,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00"
+            "time": "2026-09-23T22:02:09+00:00",
+            "published-time": "2026-09-30T10:23:47+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -12067,7 +11882,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00"
+            "time": "2026-10-28T09:35:49+00:00",
+            "published-time": "2026-10-28T10:07:45+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -12151,7 +11967,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00"
         },
         {
             "name": "symfony/polyfill-php81",
@@ -12231,7 +12048,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-26T12:45:58+00:00"
+            "time": "2026-05-26T12:45:58+00:00",
+            "published-time": "2026-05-26T13:40:34+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
@@ -12311,7 +12129,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:01:09+00:00"
+            "time": "2026-09-23T22:01:09+00:00",
+            "published-time": "2026-09-30T10:23:33+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -12391,7 +12210,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:46:47+00:00"
+            "time": "2026-09-25T15:46:47+00:00",
+            "published-time": "2026-09-30T10:23:32+00:00"
         },
         {
             "name": "symfony/process",
@@ -12456,7 +12276,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T14:40:25+00:00"
+            "time": "2026-10-25T14:40:25+00:00",
+            "published-time": "2026-10-28T18:25:20+00:00"
         },
         {
             "name": "symfony/stopwatch",
@@ -12522,7 +12343,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-29T05:06:50+00:00"
+            "time": "2026-05-29T05:06:50+00:00",
+            "published-time": "2026-05-29T08:53:18+00:00"
         },
         {
             "name": "symfony/string",
@@ -12612,7 +12434,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-23T17:06:53+00:00"
+            "time": "2026-10-23T17:06:53+00:00",
+            "published-time": "2026-10-28T18:24:27+00:00"
         },
         {
             "name": "thecodingmachine/safe",
@@ -12756,7 +12579,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T14:19:01+00:00"
+            "time": "2026-11-26T14:19:01+00:00",
+            "published-time": "2026-11-29T12:26:00+00:00"
         },
         {
             "name": "theseer/tokenizer",
@@ -12806,7 +12630,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-12-08T11:19:18+00:00"
+            "time": "2025-12-08T11:19:18+00:00",
+            "published-time": "2025-12-08T11:19:39+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -12872,7 +12697,8 @@
                 "issues": "https://github.com/webmozarts/assert/issues",
                 "source": "https://github.com/webmozarts/assert/tree/2.6.0"
             },
-            "time": "2026-12-09T11:00:09+00:00"
+            "time": "2026-12-09T11:00:09+00:00",
+            "published-time": "2026-12-09T11:00:28+00:00"
         }
     ],
     "aliases": [],
@@ -12889,15 +12715,14 @@
         "ianflanagan1/php-http-server": 20,
         "ianflanagan1/php-log": 20,
         "ianflanagan1/php-preset-ianf-strict-2": 20,
+        "ianflanagan1/php-processes": 20,
         "ianflanagan1/php-randomness": 20,
         "ianflanagan1/php-redis": 20,
         "ianflanagan1/php-result-type": 20,
         "ianflanagan1/php-sessions": 20,
         "ianflanagan1/php-test-only": 20,
         "ianflanagan1/php-value-collections": 20,
-        "ianflanagan1/php-value-equality": 20,
-        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": 20,
-        "ianflanagan1/phpstan-no-inferable-var-tag-names": 20
+        "ianflanagan1/php-value-equality": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
@@ -12909,5 +12734,5 @@
     "platform-overrides": {
         "ext-redis": "6.3.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

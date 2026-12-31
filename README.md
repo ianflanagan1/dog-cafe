@@ -77,44 +77,25 @@ The worktree pool is separate: run `task pool:start` for a session in the next f
 
 ```
 task setup   # once after cloning: also turns on the git pre-commit hook
-task check   # PHP-CS-Fixer and Rector without changing anything, coupled, PHPStan and PHPUnit
+task check   # every check below, changing nothing
 ```
 
-Every check runs on the host, with the PHP that `devbox.json` pins and the tools in `app/vendor`, so none needs the stack. Each loads the same php.ini layers as the php container, from `deploy/php/`: `php.ini`, `dev/`, then `phpunit/` for PHPUnit or `tooling/` for PHPStan, Rector and PHP-CS-Fixer. Before each commit the hook runs `task pre-commit`: it applies Rector's and PHP-CS-Fixer's fixes, then runs coupled, PHPStan and PHPUnit. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The sections below run each tool on its own.
+The checks are those of [php-preset-ianf-strict-2](https://github.com/ianflanagan1/php-preset-ianf-strict-2): `app/composer.json` requires it, `devbox.json` includes its PHP and tools, and each task here runs its task of the same name in `app/`. The project has no settings of its own for PHPStan, PHPUnit, Rector, PHP-CS-Fixer or Infection, and `task lint` refuses them.
 
-## Static Analysis
+Every check runs on the host, so none needs the stack. Before each commit the hook runs `task pre-commit`: it applies the fixers' changes, then runs `lint`, `analyze` and `test:unit`. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked.
 
-```
-task phpstan
-```
+| | |
+|---|---|
+| `task fix` | Applies Rector's refactorings and PHP-CS-Fixer's fixes. `task fix:check` shows them and changes nothing |
+| `task lint` | `composer.json`, its lock, the pinned PHP, the COUPLED markers, and that nothing turns a check off |
+| `task analyze` | PHPStan, and known vulnerabilities in the packages |
+| `task test:unit` | The tests that need no server |
+| `task test:all` | Every test. The SQL, cache, session and network code runs on Postgres, Redis and web servers of the tests' own, started for them and then deleted |
+| `task test:mutation` | Infection changes the code in small ways, and each change must fail a test |
 
-## Refactoring
+To run one test file, run `task test:unit` once to write PHPUnit's settings, then `devbox run -- sh -c 'cd app && vendor/bin/phpunit --configuration cache/phpunit/phpunit.xml tests/Unit/AppTest.php'`.
 
-```
-task rector:check
-task rector
-```
-
-`rector:check` shows what Rector would change and fails if anything would. `rector` applies the changes; run `task cs-fixer` afterwards, because PHP-CS-Fixer owns the formatting. The rules are `php-preset-ianf-strict-2`'s, in its `config/rector.php`.
-
-## Unit Tests
-
-```
-task test:unit
-task test:unit -- tests/Unit/AppTest.php
-task test:integration   # runs the SQL, cache, session and network code on Postgres, Redis and web servers of its own, started for the tests and then deleted
-```
-
-The `psql` and `redis-cli` that `devbox.json` adds are only for those servers. For the dev stack's database, use `task postgres:exec -- psql -U admin`, and for its Redis servers `task redis:exec -- redis-cli` or `task redis-sessions:exec -- redis-cli`.
-
-## Code Style
-
-```
-task cs-fixer:check
-task cs-fixer
-```
-
-`cs-fixer:check` shows what PHP-CS-Fixer would change and fails if anything would. `cs-fixer` applies the changes. The rules are `php-preset-ianf-strict-2`'s, in its `config/php-cs-fixer.php`.
+The `psql` and `redis-cli` that `devbox.json` adds are only for the tests' servers. For the dev stack's database, use `task postgres:exec -- psql -U admin`, and for its Redis servers `task redis:exec -- redis-cli` or `task redis-sessions:exec -- redis-cli`.
 
 
 ## Project Structure
@@ -153,7 +134,7 @@ SafeHtml::fill('<a href="/venue/{id}">{name}</a>', ['id' => $id, 'name' => $name
 - Give a whole address, such as `href="{url}"`, as a `SafeUrl`, which holds only an http(s) address or a path on this site: escaping doesn't stop a `javascript:` one. `SafeUrl::parseWebAddress()` parses one from outside, and is a `Failure` when the text isn't one. `SafeUrl::fromLiteral()` takes one written in the code, and `BuiltUrl::of()` one the code puts together from parts.
 - End a template where it begins, not inside a tag, a comment or a script.
 
-PHPStan's own `literal-string` type refuses a template with a variable in it. The package's own rules, which `app/phpstan.neon` includes, check the rest.
+PHPStan's own `literal-string` type refuses a template with a variable in it. The package's own rules, which `task analyze` finds in it, check the rest.
 
 PHP drops the newline after `?>`, and the pages keep the exact HTML of the PHP templates they came from, which is why some placeholders share a line with the next element.
 

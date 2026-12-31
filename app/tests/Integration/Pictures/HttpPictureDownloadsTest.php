@@ -17,9 +17,11 @@ use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpValueCollections\ImmutableList;
 use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Integration\TestWebServer;
 
+#[Group('integration')]
 final class HttpPictureDownloadsTest extends TestCase
 {
     private const string GIF = "GIF89a\x01\x00\x01\x00\x00\x00\x00;";

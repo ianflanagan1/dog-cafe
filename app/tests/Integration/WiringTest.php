@@ -28,6 +28,7 @@ use IanFlanagan\PhpSessions\SessionLifetimes;
 use Iterator;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 use Redis;
@@ -40,6 +41,7 @@ use Tests\Fixtures\Requests;
  * The app as public/index.php builds it, on real servers. It asks for no page, since those need the frontend's build,
  * and nothing that makes the app ask another site.
  */
+#[Group('integration')]
 final class WiringTest extends TestCase
 {
     private const int SECONDS_PER_DAY = 86_400;
