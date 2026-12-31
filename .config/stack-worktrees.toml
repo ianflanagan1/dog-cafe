@@ -1,18 +1,16 @@
-#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v4.json
+#:schema https://raw.githubusercontent.com/ianflanagan1/stack-worktrees/main/schema/stack-worktrees.v5.json
 
-# Each main or stack worktree's own HTTPS hostname, .env and stack, for stack-worktrees: <worktree>.dog-cafe.<domain>,
-# where the domain is each machine's own. See ~/projects/cli/stack-worktrees.
-version = 4
+# See ~/projects/cli/stack-worktrees/README.md.
+version = 5
 # COUPLED:dev-origin: stack-worktrees
-name = "dog-cafe"
+hostname-label = "dog-cafe"
 max-stack-worktrees = 9
 base-branch = "main"
 
-# Read from the main or stack worktree's own copy, as is [worktree], since they name its tasks and variables
 [commands]
-up = ["devbox", "run", "--", "task", "setup:stack-worktree", "up:detach"]
-refresh = ["devbox", "run", "--", "task", "setup:dependencies", "up:detach"]
-down = ["devbox", "run", "--", "task", "down:delete"]
+on-create-command = ["devbox", "run", "--", "task", "setup:stack-worktree", "up:detach"]
+on-refresh-command = ["devbox", "run", "--", "task", "setup:dependencies", "up:detach"]
+on-remove-command = ["devbox", "run", "--", "task", "down:delete"]
 
 [worktree]
 env-file = "app/.env"
