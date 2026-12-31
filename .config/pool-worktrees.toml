@@ -10,7 +10,5 @@ on-reuse-keep-in-pool-worktree = [".devbox", "app/vendor", "app/cache"]
 on-acquire-or-land-install-dependencies-in-pool-worktree-command = ["devbox", "run", "--", "task", "setup:pool-worktree"]
 
 on-land-verify-in-pool-worktree-command = ["devbox", "run", "--", "task", "pre-commit"]
-# The dev stack serves the app from the target's app/vendor, so a package missing
-# there is a 500.
 on-land-install-dependencies-in-pool-worktree-and-target-if-changed = ["devbox.lock", "app/composer.lock"]
 on-land-install-dependencies-in-target-command = ["devbox", "run", "--", "task", "setup:dependencies"]
